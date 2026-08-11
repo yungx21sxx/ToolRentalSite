@@ -1,0 +1,37 @@
+import type {
+  ClientStatus,
+  UserSource
+} from '#shared/types/admin/dto/user-table-fetch.dto'
+import type { UserRoles } from '#shared/types/client/response/auth-user.response'
+
+export type AdminUserCurrentBookingStatus
+  = | 'Pending'
+    | 'Active'
+    | 'Cancelled'
+    | 'Completed'
+    | 'Overdue'
+    | null
+
+export interface AdminUserTableRowResponse {
+  id: string
+  createdAt: string
+  fullName: string
+  debtAmount: number
+  phone: string
+  currentBookingStatus: AdminUserCurrentBookingStatus
+  source: UserSource
+  role: UserRoles
+  clientStatus: ClientStatus
+}
+
+export interface AdminUserTableMetaResponse {
+  page: number
+  pageSize: number
+  total: number
+  pageCount: number
+}
+
+export interface AdminUserTableResponse {
+  items: AdminUserTableRowResponse[]
+  meta: AdminUserTableMetaResponse
+}

@@ -1,0 +1,114 @@
+import type {
+  NormalizedBookingsProductTableFetchDto,
+  NormalizedBookingsTableFetchDto
+} from '#server/modules/admin/bookings/types'
+import type { BookingsProductTableFetchDTO, BookingsTableFetchDto } from '#shared/types/admin/dto/bookings-table-fetch.dto'
+
+import { BookingStatus } from '#shared/enums/bookings'
+
+const DEFAULT_PAGE = 1
+const DEFAULT_PAGE_SIZE = 20
+const MAX_PAGE_SIZE = 100
+
+const allowedStatuses = new Set<BookingStatus>([
+  BookingStatus.Pending,
+  BookingStatus.Active,
+  BookingStatus.Cancelled,
+  BookingStatus.Completed,
+  BookingStatus.Overdue
+])
+
+function normalizePositiveInteger(
+  value: number | null | undefined,
+  fallback: number,
+  minimum = 1,
+  maximum = Number.POSITIVE_INFINITY
+) {
+  if (!Number.isFinite(value) || value === null || value === undefined) {
+    return fallback
+  }
+
+  return Math.min(maximum, Math.max(minimum, Math.floor(value)))
+}
+
+function normalizeUuid(value: string | null | undefined) {
+  const normalizedValue = value?.trim()
+
+  return normalizedValue || null
+}
+
+function normalizeStatus(value: BookingStatus | null | undefined) {
+  if (value == null) {
+    return null
+  }
+
+  if (!allowedStatuses.has(value)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Указан некорректный фильтр статуса брони.'
+    })
+  }
+
+  return value
+}
+
+function normalizeDate(value: string | null | undefined, label: string) {
+  const normalizedValue = value?.trim()
+
+  if (!normalizedValue) {
+    return null
+  }
+
+  const parsedDate = new Date(normalizedValue)
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: `${label} указана некорректно.`
+    })
+  }
+
+  return normalizedValue
+}
+
+export function normalizeBookingsTableFetchDto(
+  dto: BookingsTableFetchDto
+): NormalizedBookingsTableFetchDto {
+  return {
+    page: normalizePositiveInteger(dto?.page, DEFAULT_PAGE),
+    pageSize: normalizePositiveInteger(dto?.pageSize, DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE),
+    filters: {
+      startDate: normalizeDate(dto?.filters?.startDate, 'Дата начала'),
+      endDate: normalizeDate(dto?.filters?.endDate, 'Дата окончания'),
+      status: normalizeStatus(dto?.filters?.status),
+      categoryUUID: normalizeUuid(dto?.filters?.categoryUUID),
+      subcategoryUUID: normalizeUuid(dto?.filters?.subcategoryUUID),
+      rentPointUUID: normalizeUuid(dto?.filters?.rentPointUUID)
+    }
+  }
+}
+
+export function normalizeBookingsProductTableFetchDto(
+  dto: BookingsProductTableFetchDTO
+): NormalizedBookingsProductTableFetchDto {
+  const productUUID = normalizeUuid(dto?.productUUID)
+
+  if (!productUUID) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Не указан идентификатор товара.'
+    })
+  }
+
+  return {
+    page: normalizePositiveInteger(dto?.page, DEFAULT_PAGE),
+    pageSize: normalizePositiveInteger(dto?.pageSize, DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE),
+    productUUID,
+    filters: {
+      startDate: normalizeDate(dto?.filters?.startDate, 'Дата начала'),
+      endDate: normalizeDate(dto?.filters?.endDate, 'Дата окончания'),
+      status: normalizeStatus(dto?.filters?.status),
+      rentPointUUID: normalizeUuid(dto?.filters?.rentPointUUID)
+    }
+  }
+}

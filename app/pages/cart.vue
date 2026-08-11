@@ -1,0 +1,236 @@
+<script lang="ts" setup>
+import type { CartResponse, CartResponseItem, CartResponseSummary } from '#shared/types/client/response/cart.response'
+
+import { storeToRefs } from 'pinia'
+import { computed, onMounted, ref, watch } from 'vue'
+
+import { ApiError, apiFetch } from '~/common/api/client'
+import { useCartStore } from '~/common/stores/cart'
+import { useRentalPointStore } from '~/common/stores/rental-point'
+import CartAlerts from '~/modules/cart/components/CartAlerts.vue'
+import CartControls from '~/modules/cart/components/CartControls.vue'
+import CartEmptyState from '~/modules/cart/components/CartEmptyState.vue'
+import CartItemCard from '~/modules/cart/components/CartItemCard.vue'
+import CartSkeleton from '~/modules/cart/components/CartSkeleton.vue'
+import CartSummaryCard from '~/modules/cart/components/CartSummaryCard.vue'
+
+const cartStore = useCartStore()
+const rentalPointStore = useRentalPointStore()
+
+const { endDate, items: storedItems, startDate } = storeToRefs(cartStore)
+const { rentalPointOptions, selectedRentalPoint, selectedRentalPointId } = storeToRefs(rentalPointStore)
+
+const isHydrated = ref(false)
+const isLoading = ref(false)
+const errorMessage = ref<string | null>(null)
+const missingProductIds = ref<string[]>([])
+const cartItems = ref<CartResponseItem[]>([])
+const summary = ref<CartResponseSummary>({
+  totalAmount: 0,
+  totalPrice: 0,
+  totalDeposit: 0,
+  rentalDays: 1
+})
+
+const breadcrumbItems = [
+  {
+    label: 'Главная',
+    to: '/',
+    icon: 'i-lucide-house'
+  },
+  {
+    label: 'Корзина',
+    to: '/cart'
+  }
+]
+
+const hasUnavailableItems = computed(() => {
+  return cartItems.value.some(item => !item.isAvailable)
+})
+
+const canCheckout = computed(() => {
+  return cartItems.value.length > 0
+    && !hasUnavailableItems.value
+    && Boolean(startDate.value && endDate.value && selectedRentalPointId.value)
+})
+
+function getEmptySummary(): CartResponseSummary {
+  return {
+    totalAmount: 0,
+    totalPrice: 0,
+    totalDeposit: 0,
+    rentalDays: 1
+  }
+}
+
+function updateItemAmount(uuid: string, value: number | null | undefined) {
+  cartStore.upsertItem({
+    uuid,
+    amount: value && value > 0 ? Math.floor(value) : 1
+  })
+}
+
+function removeItem(uuid: string) {
+  cartStore.removeItem(uuid)
+}
+
+function clearMissingItems() {
+  for (const productId of missingProductIds.value) {
+    cartStore.removeItem(productId)
+  }
+}
+
+function clearCart() {
+  cartStore.clear()
+  cartItems.value = []
+  summary.value = getEmptySummary()
+  missingProductIds.value = []
+  errorMessage.value = null
+}
+
+async function loadCart() {
+  if (!isHydrated.value) {
+    return
+  }
+
+  if (storedItems.value.length === 0) {
+    cartItems.value = []
+    summary.value = getEmptySummary()
+    missingProductIds.value = []
+    errorMessage.value = null
+    return
+  }
+
+  isLoading.value = true
+  errorMessage.value = null
+
+  try {
+    const response = await apiFetch<CartResponse>('/api/cart/items', {
+      method: 'POST',
+      body: {
+        items: storedItems.value,
+        startDate: startDate.value,
+        endDate: endDate.value,
+        rentalPointId: selectedRentalPointId.value
+      }
+    })
+
+    cartItems.value = response.items
+    summary.value = response.summary
+    missingProductIds.value = response.missingProductIds
+  } catch (error) {
+    errorMessage.value = error instanceof ApiError
+      ? error.statusMessage
+      : 'Не удалось загрузить корзину'
+  } finally {
+    isLoading.value = false
+  }
+}
+
+function updateDateRange(value: { startDate: string | null, endDate: string | null }) {
+  cartStore.setDateRange(value)
+}
+
+function updateRentalPoint(value: string | null) {
+  rentalPointStore.setSelectedRentalPoint(value)
+}
+
+onMounted(() => {
+  isHydrated.value = true
+})
+
+watch(
+  () => [
+    isHydrated.value,
+    selectedRentalPointId.value,
+    startDate.value,
+    endDate.value,
+    JSON.stringify(storedItems.value)
+  ],
+  async ([hydrated]) => {
+    if (!hydrated) {
+      return
+    }
+
+    await loadCart()
+  },
+  {
+    immediate: true
+  }
+)
+</script>
+
+<template>
+  <section class="bg-neutral-50 py-6 sm:py-8">
+    <UContainer class="space-y-6">
+      <UBreadcrumb
+        :items="breadcrumbItems"
+        color="neutral"
+      />
+
+      <div class="flex flex-col gap-2">
+        <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">
+          Корзина
+        </h1>
+        <p class="text-sm text-muted">
+          Здесь собраны товары с единым диапазоном дат аренды для всего заказа.
+        </p>
+      </div>
+
+      <CartControls
+        :start-date="startDate"
+        :end-date="endDate"
+        :rental-point-options="rentalPointOptions"
+        :selected-rental-point-id="selectedRentalPointId"
+        :has-items="Boolean(storedItems.length)"
+        @update-date-range="updateDateRange"
+        @update-rental-point="updateRentalPoint"
+        @clear-cart="clearCart"
+      />
+
+      <CartAlerts
+        :error-message="errorMessage"
+        :missing-product-ids="missingProductIds"
+        @clear-missing="clearMissingItems"
+      />
+
+      <div
+        v-if="!isHydrated || (isLoading && !cartItems.length)"
+      >
+        <CartSkeleton />
+      </div>
+
+      <div
+        v-else-if="!storedItems.length"
+      >
+        <CartEmptyState />
+      </div>
+
+      <div
+        v-else
+        class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]"
+      >
+        <div class="space-y-4">
+          <CartItemCard
+            v-for="item in cartItems"
+            :key="item.id"
+            :item="item"
+            :start-date="startDate"
+            :end-date="endDate"
+            :rental-point-id="selectedRentalPointId"
+            @update-amount="updateItemAmount(item.id, $event)"
+            @remove="removeItem(item.id)"
+          />
+        </div>
+
+        <aside class="xl:sticky xl:top-6 xl:self-start">
+          <CartSummaryCard
+            :summary="summary"
+            :selected-rental-point="selectedRentalPoint"
+            :can-checkout="canCheckout"
+          />
+        </aside>
+      </div>
+    </UContainer>
+  </section>
+</template>

@@ -1,0 +1,203 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider            = "prisma-client"
+  output              = "./generated"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum ClientType {
+  Individual
+  Legal
+}
+
+enum UserRole {
+  User
+  Admin
+}
+
+enum BookingStatus {
+  Pending
+  Active
+  Cancelled
+  Completed
+  Overdue
+}
+
+enum UserSource {
+  Submit
+  Manual
+}
+
+model RentalPoint {
+  id        String               @id @default(uuid())
+  address   String
+  phone     String?
+  inventory ProductRentalPoint[]
+  bookings  Booking[]
+}
+
+model Category {
+  id            String        @id @default(uuid())
+  name          String
+  slug          String
+  subCategories SubCategory[]
+}
+
+model SubCategory {
+  id         String    @id @default(uuid())
+  name       String
+  slug       String
+  category   Category  @relation(fields: [categoryId], references: [id])
+  categoryId String
+  products   Product[]
+
+  @@unique([categoryId, slug])
+}
+
+model Product {
+  id              String               @id @default(uuid())
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  //название
+  name            String
+  //aртикул
+  SKU             String
+  //инвентарный номер товара
+  InventoryNumber Int                  @default(0)
+  //доступна в пунктах проката
+  availableIn     ProductRentalPoint[]
+  //категория
+  subCategory     SubCategory          @relation(fields: [subCategoryId], references: [id])
+  subCategoryId   String
+
+  descriptionHTML String?
+  deposit         Int     @default(0)
+  dailyPrice      Int     @default(0)
+
+  photo String?
+
+  bookingItems BookingItem[]
+  photos       Photo[]
+}
+
+model Photo {
+  id        String               @id @default(uuid())
+  urlMin    String
+  urlFull   String
+  rotation  Int      @default(0)
+  position  Int      @default(0)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductRentalPoint {
+  productId     String
+  rentalPointId String
+
+  product     Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  rentalPoint RentalPoint @relation(fields: [rentalPointId], references: [id], onDelete: Cascade)
+
+  stockQuantity Int     @default(0)
+  isActive      Boolean @default(true)
+
+  @@id([productId, rentalPointId])
+  @@index([rentalPointId])
+  @@index([productId])
+}
+
+model User {
+  id String @id @default(uuid())
+
+  temporary Boolean  @default(false)
+  role      UserRole @default(User)
+
+  name       String
+  surname    String?
+  patronymic String?
+
+  emailVerified Boolean @default(false)
+  source      UserSource @default(Submit)
+
+  email                  String?    @unique
+  phone                  String     @unique
+  createdAt              DateTime   @default(now())
+  address                String?
+  comment                String?
+  clientType             ClientType @default(Individual)
+  saleAmount             Int        @default(0)
+  //дата рождения
+  birthday               DateTime?
+  //серия паспорта
+  passportSeries         String?
+  //номер паспорта
+  passportNumber         String?
+  //кем выдан паспорт
+  passportIssuedBy       String?
+  //код подразделения
+  passportDepartmentCode String?
+  //дата выдачи паспорта
+  passportIssuedAt       DateTime?
+  //место рождения
+  birthPlace             String?
+
+  bookings               Booking[]
+  emailVerificationCodes EmailVerificationCode[]
+}
+
+model EmailVerificationCode {
+  id          Int      @id @default(autoincrement())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  code        String
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+  used        Boolean  @default(false)
+  attempts    Int      @default(0) // Количество попыток ввода кода
+  lastAttempt DateTime @default(now()) // Время последней попытки
+}
+
+model Booking {
+  id            String      @id @default(uuid())
+  startDate     DateTime
+  endDate       DateTime
+  closeDate     DateTime?
+  clientId      String?
+  client        User?       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  pickupPoint   RentalPoint @relation(fields: [pickupPointId], references: [id], onDelete: Cascade)
+  pickupPointId String
+
+  items  BookingItem[]
+  status BookingStatus @default(Pending)
+
+  totalCost Int @default(0)
+  deposit   Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  comment   String?
+
+  customerName  String?
+  customerPhone String?
+  customerEmail String?
+}
+
+model BookingItem {
+  bookingId String
+  productId String
+  quantity  Int    @default(1)
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([bookingId, productId])
+  @@index([productId])
+  @@index([bookingId])
+}

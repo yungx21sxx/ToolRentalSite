@@ -1,0 +1,300 @@
+import type {
+  AdminBookingFormResponse,
+  AdminBookingRentalPointOption,
+  AdminCreateBookingDto,
+  AdminEditBookingDto
+} from '#shared/types/admin/booking-crud'
+import type {
+  AdminBookingCategoryOption,
+  AdminBookingFormState,
+  AdminBookingSubCategoryOption
+} from '../types/form'
+
+import { defineStore } from 'pinia'
+import { computed, reactive, ref } from 'vue'
+import { BookingStatus } from '#shared/enums/bookings'
+
+const ONE_DAY_IN_MS = 1000 * 60 * 60 * 24
+
+function splitCustomerName(value: string | null | undefined) {
+  const [name = '', surname = '', patronymic = ''] = (value ?? '')
+    .split(/\s+/)
+    .map(part => part.trim())
+    .filter(Boolean)
+    .slice(0, 3)
+
+  return {
+    customerFirstName: name,
+    customerSurname: surname,
+    customerPatronymic: patronymic
+  }
+}
+
+function buildCustomerName(state: AdminBookingFormState) {
+  return [
+    state.customerFirstName.trim(),
+    state.customerSurname.trim(),
+    state.customerPatronymic.trim()
+  ].filter(Boolean).join(' ')
+}
+
+function createEmptyState(): AdminBookingFormState {
+  return {
+    startDate: '',
+    endDate: '',
+    closeDate: '',
+    pickupPointId: '',
+    status: BookingStatus.Pending,
+    totalCost: 0,
+    deposit: 0,
+    clientId: '',
+    clientFullName: '',
+    customerFirstName: '',
+    customerSurname: '',
+    customerPatronymic: '',
+    customerPhone: '',
+    customerEmail: '',
+    comment: '',
+    categoryId: '',
+    subCategoryId: '',
+    items: []
+  }
+}
+
+function createCategoryOptions(response: AdminBookingFormResponse): AdminBookingCategoryOption[] {
+  const categoriesMap = new Map<string, AdminBookingCategoryOption>()
+
+  for (const subCategory of response.subCategories) {
+    if (categoriesMap.has(subCategory.categoryId)) {
+      continue
+    }
+
+    categoriesMap.set(subCategory.categoryId, {
+      value: subCategory.categoryId,
+      label: subCategory.categoryName
+    })
+  }
+
+  return Array.from(categoriesMap.values())
+}
+
+function createSubCategoryOptions(response: AdminBookingFormResponse): AdminBookingSubCategoryOption[] {
+  return response.subCategories.map(subCategory => ({
+    value: subCategory.value,
+    label: subCategory.name,
+    categoryId: subCategory.categoryId
+  }))
+}
+
+function getRentalDays(startDate: string, endDate: string) {
+  const parsedStartDate = new Date(startDate)
+  const parsedEndDate = new Date(endDate)
+
+  if (Number.isNaN(parsedStartDate.getTime()) || Number.isNaN(parsedEndDate.getTime())) {
+    return 1
+  }
+
+  return Math.max(
+    1,
+    Math.ceil((parsedEndDate.getTime() - parsedStartDate.getTime()) / ONE_DAY_IN_MS)
+  )
+}
+
+export const useAdminBookingFormStore = defineStore('admin-booking-form', () => {
+  const state = reactive<AdminBookingFormState>(createEmptyState())
+  const categories = ref<AdminBookingCategoryOption[]>([])
+  const subCategories = ref<AdminBookingSubCategoryOption[]>([])
+  const rentalPoints = ref<AdminBookingRentalPointOption[]>([])
+
+  const subCategoryOptions = computed(() => {
+    return subCategories.value.filter(subCategory => subCategory.categoryId === state.categoryId)
+  })
+
+  function resetState() {
+    Object.assign(state, createEmptyState())
+  }
+
+  function setCategory(categoryId: string) {
+    state.categoryId = categoryId
+
+    if (!categoryId) {
+      state.subCategoryId = ''
+      return
+    }
+
+    const currentSubCategory = subCategories.value.find(subCategory => subCategory.value === state.subCategoryId)
+
+    if (!currentSubCategory || currentSubCategory.categoryId !== categoryId) {
+      state.subCategoryId = ''
+    }
+  }
+
+  function setSubCategory(subCategoryId: string) {
+    state.subCategoryId = subCategoryId
+
+    if (!subCategoryId) {
+      return
+    }
+
+    const selectedSubCategory = subCategories.value.find(subCategory => subCategory.value === subCategoryId)
+
+    if (selectedSubCategory) {
+      state.categoryId = selectedSubCategory.categoryId
+    }
+  }
+
+  function initialize(response: AdminBookingFormResponse) {
+    const customerNameParts = splitCustomerName(response.booking?.customerName)
+
+    categories.value = createCategoryOptions(response)
+    subCategories.value = createSubCategoryOptions(response)
+    rentalPoints.value = response.rentalPoints
+
+    Object.assign(state, {
+      startDate: response.booking?.startDate ?? '',
+      endDate: response.booking?.endDate ?? '',
+      closeDate: response.booking?.closeDate ?? '',
+      pickupPointId: response.booking?.pickupPointId ?? '',
+      status: response.booking?.status ?? BookingStatus.Pending,
+      totalCost: response.booking?.totalCost ?? 0,
+      deposit: response.booking?.deposit ?? 0,
+      clientId: response.booking?.clientId ?? '',
+      clientFullName: response.booking?.user?.fullName ?? '',
+      customerFirstName: customerNameParts.customerFirstName,
+      customerSurname: customerNameParts.customerSurname,
+      customerPatronymic: customerNameParts.customerPatronymic,
+      customerPhone: response.booking?.customerPhone ?? '',
+      customerEmail: response.booking?.customerEmail ?? '',
+      comment: response.booking?.comment ?? '',
+      categoryId: '',
+      subCategoryId: '',
+      items: (response.booking?.items ?? []).map(item => ({
+        productId: item.productId,
+        productName: item.productName,
+        quantity: item.quantity,
+        dailyPrice: item.dailyPrice,
+        deposit: item.deposit
+      }))
+    } satisfies AdminBookingFormState)
+  }
+
+  function selectUser(user: {
+    uuid: string
+    name: string
+    surname: string | null
+    patronymic: string | null
+    fullName: string
+    phone: string
+    email: string | null
+  }) {
+    state.clientId = user.uuid
+    state.clientFullName = user.fullName
+    state.customerFirstName = user.name
+    state.customerSurname = user.surname ?? ''
+    state.customerPatronymic = user.patronymic ?? ''
+    state.customerPhone = user.phone
+    state.customerEmail = user.email ?? ''
+  }
+
+  function clearSelectedUser() {
+    state.clientId = ''
+    state.clientFullName = ''
+  }
+
+  function addProduct(product: {
+    uuid: string
+    name: string
+    dailyPrice: number
+    deposit: number
+  }) {
+    const existingItem = state.items.find(item => item.productId === product.uuid)
+
+    if (existingItem) {
+      return false
+    }
+
+    state.items.push({
+      productId: product.uuid,
+      productName: product.name,
+      quantity: 1,
+      dailyPrice: product.dailyPrice,
+      deposit: product.deposit
+    })
+
+    return true
+  }
+
+  function removeProduct(productId: string) {
+    state.items = state.items.filter(item => item.productId !== productId)
+  }
+
+  function clear() {
+    categories.value = []
+    subCategories.value = []
+    rentalPoints.value = []
+    resetState()
+  }
+
+  function calculateSuggestedPricing() {
+    const rentalDays = getRentalDays(state.startDate, state.endDate)
+
+    return state.items.reduce((totals, item) => {
+      const quantity = Number(item.quantity) || 0
+
+      return {
+        totalCost: totals.totalCost + (item.dailyPrice * rentalDays * quantity),
+        deposit: totals.deposit + (item.deposit * quantity)
+      }
+    }, {
+      totalCost: 0,
+      deposit: 0
+    })
+  }
+
+  function buildCreatePayload(): AdminCreateBookingDto {
+    return {
+      startDate: state.startDate,
+      endDate: state.endDate,
+      closeDate: state.closeDate || null,
+      pickupPointId: state.pickupPointId,
+      status: state.status,
+      totalCost: Number(state.totalCost) || 0,
+      deposit: Number(state.deposit) || 0,
+      clientId: state.clientId.trim() || null,
+      customerName: buildCustomerName(state) || null,
+      customerPhone: state.customerPhone.trim() || null,
+      customerEmail: state.customerEmail.trim() || null,
+      comment: state.comment.trim() || null,
+      items: state.items.map(item => ({
+        productId: item.productId,
+        quantity: Number(item.quantity) || 0
+      }))
+    }
+  }
+
+  function buildUpdatePayload(bookingId: string): AdminEditBookingDto {
+    return {
+      id: bookingId,
+      ...buildCreatePayload()
+    }
+  }
+
+  return {
+    state,
+    categories,
+    subCategories,
+    subCategoryOptions,
+    rentalPoints,
+    setCategory,
+    setSubCategory,
+    initialize,
+    selectUser,
+    clearSelectedUser,
+    addProduct,
+    removeProduct,
+    clear,
+    calculateSuggestedPricing,
+    buildCreatePayload,
+    buildUpdatePayload
+  }
+})

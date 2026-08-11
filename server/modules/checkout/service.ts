@@ -1,0 +1,216 @@
+import type {
+  CheckoutResponse,
+  CreateCheckoutBookingParams,
+  ResolveBookingClientParams
+} from '#server/modules/checkout/types'
+
+import { buildCustomerName, normalizeCheckoutPayload } from '#server/modules/checkout/normalize'
+import { prisma } from '#server/shared/prisma'
+import { getConfirmedBookingsByProductIds } from '#server/utils/booking-availability'
+
+async function resolveBookingClient(params: ResolveBookingClientParams) {
+  if (params.sessionUserId) {
+    return {
+      clientId: params.sessionUserId,
+      createdTemporaryUser: false
+    }
+  }
+
+  const [userByEmail, userByPhone] = await Promise.all([
+    prisma.user.findUnique({
+      where: {
+        email: params.email
+      },
+      select: {
+        id: true
+      }
+    }),
+    prisma.user.findUnique({
+      where: {
+        phone: params.phone
+      },
+      select: {
+        id: true
+      }
+    })
+  ])
+
+  if (userByEmail && userByPhone && userByEmail.id !== userByPhone.id) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'Почта и телефон принадлежат разным аккаунтам. Войдите в нужный кабинет или укажите другие данные.'
+    })
+  }
+
+  const existingUser = userByEmail ?? userByPhone
+
+  if (existingUser) {
+    return {
+      clientId: existingUser.id,
+      createdTemporaryUser: false
+    }
+  }
+
+  const createdUser = await prisma.user.create({
+    data: {
+      temporary: true,
+      role: 'User',
+      name: params.name,
+      surname: params.surname,
+      email: params.email,
+      phone: params.phone,
+      comment: params.comment
+    },
+    select: {
+      id: true
+    }
+  })
+
+  return {
+    clientId: createdUser.id,
+    createdTemporaryUser: true
+  }
+}
+
+export async function createCheckoutBooking({
+  dto,
+  sessionUserId
+}: CreateCheckoutBookingParams): Promise<CheckoutResponse> {
+  const payload = normalizeCheckoutPayload(dto)
+
+  const rentalPoint = await prisma.rentalPoint.findUnique({
+    where: {
+      id: payload.rentalPointId
+    },
+    select: {
+      id: true
+    }
+  })
+
+  if (!rentalPoint) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Выбранный пункт проката не найден.'
+    })
+  }
+
+  const productIds = payload.items.map(item => item.uuid)
+  const rentalDays = Math.max(
+    1,
+    Math.ceil((payload.parsedEndDate.getTime() - payload.parsedStartDate.getTime()) / (1000 * 60 * 60 * 24))
+  )
+
+  const products = await prisma.product.findMany({
+    where: {
+      id: {
+        in: productIds
+      }
+    },
+    select: {
+      id: true,
+      dailyPrice: true,
+      deposit: true,
+      availableIn: {
+        where: {
+          isActive: true,
+          rentalPointId: payload.rentalPointId
+        },
+        select: {
+          stockQuantity: true
+        }
+      }
+    }
+  })
+
+  const productMap = new Map(products.map(product => [product.id, product]))
+  const missingProductIds = productIds.filter(productId => !productMap.has(productId))
+
+  if (missingProductIds.length) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Некоторые товары из корзины больше недоступны. Обновите корзину перед оформлением.'
+    })
+  }
+
+  const confirmedBookingsByProductId = await getConfirmedBookingsByProductIds({
+    productIds,
+    rentalPointId: payload.rentalPointId,
+    parsedStartDate: payload.parsedStartDate,
+    parsedEndDate: payload.parsedEndDate
+  })
+
+  const unavailableProducts = payload.items.filter((item) => {
+    const product = productMap.get(item.uuid)
+
+    if (!product) {
+      return true
+    }
+
+    const availableQuantity = product.availableIn.reduce((totalQuantity, point) => {
+      return totalQuantity + point.stockQuantity
+    }, 0)
+    const confirmedBookingsCount = confirmedBookingsByProductId.get(item.uuid) ?? 0
+
+    return availableQuantity < confirmedBookingsCount + item.amount
+  })
+
+  if (unavailableProducts.length) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Часть товаров уже недоступна на выбранные даты. Проверьте корзину перед оформлением.'
+    })
+  }
+
+  const { clientId, createdTemporaryUser } = await resolveBookingClient({
+    sessionUserId,
+    name: payload.name,
+    surname: payload.surname,
+    email: payload.email,
+    phone: payload.phone,
+    comment: payload.comment
+  })
+
+  const totalCost = payload.items.reduce((total, item) => {
+    const product = productMap.get(item.uuid)
+    return total + (product ? product.dailyPrice * rentalDays * item.amount : 0)
+  }, 0)
+
+  const totalDeposit = payload.items.reduce((total, item) => {
+    const product = productMap.get(item.uuid)
+    return total + (product ? product.deposit * item.amount : 0)
+  }, 0)
+
+  const booking = await prisma.booking.create({
+    data: {
+      startDate: payload.parsedStartDate,
+      endDate: payload.parsedEndDate,
+      clientId,
+      pickupPointId: payload.rentalPointId,
+      status: 'Pending',
+      totalCost,
+      deposit: totalDeposit,
+      comment: payload.comment,
+      customerName: buildCustomerName(payload.name, payload.surname),
+      customerPhone: payload.phone,
+      customerEmail: payload.email,
+      items: {
+        create: payload.items.map(item => ({
+          productId: item.uuid,
+          quantity: item.amount
+        }))
+      }
+    },
+    select: {
+      id: true,
+      clientId: true,
+      status: true
+    }
+  })
+
+  return {
+    bookingId: booking.id,
+    status: booking.status,
+    clientId: booking.clientId,
+    createdTemporaryUser
+  }
+}

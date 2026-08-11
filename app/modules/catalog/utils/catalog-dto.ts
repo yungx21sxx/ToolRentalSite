@@ -1,0 +1,154 @@
+import type { LocationQuery, LocationQueryRaw, LocationQueryValue } from 'vue-router'
+import type { CatalogFetchDto, SortByOption } from '#shared/types/client/dto/catalog-fetch.dto'
+import type { CatalogQueryDto } from '#shared/types/client/dto/catalog-query.dto'
+import type { CatalogFilters } from '~/modules/catalog/types/catalog-filters'
+
+const SORT_BY_OPTIONS: SortByOption[] = [
+  'default',
+  'price-asc',
+  'price-desc',
+  'popularity-asc',
+  'popularity-desc',
+  'alphabet-asc',
+  'alphabet-desc'
+]
+
+function getQueryValue(value: LocationQueryValue | LocationQueryValue[] | undefined) {
+  if (Array.isArray(value)) {
+    return value[0] ?? null
+  }
+
+  return value ?? null
+}
+
+function parsePositiveInteger(value: string | null, fallback: number) {
+  if (!value) {
+    return fallback
+  }
+
+  const parsedValue = Number(value)
+
+  if (!Number.isFinite(parsedValue) || parsedValue <= 0) {
+    return fallback
+  }
+
+  return Math.floor(parsedValue)
+}
+
+function parseSortBy(value: string | null): SortByOption {
+  if (!value) {
+    return 'default'
+  }
+
+  return SORT_BY_OPTIONS.includes(value as SortByOption)
+    ? value as SortByOption
+    : 'default'
+}
+
+export function buildCatalogRentalPointIdFromRoute(query: LocationQuery) {
+  return getQueryValue(query.rentalPointId)
+}
+
+export function createDefaultCatalogFilters(): CatalogFilters {
+  return {
+    category: null,
+    subcategory: null,
+    startDate: null,
+    endDate: null,
+    sortBy: 'default'
+  }
+}
+
+export function normalizeCatalogFilters(filters?: Partial<CatalogFilters>): CatalogFilters {
+  return {
+    ...createDefaultCatalogFilters(),
+    ...filters,
+    category: filters?.category?.trim() || null,
+    subcategory: filters?.subcategory?.trim() || null,
+    startDate: filters?.startDate ?? null,
+    endDate: filters?.endDate ?? null,
+    sortBy: filters?.sortBy ?? 'default'
+  }
+}
+
+export function buildCatalogFiltersFromRoute(
+  query: LocationQuery,
+  params: {
+    categorySlug?: string
+    subcategorySlug?: string
+  }
+): CatalogFilters {
+  return normalizeCatalogFilters({
+    category: params.categorySlug ?? null,
+    subcategory: params.subcategorySlug ?? null,
+    startDate: getQueryValue(query.startDate),
+    endDate: getQueryValue(query.endDate),
+    sortBy: parseSortBy(getQueryValue(query.sortBy))
+  })
+}
+
+export function buildCatalogPageFromRoute(query: LocationQuery) {
+  return parsePositiveInteger(getQueryValue(query.page), 1)
+}
+
+export function buildCatalogPath(categorySlug?: string | null, subcategorySlug?: string | null) {
+  if (categorySlug && subcategorySlug) {
+    return `/catalog/${categorySlug}/${subcategorySlug}`
+  }
+
+  if (categorySlug) {
+    return `/catalog/${categorySlug}`
+  }
+
+  return '/catalog'
+}
+
+export function buildCatalogQueryFromFilters(
+  filters: CatalogFilters,
+  page = 1,
+  rentalPointId: string | null = null
+): CatalogQueryDto {
+  return {
+    rentalPointId,
+    startDate: filters.startDate ?? null,
+    endDate: filters.endDate ?? null,
+    page,
+    sortBy: filters.sortBy ?? 'default'
+  }
+}
+
+export function buildCatalogRouteQueryFromFilters(
+  filters: CatalogFilters,
+  page = 1,
+  rentalPointId: string | null = null
+): LocationQueryRaw {
+  const query = buildCatalogQueryFromFilters(filters, page, rentalPointId)
+
+  return {
+    rentalPointId: query.rentalPointId ?? undefined,
+    startDate: query.startDate ?? undefined,
+    endDate: query.endDate ?? undefined,
+    page: query.page && query.page > 1 ? query.page : undefined,
+    sortBy: query.sortBy && query.sortBy !== 'default' ? query.sortBy : undefined
+  }
+}
+
+export function buildCatalogDtoFromFilters(
+  filters: CatalogFilters,
+  page = 1,
+  rentalPointId: string | null = null
+): CatalogFetchDto {
+  return {
+    ...buildCatalogQueryFromFilters(filters, page, rentalPointId),
+    category: filters.category,
+    subcategory: filters.subcategory
+  }
+}
+
+export function isSameCatalogFilters(left: CatalogFilters, right: CatalogFilters) {
+  return left.category === right.category
+    && left.subcategory === right.subcategory
+    && left.startDate === right.startDate
+    && left.endDate === right.endDate
+    && left.sortBy === right.sortBy
+}

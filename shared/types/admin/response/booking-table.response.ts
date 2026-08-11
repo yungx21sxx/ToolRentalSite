@@ -1,0 +1,68 @@
+import type { BookingStatus } from '#shared/enums/bookings'
+
+export interface AdminBookingTableProductResponse {
+  productId: string
+  productShortName: string
+}
+
+export interface AdminBookingTableRowResponse {
+  id: string
+  startDate: string
+  endDate: string
+  closeDate: string | null
+  userId: string | null
+  userFullName: string
+  phone: string
+  pickupPointId: string
+  pickupPointLabel: string
+  status: BookingStatus
+  totalCost: number
+  deposit: number
+  productId: string | null
+  productShortName: string
+  products: AdminBookingTableProductResponse[]
+}
+
+export interface AdminBookingTableMetaResponse {
+  page: number
+  pageSize: number
+  total: number
+  pageCount: number
+}
+
+export interface AdminBookingFilterSubcategoryOption {
+  id: string
+  name: string
+}
+
+export interface AdminBookingFilterCategoryOption {
+  id: string
+  name: string
+  subcategories: AdminBookingFilterSubcategoryOption[]
+}
+
+export interface AdminBookingFilterRentalPointOption {
+  id: string
+  label: string
+}
+
+export interface AdminProductBookingTableFiltersResponse {
+  rentalPoints: AdminBookingFilterRentalPointOption[]
+}
+
+export interface AdminBookingTableFiltersResponse {
+  categories: AdminBookingFilterCategoryOption[]
+  rentalPoints: AdminBookingFilterRentalPointOption[]
+}
+
+export interface AdminBookingTableResponse {
+  items: AdminBookingTableRowResponse[]
+  meta: AdminBookingTableMetaResponse
+  filters: AdminBookingTableFiltersResponse
+}
+
+export interface AdminProductBookingTableResponse {
+  items: AdminBookingTableRowResponse[]
+  meta: AdminBookingTableMetaResponse
+  filters: AdminProductBookingTableFiltersResponse
+}

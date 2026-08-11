@@ -1,0 +1,75 @@
+import type { BookingStatus } from '#shared/enums/bookings'
+
+export interface AdminBookingItemValue {
+  productId: string
+  quantity: number
+}
+
+export interface AdminBookingPayload {
+  startDate: string
+  endDate: string
+  closeDate: string | null
+  pickupPointId: string
+  status: BookingStatus
+  totalCost: number
+  deposit: number
+  clientId: string | null
+  customerName: string | null
+  customerPhone: string | null
+  customerEmail: string | null
+  comment: string | null
+  items: AdminBookingItemValue[]
+}
+
+export interface AdminCreateBookingDto extends AdminBookingPayload {}
+
+export interface AdminEditBookingDto extends AdminBookingPayload {
+  id: string
+}
+
+export interface AdminBookingSubCategoryOption {
+  value: string
+  name: string
+  label: string
+  slug: string
+  categoryId: string
+  categoryName: string
+  categorySlug: string
+}
+
+export interface AdminBookingRentalPointOption {
+  value: string
+  label: string
+  address: string
+}
+
+export interface AdminBookingFormItemValue {
+  productId: string
+  productName: string
+  quantity: number
+  dailyPrice: number
+  deposit: number
+}
+
+export interface AdminBookingFormUserValue {
+  id: string
+  fullName: string
+}
+
+export interface AdminBookingFormValue extends AdminBookingPayload {
+  id: string
+  totalCost: number
+  deposit: number
+  items: AdminBookingFormItemValue[]
+  user: AdminBookingFormUserValue | null
+}
+
+export interface AdminBookingFormResponse {
+  booking: AdminBookingFormValue | null
+  subCategories: AdminBookingSubCategoryOption[]
+  rentalPoints: AdminBookingRentalPointOption[]
+}
+
+export interface AdminBookingUpsertResponse {
+  id: string
+}

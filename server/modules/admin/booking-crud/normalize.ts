@@ -1,0 +1,242 @@
+import type {
+  NormalizedAdminBookingItem,
+  NormalizedAdminBookingPayload,
+  NormalizedAdminEditBookingPayload
+} from '#server/modules/admin/booking-crud/types'
+import type {
+  AdminCreateBookingDto,
+  AdminEditBookingDto
+} from '#shared/types/admin/booking-crud'
+
+import { BookingStatus } from '#shared/enums/bookings'
+
+const allowedStatuses = new Set<BookingStatus>([
+  BookingStatus.Pending,
+  BookingStatus.Active,
+  BookingStatus.Cancelled,
+  BookingStatus.Completed,
+  BookingStatus.Overdue
+])
+
+function normalizeRequiredString(value: string | null | undefined, label: string) {
+  const normalizedValue = value?.trim()
+
+  if (!normalizedValue) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: `${label} обязательно.`
+    })
+  }
+
+  return normalizedValue
+}
+
+function normalizeNullableString(value: string | null | undefined) {
+  return value?.trim() || null
+}
+
+function parseRequiredDate(value: string | null | undefined, label: string) {
+  const normalizedValue = normalizeRequiredString(value, label)
+  const parsedDate = new Date(normalizedValue)
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: `${label} указана некорректно.`
+    })
+  }
+
+  return {
+    value: normalizedValue,
+    parsed: parsedDate
+  }
+}
+
+function parseNullableDate(value: string | null | undefined, label: string) {
+  const normalizedValue = normalizeNullableString(value)
+
+  if (!normalizedValue) {
+    return {
+      value: null,
+      parsed: null
+    }
+  }
+
+  const parsedDate = new Date(normalizedValue)
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: `${label} указана некорректно.`
+    })
+  }
+
+  return {
+    value: normalizedValue,
+    parsed: parsedDate
+  }
+}
+
+function normalizePositiveInteger(value: number | null | undefined, label: string) {
+  if (!Number.isFinite(value) || value === null || value === undefined) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: `${label} указано некорректно.`
+    })
+  }
+
+  return Math.max(1, Math.floor(value))
+}
+
+function normalizeNonNegativeInteger(value: number | null | undefined, label: string) {
+  if (!Number.isFinite(value) || value === null || value === undefined) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: `${label} указано некорректно.`
+    })
+  }
+
+  return Math.max(0, Math.floor(value))
+}
+
+function normalizeItems(items: AdminCreateBookingDto['items'] | AdminEditBookingDto['items']): NormalizedAdminBookingItem[] {
+  if (!Array.isArray(items) || !items.length) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Добавьте хотя бы один товар в бронь.'
+    })
+  }
+
+  const seenProductIds = new Set<string>()
+
+  return items.map((item) => {
+    const productId = normalizeRequiredString(item?.productId, 'Товар')
+
+    if (seenProductIds.has(productId)) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'Один и тот же товар указан несколько раз.'
+      })
+    }
+
+    seenProductIds.add(productId)
+
+    return {
+      productId,
+      quantity: normalizePositiveInteger(item?.quantity, 'Количество товара')
+    }
+  })
+}
+
+function normalizeStatus(value: BookingStatus | null | undefined) {
+  if (!value || !allowedStatuses.has(value)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Указан некорректный статус брони.'
+    })
+  }
+
+  return value
+}
+
+function normalizeEmail(value: string | null | undefined) {
+  const email = normalizeNullableString(value)?.toLowerCase() ?? null
+
+  if (!email) {
+    return null
+  }
+
+  if (!/^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/.test(email)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Укажите корректную почту клиента.'
+    })
+  }
+
+  return email
+}
+
+function normalizePhone(value: string | null | undefined) {
+  const phone = normalizeNullableString(value)
+
+  if (!phone) {
+    return null
+  }
+
+  if (!/^\+7\d{10}$/.test(phone)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Телефон клиента должен быть в формате +7XXXXXXXXXX.'
+    })
+  }
+
+  return phone
+}
+
+function normalizeAdminBookingPayload(dto: AdminCreateBookingDto): NormalizedAdminBookingPayload {
+  const startDate = parseRequiredDate(dto.startDate, 'Дата начала')
+  const endDate = parseRequiredDate(dto.endDate, 'Дата окончания')
+  const closeDate = parseNullableDate(dto.closeDate, 'Дата закрытия')
+
+  if (endDate.parsed <= startDate.parsed) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Дата окончания должна быть позже даты начала.'
+    })
+  }
+
+  if (closeDate.parsed && closeDate.parsed < startDate.parsed) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Дата закрытия не может быть раньше даты начала.'
+    })
+  }
+
+  const clientId = normalizeNullableString(dto.clientId)
+  const customerName = normalizeNullableString(dto.customerName)
+  const customerPhone = normalizePhone(dto.customerPhone)
+
+  if (!clientId && !customerName) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Укажите пользователя или заполните имя клиента вручную.'
+    })
+  }
+
+  if (!clientId && !customerPhone) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Укажите пользователя или заполните телефон клиента вручную.'
+    })
+  }
+
+  return {
+    startDate: startDate.value,
+    endDate: endDate.value,
+    closeDate: closeDate.value,
+    parsedStartDate: startDate.parsed,
+    parsedEndDate: endDate.parsed,
+    parsedCloseDate: closeDate.parsed,
+    pickupPointId: normalizeRequiredString(dto.pickupPointId, 'Пункт выдачи'),
+    status: normalizeStatus(dto.status),
+    totalCost: normalizeNonNegativeInteger(dto.totalCost, 'Итоговая стоимость'),
+    deposit: normalizeNonNegativeInteger(dto.deposit, 'Залог'),
+    clientId,
+    customerName,
+    customerPhone,
+    customerEmail: normalizeEmail(dto.customerEmail),
+    comment: normalizeNullableString(dto.comment),
+    items: normalizeItems(dto.items)
+  }
+}
+
+export function normalizeAdminCreateBookingPayload(dto: AdminCreateBookingDto): NormalizedAdminBookingPayload {
+  return normalizeAdminBookingPayload(dto)
+}
+
+export function normalizeAdminEditBookingPayload(dto: AdminEditBookingDto): NormalizedAdminEditBookingPayload {
+  return {
+    id: normalizeRequiredString(dto.id, 'Идентификатор брони'),
+    ...normalizeAdminBookingPayload(dto)
+  }
+}

@@ -1,0 +1,213 @@
+<script lang="ts" setup>
+import type { ProductPhotoResponse } from '#shared/types/client/response/product.response'
+
+import { computed, nextTick, ref, watch } from 'vue'
+
+const props = defineProps<{
+  productName: string
+  coverPhoto: string | null
+  photos: ProductPhotoResponse[]
+}>()
+
+interface GalleryPhoto {
+  id: string
+  urlMin: string
+  urlFull: string
+}
+
+const currentIndex = ref(0)
+const isFullscreenOpen = ref(false)
+const carousel = ref<{
+  emblaApi?: {
+    scrollTo: (index: number) => void
+  }
+} | null>(null)
+const fullscreenCarousel = ref<{
+  emblaApi?: {
+    scrollTo: (index: number) => void
+  }
+} | null>(null)
+
+const galleryPhotos = computed<GalleryPhoto[]>(() => {
+  if (props.photos.length > 0) {
+    return props.photos.map(photo => ({
+      id: photo.id,
+      urlMin: photo.urlMin,
+      urlFull: photo.urlFull
+    }))
+  }
+
+  const fallbackPhoto = props.coverPhoto || '/product-mock.png'
+
+  return [
+    {
+      id: 'fallback-photo',
+      urlMin: fallbackPhoto,
+      urlFull: fallbackPhoto
+    }
+  ]
+})
+
+const hasMultiplePhotos = computed(() => galleryPhotos.value.length > 1)
+
+watch(
+  galleryPhotos,
+  (photos) => {
+    if (!photos.length) {
+      currentIndex.value = 0
+      return
+    }
+
+    if (currentIndex.value > photos.length - 1) {
+      currentIndex.value = 0
+    }
+  },
+  {
+    immediate: true
+  }
+)
+
+watch(isFullscreenOpen, (isOpen) => {
+  if (!isOpen) {
+    carousel.value?.emblaApi?.scrollTo(currentIndex.value)
+  }
+})
+
+function scrollToPhoto(index: number) {
+  carousel.value?.emblaApi?.scrollTo(index)
+
+  if (isFullscreenOpen.value) {
+    fullscreenCarousel.value?.emblaApi?.scrollTo(index)
+  }
+}
+
+function selectPhoto(index: number) {
+  currentIndex.value = index
+  scrollToPhoto(index)
+}
+
+function handleMainCarouselSelect(index: number) {
+  currentIndex.value = index
+
+  if (isFullscreenOpen.value) {
+    fullscreenCarousel.value?.emblaApi?.scrollTo(index)
+  }
+}
+
+function handleFullscreenCarouselSelect(index: number) {
+  currentIndex.value = index
+}
+
+async function openFullscreen(index = currentIndex.value) {
+  isFullscreenOpen.value = true
+  currentIndex.value = index
+  await nextTick()
+  fullscreenCarousel.value?.emblaApi?.scrollTo(index)
+}
+</script>
+
+<template>
+  <div class="space-y-3">
+    <UCarousel
+      ref="carousel"
+      :items="galleryPhotos"
+      arrows
+      :prev="{ color: 'primary', variant: 'solid', class: 'z-10 rounded-full shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
+      :next="{ color: 'primary', variant: 'solid', class: 'z-10 rounded-full shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
+      :ui="{
+        root: 'rounded-3xl border border-default bg-default',
+        viewport: 'overflow-hidden rounded-3xl',
+        container: '',
+        item: 'basis-full ps-0 md:h-[400px]',
+        prev: 'start-3 sm:start-3 top-1/2 -translate-y-1/2',
+        next: 'end-3 sm:end-3 top-1/2 -translate-y-1/2'
+      }"
+      class="w-full"
+      @select="handleMainCarouselSelect"
+    >
+      <template #default="{ item, index }">
+        <button
+          type="button"
+          class="block w-full cursor-zoom-in"
+          @click="openFullscreen(index)"
+        >
+          <img
+            :src="item.urlFull"
+            :alt="productName"
+            class="aspect-[4/3] w-full object-cover"
+            loading="lazy"
+          >
+        </button>
+      </template>
+    </UCarousel>
+
+    <div
+      v-if="hasMultiplePhotos"
+      class="grid grid-cols-4 gap-3 sm:grid-cols-7"
+    >
+      <button
+        v-for="(photo, index) in galleryPhotos"
+        :key="photo.id"
+        type="button"
+        class="overflow-hidden rounded-2xl border bg-default transition"
+        :class="index === currentIndex ? 'border-primary ring-2 ring-primary/20' : 'border-default hover:border-primary/40'"
+        @click="selectPhoto(index)"
+      >
+        <img
+          :src="photo.urlMin"
+          :alt="`${productName} ${index + 1}`"
+          class="aspect-square w-full object-cover"
+          loading="lazy"
+        >
+      </button>
+    </div>
+  </div>
+
+  <UModal
+    v-model:open="isFullscreenOpen"
+    fullscreen
+    :title="productName"
+    :ui="{
+      overlay: ' backdrop-blur-sm',
+      content: 'fixed inset-0 h-[100dvh] w-[100dvw] max-w-none rounded-none border-0 shadow-none ring-0',
+      body: 'flex-1 min-h-0 overflow-hidden p-0'
+    }"
+  >
+    <template #body>
+      <div class="flex h-full flex-col bg-default">
+        <div class="min-h-0 flex-1 p-2 sm:p-4">
+          <UCarousel
+            ref="fullscreenCarousel"
+            :items="galleryPhotos"
+            arrows
+            :duration="30"
+            :prev="{ color: 'primary', variant: 'solid', class: 'z-10 rounded-full shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
+            :next="{ color: 'primary', variant: 'solid', class: 'z-10 rounded-full shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
+            :ui="{
+              root: 'h-full',
+              viewport: 'h-full overflow-hidden rounded-3xl',
+              container: 'h-full',
+              item: 'basis-full ps-0 h-full',
+              prev: 'start-3 sm:start-3 top-1/2 -translate-y-1/2',
+              next: 'end-3 sm:end-3 top-1/2 -translate-y-1/2'
+            }"
+            class="h-full w-full"
+            @select="handleFullscreenCarouselSelect"
+          >
+            <template #default="{ item, index }">
+              <div class="flex h-full w-full items-center justify-center">
+                <img
+                  :src="item.urlFull"
+                  :alt="`${productName} ${index + 1}`"
+                  class="max-h-full w-full select-none object-contain"
+                  draggable="false"
+                  loading="lazy"
+                >
+              </div>
+            </template>
+          </UCarousel>
+        </div>
+      </div>
+    </template>
+  </UModal>
+</template>

@@ -1,0 +1,232 @@
+import type {
+  NormalizedAdminEditUserPayload,
+  NormalizedAdminUserPayload
+} from '#server/modules/admin/users/user-form.types'
+import type {
+  AdminUserFormResponse,
+  AdminUserUpsertResponse
+} from '#shared/types/admin/user-crud'
+
+import { prisma } from '#server/shared/prisma'
+
+function formatDateForInput(value: Date | null) {
+  return value ? value.toISOString().slice(0, 10) : null
+}
+
+async function validateAdminUserPayload(
+  payload: NormalizedAdminUserPayload,
+  currentUserId?: string
+) {
+  const [userByPhone, userByEmail, existingUser] = await Promise.all([
+    prisma.user.findUnique({
+      where: {
+        phone: payload.phone
+      },
+      select: {
+        id: true
+      }
+    }),
+    payload.email
+      ? prisma.user.findUnique({
+          where: {
+            email: payload.email
+          },
+          select: {
+            id: true
+          }
+        })
+      : Promise.resolve(null),
+    currentUserId
+      ? prisma.user.findUnique({
+          where: {
+            id: currentUserId
+          },
+          select: {
+            id: true
+          }
+        })
+      : Promise.resolve(null)
+  ])
+
+  if (userByPhone && userByPhone.id !== currentUserId) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'Пользователь с таким телефоном уже существует.'
+    })
+  }
+
+  if (userByEmail && userByEmail.id !== currentUserId) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'Пользователь с такой почтой уже существует.'
+    })
+  }
+
+  if (currentUserId && !existingUser) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Пользователь не найден.'
+    })
+  }
+}
+
+export async function getAdminUserFormData(userId?: string): Promise<AdminUserFormResponse> {
+  if (!userId) {
+    return {
+      user: null
+    }
+  }
+
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId
+    },
+    select: {
+      id: true,
+      role: true,
+      name: true,
+      surname: true,
+      patronymic: true,
+      emailVerified: true,
+      source: true,
+      email: true,
+      phone: true,
+      address: true,
+      comment: true,
+      clientType: true,
+      saleAmount: true,
+      birthday: true,
+      passportSeries: true,
+      passportNumber: true,
+      passportIssuedBy: true,
+      passportDepartmentCode: true,
+      passportIssuedAt: true,
+      birthPlace: true
+    }
+  })
+
+  if (!user) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Пользователь не найден.'
+    })
+  }
+
+  return {
+    user: {
+      id: user.id,
+      role: user.role,
+      name: user.name,
+      surname: user.surname,
+      patronymic: user.patronymic,
+      emailVerified: user.emailVerified,
+      source: user.source,
+      email: user.email,
+      phone: user.phone,
+      address: user.address,
+      comment: user.comment,
+      clientType: user.clientType,
+      saleAmount: user.saleAmount,
+      birthday: formatDateForInput(user.birthday),
+      passportSeries: user.passportSeries,
+      passportNumber: user.passportNumber,
+      passportIssuedBy: user.passportIssuedBy,
+      passportDepartmentCode: user.passportDepartmentCode,
+      passportIssuedAt: formatDateForInput(user.passportIssuedAt),
+      birthPlace: user.birthPlace
+    }
+  }
+}
+
+export async function createAdminUser(
+  payload: NormalizedAdminUserPayload
+): Promise<AdminUserUpsertResponse> {
+  await validateAdminUserPayload(payload)
+
+  const user = await prisma.user.create({
+    data: {
+      temporary: true,
+      role: payload.role,
+      name: payload.name,
+      surname: payload.surname,
+      patronymic: payload.patronymic,
+      source: payload.source,
+      email: payload.email,
+      phone: payload.phone,
+      address: payload.address,
+      comment: payload.comment,
+      clientType: payload.clientType,
+      birthday: payload.birthday,
+      passportSeries: payload.passportSeries,
+      passportNumber: payload.passportNumber,
+      passportIssuedBy: payload.passportIssuedBy,
+      passportDepartmentCode: payload.passportDepartmentCode,
+      passportIssuedAt: payload.passportIssuedAt,
+      birthPlace: payload.birthPlace
+    },
+    select: {
+      id: true
+    }
+  })
+
+  return {
+    id: user.id
+  }
+}
+
+export async function updateAdminUser(
+  payload: NormalizedAdminEditUserPayload
+): Promise<AdminUserUpsertResponse> {
+  await validateAdminUserPayload(payload, payload.id)
+
+  const existingUser = await prisma.user.findUnique({
+    where: {
+      id: payload.id
+    },
+    select: {
+      emailVerified: true,
+      saleAmount: true
+    }
+  })
+
+  if (!existingUser) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Пользователь не найден.'
+    })
+  }
+
+  const user = await prisma.user.update({
+    where: {
+      id: payload.id
+    },
+    data: {
+      role: payload.role,
+      name: payload.name,
+      surname: payload.surname,
+      patronymic: payload.patronymic,
+      emailVerified: payload.emailVerified ?? existingUser.emailVerified,
+      source: payload.source,
+      email: payload.email,
+      phone: payload.phone,
+      address: payload.address,
+      comment: payload.comment,
+      clientType: payload.clientType,
+      saleAmount: payload.saleAmount ?? existingUser.saleAmount,
+      birthday: payload.birthday,
+      passportSeries: payload.passportSeries,
+      passportNumber: payload.passportNumber,
+      passportIssuedBy: payload.passportIssuedBy,
+      passportDepartmentCode: payload.passportDepartmentCode,
+      passportIssuedAt: payload.passportIssuedAt,
+      birthPlace: payload.birthPlace
+    },
+    select: {
+      id: true
+    }
+  })
+
+  return {
+    id: user.id
+  }
+}

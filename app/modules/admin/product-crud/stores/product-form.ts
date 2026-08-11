@@ -1,0 +1,198 @@
+import type {
+  AdminCreateProductDto,
+  AdminEditProductDto,
+  AdminProductFormResponse
+} from '#shared/types/admin/product-crud'
+import type {
+  AdminProductCategoryOption,
+  AdminProductFormState,
+  AdminProductRentalPointState,
+  AdminProductSubCategoryOption
+} from '../types/form'
+
+import { defineStore } from 'pinia'
+import { computed, reactive, ref } from 'vue'
+
+function createEmptyState(): AdminProductFormState {
+  return {
+    name: '',
+    SKU: '',
+    InventoryNumber: 0,
+    categoryId: '',
+    subCategoryId: '',
+    descriptionHTML: '',
+    deposit: 0,
+    dailyPrice: 0,
+    rentalPoints: [],
+    photos: []
+  }
+}
+
+function createRentalPointState(
+  response: AdminProductFormResponse
+): AdminProductRentalPointState[] {
+  const existingRentalPoints = new Map(
+    (response.product?.rentalPoints ?? []).map(rentalPoint => [rentalPoint.rentalPointId, rentalPoint])
+  )
+
+  return response.rentalPoints.map((rentalPoint) => {
+    const existingValue = existingRentalPoints.get(rentalPoint.value)
+
+    return {
+      rentalPointId: rentalPoint.value,
+      rentalPointLabel: rentalPoint.label,
+      stockQuantity: existingValue?.stockQuantity ?? 0,
+      isActive: existingValue?.isActive ?? false
+    }
+  })
+}
+
+function createCategoryOptions(response: AdminProductFormResponse): AdminProductCategoryOption[] {
+  const categoriesMap = new Map<string, AdminProductCategoryOption>()
+
+  for (const subCategory of response.subCategories) {
+    if (categoriesMap.has(subCategory.categoryId)) {
+      continue
+    }
+
+    categoriesMap.set(subCategory.categoryId, {
+      value: subCategory.categoryId,
+      label: subCategory.categoryName
+    })
+  }
+
+  return Array.from(categoriesMap.values())
+}
+
+function createSubCategoryOptions(response: AdminProductFormResponse): AdminProductSubCategoryOption[] {
+  return response.subCategories.map(subCategory => ({
+    value: subCategory.value,
+    label: subCategory.name,
+    categoryId: subCategory.categoryId
+  }))
+}
+
+function resolveCategoryId(
+  response: AdminProductFormResponse,
+  subCategoryId: string
+) {
+  return response.subCategories.find(subCategory => subCategory.value === subCategoryId)?.categoryId ?? ''
+}
+
+export const useAdminProductFormStore = defineStore('admin-product-form', () => {
+  const state = reactive<AdminProductFormState>(createEmptyState())
+  const categories = ref<AdminProductCategoryOption[]>([])
+  const subCategories = ref<AdminProductSubCategoryOption[]>([])
+
+  const subCategoryOptions = computed(() => {
+    return subCategories.value.filter(subCategory => subCategory.categoryId === state.categoryId)
+  })
+
+  function resetState() {
+    Object.assign(state, createEmptyState())
+  }
+
+  function setCategory(categoryId: string) {
+    state.categoryId = categoryId
+
+    if (!categoryId) {
+      state.subCategoryId = ''
+      return
+    }
+
+    const currentSubCategory = subCategories.value.find(subCategory => subCategory.value === state.subCategoryId)
+
+    if (!currentSubCategory || currentSubCategory.categoryId !== categoryId) {
+      state.subCategoryId = ''
+    }
+  }
+
+  function setSubCategory(subCategoryId: string) {
+    state.subCategoryId = subCategoryId
+
+    if (!subCategoryId) {
+      return
+    }
+
+    const selectedSubCategory = subCategories.value.find(subCategory => subCategory.value === subCategoryId)
+
+    if (selectedSubCategory) {
+      state.categoryId = selectedSubCategory.categoryId
+    }
+  }
+
+  function initialize(response: AdminProductFormResponse) {
+    categories.value = createCategoryOptions(response)
+    subCategories.value = createSubCategoryOptions(response)
+
+    const subCategoryId = response.product?.subCategoryId ?? ''
+    const categoryId = resolveCategoryId(response, subCategoryId)
+
+    Object.assign(state, {
+      name: response.product?.name ?? '',
+      SKU: response.product?.SKU ?? '',
+      InventoryNumber: response.product?.InventoryNumber ?? 0,
+      categoryId,
+      subCategoryId,
+      descriptionHTML: response.product?.descriptionHTML ?? '',
+      deposit: response.product?.deposit ?? 0,
+      dailyPrice: response.product?.dailyPrice ?? 0,
+      rentalPoints: createRentalPointState(response),
+      photos: response.product?.photos ?? []
+    } satisfies AdminProductFormState)
+  }
+
+  function clear() {
+    categories.value = []
+    subCategories.value = []
+    resetState()
+  }
+
+  function buildCreatePayload(): AdminCreateProductDto {
+    const rentalPoints = (state.rentalPoints as AdminProductRentalPointState[]).map(
+      (rentalPoint): AdminCreateProductDto['rentalPoints'][number] => ({
+        rentalPointId: rentalPoint.rentalPointId,
+        stockQuantity: Number(rentalPoint.stockQuantity) || 0,
+        isActive: rentalPoint.isActive
+      })
+    )
+
+    return {
+      name: state.name,
+      SKU: state.SKU,
+      InventoryNumber: Number(state.InventoryNumber) || 0,
+      subCategoryId: state.subCategoryId,
+      descriptionHTML: state.descriptionHTML.trim() || null,
+      deposit: Number(state.deposit) || 0,
+      dailyPrice: Number(state.dailyPrice) || 0,
+      rentalPoints,
+      photos: state.photos.map((photo, index) => ({
+        id: photo.id,
+        urlMin: photo.urlMin,
+        urlFull: photo.urlFull,
+        rotation: photo.rotation,
+        position: index
+      }))
+    }
+  }
+
+  function buildUpdatePayload(productId: string): AdminEditProductDto {
+    return {
+      id: productId,
+      ...buildCreatePayload()
+    }
+  }
+
+  return {
+    state,
+    categories,
+    subCategories,
+    subCategoryOptions,
+    setCategory,
+    setSubCategory,
+    initialize,
+    clear,
+    buildCreatePayload,
+    buildUpdatePayload
+  }
+})

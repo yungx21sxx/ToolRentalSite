@@ -1,0 +1,175 @@
+import type {
+  AdminBookingFormError,
+  AdminBookingFormState
+} from '../types/form'
+
+function validateRequiredText(
+  value: string,
+  name: keyof AdminBookingFormState,
+  message: string
+) {
+  if (value.trim()) {
+    return null
+  }
+
+  return {
+    name,
+    message
+  } satisfies AdminBookingFormError
+}
+
+function validateOptionalEmail(value: string) {
+  if (!value.trim()) {
+    return null
+  }
+
+  if (/^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/.test(value.trim().toLowerCase())) {
+    return null
+  }
+
+  return {
+    name: 'customerEmail',
+    message: 'Укажите корректную почту клиента'
+  } satisfies AdminBookingFormError
+}
+
+function validateNonNegativeNumber(
+  value: number,
+  name: keyof AdminBookingFormState,
+  message: string
+) {
+  if (Number.isFinite(value) && value >= 0) {
+    return null
+  }
+
+  return {
+    name,
+    message
+  } satisfies AdminBookingFormError
+}
+
+export function validateAdminBookingForm(formState: AdminBookingFormState): AdminBookingFormError[] {
+  const errors: AdminBookingFormError[] = []
+  const seenProductIds = new Set<string>()
+
+  const startDateError = validateRequiredText(
+    formState.startDate,
+    'startDate',
+    'Укажите дату начала аренды'
+  )
+  const endDateError = validateRequiredText(
+    formState.endDate,
+    'endDate',
+    'Укажите дату окончания аренды'
+  )
+  const pickupPointError = validateRequiredText(
+    formState.pickupPointId,
+    'pickupPointId',
+    'Выберите пункт выдачи'
+  )
+
+  for (const error of [
+    startDateError,
+    endDateError,
+    pickupPointError,
+    validateNonNegativeNumber(
+      formState.totalCost,
+      'totalCost',
+      'Укажите корректную итоговую стоимость'
+    ),
+    validateNonNegativeNumber(
+      formState.deposit,
+      'deposit',
+      'Укажите корректный залог'
+    ),
+    validateOptionalEmail(formState.customerEmail)
+  ]) {
+    if (error) {
+      errors.push(error)
+    }
+  }
+
+  if (!formState.clientId.trim()) {
+    const customerFirstNameError = validateRequiredText(
+      formState.customerFirstName,
+      'customerFirstName',
+      'Укажите имя клиента или выберите пользователя'
+    )
+    const customerSurnameError = validateRequiredText(
+      formState.customerSurname,
+      'customerSurname',
+      'Укажите фамилию клиента или выберите пользователя'
+    )
+    const customerPhoneError = validateRequiredText(
+      formState.customerPhone,
+      'customerPhone',
+      'Укажите телефон клиента или выберите пользователя'
+    )
+
+    for (const error of [customerFirstNameError, customerSurnameError, customerPhoneError]) {
+      if (error) {
+        errors.push(error)
+      }
+    }
+  }
+
+  if (formState.startDate && formState.endDate) {
+    const startDate = new Date(formState.startDate)
+    const endDate = new Date(formState.endDate)
+
+    if (endDate <= startDate) {
+      errors.push({
+        name: 'endDate',
+        message: 'Дата окончания должна быть позже даты начала'
+      })
+    }
+  }
+
+  if (formState.closeDate && formState.startDate) {
+    const closeDate = new Date(formState.closeDate)
+    const startDate = new Date(formState.startDate)
+
+    if (closeDate < startDate) {
+      errors.push({
+        name: 'closeDate',
+        message: 'Дата закрытия не может быть раньше даты начала'
+      })
+    }
+  }
+
+  if (!formState.items.length) {
+    errors.push({
+      name: 'items',
+      message: 'Добавьте хотя бы один товар в бронь'
+    })
+  }
+
+  formState.items.forEach((item, index) => {
+    if (!item.productId.trim()) {
+      errors.push({
+        name: `items.${index}.productId`,
+        message: 'У выбранного товара отсутствует идентификатор'
+      })
+    }
+
+    if (item.productId.trim()) {
+      if (seenProductIds.has(item.productId)) {
+        errors.push({
+          name: `items.${index}.productId`,
+          message: `Товар "${item.productName}" добавлен в бронь несколько раз`
+        })
+      }
+
+      seenProductIds.add(item.productId)
+    }
+
+    if (!Number.isFinite(item.quantity) || item.quantity < 1) {
+      errors.push({
+        name: `items.${index}.quantity`,
+        message: `Количество для "${item.productName}" должно быть не меньше 1`
+      })
+    }
+  })
+
+  return errors
+}

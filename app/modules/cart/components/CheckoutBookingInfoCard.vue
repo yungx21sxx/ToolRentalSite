@@ -1,0 +1,73 @@
+<script lang="ts" setup>
+import type { RentalPoint } from '~/common/stores/rental-point'
+
+import { computed } from 'vue'
+import { formatDateRange } from '~/common/utils/dates'
+
+const props = defineProps<{
+  startDate: string | null
+  endDate: string | null
+  selectedRentalPoint: RentalPoint | null
+}>()
+
+const formattedDates = computed(() => {
+  return formatDateRange({
+    startDate: props.startDate ? new Date(props.startDate) : null,
+    endDate: props.endDate ? new Date(props.endDate) : null,
+    emptyLabel: 'Даты не выбраны',
+    month: 'long'
+  })
+})
+</script>
+
+<template>
+  <div class="rounded-3xl border border-default bg-default p-5 shadow-sm">
+    <div class="space-y-4">
+      <div class="space-y-1">
+        <h2 class="text-xl font-semibold text-highlighted">
+          Параметры заказа
+        </h2>
+        <p class="text-sm text-muted">
+          На этом шаге параметры только для просмотра. Изменить их можно в корзине.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-default bg-neutral-50 p-4">
+        <p class="text-xs font-medium uppercase tracking-wide text-muted">
+          Даты аренды
+        </p>
+        <p class="mt-2 text-sm font-medium text-highlighted">
+          {{ formattedDates }}
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-default bg-neutral-50 p-4">
+        <p class="text-xs font-medium uppercase tracking-wide text-muted">
+          Пункт проката
+        </p>
+
+        <div
+          v-if="selectedRentalPoint"
+          class="mt-2 space-y-1"
+        >
+          <p class="font-medium text-highlighted">
+            {{ selectedRentalPoint.label }}
+          </p>
+          <p class="text-sm text-muted">
+            {{ selectedRentalPoint.address }}
+          </p>
+          <p class="text-sm text-muted">
+            {{ selectedRentalPoint.workHours }}
+          </p>
+        </div>
+
+        <p
+          v-else
+          class="mt-2 text-sm text-muted"
+        >
+          Пункт проката не выбран.
+        </p>
+      </div>
+    </div>
+  </div>
+</template>

@@ -1,0 +1,432 @@
+import type {
+  NormalizedAdminEditProductPayload,
+  NormalizedAdminProductPayload
+} from '#server/modules/admin/product-crud/types'
+import type {
+  AdminProductFormResponse,
+  AdminProductUpsertResponse
+} from '#shared/types/admin/product-crud'
+
+import { prisma } from '#server/shared/prisma'
+
+async function loadFormOptions() {
+  const [subCategories, rentalPoints] = await Promise.all([
+    prisma.subCategory.findMany({
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        category: {
+          select: {
+            id: true,
+            name: true,
+            slug: true
+          }
+        }
+      },
+      orderBy: [
+        {
+          category: {
+            name: 'asc'
+          }
+        },
+        {
+          name: 'asc'
+        }
+      ]
+    }),
+    prisma.rentalPoint.findMany({
+      select: {
+        id: true,
+        address: true
+      },
+      orderBy: {
+        address: 'asc'
+      }
+    })
+  ])
+
+  return {
+    subCategories: subCategories.map(subCategory => ({
+      value: subCategory.id,
+      label: `${subCategory.category.name} / ${subCategory.name}`,
+      name: subCategory.name,
+      slug: subCategory.slug,
+      categoryId: subCategory.category.id,
+      categoryName: subCategory.category.name,
+      categorySlug: subCategory.category.slug
+    })),
+    rentalPoints: rentalPoints.map(rentalPoint => ({
+      value: rentalPoint.id,
+      label: rentalPoint.address,
+      address: rentalPoint.address
+    }))
+  }
+}
+
+async function validateAdminProductPayload(
+  payload: NormalizedAdminProductPayload,
+  currentProductId?: string
+) {
+  const rentalPointIds = payload.rentalPoints.map(item => item.rentalPointId)
+  const photoIds = payload.photos.map(photo => photo.id)
+
+  const [subCategory, rentalPoints, photos] = await Promise.all([
+    prisma.subCategory.findUnique({
+      where: {
+        id: payload.subCategoryId
+      },
+      select: {
+        id: true
+      }
+    }),
+    prisma.rentalPoint.findMany({
+      where: {
+        id: {
+          in: rentalPointIds
+        }
+      },
+      select: {
+        id: true
+      }
+    }),
+    prisma.photo.findMany({
+      where: {
+        id: {
+          in: photoIds
+        }
+      },
+      select: {
+        id: true,
+        productId: true
+      }
+    })
+  ])
+
+  if (!subCategory) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Выбранная подкатегория не найдена.'
+    })
+  }
+
+  if (rentalPoints.length !== rentalPointIds.length) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Один или несколько пунктов проката не найдены.'
+    })
+  }
+
+  if (photos.length !== photoIds.length) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Одна или несколько фотографий не найдены.'
+    })
+  }
+
+  if (!currentProductId) {
+    const hasBoundPhotos = photos.some(photo => photo.productId !== null)
+
+    if (hasBoundPhotos) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'При создании товара можно использовать только не привязанные фотографии.'
+      })
+    }
+
+    return
+  }
+
+  const existingProduct = await prisma.product.findUnique({
+    where: {
+      id: currentProductId
+    },
+    select: {
+      id: true
+    }
+  })
+
+  if (!existingProduct) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Товар не найден.'
+    })
+  }
+
+  const hasForeignPhoto = photos.some((photo) => {
+    return photo.productId !== null && photo.productId !== currentProductId
+  })
+
+  if (hasForeignPhoto) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Нельзя привязать к товару фотографии другого товара.'
+    })
+  }
+}
+
+function buildAvailableInRows(payload: NormalizedAdminProductPayload) {
+  return payload.rentalPoints.map(rentalPoint => ({
+    rentalPointId: rentalPoint.rentalPointId,
+    stockQuantity: rentalPoint.stockQuantity,
+    isActive: rentalPoint.isActive
+  }))
+}
+
+function buildPhotoRows(payload: NormalizedAdminProductPayload) {
+  return payload.photos.map((photo, index) => ({
+    id: photo.id,
+    position: index
+  }))
+}
+
+export async function getAdminProductFormData(productId?: string): Promise<AdminProductFormResponse> {
+  const options = await loadFormOptions()
+
+  if (!productId) {
+    return {
+      product: null,
+      ...options
+    }
+  }
+
+  const product = await prisma.product.findUnique({
+    where: {
+      id: productId
+    },
+    select: {
+      id: true,
+      name: true,
+      SKU: true,
+      InventoryNumber: true,
+      subCategoryId: true,
+      descriptionHTML: true,
+      deposit: true,
+      dailyPrice: true,
+      photos: {
+        select: {
+          id: true,
+          urlMin: true,
+          urlFull: true,
+          rotation: true,
+          position: true
+        },
+        orderBy: [
+          {
+            position: 'asc'
+          },
+          {
+            id: 'asc'
+          }
+        ]
+      },
+      availableIn: {
+        select: {
+          rentalPointId: true,
+          stockQuantity: true,
+          isActive: true
+        }
+      }
+    }
+  })
+
+  if (!product) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Товар не найден.'
+    })
+  }
+
+  return {
+    product: {
+      id: product.id,
+      name: product.name,
+      SKU: product.SKU,
+      InventoryNumber: product.InventoryNumber,
+      subCategoryId: product.subCategoryId,
+      descriptionHTML: product.descriptionHTML,
+      deposit: product.deposit,
+      dailyPrice: product.dailyPrice,
+      photos: product.photos,
+      rentalPoints: product.availableIn
+    },
+    ...options
+  }
+}
+
+export async function createAdminProduct(
+  payload: NormalizedAdminProductPayload
+): Promise<AdminProductUpsertResponse> {
+  await validateAdminProductPayload(payload)
+
+  const photoRows = buildPhotoRows(payload)
+  const coverPhoto = payload.photos[0] ?? null
+
+  const product = await prisma.$transaction(async (tx) => {
+    const createdProduct = await tx.product.create({
+      data: {
+        name: payload.name,
+        SKU: payload.SKU,
+        InventoryNumber: payload.InventoryNumber,
+        subCategoryId: payload.subCategoryId,
+        descriptionHTML: payload.descriptionHTML,
+        deposit: payload.deposit,
+        dailyPrice: payload.dailyPrice,
+        photo: coverPhoto?.urlMin ?? null,
+        availableIn: {
+          createMany: {
+            data: buildAvailableInRows(payload)
+          }
+        }
+      },
+      select: {
+        id: true
+      }
+    })
+
+    await Promise.all(
+      photoRows.map(photo => tx.photo.update({
+        where: {
+          id: photo.id
+        },
+        data: {
+          productId: createdProduct.id,
+          position: photo.position
+        }
+      }))
+    )
+
+    return createdProduct
+  })
+
+  return {
+    id: product.id
+  }
+}
+
+export async function updateAdminProduct(
+  payload: NormalizedAdminEditProductPayload
+): Promise<AdminProductUpsertResponse> {
+  await validateAdminProductPayload(payload, payload.id)
+
+  const photoRows = buildPhotoRows(payload)
+  const coverPhoto = payload.photos[0] ?? null
+
+  const product = await prisma.$transaction(async (tx) => {
+    const detachedPhotos = await tx.photo.findMany({
+      where: {
+        productId: payload.id,
+        id: {
+          notIn: photoRows.map(photo => photo.id)
+        }
+      },
+      select: {
+        id: true
+      }
+    })
+
+    await Promise.all(
+      detachedPhotos.map(photo => tx.photo.update({
+        where: {
+          id: photo.id
+        },
+        data: {
+          product: {
+            disconnect: true
+          }
+        }
+      }))
+    )
+
+    await Promise.all(
+      photoRows.map(photo => tx.photo.update({
+        where: {
+          id: photo.id
+        },
+        data: {
+          productId: payload.id,
+          position: photo.position
+        }
+      }))
+    )
+
+    return tx.product.update({
+      where: {
+        id: payload.id
+      },
+      data: {
+        name: payload.name,
+        SKU: payload.SKU,
+        InventoryNumber: payload.InventoryNumber,
+        subCategoryId: payload.subCategoryId,
+        descriptionHTML: payload.descriptionHTML,
+        deposit: payload.deposit,
+        dailyPrice: payload.dailyPrice,
+        photo: coverPhoto?.urlMin ?? null,
+        availableIn: {
+          deleteMany: {},
+          createMany: {
+            data: buildAvailableInRows(payload)
+          }
+        }
+      },
+      select: {
+        id: true
+      }
+    })
+  })
+
+  return {
+    id: product.id
+  }
+}
+
+export async function deleteAdminProduct(productId: string): Promise<AdminProductUpsertResponse> {
+  const normalizedProductId = productId.trim()
+
+  if (!normalizedProductId) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Не указан идентификатор товара.'
+    })
+  }
+
+  const product = await prisma.product.findUnique({
+    where: {
+      id: normalizedProductId
+    },
+    select: {
+      id: true,
+      bookingItems: {
+        take: 1,
+        select: {
+          bookingId: true
+        }
+      }
+    }
+  })
+
+  if (!product) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Товар не найден.'
+    })
+  }
+
+  if (product.bookingItems.length > 0) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Нельзя удалить товар, который уже участвует в бронированиях.'
+    })
+  }
+
+  await prisma.product.delete({
+    where: {
+      id: normalizedProductId
+    }
+  })
+
+  return {
+    id: product.id
+  }
+}

@@ -1,0 +1,427 @@
+import type {
+  NormalizedBookingsProductTableFetchDto,
+  NormalizedBookingsTableFetchDto
+} from '#server/modules/admin/bookings/types'
+import type { BookingStatus as SharedBookingStatus } from '#shared/enums/bookings'
+import type {
+  AdminBookingFilterCategoryOption,
+  AdminBookingFilterRentalPointOption,
+  AdminBookingTableProductResponse,
+  AdminBookingTableResponse,
+  AdminBookingTableRowResponse,
+  AdminProductBookingTableResponse
+} from '#shared/types/admin/response/booking-table.response'
+import type { Prisma } from '../../../../prisma/generated/client'
+
+import { prisma } from '#server/shared/prisma'
+
+function buildFullName(name?: string | null, surname?: string | null, patronymic?: string | null) {
+  return [surname, name, patronymic].filter(Boolean).join(' ').trim()
+}
+
+function truncateProductName(name: string, maxLength = 48) {
+  const normalizedName = name.trim()
+
+  if (normalizedName.length <= maxLength) {
+    return normalizedName
+  }
+
+  return `${normalizedName.slice(0, maxLength - 1).trimEnd()}…`
+}
+
+function formatProductLabel(items: Array<{ product: { id: string, name: string } }>) {
+  const firstItem = items[0]
+
+  if (!firstItem) {
+    return {
+      productId: null,
+      productShortName: 'Товар не найден'
+    }
+  }
+
+  const suffix = items.length > 1 ? ` +${items.length - 1}` : ''
+
+  return {
+    productId: firstItem.product.id,
+    productShortName: `${truncateProductName(firstItem.product.name)}${suffix}`
+  }
+}
+
+function formatProducts(items: Array<{ product: { id: string, name: string } }>): AdminBookingTableProductResponse[] {
+  return items.map(item => ({
+    productId: item.product.id,
+    productShortName: truncateProductName(item.product.name)
+  }))
+}
+
+function buildBookingsWhere(dto: NormalizedBookingsTableFetchDto): Prisma.BookingWhereInput {
+  const filters: Prisma.BookingWhereInput[] = []
+
+  if (dto.filters.startDate) {
+    filters.push({
+      startDate: {
+        gte: new Date(dto.filters.startDate)
+      }
+    })
+  }
+
+  if (dto.filters.endDate) {
+    filters.push({
+      endDate: {
+        lte: new Date(dto.filters.endDate)
+      }
+    })
+  }
+
+  if (dto.filters.status) {
+    filters.push({
+      status: dto.filters.status
+    })
+  }
+
+  if (dto.filters.rentPointUUID) {
+    filters.push({
+      pickupPointId: dto.filters.rentPointUUID
+    })
+  }
+
+  if (dto.filters.subcategoryUUID) {
+    filters.push({
+      items: {
+        some: {
+          product: {
+            subCategoryId: dto.filters.subcategoryUUID
+          }
+        }
+      }
+    })
+  } else if (dto.filters.categoryUUID) {
+    filters.push({
+      items: {
+        some: {
+          product: {
+            subCategory: {
+              categoryId: dto.filters.categoryUUID
+            }
+          }
+        }
+      }
+    })
+  }
+
+  if (!filters.length) {
+    return {}
+  }
+
+  return {
+    AND: filters
+  }
+}
+
+function buildProductBookingsWhere(dto: NormalizedBookingsProductTableFetchDto): Prisma.BookingWhereInput {
+  const filters: Prisma.BookingWhereInput[] = [
+    {
+      items: {
+        some: {
+          productId: dto.productUUID
+        }
+      }
+    }
+  ]
+
+  if (dto.filters.startDate) {
+    filters.push({
+      startDate: {
+        gte: new Date(dto.filters.startDate)
+      }
+    })
+  }
+
+  if (dto.filters.endDate) {
+    filters.push({
+      endDate: {
+        lte: new Date(dto.filters.endDate)
+      }
+    })
+  }
+
+  if (dto.filters.status) {
+    filters.push({
+      status: dto.filters.status
+    })
+  }
+
+  if (dto.filters.rentPointUUID) {
+    filters.push({
+      pickupPointId: dto.filters.rentPointUUID
+    })
+  }
+
+  return {
+    AND: filters
+  }
+}
+
+function mapTableRow(booking: {
+  id: string
+  startDate: Date
+  endDate: Date
+  closeDate: Date | null
+  status: string
+  totalCost: number
+  deposit: number
+  customerName: string | null
+  customerPhone: string | null
+  client: {
+    id: string
+    name: string
+    surname: string | null
+    patronymic: string | null
+    phone: string
+  } | null
+  pickupPoint: {
+    id: string
+    address: string
+  }
+  items: Array<{
+    product: {
+      id: string
+      name: string
+    }
+  }>
+}): AdminBookingTableRowResponse {
+  const fullName = booking.client
+    ? buildFullName(
+        booking.client.name,
+        booking.client.surname,
+        booking.client.patronymic
+      )
+    : booking.customerName?.trim() || 'Без имени'
+  const phone = booking.client?.phone || booking.customerPhone?.trim() || 'Не указан'
+  const product = formatProductLabel(booking.items)
+  const products = formatProducts(booking.items)
+
+  return {
+    id: booking.id,
+    startDate: booking.startDate.toISOString(),
+    endDate: booking.endDate.toISOString(),
+    closeDate: booking.closeDate?.toISOString() ?? null,
+    userId: booking.client?.id ?? null,
+    userFullName: fullName,
+    phone,
+    pickupPointId: booking.pickupPoint.id,
+    pickupPointLabel: booking.pickupPoint.address,
+    status: booking.status as SharedBookingStatus,
+    totalCost: booking.totalCost,
+    deposit: booking.deposit,
+    productId: product.productId,
+    productShortName: product.productShortName,
+    products
+  }
+}
+
+async function getBookingFilterOptions() {
+  const [categories, rentalPoints] = await prisma.$transaction([
+    prisma.category.findMany({
+      orderBy: {
+        name: 'asc'
+      },
+      select: {
+        id: true,
+        name: true,
+        subCategories: {
+          orderBy: {
+            name: 'asc'
+          },
+          select: {
+            id: true,
+            name: true
+          }
+        }
+      }
+    }),
+    prisma.rentalPoint.findMany({
+      orderBy: {
+        address: 'asc'
+      },
+      select: {
+        id: true,
+        address: true
+      }
+    })
+  ])
+
+  return {
+    categories: categories.map<AdminBookingFilterCategoryOption>(category => ({
+      id: category.id,
+      name: category.name,
+      subcategories: category.subCategories.map(subcategory => ({
+        id: subcategory.id,
+        name: subcategory.name
+      }))
+    })),
+    rentalPoints: rentalPoints.map<AdminBookingFilterRentalPointOption>(point => ({
+      id: point.id,
+      label: point.address
+    }))
+  }
+}
+
+async function getProductBookingFilterOptions() {
+  const rentalPoints = await prisma.rentalPoint.findMany({
+    orderBy: {
+      address: 'asc'
+    },
+    select: {
+      id: true,
+      address: true
+    }
+  })
+
+  return {
+    rentalPoints: rentalPoints.map<AdminBookingFilterRentalPointOption>(point => ({
+      id: point.id,
+      label: point.address
+    }))
+  }
+}
+
+function buildBookingTableSelect() {
+  return {
+    id: true,
+    startDate: true,
+    endDate: true,
+    closeDate: true,
+    status: true,
+    totalCost: true,
+    deposit: true,
+    customerName: true,
+    customerPhone: true,
+    client: {
+      select: {
+        id: true,
+        name: true,
+        surname: true,
+        patronymic: true,
+        phone: true
+      }
+    },
+    pickupPoint: {
+      select: {
+        id: true,
+        address: true
+      }
+    }
+  } satisfies Prisma.BookingSelect
+}
+
+export async function getAdminBookingsTable(
+  dto: NormalizedBookingsTableFetchDto
+): Promise<AdminBookingTableResponse> {
+  const where = buildBookingsWhere(dto)
+  const skip = (dto.page - 1) * dto.pageSize
+
+  const [total, bookings, filters] = await Promise.all([
+    prisma.booking.count({
+      where
+    }),
+    prisma.booking.findMany({
+      where,
+      orderBy: [
+        {
+          startDate: 'desc'
+        },
+        {
+          createdAt: 'desc'
+        }
+      ],
+      skip,
+      take: dto.pageSize,
+      select: {
+        ...buildBookingTableSelect(),
+        items: {
+          orderBy: {
+            product: {
+              name: 'asc'
+            }
+          },
+          select: {
+            product: {
+              select: {
+                id: true,
+                name: true
+              }
+            }
+          }
+        }
+      }
+    }),
+    getBookingFilterOptions()
+  ])
+
+  return {
+    items: bookings.map(mapTableRow),
+    meta: {
+      page: dto.page,
+      pageSize: dto.pageSize,
+      total,
+      pageCount: Math.max(1, Math.ceil(total / dto.pageSize))
+    },
+    filters
+  }
+}
+
+export async function getAdminProductBookingsTable(
+  dto: NormalizedBookingsProductTableFetchDto
+): Promise<AdminProductBookingTableResponse> {
+  const where = buildProductBookingsWhere(dto)
+  const skip = (dto.page - 1) * dto.pageSize
+
+  const [total, bookings, filters] = await Promise.all([
+    prisma.booking.count({
+      where
+    }),
+    prisma.booking.findMany({
+      where,
+      orderBy: [
+        {
+          startDate: 'desc'
+        },
+        {
+          createdAt: 'desc'
+        }
+      ],
+      skip,
+      take: dto.pageSize,
+      select: {
+        ...buildBookingTableSelect(),
+        items: {
+          where: {
+            productId: dto.productUUID
+          },
+          take: 1,
+          select: {
+            product: {
+              select: {
+                id: true,
+                name: true
+              }
+            }
+          }
+        }
+      }
+    }),
+    getProductBookingFilterOptions()
+  ])
+
+  return {
+    items: bookings.map(mapTableRow),
+    meta: {
+      page: dto.page,
+      pageSize: dto.pageSize,
+      total,
+      pageCount: Math.max(1, Math.ceil(total / dto.pageSize))
+    },
+    filters
+  }
+}

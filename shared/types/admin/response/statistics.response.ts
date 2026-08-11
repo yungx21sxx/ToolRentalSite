@@ -1,0 +1,44 @@
+import type { BookingStatus } from '#shared/enums/bookings'
+
+export interface AdminStatisticsRevenuePoint {
+  key: string
+  label: string
+  revenue: number
+  bookings: number
+}
+
+export interface AdminStatisticsStatusItem {
+  status: BookingStatus
+  label: string
+  count: number
+}
+
+export interface AdminStatisticsPickupPointItem {
+  id: string
+  label: string
+  bookings: number
+  activeBookings: number
+  revenue: number
+}
+
+export interface AdminStatisticsOverview {
+  totalRevenue: number
+  currentMonthRevenue: number
+  previousMonthRevenue: number
+  revenueGrowth: number | null
+  averageCheck: number
+  totalDeposits: number
+  totalBookings: number
+  activeBookings: number
+  pendingBookings: number
+  completedBookings: number
+  cancelledBookings: number
+}
+
+export interface AdminStatisticsResponse {
+  overview: AdminStatisticsOverview
+  revenueDynamics: AdminStatisticsRevenuePoint[]
+  bookingsByStatus: AdminStatisticsStatusItem[]
+  pickupPoints: AdminStatisticsPickupPointItem[]
+  generatedAt: string
+}
