@@ -12,13 +12,13 @@ export default defineEventHandler(async (event): Promise<AuthEmailResponse> => {
   const email = body.email?.trim()
 
   if (!email) {
-    throw createError({ statusCode: 400, message: 'Email обязателен.' })
+    throw createError({ statusCode: 400, statusMessage: 'Email обязателен.' })
   }
 
   const user = await prisma.user.findUnique({ where: { email } })
 
   if (!user) {
-    throw createError({ statusCode: 404, message: 'Пользователь не найден' })
+    throw createError({ statusCode: 404, statusMessage: 'Пользователь не найден' })
   }
 
   const code = await generateVerificationCode(user.id)
@@ -29,7 +29,7 @@ export default defineEventHandler(async (event): Promise<AuthEmailResponse> => {
     await prisma.emailVerificationCode.deleteMany({ where: { userId: user.id } })
     throw createError({
       statusCode: 500,
-      message: 'Не удалось отправить код подтверждения. Попробуйте позже.'
+      statusMessage: 'Не удалось отправить код подтверждения. Попробуйте позже.'
     })
   }
 

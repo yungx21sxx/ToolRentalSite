@@ -37,38 +37,62 @@ function formatDateForInput(value: Date | null) {
   return value ? value.toISOString().slice(0, 10) : null
 }
 
-function buildFullNameSearchCondition(query: string): Prisma.UserWhereInput {
-  const terms = query
-    .split(/\s+/)
-    .map(term => term.trim())
+function normalizeSearchText(value: string | null | undefined) {
+  return value
+    ?.trim()
+    .toLocaleLowerCase('ru-RU')
+    .replace(/\s+/g, ' ')
+    ?? ''
+}
+
+function normalizePhoneSearch(value: string | null | undefined) {
+  const digits = value?.replace(/\D/g, '') ?? ''
+
+  if (digits.length === 11 && /^(7|8)/.test(digits)) {
+    return digits.slice(1)
+  }
+
+  return digits
+}
+
+function matchesFullNameSearch(
+  user: Pick<Prisma.UserGetPayload<object>, 'name' | 'surname' | 'patronymic'>,
+  query: string
+) {
+  const terms = normalizeSearchText(query)
+    .split(' ')
     .filter(Boolean)
 
-  return {
-    AND: terms.map(term => ({
-      OR: [
-        {
-          name: {
-            contains: term
-          }
-        },
-        {
-          surname: {
-            contains: term
-          }
-        },
-        {
-          patronymic: {
-            contains: term
-          }
-        }
-      ]
-    }))
+  if (!terms.length) {
+    return true
   }
+
+  const searchableParts = [
+    normalizeSearchText(user.name),
+    normalizeSearchText(user.surname),
+    normalizeSearchText(user.patronymic),
+    normalizeSearchText(buildFullName(user.name, user.surname, user.patronymic))
+  ].filter(Boolean)
+
+  return terms.every((term) => {
+    return searchableParts.some(part => part.includes(term))
+  })
 }
 
 function buildPhoneSearchCondition(query: string): Prisma.UserWhereInput {
+  const trimmedQuery = query.trim()
   const digitsQuery = query.replace(/\D/g, '')
-  const variants = [...new Set([query, digitsQuery].filter(Boolean))]
+  const normalizedDigitsQuery = normalizePhoneSearch(query)
+  const prefixedNormalizedVariants = normalizedDigitsQuery
+    ? [`7${normalizedDigitsQuery}`, `8${normalizedDigitsQuery}`]
+    : []
+
+  const variants = [...new Set([
+    trimmedQuery,
+    digitsQuery,
+    normalizedDigitsQuery,
+    ...prefixedNormalizedVariants
+  ].filter(Boolean))]
 
   return {
     OR: variants.map(value => ({
@@ -79,7 +103,7 @@ function buildPhoneSearchCondition(query: string): Prisma.UserWhereInput {
   }
 }
 
-function buildUsersWhere(dto: NormalizedUserTableFetchDto): Prisma.UserWhereInput {
+function buildUsersWhere(dto: NormalizedUserTableFetchDto, includeSearch = true): Prisma.UserWhereInput {
   const filters: Prisma.UserWhereInput[] = []
 
   if (dto.filters.role) {
@@ -114,11 +138,29 @@ function buildUsersWhere(dto: NormalizedUserTableFetchDto): Prisma.UserWhereInpu
     })
   }
 
-  if (dto.search?.query) {
+  if (includeSearch && dto.search?.query) {
     filters.push(
       dto.search.type === 'phone'
         ? buildPhoneSearchCondition(dto.search.query)
-        : buildFullNameSearchCondition(dto.search.query)
+        : {
+            OR: [
+              {
+                name: {
+                  contains: dto.search.query
+                }
+              },
+              {
+                surname: {
+                  contains: dto.search.query
+                }
+              },
+              {
+                patronymic: {
+                  contains: dto.search.query
+                }
+              }
+            ]
+          }
     )
   }
 
@@ -129,6 +171,17 @@ function buildUsersWhere(dto: NormalizedUserTableFetchDto): Prisma.UserWhereInpu
   return {
     AND: filters
   }
+}
+
+function matchesSearch(
+  user: Pick<Prisma.UserGetPayload<object>, 'name' | 'surname' | 'patronymic' | 'phone'>,
+  search: NormalizedUserTableFetchDto['search']
+) {
+  if (!search?.query) {
+    return true
+  }
+
+  return matchesFullNameSearch(user, search.query)
 }
 
 function resolveCurrentBookingStatus(
@@ -189,15 +242,68 @@ function mapTableRow(user: {
 export async function getAdminUsersTable(
   dto: NormalizedUserTableFetchDto
 ): Promise<AdminUserTableResponse> {
-  const where = buildUsersWhere(dto)
   const skip = (dto.page - 1) * dto.pageSize
+  const shouldUseInMemoryFullNameSearch = dto.search?.type === 'full-name' && Boolean(dto.search.query)
+  const baseWhere = buildUsersWhere(dto, !shouldUseInMemoryFullNameSearch)
+  const userSelect = {
+    id: true,
+    createdAt: true,
+    name: true,
+    surname: true,
+    patronymic: true,
+    phone: true,
+    role: true,
+    source: true,
+    bookings: {
+      select: {
+        status: true,
+        totalCost: true
+      },
+      orderBy: [
+        {
+          endDate: 'desc'
+        },
+        {
+          createdAt: 'desc'
+        }
+      ]
+    }
+  } satisfies Prisma.UserSelect
+
+  if (shouldUseInMemoryFullNameSearch) {
+    const users = await prisma.user.findMany({
+      where: baseWhere,
+      orderBy: [
+        {
+          createdAt: 'desc'
+        },
+        {
+          name: 'asc'
+        }
+      ],
+      select: userSelect
+    })
+
+    const filteredUsers = users.filter(user => matchesSearch(user, dto.search))
+    const paginatedUsers = filteredUsers.slice(skip, skip + dto.pageSize)
+
+    return {
+      items: paginatedUsers.map(mapTableRow),
+      meta: {
+        page: dto.page,
+        pageSize: dto.pageSize,
+        total: filteredUsers.length,
+        pageCount: Math.max(1, Math.ceil(filteredUsers.length / dto.pageSize))
+      }
+    }
+  }
 
   const [total, users] = await prisma.$transaction([
     prisma.user.count({
-      where
+      where: baseWhere
     }),
     prisma.user.findMany({
-      where,
+      where: baseWhere,
       orderBy: [
         {
           createdAt: 'desc'
@@ -208,30 +314,7 @@ export async function getAdminUsersTable(
       ],
       skip,
       take: dto.pageSize,
-      select: {
-        id: true,
-        createdAt: true,
-        name: true,
-        surname: true,
-        patronymic: true,
-        phone: true,
-        role: true,
-        source: true,
-        bookings: {
-          select: {
-            status: true,
-            totalCost: true
-          },
-          orderBy: [
-            {
-              endDate: 'desc'
-            },
-            {
-              createdAt: 'desc'
-            }
-          ]
-        }
-      }
+      select: userSelect
     })
   ])
 

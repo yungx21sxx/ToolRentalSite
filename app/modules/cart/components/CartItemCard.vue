@@ -63,7 +63,7 @@ const productLink = computed(() => {
               >
                 <span class="size-2 rounded-full bg-current" />
                 <span class="font-medium">
-                  {{ item.isAvailable ? 'В наличии' : 'Недостаточно остатка' }}
+                  {{ item.isAvailable ? 'В наличии' : 'Нет в наличии' }}
                 </span>
               </span>
 
@@ -71,7 +71,7 @@ const productLink = computed(() => {
                 Артикул: {{ item.SKU }}
               </span>
 
-              <span class="break-words text-muted">
+              <span v-if="item.availableQuantity" class="break-words text-muted">
                 Остаток: {{ item.availableQuantity }} шт.
               </span>
             </div>

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
+import type { RentalPoint } from '#shared/config/rental-points'
 import type { CartResponseSummary } from '#shared/types/client/response/cart.response'
-import type { RentalPoint } from '~/common/stores/rental-point'
 
 import { formatPrice } from '~/common/utils/prices'
 
@@ -83,6 +83,15 @@ defineProps<{
       >
         Оформить заказ
       </UButton>
+
+      <UAlert
+        v-if="!canCheckout"
+        class="mt-4"
+        variant="subtle"
+        icon="i-lucide-circle-alert"
+        title="Некоторые товары не доступны!"
+        description="Пожалуйста, измените пункт выдачи или даты."
+      />
 
       <p class="text-xs text-muted">
         Оформление пока заглушка. Для активации выберите даты, пункт проката и убедитесь, что все товары доступны.

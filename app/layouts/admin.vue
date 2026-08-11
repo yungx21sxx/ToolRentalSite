@@ -65,7 +65,7 @@ watch(
       >
         <template #header>
           <div class="flex min-w-0 items-center w-full justify-between gap-3">
-            <div class="flex min-w-0 items-center gap-3">
+            <NuxtLink to="/admin" class="flex min-w-0 items-center gap-3">
               <img
                 src="/logo.webp"
                 alt="logo"
@@ -75,7 +75,7 @@ watch(
               <div class="min-w-0 text-[18px]">
                 <span class="font-bold text-primary">Duck</span>/CRM
               </div>
-            </div>
+            </NuxtLink>
 
             <UButton
               color="neutral"
@@ -125,7 +125,7 @@ watch(
         }"
       >
         <template #header>
-          <div class="flex min-w-0 items-center gap-3">
+          <NuxtLink to="/admin" class="flex min-w-0 items-center gap-3">
             <img
               src="/logo.webp"
               alt="logo"
@@ -135,7 +135,7 @@ watch(
             <div class="min-w-0 text-[18px]">
               <span class="font-bold text-primary">Duck</span>/CRM
             </div>
-          </div>
+          </NuxtLink>
         </template>
 
         <UNavigationMenu

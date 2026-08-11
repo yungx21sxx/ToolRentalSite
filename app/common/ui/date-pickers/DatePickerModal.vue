@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import { useDevice } from '#imports'
 import { DatePicker as VDatePicker } from 'v-calendar'
 import { computed, ref, watch } from 'vue'
+import { useDevice } from '#imports'
 
 interface DatePickerModelValue {
   startDate: Date | null
@@ -149,16 +149,17 @@ function applyDates() {
     :title="isMobile ? 'Выбор дат' : 'Выберите даты аренды'"
     :description="formattedSelection"
     :ui="{
-      content: isMobile ? 'h-screen max-h-screen rounded-none' : 'sm:max-w-2xl'
+      content: isMobile ? 'h-screen max-h-screen rounded-none pb-20' : 'sm:max-w-2xl'
     }"
   >
     <template #body>
       <div
         class="flex h-full min-h-0 flex-col gap-4"
-        :class="isMobile ? 'pb-24' : ''"
+        :class="isMobile ? 'mb-36' : ''"
       >
         <div class="rounded-2xl border border-default bg-default p-3 sm:p-4">
           <VDatePicker
+            ref="calendar"
             v-model.range="calendarRange"
             locale="ru"
             color="red"

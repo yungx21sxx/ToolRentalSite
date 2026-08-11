@@ -1,5 +1,5 @@
-import { prisma } from '#server/shared/prisma'
 import nodemailer from 'nodemailer'
+import { prisma } from '#server/shared/prisma'
 
 const logoSVG = '<img src="https://aura-tour-abkhazia.ru/logo.png" alt="Аура Тур Абхазия" />'
 

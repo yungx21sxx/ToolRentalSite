@@ -30,7 +30,7 @@ export default defineEventHandler(async (event: H3Event): Promise<AuthEmailRespo
     await prisma.emailVerificationCode.deleteMany({ where: { userId: user.id } })
     throw createError({
       statusCode: 500,
-      message: 'Не удалось отправить код подтверждения. Попробуйте позже.'
+      statusMessage: 'Не удалось отправить код подтверждения. Попробуйте позже.'
     })
   }
 

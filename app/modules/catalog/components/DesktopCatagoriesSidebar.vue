@@ -3,12 +3,12 @@ import { storeToRefs } from 'pinia'
 
 import { useCategoriesStore } from '../../../common/stores/categories'
 import { useCatalogStore } from '../stores/catalog'
-import { buildCatalogPath } from '../utils/catalog-dto'
+import { buildCatalogPath, buildCatalogRouteQueryFromFilters } from '../utils/catalog-dto'
 
 const categoriesStore = useCategoriesStore()
 const catalogStore = useCatalogStore()
 const { items: categories } = storeToRefs(categoriesStore)
-const { filters } = storeToRefs(catalogStore)
+const { filters, rentalPointId } = storeToRefs(catalogStore)
 
 function getCategoryHref(categorySlug: string) {
   return buildCatalogPath(categorySlug)
@@ -16,6 +16,28 @@ function getCategoryHref(categorySlug: string) {
 
 function getSubCategoryHref(categorySlug: string, subCategorySlug: string) {
   return buildCatalogPath(categorySlug, subCategorySlug)
+}
+
+function getCategoryRoute(categorySlug: string) {
+  return {
+    path: getCategoryHref(categorySlug),
+    query: buildCatalogRouteQueryFromFilters({
+      ...filters.value,
+      category: categorySlug,
+      subcategory: null
+    }, 1, rentalPointId.value)
+  }
+}
+
+function getSubCategoryRoute(categorySlug: string, subCategorySlug: string) {
+  return {
+    path: getSubCategoryHref(categorySlug, subCategorySlug),
+    query: buildCatalogRouteQueryFromFilters({
+      ...filters.value,
+      category: categorySlug,
+      subcategory: subCategorySlug
+    }, 1, rentalPointId.value)
+  }
 }
 
 async function navigateToCategory(categorySlug: string) {
@@ -62,7 +84,7 @@ function isSubCategoryActive(categorySlug: string, subCategorySlug: string) {
           :close-delay="100"
         >
           <NuxtLink
-            :to="getCategoryHref(category.slug)"
+            :to="getCategoryRoute(category.slug)"
             class="group flex items-center gap-3 rounded-2xl px-3 py-3 transition"
             :class="isCategoryActive(category.slug)
               ? 'bg-primary/8 text-primary'
@@ -112,7 +134,7 @@ function isSubCategoryActive(categorySlug: string, subCategorySlug: string) {
                 <NuxtLink
                   v-for="subCategory in category.subCategories"
                   :key="subCategory.id"
-                  :to="getSubCategoryHref(category.slug, subCategory.slug)"
+                  :to="getSubCategoryRoute(category.slug, subCategory.slug)"
                   class="flex items-center justify-between gap-3 rounded-2xl px-3 py-2.5 transition"
                   :class="isSubCategoryActive(category.slug, subCategory.slug)
                     ? 'bg-primary/8 text-primary'

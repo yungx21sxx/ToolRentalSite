@@ -17,14 +17,14 @@ export default defineEventHandler(async (event): Promise<AuthUserResponse> => {
   if (!email || !code) {
     throw createError({
       statusCode: 400,
-      message: 'Email и код подтверждения обязательны.'
+      statusMessage: 'Email и код подтверждения обязательны.'
     })
   }
 
   const user = await prisma.user.findUnique({ where: { email } })
 
   if (!user) {
-    throw createError({ statusCode: 404, message: 'Пользователь не найден' })
+    throw createError({ statusCode: 404, statusMessage: 'Пользователь не найден' })
   }
 
   const verificationCode = await prisma.emailVerificationCode.findFirst({
@@ -40,7 +40,7 @@ export default defineEventHandler(async (event): Promise<AuthUserResponse> => {
   if (!verificationCode) {
     throw createError({
       statusCode: 400,
-      message: 'Код подтверждения не найден. Пожалуйста, запросите новый код.'
+      statusMessage: 'Код подтверждения не найден. Пожалуйста, запросите новый код.'
     })
   }
 
@@ -52,7 +52,7 @@ export default defineEventHandler(async (event): Promise<AuthUserResponse> => {
     if (now.getTime() - lastAttempt.getTime() < 60 * 1000) {
       throw createError({
         statusCode: 429,
-        message:
+        statusMessage:
           'Превышено количество попыток ввода кода. Пожалуйста, подождите минуту и попробуйте снова.'
       })
     } else {
@@ -76,12 +76,12 @@ export default defineEventHandler(async (event): Promise<AuthUserResponse> => {
   if (verificationCode.expiresAt < now) {
     throw createError({
       statusCode: 400,
-      message: 'Срок действия кода истек. Пожалуйста, запросите новый код.'
+      statusMessage: 'Срок действия кода истек. Пожалуйста, запросите новый код.'
     })
   }
 
   if (verificationCode.code !== code) {
-    throw createError({ statusCode: 400, message: 'Неверный код подтверждения.' })
+    throw createError({ statusCode: 400, statusMessage: 'Неверный код подтверждения.' })
   }
 
   await prisma.emailVerificationCode.update({

@@ -107,8 +107,7 @@ export default defineEventHandler(async (event): Promise<ProductResponse> => {
       descriptionHTML: true,
       availableIn: {
         where: {
-          isActive: true,
-          ...(rentalPointId ? { rentalPointId } : {})
+          isActive: true
         },
         orderBy: {
           rentalPoint: {

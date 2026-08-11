@@ -1,33 +1,18 @@
-import type { ProductSearchDto, SearchType } from '#shared/types/admin/dto/product-search.dto'
+import type { ProductSearchDto } from '#shared/types/admin/dto/product-search.dto'
 import type {
   AdminProductSearchItemResponse,
   AdminProductSearchResponse
 } from '#shared/types/admin/response/product-search.response'
 import type { Prisma } from '../../../../prisma/generated/client'
 
+import Fuse from 'fuse.js'
 import { prisma } from '#server/shared/prisma'
 
 const MAX_RESULTS = 20
 
 function normalizeSearchDto(dto: ProductSearchDto) {
-  const categoryUUID = dto?.categoryUUID?.trim()
-  const subcategoryUUID = dto?.subcategoryUUID?.trim()
   const query = dto?.query?.trim()
   const searchType = dto?.searchType
-
-  if (!categoryUUID) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Не указана категория для поиска товара.'
-    })
-  }
-
-  if (!subcategoryUUID) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Не указана подкатегория для поиска товара.'
-    })
-  }
 
   if (searchType !== 'SKU' && searchType !== 'name') {
     throw createError({
@@ -44,27 +29,23 @@ function normalizeSearchDto(dto: ProductSearchDto) {
   }
 
   return {
-    categoryUUID,
-    subcategoryUUID,
     searchType,
-    query
+    query,
+    rentalPointId: dto?.rentalPointId?.trim() || null
   }
 }
 
-function buildSearchWhere(searchType: SearchType, query: string): Prisma.ProductWhereInput {
-  if (searchType === 'SKU') {
-    return {
-      SKU: {
-        contains: query
-      }
-    }
-  }
+function normalizeText(value: string | null | undefined) {
+  return value?.trim().toLocaleLowerCase('ru-RU') ?? ''
+}
 
-  return {
-    name: {
-      contains: query
-    }
-  }
+function orderProductsByMatchedIds<T extends { id: string }>(products: T[], matchedIds: string[]) {
+  const orderMap = new Map(matchedIds.map((id, index) => [id, index]))
+
+  return [...products].sort((left, right) => {
+    return (orderMap.get(left.id) ?? Number.MAX_SAFE_INTEGER)
+      - (orderMap.get(right.id) ?? Number.MAX_SAFE_INTEGER)
+  })
 }
 
 function mapProductItem(product: {
@@ -101,14 +82,19 @@ function mapProductItem(product: {
 
 export default defineEventHandler(async (event): Promise<AdminProductSearchResponse> => {
   const dto = normalizeSearchDto(await readBody<ProductSearchDto>(event))
-  const products = await prisma.product.findMany({
-    where: {
-      subCategoryId: dto.subcategoryUUID,
-      subCategory: {
-        categoryId: dto.categoryUUID
-      },
-      ...buildSearchWhere(dto.searchType, dto.query)
-    },
+  const where: Prisma.ProductWhereInput = dto.rentalPointId
+    ? {
+        availableIn: {
+          some: {
+            rentalPointId: dto.rentalPointId,
+            isActive: true
+          }
+        }
+      }
+    : {}
+
+  const searchableProducts = await prisma.product.findMany({
+    where,
     orderBy: [
       {
         name: 'asc'
@@ -117,7 +103,40 @@ export default defineEventHandler(async (event): Promise<AdminProductSearchRespo
         createdAt: 'desc'
       }
     ],
-    take: MAX_RESULTS,
+    select: {
+      id: true,
+      name: true,
+      SKU: true
+    }
+  })
+
+  const matchedIds = (dto.searchType === 'SKU'
+    ? searchableProducts
+        .filter(product => normalizeText(product.SKU).includes(normalizeText(dto.query)))
+        .map(product => product.id)
+    : new Fuse(searchableProducts, {
+        keys: ['name'],
+        includeScore: true,
+        threshold: 0.4,
+        ignoreLocation: true,
+        minMatchCharLength: 2
+      })
+        .search(dto.query)
+        .map(({ item }) => item.id))
+    .slice(0, MAX_RESULTS)
+
+  if (matchedIds.length === 0) {
+    return {
+      items: []
+    }
+  }
+
+  const products = await prisma.product.findMany({
+    where: {
+      id: {
+        in: matchedIds
+      }
+    },
     select: {
       id: true,
       name: true,
@@ -131,7 +150,16 @@ export default defineEventHandler(async (event): Promise<AdminProductSearchRespo
         }
       },
       availableIn: {
-        take: 3,
+        ...(dto.rentalPointId
+          ? {
+              where: {
+                rentalPointId: dto.rentalPointId,
+                isActive: true
+              }
+            }
+          : {
+              take: 3
+            }),
         orderBy: {
           rentalPoint: {
             address: 'asc'
@@ -149,6 +177,7 @@ export default defineEventHandler(async (event): Promise<AdminProductSearchRespo
   })
 
   return {
-    items: products.map(mapProductItem)
+    items: orderProductsByMatchedIds(products, matchedIds)
+      .map(mapProductItem)
   }
 })

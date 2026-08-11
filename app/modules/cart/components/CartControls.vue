@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { RentalPointOption } from '~/common/stores/rental-point'
+import type { RentalPointOption } from '#shared/config/rental-points'
 
 import { computed, ref } from 'vue'
 

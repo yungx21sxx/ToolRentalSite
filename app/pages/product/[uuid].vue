@@ -8,6 +8,7 @@ import { createError, navigateTo, useRoute } from '#app'
 import { ApiError, apiFetch } from '~/common/api/client'
 import { useCartStore } from '~/common/stores/cart'
 import { useRentalPointStore } from '~/common/stores/rental-point'
+import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'
 import ProductAdmin from '~/modules/product/components/ProductAdmin.vue'
 import ProductBookingForm from '~/modules/product/components/ProductBookingForm.vue'
 import ProductOverviewCard from '~/modules/product/components/ProductOverviewCard.vue'
@@ -24,7 +25,10 @@ const cartStore = useCartStore()
 const rentalPointStore = useRentalPointStore()
 const productStore = useProductStore()
 
-const { rentalPointOptions } = storeToRefs(rentalPointStore)
+const rentalPointOptions = computed(() => productStore.item?.rentalPoints?.map(point => ({
+  label: point.address,
+  value: point.rentalPointId
+})) ?? [])
 const { bookingQuery, isLoaded, isLoading, item: product } = storeToRefs(productStore)
 const similarProducts = ref<SimilarProductsResponse>({
   items: [],
@@ -35,6 +39,18 @@ const isSimilarProductsLoading = ref(false)
 const productId = computed(() => {
   return String(route.params.uuid ?? '')
 })
+
+const datesChangeInCartConfirmModal = ref(false)
+
+const datesChangeInCartConfirm = {
+  title: 'Изменение дат',
+  subtitle: 'Хотите ли вы изменить даты в корзине?',
+  confirmText: 'Изменить',
+  cancelText: 'Оставить',
+  onConfirm: () => {
+    cartStore.setDateRange({ startDate: bookingQuery.value.startDate, endDate: bookingQuery.value.endDate })
+  }
+}
 
 const cartItem = computed(() => {
   if (!product.value) {
@@ -108,6 +124,10 @@ async function updateBookingQuery(nextQuery: Partial<typeof bookingQuery.value>)
     path: route.path,
     query: buildProductRouteQueryFromBookingQuery(bookingQuery.value)
   })
+  const { startDate, endDate, items } = storeToRefs(cartStore)
+  if (items.value.length > 0 && (startDate.value !== bookingQuery.value.startDate || endDate.value !== bookingQuery.value.endDate)) {
+    datesChangeInCartConfirmModal.value = true
+  }
 }
 
 async function loadProductOrThrow() {
@@ -204,23 +224,7 @@ syncProductBookingStateFromRoute()
 await loadProductOrThrow()
 await loadSimilarProducts()
 
-watch(
-  () => [
-    route.params.uuid,
-    route.query.startDate,
-    route.query.endDate,
-    route.query.amount,
-    route.query.rentalPointId
-  ],
-  async () => {
-    syncProductBookingStateFromRoute()
-
-    if (import.meta.client) {
-      await loadProductOrThrow()
-      await loadSimilarProducts()
-    }
-  }
-)
+watch(() => productStore.bookingQuery, loadProductOrThrow)
 </script>
 
 <template>
@@ -330,16 +334,18 @@ watch(
             </div>
           </div>
         </div>
-
-        <ProductSimilarCarousel
-          v-else-if="similarProducts.items.length"
-          :items="similarProducts.items"
-          :total-count="similarProducts.totalCount"
-          :category-slug="productCategorySlug"
-          :subcategory-slug="productSubCategorySlug"
-          :booking-query="bookingQuery"
-        />
+        <ClientOnly>
+          <ProductSimilarCarousel
+            v-if="similarProducts.items.length"
+            :items="similarProducts.items"
+            :total-count="similarProducts.totalCount"
+            :category-slug="productCategorySlug"
+            :subcategory-slug="productSubCategorySlug"
+            :booking-query="bookingQuery"
+          />
+        </ClientOnly>
       </div>
     </UContainer>
+    <ConfirmOperationModal v-model:open="datesChangeInCartConfirmModal" :operation="datesChangeInCartConfirm" />
   </section>
 </template>

@@ -105,10 +105,17 @@ function onDateChange(type: 'start' | 'end', value: string | number) {
       <p class="text-sm text-muted">
         Таблица работает с серверной пагинацией и фильтрами по датам, статусу, категории, подкатегории и пункту выдачи.
       </p>
+      <UButton
+        to="/admin/bookings/create"
+        icon="i-lucide-plus"
+        class="justify-center rounded-2xl mt-4"
+      >
+        Создать бронь
+      </UButton>
     </div>
 
     <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-      <div class="flex gap-4 flex-wrap">
+      <div class="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
         <UFormField label="Дата начала от">
           <UInput
             :model-value="startDate ?? ''"
@@ -185,14 +192,6 @@ function onDateChange(type: 'start' | 'end', value: string | number) {
         </p>
 
         <div class="flex flex-wrap gap-2">
-          <UButton
-            to="/admin/bookings/create"
-            icon="i-lucide-plus"
-            class="justify-center rounded-2xl"
-          >
-            Создать бронь
-          </UButton>
-
           <UButton
             color="neutral"
             variant="outline"

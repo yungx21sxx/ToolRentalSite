@@ -21,9 +21,9 @@ export default defineNuxtConfig({
       Inter: true
     }
   },
-    nuxtCharts: {
+  nuxtCharts: {
     global: false,
-    include: ['LineChart'],
+    include: ['LineChart']
   },
   vite: {
     optimizeDeps: {

@@ -101,8 +101,11 @@ function onSearchInput(value: string | number) {
     </div>
 
     <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-      <div class="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_220px_220px_220px_220px_140px]">
-        <UFormField label="Поиск">
+      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <UFormField
+          label="Поиск"
+          class="min-w-0 2xl:col-auto"
+        >
           <UInput
             :model-value="rawSearchQuery"
             placeholder="Название или артикул"
@@ -112,7 +115,10 @@ function onSearchInput(value: string | number) {
           />
         </UFormField>
 
-        <UFormField label="Категория">
+        <UFormField
+          label="Категория"
+          class="min-w-0"
+        >
           <USelect
             v-model="categoryModel"
             :items="categoryOptions"
@@ -122,7 +128,10 @@ function onSearchInput(value: string | number) {
           />
         </UFormField>
 
-        <UFormField label="Подкатегория">
+        <UFormField
+          label="Подкатегория"
+          class="min-w-0"
+        >
           <USelect
             v-model="subcategoryModel"
             :items="subcategoryOptions"
@@ -133,7 +142,10 @@ function onSearchInput(value: string | number) {
           />
         </UFormField>
 
-        <UFormField label="Пункт проката">
+        <UFormField
+          label="Пункт проката"
+          class="min-w-0"
+        >
           <USelect
             v-model="rentalPointModel"
             :items="rentalPointOptions"
@@ -143,7 +155,10 @@ function onSearchInput(value: string | number) {
           />
         </UFormField>
 
-        <UFormField label="Сортировка">
+        <UFormField
+          label="Сортировка"
+          class="min-w-0"
+        >
           <USelect
             v-model="sortModel"
             :items="adminProductsSortOptions"
@@ -153,7 +168,10 @@ function onSearchInput(value: string | number) {
           />
         </UFormField>
 
-        <UFormField label="На странице">
+        <UFormField
+          label="На странице"
+          class="min-w-0"
+        >
           <USelect
             v-model="pageSizeModel"
             :items="pageSizeOptions"
@@ -250,7 +268,7 @@ function onSearchInput(value: string | number) {
                 {{ row.original.name }}
               </NuxtLink>
               <p class="mt-1 text-sm text-muted">
-                SKU: {{ row.original.SKU }}
+                АРТ: {{ row.original.SKU }}
               </p>
               <NuxtLink
                 :to="`/product/${row.original.id}`"

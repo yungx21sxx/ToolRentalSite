@@ -2,7 +2,7 @@ export default defineEventHandler(async (event) => {
   const user = event.context.user
 
   if (!user) {
-    throw createError({ statusCode: 401, message: 'Пользователь не авторизован' })
+    throw createError({ statusCode: 401, statusMessage: 'Пользователь не авторизован' })
   }
 
   // Возвращаем информацию о пользователе

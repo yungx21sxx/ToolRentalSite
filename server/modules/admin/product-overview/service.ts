@@ -48,7 +48,11 @@ function getRentalDays(startDate: Date, endDate: Date) {
   return Math.max(1, diffInDays)
 }
 
-function buildProductsWhere(dto: ProductTableFetchDto): Prisma.ProductWhereInput {
+function normalizeSearchText(value: string | null | undefined) {
+  return value?.trim().toLocaleLowerCase('ru-RU') ?? ''
+}
+
+function buildProductsWhere(dto: ProductTableFetchDto, includeSearch = true): Prisma.ProductWhereInput {
   const search = dto.search?.trim() || null
   const categoryUUID = dto.filters.categoryUUID?.trim() || null
   const subcategoryUUID = dto.filters.subcategoryUUID?.trim() || null
@@ -78,7 +82,7 @@ function buildProductsWhere(dto: ProductTableFetchDto): Prisma.ProductWhereInput
     })
   }
 
-  if (search) {
+  if (includeSearch && search) {
     filters.push({
       OR: [
         {
@@ -108,8 +112,23 @@ function compareStrings(left: string, right: string) {
   return left.localeCompare(right, 'ru')
 }
 
+function compareDates(left: Date, right: Date) {
+  return left.getTime() - right.getTime()
+}
+
 function compareNumbers(left: number, right: number) {
   return left - right
+}
+
+function matchesProductSearch(product: { name: string, SKU: string }, search: string | null | undefined) {
+  const normalizedSearch = normalizeSearchText(search)
+
+  if (!normalizedSearch) {
+    return true
+  }
+
+  return normalizeSearchText(product.name).includes(normalizedSearch)
+    || normalizeSearchText(product.SKU).includes(normalizedSearch)
 }
 
 function chunkItems<T>(items: T[], size: number) {
@@ -142,6 +161,30 @@ function getOrderBy(sortBy: ProductTableFetchDto['filters']['sortBy']): Prisma.P
     default:
       return [{ createdAt: 'desc' }, { name: 'asc' }]
   }
+}
+
+function sortProductsInMemory(
+  products: Array<{ id: string, name: string, dailyPrice: number, createdAt: Date }>,
+  sortBy: ProductTableFetchDto['filters']['sortBy']
+) {
+  return [...products].sort((left, right) => {
+    switch (normalizeSortBy(sortBy)) {
+      case 'price-asc':
+        return compareNumbers(left.dailyPrice, right.dailyPrice)
+          || compareStrings(left.name, right.name)
+      case 'price-desc':
+        return compareNumbers(right.dailyPrice, left.dailyPrice)
+          || compareStrings(left.name, right.name)
+      case 'alphabet-asc':
+        return compareStrings(left.name, right.name)
+      case 'alphabet-desc':
+        return compareStrings(right.name, left.name)
+      case 'default':
+      default:
+        return compareDates(right.createdAt, left.createdAt)
+          || compareStrings(left.name, right.name)
+    }
+  })
 }
 
 function mapProductRow(product: {
@@ -377,7 +420,8 @@ async function getProductFilterOptions() {
 export async function getAdminProductsTable(dto: ProductTableFetchDto): Promise<AdminProductTableResponse> {
   const page = normalizePositiveInteger(dto.page, 1)
   const pageSize = normalizePositiveInteger(dto.pageSize, 20)
-  const where = buildProductsWhere(dto)
+  const hasSearch = Boolean(dto.search?.trim())
+  const where = buildProductsWhere(dto, !hasSearch)
   const rentPointUUID = dto.filters.rentPointUUID?.trim() || null
   const sortBy = normalizeSortBy(dto.filters.sortBy)
 
@@ -388,7 +432,68 @@ export async function getAdminProductsTable(dto: ProductTableFetchDto): Promise<
   let safePage = page
   let paginatedRows: AdminProductTableRowResponse[] = []
 
-  if (sortBy === 'profit-asc' || sortBy === 'profit-desc') {
+  if (hasSearch) {
+    const products = await prisma.product.findMany({
+      where,
+      select: {
+        id: true,
+        name: true,
+        SKU: true,
+        dailyPrice: true,
+        createdAt: true
+      }
+    })
+
+    const matchedProducts = products.filter(product => matchesProductSearch(product, dto.search))
+    total = matchedProducts.length
+    pageCount = Math.max(1, Math.ceil(total / pageSize))
+    safePage = Math.min(page, pageCount)
+
+    let sortedProductIds: string[] = []
+
+    if (
+      sortBy === 'profit-asc'
+      || sortBy === 'profit-desc'
+      || sortBy === 'bookings-asc'
+      || sortBy === 'bookings-desc'
+    ) {
+      const dailyPriceByProductId = new Map(matchedProducts.map(product => [product.id, product.dailyPrice]))
+      const metricsByProductId = await getMetricsByProductIds(
+        matchedProducts.map(product => product.id),
+        dailyPriceByProductId
+      )
+
+      sortedProductIds = [...matchedProducts]
+        .sort((left, right) => {
+          const leftMetrics = metricsByProductId.get(left.id) ?? { bookingsCount: 0, profit: 0 }
+          const rightMetrics = metricsByProductId.get(right.id) ?? { bookingsCount: 0, profit: 0 }
+
+          if (sortBy === 'profit-asc') {
+            return compareNumbers(leftMetrics.profit, rightMetrics.profit)
+              || compareStrings(left.name, right.name)
+          }
+
+          if (sortBy === 'profit-desc') {
+            return compareNumbers(rightMetrics.profit, leftMetrics.profit)
+              || compareStrings(left.name, right.name)
+          }
+
+          if (sortBy === 'bookings-asc') {
+            return compareNumbers(leftMetrics.bookingsCount, rightMetrics.bookingsCount)
+              || compareStrings(left.name, right.name)
+          }
+
+          return compareNumbers(rightMetrics.bookingsCount, leftMetrics.bookingsCount)
+            || compareStrings(left.name, right.name)
+        })
+        .map(product => product.id)
+    } else {
+      sortedProductIds = sortProductsInMemory(matchedProducts, sortBy).map(product => product.id)
+    }
+
+    const pageProductIds = sortedProductIds.slice((safePage - 1) * pageSize, safePage * pageSize)
+    paginatedRows = await fetchDetailedRowsByIds(pageProductIds, rentPointUUID)
+  } else if (sortBy === 'profit-asc' || sortBy === 'profit-desc') {
     const products = await prisma.product.findMany({
       where,
       select: {

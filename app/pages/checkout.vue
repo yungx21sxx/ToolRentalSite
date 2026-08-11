@@ -170,6 +170,7 @@ async function submitCheckout() {
     })
 
     checkoutSuccess.value = response
+    window.scrollTo({ top: 0 })
     cartStore.clear()
   } catch (error) {
     submitError.value = error instanceof ApiError

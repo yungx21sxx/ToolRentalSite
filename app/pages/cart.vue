@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { ApiError, apiFetch } from '~/common/api/client'
+import { useNotificationStore } from '~/common/notifications/useNotifications'
 import { useCartStore } from '~/common/stores/cart'
 import { useRentalPointStore } from '~/common/stores/rental-point'
 import CartAlerts from '~/modules/cart/components/CartAlerts.vue'
@@ -118,6 +119,10 @@ async function loadCart() {
     cartItems.value = response.items
     summary.value = response.summary
     missingProductIds.value = response.missingProductIds
+    if (response.items.some(item => !item.isAvailable)) {
+      const notification = useNotificationStore()
+      notification.error('Некоторые товары не доступны в данном пунке выдачи')
+    }
   } catch (error) {
     errorMessage.value = error instanceof ApiError
       ? error.statusMessage

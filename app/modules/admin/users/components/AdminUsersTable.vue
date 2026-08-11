@@ -107,7 +107,7 @@ function onSearchTypeChange(value: string | number) {
     </div>
 
     <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-      <div class="grid gap-4 xl:grid-cols-[180px_minmax(0,1fr)_180px_180px_180px_140px]">
+      <div class="grid gap-4 xl:grid-cols-3">
         <UFormField label="Тип поиска">
           <USelect
             :model-value="searchType"

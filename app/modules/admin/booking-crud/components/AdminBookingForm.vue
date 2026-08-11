@@ -338,22 +338,6 @@ await initializeForm()
           </UFormField>
 
           <UFormField
-            label="Пункт выдачи"
-            name="pickupPointId"
-            required
-          >
-            <USelect
-              v-model="state.pickupPointId"
-              :items="rentalPoints"
-              value-key="value"
-              label-key="label"
-              placeholder="Выберите пункт выдачи"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField
             label="Статус"
             name="status"
           >
@@ -525,49 +509,33 @@ await initializeForm()
             Товары в брони
           </h3>
           <p class="text-sm text-muted">
-            Для добавления товара сначала выберите категорию и подкатегорию, затем откройте модалку поиска.
+            Добавляйте товары через поиск. Если выбран пункт выдачи, результаты будут ограничены этим пунктом проката.
           </p>
         </div>
+        <UFormField
+          label="Пункт выдачи"
+          class="mt-6"
+          name="pickupPointId"
+          required
+        >
+          <USelect
+            v-model="state.pickupPointId"
+            :items="rentalPoints"
+            value-key="value"
+            label-key="label"
+            placeholder="Выберите пункт выдачи"
+            size="lg"
+            class="w-full"
+          />
+        </UFormField>
 
         <div class="mt-5 grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-          <UFormField
-            label="Категория"
-            name="categoryId"
-          >
-            <USelect
-              v-model="categoryModel"
-              :items="categories"
-              value-key="value"
-              label-key="label"
-              placeholder="Выберите категорию"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField
-            label="Подкатегория"
-            name="subCategoryId"
-          >
-            <USelect
-              v-model="subCategoryModel"
-              :items="subCategoryOptions"
-              value-key="value"
-              label-key="label"
-              :disabled="!state.categoryId"
-              placeholder="Выберите подкатегорию"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
-
           <div class="flex items-end">
             <UButton
               type="button"
               color="primary"
               variant="solid"
               icon="i-lucide-plus"
-              :disabled="!state.categoryId || !state.subCategoryId"
               class="w-full justify-center xl:w-auto"
               @click="isProductSearchOpen = true"
             >
@@ -753,10 +721,7 @@ await initializeForm()
 
     <ProductSearchModal
       v-model:open="isProductSearchOpen"
-      v-bind="{
-        categoryUUID: state.categoryId,
-        subcategoryUUID: state.subCategoryId
-      }"
+      :rental-point-id="state.pickupPointId || null"
       @select="handleProductSelect"
     />
   </UForm>

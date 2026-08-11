@@ -17,7 +17,7 @@ export default defineEventHandler(async (event): Promise<AuthUserResponse> => {
   if (!email || !code) {
     throw createError({
       statusCode: 400,
-      message: 'Email и код подтверждения обязательны.'
+      statusMessage: 'Email и код подтверждения обязательны.'
     })
   }
 
@@ -40,7 +40,7 @@ export default defineEventHandler(async (event): Promise<AuthUserResponse> => {
   if (!verificationCode) {
     throw createError({
       statusCode: 400,
-      message: 'Код подтверждения не найден. Пожалуйста, запросите новый код.'
+      statusMessage: 'Код подтверждения не найден. Пожалуйста, запросите новый код.'
     })
   }
 
@@ -52,7 +52,7 @@ export default defineEventHandler(async (event): Promise<AuthUserResponse> => {
     if (now.getTime() - lastAttempt.getTime() < 60 * 1000) {
       throw createError({
         statusCode: 429,
-        message:
+        statusMessage:
           'Превышено количество попыток ввода кода. Пожалуйста, подождите минуту и попробуйте снова.'
       })
     } else {
@@ -76,7 +76,7 @@ export default defineEventHandler(async (event): Promise<AuthUserResponse> => {
   if (verificationCode.expiresAt < now) {
     throw createError({
       statusCode: 400,
-      message: 'Срок действия кода истек. Пожалуйста, запросите новый код.'
+      statusMessage: 'Срок действия кода истек. Пожалуйста, запросите новый код.'
     })
   }
 

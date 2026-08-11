@@ -58,6 +58,8 @@ watch(
 
 watch(
   () => [
+    catalogStore.filters.category,
+    catalogStore.filters.subcategory,
     catalogStore.filters.startDate,
     catalogStore.filters.endDate,
     catalogStore.filters.sortBy,

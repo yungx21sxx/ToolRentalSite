@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
   if (user) {
     throw createError({
       statusCode: 400,
-      message: 'Пользователь с таким email уже существует, попробуйте войти в аккаунт.'
+      statusMessage: 'Пользователь с таким email уже существует, попробуйте войти в аккаунт.'
     })
   }
   // Если пользователь временный или не существует, продолжаем
@@ -43,7 +43,7 @@ export default defineEventHandler(async (event) => {
     await prisma.user.delete({ where: { id: user.id } })
     throw createError({
       statusCode: 500,
-      message: 'Не удалось отправить код подтверждения. Попробуйте позже.'
+      statusMessage: 'Не удалось отправить код подтверждения. Попробуйте позже.'
     })
   }
 

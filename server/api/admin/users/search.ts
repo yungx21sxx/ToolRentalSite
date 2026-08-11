@@ -10,6 +10,24 @@ function buildFullName(name: string, surname: string | null, patronymic: string 
   return [name, surname, patronymic].filter(Boolean).join(' ')
 }
 
+function normalizeSearchText(value: string | null | undefined) {
+  return value
+    ?.trim()
+    .toLocaleLowerCase('ru-RU')
+    .replace(/\s+/g, ' ')
+    ?? ''
+}
+
+function normalizePhoneSearch(value: string | null | undefined) {
+  const digits = value?.replace(/\D/g, '') ?? ''
+
+  if (digits.length === 11 && /^(7|8)/.test(digits)) {
+    return digits.slice(1)
+  }
+
+  return digits
+}
+
 function normalizeSearchDto(dto: UserSearchDto) {
   const type = dto?.type
   const query = dto?.query?.trim()
@@ -36,7 +54,16 @@ function normalizeSearchDto(dto: UserSearchDto) {
 
 function buildPhoneWhere(query: string): Prisma.UserWhereInput {
   const digitsQuery = query.replace(/\D/g, '')
-  const variants = [...new Set([query, digitsQuery].filter(Boolean))]
+  const normalizedDigitsQuery = normalizePhoneSearch(query)
+  const prefixedNormalizedVariants = normalizedDigitsQuery
+    ? [`7${normalizedDigitsQuery}`, `8${normalizedDigitsQuery}`]
+    : []
+  const variants = [...new Set([
+    query.trim(),
+    digitsQuery,
+    normalizedDigitsQuery,
+    ...prefixedNormalizedVariants
+  ].filter(Boolean))]
 
   return {
     OR: variants.map(value => ({
@@ -47,53 +74,36 @@ function buildPhoneWhere(query: string): Prisma.UserWhereInput {
   }
 }
 
-function buildFullNameWhere(query: string): Prisma.UserWhereInput {
-  const [surname, name, patronymic] = query
+function matchesFullNameSearch(user: {
+  name: string
+  surname: string | null
+  patronymic: string | null
+}, query: string) {
+  const terms = normalizeSearchText(query)
     .split(/\s+/)
-    .map(part => part.trim())
     .filter(Boolean)
-    .slice(0, 3)
 
-  const filters: Prisma.UserWhereInput[] = []
-
-  if (name) {
-    filters.push({
-      name: {
-        contains: name
-      }
-    })
+  if (!terms.length) {
+    return true
   }
 
-  if (surname) {
-    filters.push({
-      surname: {
-        contains: surname
-      }
-    })
-  }
+  const searchableParts = [
+    normalizeSearchText(user.name),
+    normalizeSearchText(user.surname),
+    normalizeSearchText(user.patronymic),
+    normalizeSearchText(buildFullName(user.name, user.surname, user.patronymic)),
+    normalizeSearchText([user.surname, user.name, user.patronymic].filter(Boolean).join(' '))
+  ].filter(Boolean)
 
-  if (patronymic) {
-    filters.push({
-      patronymic: {
-        contains: patronymic
-      }
-    })
-  }
-
-  if (!filters.length) {
-    return {}
-  }
-
-  return {
-    AND: filters
-  }
+  return terms.every(term => searchableParts.some(part => part.includes(term)))
 }
 
 export default defineEventHandler(async (event): Promise<AdminUserSearchResponse> => {
   const dto = normalizeSearchDto(await readBody<UserSearchDto>(event))
+  const shouldUseInMemoryFullNameSearch = dto.type === 'full-name'
   const where = dto.type === 'phone'
     ? buildPhoneWhere(dto.query)
-    : buildFullNameWhere(dto.query)
+    : {}
 
   const users = await prisma.user.findMany({
     where,
@@ -119,8 +129,12 @@ export default defineEventHandler(async (event): Promise<AdminUserSearchResponse
     }
   })
 
+  const filteredUsers = shouldUseInMemoryFullNameSearch
+    ? users.filter(user => matchesFullNameSearch(user, dto.query))
+    : users
+
   return {
-    items: users.map(user => ({
+    items: filteredUsers.map(user => ({
       uuid: user.id,
       name: user.name,
       surname: user.surname,

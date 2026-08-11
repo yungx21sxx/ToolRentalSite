@@ -10,8 +10,7 @@ import { computed, ref, watch } from 'vue'
 import { ApiError, apiFetch } from '~/common/api/client'
 
 const props = defineProps<{
-  categoryUUID: string
-  subcategoryUUID: string
+  rentalPointId?: string | null
 }>()
 
 const emit = defineEmits<{
@@ -36,7 +35,7 @@ const activeRequestId = ref(0)
 
 const searchTypeOptions = [
   { label: 'Название', value: 'name' satisfies SearchType },
-  { label: 'SKU', value: 'SKU' satisfies SearchType }
+  { label: 'Артикул', value: 'SKU' satisfies SearchType }
 ]
 
 const normalizedQuery = computed(() => {
@@ -45,10 +44,6 @@ const normalizedQuery = computed(() => {
 
 const hasQuery = computed(() => {
   return normalizedQuery.value.length > 0
-})
-
-const hasCategoryContext = computed(() => {
-  return Boolean(props.categoryUUID?.trim() && props.subcategoryUUID?.trim())
 })
 
 const isEmpty = computed(() => {
@@ -69,12 +64,6 @@ async function searchProducts() {
     return
   }
 
-  if (!hasCategoryContext.value) {
-    items.value = []
-    errorMessage.value = 'Сначала выберите категорию и подкатегорию.'
-    return
-  }
-
   const requestId = activeRequestId.value + 1
   activeRequestId.value = requestId
   isLoading.value = true
@@ -84,10 +73,9 @@ async function searchProducts() {
     const response = await apiFetch<AdminProductSearchResponse>('/api/admin/product/search', {
       method: 'POST',
       body: {
-        categoryUUID: props.categoryUUID,
-        subcategoryUUID: props.subcategoryUUID,
         searchType: searchType.value,
-        query
+        query,
+        rentalPointId: props.rentalPointId ?? null
       } satisfies ProductSearchDto,
       debounce: {
         ms: 300,
@@ -135,17 +123,9 @@ function handleSelect(item: AdminProductSearchItemResponse) {
 }
 
 watch(
-  () => [normalizedQuery.value, searchType.value, isOpen.value, props.categoryUUID, props.subcategoryUUID] as const,
-  async ([query, _type, open, categoryUUID, subcategoryUUID]) => {
+  () => [normalizedQuery.value, searchType.value, isOpen.value, props.rentalPointId ?? null] as const,
+  async ([query, _type, open]) => {
     if (!open) {
-      return
-    }
-
-    if (!categoryUUID?.trim() || !subcategoryUUID?.trim()) {
-      activeRequestId.value += 1
-      items.value = []
-      isLoading.value = false
-      errorMessage.value = query ? 'Сначала выберите категорию и подкатегорию.' : ''
       return
     }
 
@@ -173,7 +153,9 @@ watch(
   <UModal
     v-model:open="isOpen"
     title="Поиск товара"
-    description="Ищите товар по названию или по SKU"
+    :description="props.rentalPointId
+      ? 'Ищите товар по названию или по SKU в выбранном пункте проката'
+      : 'Ищите товар по названию или по SKU'"
     :ui="{
       content: 'sm:max-w-3xl',
       body: 'p-5 sm:p-6'
@@ -199,28 +181,12 @@ watch(
               class="w-full"
               size="lg"
               :placeholder="searchType === 'SKU' ? 'Введите SKU товара' : 'Введите название товара'"
-              :disabled="!hasCategoryContext"
               autofocus
             />
           </UFormField>
         </div>
 
         <div
-          v-if="!hasCategoryContext"
-          class="rounded-2xl border border-dashed border-default p-4 text-sm text-muted"
-        >
-          Для поиска товара сначала выберите категорию и подкатегорию.
-        </div>
-
-        <div
-          v-else-if="!hasQuery"
-          class="rounded-2xl border border-dashed border-default p-4 text-sm text-muted"
-        >
-          Поиск выполняется только внутри выбранной подкатегории.
-        </div>
-
-        <div
-          v-else
           class="space-y-3"
         >
           <div

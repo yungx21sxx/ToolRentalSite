@@ -2,20 +2,7 @@ import { fakerRU as faker } from '@faker-js/faker'
 import { prisma } from '../server/shared/prisma.js'
 import { seedCategories } from '../shared/config/seedCategories.js'
 
-const seedRentalPoints = [
-  {
-    id: 'suvorova-171',
-    address: 'Пенза, ул. Суворова, 171'
-  },
-  {
-    id: 'tereshkovoy-19',
-    address: 'Пенза, ул. Терешковой, 19'
-  },
-  {
-    id: 'prospekt-pobedy-88',
-    address: 'Пенза, пр. Победы, 88'
-  }
-]
+const seedRentalPoints = rentalPoints
 
 async function seedCatalogCategories() {
   for (const categoryData of seedCategories) {

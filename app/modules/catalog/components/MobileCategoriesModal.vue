@@ -4,7 +4,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 import { useCategoriesStore } from '../../../common/stores/categories'
 import { useCatalogStore } from '../stores/catalog'
-import { buildCatalogPath } from '../utils/catalog-dto'
+import { buildCatalogPath, buildCatalogRouteQueryFromFilters } from '../utils/catalog-dto'
 
 const isOpen = defineModel<boolean>('open', {
   default: false
@@ -13,7 +13,7 @@ const isOpen = defineModel<boolean>('open', {
 const categoriesStore = useCategoriesStore()
 const catalogStore = useCatalogStore()
 const { items: categories, isLoaded } = storeToRefs(categoriesStore)
-const { filters } = storeToRefs(catalogStore)
+const { filters, rentalPointId } = storeToRefs(catalogStore)
 const openedCategoryValues = ref<string[]>([])
 
 const accordionItems = computed(() => {
@@ -32,6 +32,28 @@ function getSubCategoryHref(categorySlug: string, subCategorySlug: string) {
 
 function getCategoryHref(categorySlug: string) {
   return buildCatalogPath(categorySlug)
+}
+
+function getCategoryRoute(categorySlug: string) {
+  return {
+    path: getCategoryHref(categorySlug),
+    query: buildCatalogRouteQueryFromFilters({
+      ...filters.value,
+      category: categorySlug,
+      subcategory: null
+    }, 1, rentalPointId.value)
+  }
+}
+
+function getSubCategoryRoute(categorySlug: string, subCategorySlug: string) {
+  return {
+    path: getSubCategoryHref(categorySlug, subCategorySlug),
+    query: buildCatalogRouteQueryFromFilters({
+      ...filters.value,
+      category: categorySlug,
+      subcategory: subCategorySlug
+    }, 1, rentalPointId.value)
+  }
 }
 
 function isCategoryActive(categorySlug: string) {
@@ -145,7 +167,7 @@ watch(
             <template #body="{ item }">
               <div class="flex flex-col gap-2">
                 <NuxtLink
-                  :to="getCategoryHref(item.category.slug)"
+                  :to="getCategoryRoute(item.category.slug)"
                   class="flex items-center justify-between gap-3 rounded-2xl px-3 py-3 transition"
                   :class="isCategoryOnlyActive(item.category.slug)
                     ? 'bg-primary/8 text-primary'
@@ -169,7 +191,7 @@ watch(
                 <NuxtLink
                   v-for="subCategory in item.category.subCategories"
                   :key="subCategory.id"
-                  :to="getSubCategoryHref(item.category.slug, subCategory.slug)"
+                  :to="getSubCategoryRoute(item.category.slug, subCategory.slug)"
                   class="flex items-center justify-between gap-3 rounded-2xl px-3 py-3 transition"
                   :class="isSubCategoryActive(item.category.slug, subCategory.slug)
                     ? 'bg-primary/8 text-primary'

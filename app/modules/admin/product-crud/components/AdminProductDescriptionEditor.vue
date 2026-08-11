@@ -173,12 +173,12 @@ const items = ref<EditorToolbarItem[][]>([
     v-model="model"
     content-type="html"
     :extensions="[TextAlign.configure({ types: ['heading', 'paragraph'] })]"
-    class="min-h-37 flex w-full flex-col gap-4 border border-default rounded-xl"
+    class="min-h-37 flex w-full flex-col gap-4"
   >
     <UEditorToolbar
       :editor="editor"
       :items="items"
-      class="overflow-x-auto sm:px-8"
+      class="overflow-x-auto"
     />
   </UEditor>
 </template>

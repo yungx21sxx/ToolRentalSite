@@ -166,7 +166,7 @@ export default defineEventHandler(async (event): Promise<CatalogResponse> => {
         rentalDays,
         isAvailable
       }
-    }),
+    }).filter(product => product.isAvailable),
     page,
     pageSize: PAGE_SIZE,
     total,

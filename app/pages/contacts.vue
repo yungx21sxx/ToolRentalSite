@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import ContactsSection from '~/common/ui/ContactsSection.vue';
-
+import ContactsSection from '~/common/ui/ContactsSection.vue'
 </script>
 
 <template>
