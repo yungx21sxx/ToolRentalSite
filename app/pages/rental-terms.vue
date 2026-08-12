@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import { DEFAULT_OG_IMAGE, SITE_URL } from '#shared/config/seo'
+
 interface RentalTermsStep {
   title: string
   description: string
@@ -51,6 +53,61 @@ const advantages = [
   'Доступные цены: конкурентоспособные тарифы на аренду.',
   'Качество и надежность: мы заботимся об исправности и обслуживании всего нашего оборудования.'
 ] as const
+
+const pageTitle = 'Условия аренды и правила проката инструмента'
+const pageDescription = 'Как арендовать строительный инструмент и оборудование в DuckПрокат: онлайн-бронирование, способы оплаты, доставка, возврат и поддержка на всех этапах аренды.'
+const canonicalUrl = `${SITE_URL}/rental-terms`
+
+useSeoMeta({
+  title: pageTitle,
+  description: pageDescription,
+  ogTitle: pageTitle,
+  ogDescription: pageDescription,
+  ogImage: DEFAULT_OG_IMAGE,
+  ogUrl: canonicalUrl,
+  twitterTitle: pageTitle,
+  twitterDescription: pageDescription,
+  twitterImage: DEFAULT_OG_IMAGE,
+  twitterCard: 'summary_large_image'
+})
+
+useHead({
+  link: [
+    {
+      rel: 'canonical',
+      href: canonicalUrl
+    }
+  ]
+})
+
+useSchemaOrg([
+  defineWebPage({
+    '@id': `${canonicalUrl}#webpage`,
+    'url': canonicalUrl,
+    'name': pageTitle,
+    'description': pageDescription,
+    'isPartOf': {
+      '@id': `${SITE_URL}#website`
+    }
+  }),
+  defineBreadcrumb({
+    '@id': `${canonicalUrl}#breadcrumb`,
+    'itemListElement': [
+      {
+        '@type': 'ListItem',
+        'position': 1,
+        'name': 'Главная',
+        'item': SITE_URL
+      },
+      {
+        '@type': 'ListItem',
+        'position': 2,
+        'name': 'Условия аренды',
+        'item': canonicalUrl
+      }
+    ]
+  })
+])
 </script>
 
 <template>
@@ -65,7 +122,7 @@ const advantages = [
             Главная
           </NuxtLink>
           <span>—</span>
-          <span class="text-highlighted">Как арендовать оборудование в Время Проката</span>
+          <span class="text-highlighted">Как арендовать оборудование в DuckПрокат</span>
         </nav>
 
         <div class="space-y-3">
@@ -76,11 +133,11 @@ const advantages = [
 
           <h1 class="max-w-4xl text-3xl font-semibold tracking-tight text-highlighted sm:text-4xl">
             Как арендовать оборудование
-            <span class="text-primary">в Время Проката</span>
+            <span class="text-primary">в DuckПрокат</span>
           </h1>
 
           <p class="max-w-3xl text-sm leading-6 text-muted sm:text-base">
-            Аренда оборудования с компанией Время Проката - это простой и удобный процесс, который поможет вам получить необходимую технику в кратчайшие сроки. Мы предлагаем разнообразное оборудование для различных нужд: от строительной техники до садового инвентаря.
+            Аренда оборудования с компанией DuckПрокат - это простой и удобный процесс, который поможет вам получить нужную технику в кратчайшие сроки. Мы предлагаем разнообразное оборудование для строительных, ремонтных и садовых работ.
           </p>
         </div>
       </div>

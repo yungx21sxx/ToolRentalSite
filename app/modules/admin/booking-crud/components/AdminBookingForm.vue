@@ -17,11 +17,12 @@ import UserSearchModal from '~/common/admin/UserSearchModal.vue'
 import { ApiError } from '~/common/api/client'
 import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
 import { formatPrice } from '~/common/utils/prices'
-import { fetchAdminBookingForm } from '../api/booking-crud.api'
+import { deleteAdminBookingRequest, fetchAdminBookingForm } from '../api/booking-crud.api'
 import { useCreateBooking } from '../composables/useCreateBooking'
 import { useUpdateBooking } from '../composables/useUpdateBooking'
 import { useAdminBookingFormStore } from '../stores/booking-form'
 import { validateAdminBookingForm } from '../validation/booking-form'
+import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'
 
 const props = defineProps<{
   mode: 'create' | 'edit'
@@ -47,10 +48,8 @@ const isUserSearchOpen = ref(false)
 const isProductSearchOpen = ref(false)
 
 const {
-  categories,
   rentalPoints,
-  state,
-  subCategoryOptions
+  state
 } = storeToRefs(bookingFormStore)
 
 const bookingStatusOptions = [
@@ -60,6 +59,21 @@ const bookingStatusOptions = [
   { label: 'Завершена', value: BookingStatus.Completed },
   { label: 'Просрочена', value: BookingStatus.Overdue }
 ]
+
+async function onDeleteBooking() {
+  await deleteAdminBookingRequest(props.bookingId as string)
+  navigateTo('/admin/bookings')
+}
+
+const submitDeleteBookingOptions = {
+  title: 'Удаление брони',
+  subtitle: 'Вы уверены, что хотите удалить эту бронь?',
+  confirmText: 'Удалить',
+  cancelText: 'Отмена',
+  onConfirm: onDeleteBooking
+}
+
+const deleteConfirmModal = ref(false)
 
 const isEditMode = computed(() => props.mode === 'edit')
 const isSubmitting = computed(() => createBooking.isLoading.value || updateBooking.isLoading.value)
@@ -74,20 +88,6 @@ const pageDescription = computed(() => {
 })
 const submitLabel = computed(() => {
   return isEditMode.value ? 'Сохранить изменения' : 'Создать бронь'
-})
-const categoryModel = computed({
-  get: () => state.value.categoryId || undefined,
-  set: (value: string | number | null) => {
-    bookingFormStore.setCategory(typeof value === 'string' ? value : '')
-    itemSelectionError.value = ''
-  }
-})
-const subCategoryModel = computed({
-  get: () => state.value.subCategoryId || undefined,
-  set: (value: string | number | null) => {
-    bookingFormStore.setSubCategory(typeof value === 'string' ? value : '')
-    itemSelectionError.value = ''
-  }
 })
 const totalItemsCount = computed(() => {
   return state.value.items.reduce((total, item) => total + (Number(item.quantity) || 0), 0)
@@ -174,7 +174,7 @@ async function submit(event: AdminBookingFormSubmitEvent<AdminBookingFormState>)
     const response = await createBooking.execute(payload)
 
     if (response?.id) {
-      await navigateTo(`/admin/bookings/${response.id}`)
+      await navigateTo(`/admin/bookings`)
     }
   } catch (error) {
     submitError.value = error instanceof ApiError
@@ -239,6 +239,16 @@ await initializeForm()
       <p class="text-sm text-muted">
         {{ pageDescription }}
       </p>
+      <UButton
+        v-if="isEditMode"
+        size="lg"
+        color="primary"
+        variant="soft"
+        icon="i-lucide-trash"
+        @click="deleteConfirmModal = true"
+      >
+        Удалить бронь
+      </UButton>
     </div>
 
     <div
@@ -723,6 +733,11 @@ await initializeForm()
       v-model:open="isProductSearchOpen"
       :rental-point-id="state.pickupPointId || null"
       @select="handleProductSelect"
+    />
+
+    <ConfirmOperationModal
+      v-model:open="deleteConfirmModal"
+      :operation="submitDeleteBookingOptions"
     />
   </UForm>
 </template>

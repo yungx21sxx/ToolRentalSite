@@ -36,3 +36,18 @@ export function updateAdminBookingRequest(dto: AdminEditBookingDto) {
     successMessege: 'Изменения сохранены.'
   })
 }
+
+export function deleteAdminBookingRequest(bookingId: string) {
+  const dto = {
+    id: bookingId
+  }
+  return apiFetch<AdminBookingUpsertResponse>(`/api/admin/bookings/${bookingId}`, {
+    method: 'DELETE',
+    body: dto,
+    alerts: {
+      error: true,
+      success: true
+    },
+    successMessege: 'Бронь удалена.'
+  })
+}

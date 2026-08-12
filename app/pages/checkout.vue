@@ -63,6 +63,13 @@ const breadcrumbItems = [
   }
 ]
 
+useSeoMeta({
+  title: 'Оформление заявки на аренду',
+  description: 'Оформление заявки на аренду инструмента в DuckПрокат. Проверьте состав заказа, даты аренды и заполните контактные данные.',
+  ogTitle: 'Оформление заявки на аренду',
+  ogDescription: 'Оформление заявки на аренду инструмента в DuckПрокат. Проверьте состав заказа, даты аренды и заполните контактные данные.'
+})
+
 const hasUnavailableItems = computed(() => {
   return cartItems.value.some(item => !item.isAvailable)
 })

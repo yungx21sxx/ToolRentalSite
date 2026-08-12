@@ -1,4 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+
+const SITE_URL = 'https://duck-rent.ru'
+
 export default defineNuxtConfig({
   modules: [
     '@nuxt/ui',
@@ -7,8 +10,127 @@ export default defineNuxtConfig({
     'pinia-plugin-persistedstate/nuxt',
     '@nuxtjs/device',
     '@nuxtjs/google-fonts',
-    'nuxt-charts'
+    'nuxt-charts',
+    '@nuxtjs/seo'
   ],
+  site: {
+    url: SITE_URL,
+    name: 'DuckПрокат'
+  },
+  seo: {
+    automaticDefaults: true,
+    metaDataFiles: true,
+    automaticOgAndTwitterTags: true,
+    canonicalLowercase: true,
+    redirectToCanonicalSiteUrl: process.env.NODE_ENV === 'production',
+    fallbackTitle: true,
+    meta: {
+      applicationName: 'DuckПрокат',
+      author: 'DuckПрокат',
+      ogSiteName: 'DuckПрокат',
+      ogLocale: 'ru_RU',
+      twitterCard: 'summary_large_image',
+      themeColor: '#ffffff'
+    }
+  },
+  schemaOrg: {
+    defaults: true,
+    identity: {
+      '@type': 'LocalBusiness',
+      'name': 'DuckПрокат',
+      'description': 'Прокат и аренда строительных инструментов, садовой техники и оборудования для ремонта. Выгодные условия, отличное состояние.',
+      'url': SITE_URL,
+      'logo': `${SITE_URL}/android-chrome-256x256.png`,
+      'image': `${SITE_URL}/logo.webp`,
+      'priceRange': 'от 200₽/сутки',
+      'telephone': '+7 (989) 200-51-53',
+      'address': {
+        '@type': 'PostalAddress',
+        'addressCountry': 'Россия',
+        'addressRegion': 'Краснодарский край',
+        'addressLocality': 'Краснодар',
+        'postalCode': '350020',
+        'streetAddress': 'Краснодарский край, Динской район, станица Новотитаровская, Широкая улица, 23/1А'
+      },
+      'openingHoursSpecification': [
+        {
+          '@type': 'OpeningHoursSpecification',
+          'dayOfWeek': [
+            'Monday',
+            'Tuesday',
+            'Wednesday',
+            'Thursday',
+            'Friday',
+            'Saturday',
+            'Sunday'
+          ],
+          'opens': '09:00',
+          'closes': '18:00'
+        }
+      ]
+    }
+  },
+  ogImage: {
+    defaults: {
+      width: 1200,
+      height: 630,
+      extension: 'png',
+      cacheMaxAgeSeconds: 60 * 60 * 24 * 7
+    }
+  },
+  app: {
+    head: {
+      titleTemplate: '%s | DuckПрокат',
+      htmlAttrs: {
+        lang: 'ru'
+      },
+      link: [
+        { rel: 'icon', type: 'image/png', href: '/favicon-96x96.png', sizes: '96x96' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'shortcut icon', href: '/favicon.ico' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/site.webmanifest' }
+      ],
+      meta: [
+        { name: 'apple-mobile-web-app-title', content: 'DuckПрокат' },
+        { name: 'theme-color', content: '#ffffff' }
+      ]
+    }
+  },
+  sitemap: {
+    autoLastmod: true,
+    discoverImages: true,
+    credits: false,
+    sortEntries: true,
+    exclude: ['/admin/**'],
+    sources: [
+      '/api/__sitemap__/urls'
+    ]
+  },
+  robots: {
+    sitemap: ['/sitemap.xml'],
+    allow: ['/'],
+    disallow: ['/admin', '/admin/**'],
+    blockAiBots: true,
+    blockNonSeoBots: true,
+    credits: false
+  },
+  linkChecker: {
+    runOnBuild: true,
+    failOnError: false,
+    showLiveInspections: true,
+    excludeLinks: [
+      '/admin/**',
+      '/api/**'
+    ],
+    excludePages: [
+      '/admin/**'
+    ],
+    report: {
+      html: true,
+      markdown: true
+    }
+  },
   ui: {
     colorMode: false
   },
@@ -28,6 +150,7 @@ export default defineNuxtConfig({
   vite: {
     optimizeDeps: {
       include: [
+        'nuxt-charts',
         '@nuxt/ui > prosemirror-state',
         '@nuxt/ui > prosemirror-transform',
         '@nuxt/ui > prosemirror-model',
@@ -52,7 +175,7 @@ export default defineNuxtConfig({
   },
   nitro: {
     minify: true,
-    serveStatic: false,
+    serveStatic: true,
     compressPublicAssets: {
       brotli: true,
       gzip: true
@@ -66,10 +189,6 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css'],
-
-  routeRules: {
-    '/': { prerender: true }
-  },
 
   piniaPluginPersistedstate: {
     storage: 'localStorage'

@@ -24,6 +24,7 @@ const {
   categoryOptions,
   subcategoryOptions,
   rentalPointOptions,
+  sortingModel,
   statusModel,
   categoryModel,
   subcategoryModel,
@@ -242,12 +243,20 @@ function onDateChange(type: 'start' | 'end', value: string | number) {
       class="rounded-3xl border border-default bg-default shadow-sm"
     >
       <UTable
+        v-model:sorting="sortingModel"
         :data="rows"
         :columns="columns"
         :loading="pending"
+        :sorting-options="{ manualSorting: true }"
         empty="Брони не найдены"
         class="w-full"
       >
+        <template #createdAt-cell="{ row }">
+          <div class="min-w-[110px] text-sm text-highlighted">
+            {{ formatDate(row.original.createdAt) }}
+          </div>
+        </template>
+
         <template #startDate-cell="{ row }">
           <div class="min-w-[110px] text-sm text-highlighted">
             {{ formatDate(row.original.startDate) }}

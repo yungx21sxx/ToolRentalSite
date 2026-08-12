@@ -9,8 +9,14 @@ import { formatDateRange } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
 
 definePageMeta({
-  title: 'Личный кабинет',
   requiredScopes: [SCOPES.AUTH]
+})
+
+useSeoMeta({
+  title: 'Личный кабинет',
+  description: 'Личный кабинет DuckПрокат. Отслеживайте статусы заявок, состав заказов и историю аренд.',
+  ogTitle: 'Личный кабинет',
+  ogDescription: 'Личный кабинет DuckПрокат. Отслеживайте статусы заявок, состав заказов и историю аренд.'
 })
 
 const breadcrumbItems = [

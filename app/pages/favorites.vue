@@ -37,6 +37,13 @@ const breadcrumbItems = [
   }
 ]
 
+useSeoMeta({
+  title: 'Избранные товары',
+  description: 'Список избранных товаров DuckПрокат. Сохраняйте интересные инструменты и быстро возвращайтесь к ним позже.',
+  ogTitle: 'Избранные товары',
+  ogDescription: 'Список избранных товаров DuckПрокат. Сохраняйте интересные инструменты и быстро возвращайтесь к ним позже.'
+})
+
 const formattedDates = computed(() => {
   return formatDateRange({
     startDate: startDate.value ? new Date(startDate.value) : null,

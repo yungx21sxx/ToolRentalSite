@@ -1,15 +1,53 @@
 import type { BookingStatus } from '#shared/enums/bookings'
-import type { BookingsTableFetchDto } from '#shared/types/admin/dto/bookings-table-fetch.dto'
+import type {
+  BookingsTableFetchDto,
+  BookingsTableSortField,
+  BookingsTableSortingItemDto
+} from '#shared/types/admin/dto/bookings-table-fetch.dto'
 import type { AdminBookingTableFiltersResponse } from '#shared/types/admin/response/booking-table.response'
 
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
+import { DEFAULT_BOOKINGS_TABLE_SORTING } from '#shared/types/admin/dto/bookings-table-fetch.dto'
 import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../constants/booking-table'
+
+interface SortingStateItem {
+  id: BookingsTableSortField
+  desc: boolean
+}
+
+type SortingState = SortingStateItem[]
+
+const sortableFields = new Set<BookingsTableSortField>(
+  DEFAULT_BOOKINGS_TABLE_SORTING.map(item => item.field)
+)
+
+function cloneDefaultSorting(): BookingsTableSortingItemDto[] {
+  return DEFAULT_BOOKINGS_TABLE_SORTING.map(item => ({ ...item }))
+}
+
+function normalizeSortingState(sortingState?: SortingState): BookingsTableSortingItemDto[] {
+  const nextSorting = sortingState?.reduce<BookingsTableSortingItemDto[]>((acc, item) => {
+    if (!sortableFields.has(item.id)) {
+      return acc
+    }
+
+    acc.push({
+      field: item.id,
+      direction: item.desc ? 'desc' : 'asc'
+    })
+
+    return acc
+  }, []) ?? []
+
+  return nextSorting.length ? nextSorting : cloneDefaultSorting()
+}
 
 export const useAdminBookingsTableStore = defineStore('admin-bookings-table', () => {
   const page = ref(DEFAULT_PAGE)
   const pageSize = ref(DEFAULT_PAGE_SIZE)
+  const sorting = ref<BookingsTableSortingItemDto[]>(cloneDefaultSorting())
   const startDate = ref<string | null>(null)
   const endDate = ref<string | null>(null)
   const statusFilter = ref<BookingStatus | null>(null)
@@ -111,9 +149,21 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
     }
   })
 
+  const sortingModel = computed<SortingState>({
+    get: () => sorting.value.map(item => ({
+      id: item.field,
+      desc: item.direction === 'desc'
+    })),
+    set: (value) => {
+      sorting.value = normalizeSortingState(value)
+      page.value = DEFAULT_PAGE
+    }
+  })
+
   const requestBody = computed<BookingsTableFetchDto>(() => ({
     page: page.value,
     pageSize: pageSize.value,
+    sorting: sorting.value,
     filters: {
       startDate: startDate.value,
       endDate: endDate.value,
@@ -206,6 +256,7 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
     categoryOptions,
     subcategoryOptions,
     rentalPointOptions,
+    sortingModel,
     statusModel,
     categoryModel,
     subcategoryModel,

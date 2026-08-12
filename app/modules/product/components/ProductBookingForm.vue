@@ -1,6 +1,6 @@
 <script lang="ts" setup>
+import type { RentalPointOption } from '#shared/config/rental-points'
 import type { ProductBookingQuery } from '../utils/product-query'
-import type { RentalPointOption } from '~/common/stores/rental-point'
 
 import { computed, ref } from 'vue'
 

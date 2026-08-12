@@ -2,7 +2,7 @@ import type { CheckoutDto } from '#shared/types/client/dto/checkout.dto'
 
 export interface CheckoutResponse {
   bookingId: string
-  status: 'Pending' | 'Confirmed' | 'Cancelled' | 'Completed' | 'Overdue'
+  status: 'Pending' | 'Active' | 'Cancelled' | 'Completed' | 'Overdue'
   clientId: string | null
   createdTemporaryUser: boolean
 }

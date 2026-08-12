@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
         surname,
         role,
         phone,
-        temporary: false
+        temporary: true
       }
     })
   }

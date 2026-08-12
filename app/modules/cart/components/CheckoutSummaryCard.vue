@@ -1,6 +1,6 @@
 <script lang="ts" setup>
+import type { RentalPoint } from '#shared/config/rental-points'
 import type { CartResponseSummary } from '#shared/types/client/response/cart.response'
-import type { RentalPoint } from '~/common/stores/rental-point'
 
 import { computed } from 'vue'
 import { formatDateRange } from '~/common/utils/dates'

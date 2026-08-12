@@ -83,9 +83,17 @@ defineProps<{
       >
         Оформить заказ
       </UButton>
+      <UAlert
+        v-if="!selectedRentalPoint"
+        class="mt-4"
+        variant="subtle"
+        icon="i-lucide-circle-alert"
+        title="Вы не выбрали точку проката!"
+        description="Пожалуйста, выберите точку проката."
+      />
 
       <UAlert
-        v-if="!canCheckout"
+        v-if="selectedRentalPoint && !canCheckout"
         class="mt-4"
         variant="subtle"
         icon="i-lucide-circle-alert"

@@ -36,10 +36,10 @@ async function resolveBookingClient(params: ResolveBookingClientParams) {
   ])
 
   if (userByEmail && userByPhone && userByEmail.id !== userByPhone.id) {
-    throw createError({
-      statusCode: 409,
-      statusMessage: 'Почта и телефон принадлежат разным аккаунтам. Войдите в нужный кабинет или укажите другие данные.'
-    })
+    return {
+      clientId: null,
+      createdTemporaryUser: false
+    }
   }
 
   const existingUser = userByEmail ?? userByPhone

@@ -7,6 +7,7 @@ export interface AdminBookingTableProductResponse {
 
 export interface AdminBookingTableRowResponse {
   id: string
+  createdAt: string
   startDate: string
   endDate: string
   closeDate: string | null

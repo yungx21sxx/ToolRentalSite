@@ -19,7 +19,6 @@ class PhotoService {
     const fileNameFull = `${photoHash}.webp`
     const fileNameMin = `${photoHash}-min.webp`
     let uploadDir = ''
-
     if (process.env.NODE_ENV === 'development') {
       uploadDir = './public/uploads'
     } else {

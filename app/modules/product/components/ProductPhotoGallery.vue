@@ -19,12 +19,12 @@ const currentIndex = ref(0)
 const isFullscreenOpen = ref(false)
 const carousel = ref<{
   emblaApi?: {
-    scrollTo: (index: number) => void
+    scrollTo: (index: number, jump?: boolean) => void
   }
 } | null>(null)
 const fullscreenCarousel = ref<{
   emblaApi?: {
-    scrollTo: (index: number) => void
+    scrollTo: (index: number, jump?: boolean) => void
   }
 } | null>(null)
 
@@ -69,7 +69,7 @@ watch(
 
 watch(isFullscreenOpen, (isOpen) => {
   if (!isOpen) {
-    carousel.value?.emblaApi?.scrollTo(currentIndex.value)
+    carousel.value?.emblaApi?.scrollTo(currentIndex.value, true)
   }
 })
 
@@ -77,7 +77,7 @@ function scrollToPhoto(index: number) {
   carousel.value?.emblaApi?.scrollTo(index)
 
   if (isFullscreenOpen.value) {
-    fullscreenCarousel.value?.emblaApi?.scrollTo(index)
+    fullscreenCarousel.value?.emblaApi?.scrollTo(index, true)
   }
 }
 
@@ -90,7 +90,7 @@ function handleMainCarouselSelect(index: number) {
   currentIndex.value = index
 
   if (isFullscreenOpen.value) {
-    fullscreenCarousel.value?.emblaApi?.scrollTo(index)
+    fullscreenCarousel.value?.emblaApi?.scrollTo(index, true)
   }
 }
 
@@ -102,7 +102,7 @@ async function openFullscreen(index = currentIndex.value) {
   isFullscreenOpen.value = true
   currentIndex.value = index
   await nextTick()
-  fullscreenCarousel.value?.emblaApi?.scrollTo(index)
+  fullscreenCarousel.value?.emblaApi?.scrollTo(index, true)
 }
 </script>
 

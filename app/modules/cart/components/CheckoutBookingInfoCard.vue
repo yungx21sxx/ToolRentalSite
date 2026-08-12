@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { RentalPoint } from '~/common/stores/rental-point'
+import type { RentalPoint } from '#shared/config/rental-points'
 
 import { computed } from 'vue'
 import { formatDateRange } from '~/common/utils/dates'

@@ -2,9 +2,16 @@ import type {
   NormalizedBookingsProductTableFetchDto,
   NormalizedBookingsTableFetchDto
 } from '#server/modules/admin/bookings/types'
-import type { BookingsProductTableFetchDTO, BookingsTableFetchDto } from '#shared/types/admin/dto/bookings-table-fetch.dto'
+import type {
+  BookingsProductTableFetchDTO,
+  BookingsTableFetchDto,
+  BookingsTableSortDirection,
+  BookingsTableSortField,
+  BookingsTableSortingItemDto
+} from '#shared/types/admin/dto/bookings-table-fetch.dto'
 
 import { BookingStatus } from '#shared/enums/bookings'
+import { DEFAULT_BOOKINGS_TABLE_SORTING } from '#shared/types/admin/dto/bookings-table-fetch.dto'
 
 const DEFAULT_PAGE = 1
 const DEFAULT_PAGE_SIZE = 20
@@ -17,6 +24,14 @@ const allowedStatuses = new Set<BookingStatus>([
   BookingStatus.Completed,
   BookingStatus.Overdue
 ])
+const allowedSortingFields = new Set<BookingsTableSortField>(
+  DEFAULT_BOOKINGS_TABLE_SORTING.map(item => item.field)
+)
+const allowedSortingDirections = new Set<BookingsTableSortDirection>(['asc', 'desc'])
+
+function cloneDefaultSorting(): BookingsTableSortingItemDto[] {
+  return DEFAULT_BOOKINGS_TABLE_SORTING.map(item => ({ ...item }))
+}
 
 function normalizePositiveInteger(
   value: number | null | undefined,
@@ -71,12 +86,52 @@ function normalizeDate(value: string | null | undefined, label: string) {
   return normalizedValue
 }
 
+function normalizeSorting(
+  sorting: BookingsTableFetchDto['sorting'] | null | undefined
+): BookingsTableSortingItemDto[] {
+  if (!Array.isArray(sorting) || !sorting.length) {
+    return cloneDefaultSorting()
+  }
+
+  const normalizedSorting: BookingsTableSortingItemDto[] = []
+  const uniqueFields = new Set<BookingsTableSortField>()
+
+  for (const item of sorting) {
+    if (!allowedSortingFields.has(item?.field)) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'Указано некорректное поле сортировки броней.'
+      })
+    }
+
+    if (!allowedSortingDirections.has(item?.direction)) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'Указано некорректное направление сортировки броней.'
+      })
+    }
+
+    if (uniqueFields.has(item.field)) {
+      continue
+    }
+
+    uniqueFields.add(item.field)
+    normalizedSorting.push({
+      field: item.field,
+      direction: item.direction
+    })
+  }
+
+  return normalizedSorting.length ? normalizedSorting : cloneDefaultSorting()
+}
+
 export function normalizeBookingsTableFetchDto(
   dto: BookingsTableFetchDto
 ): NormalizedBookingsTableFetchDto {
   return {
     page: normalizePositiveInteger(dto?.page, DEFAULT_PAGE),
     pageSize: normalizePositiveInteger(dto?.pageSize, DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE),
+    sorting: normalizeSorting(dto?.sorting),
     filters: {
       startDate: normalizeDate(dto?.filters?.startDate, 'Дата начала'),
       endDate: normalizeDate(dto?.filters?.endDate, 'Дата окончания'),

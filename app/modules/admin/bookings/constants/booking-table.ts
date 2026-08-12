@@ -1,17 +1,45 @@
+import type { TableColumn } from '@nuxt/ui'
+import type { AdminBookingTableRowResponse } from '#shared/types/admin/response/booking-table.response'
+
+import { h } from 'vue'
+import { UButton } from '#components'
 import { BookingStatus } from '#shared/enums/bookings'
 
 export const ADMIN_BOOKINGS_TABLE_KEY = 'admin-bookings-table'
 export const DEFAULT_PAGE = 1
 export const DEFAULT_PAGE_SIZE = 20
 
-export const adminBookingsTableColumns = [
+function createSortableHeader(label: string) {
+  return ({ column }: { column: { getIsSorted: () => false | 'asc' | 'desc', toggleSorting: (desc?: boolean) => void } }) => {
+    const isSorted = column.getIsSorted()
+
+    return h(UButton, {
+      color: 'neutral',
+      variant: 'ghost',
+      label,
+      icon: isSorted
+        ? isSorted === 'asc'
+          ? 'i-lucide-arrow-up-narrow-wide'
+          : 'i-lucide-arrow-down-wide-narrow'
+        : 'i-lucide-arrow-up-down',
+      class: '-mx-2.5',
+      onClick: () => column.toggleSorting(column.getIsSorted() === 'asc')
+    })
+  }
+}
+
+export const adminBookingsTableColumns: TableColumn<AdminBookingTableRowResponse>[] = [
+  {
+    accessorKey: 'createdAt',
+    header: createSortableHeader('Дата создания')
+  },
   {
     accessorKey: 'startDate',
-    header: 'Дата начала'
+    header: createSortableHeader('Дата начала')
   },
   {
     accessorKey: 'endDate',
-    header: 'Дата конца'
+    header: createSortableHeader('Дата конца')
   },
   {
     accessorKey: 'userFullName',
@@ -49,7 +77,7 @@ export const adminBookingsTableColumns = [
     accessorKey: 'actions',
     header: ''
   }
-] as const
+]
 
 export const bookingStatusOptions = [
   { label: 'Все статусы', value: 'all' },

@@ -162,8 +162,30 @@ function buildProductBookingsWhere(dto: NormalizedBookingsProductTableFetchDto):
   }
 }
 
+function buildBookingsOrderBy(
+  dto: NormalizedBookingsTableFetchDto
+): Prisma.BookingOrderByWithRelationInput[] {
+  return dto.sorting.map((item) => {
+    switch (item.field) {
+      case 'createdAt':
+        return {
+          createdAt: item.direction
+        }
+      case 'startDate':
+        return {
+          startDate: item.direction
+        }
+      case 'endDate':
+        return {
+          endDate: item.direction
+        }
+    }
+  })
+}
+
 function mapTableRow(booking: {
   id: string
+  createdAt: Date
   startDate: Date
   endDate: Date
   closeDate: Date | null
@@ -203,6 +225,7 @@ function mapTableRow(booking: {
 
   return {
     id: booking.id,
+    createdAt: booking.createdAt.toISOString(),
     startDate: booking.startDate.toISOString(),
     endDate: booking.endDate.toISOString(),
     closeDate: booking.closeDate?.toISOString() ?? null,
@@ -289,6 +312,7 @@ async function getProductBookingFilterOptions() {
 function buildBookingTableSelect() {
   return {
     id: true,
+    createdAt: true,
     startDate: true,
     endDate: true,
     closeDate: true,
@@ -319,6 +343,7 @@ export async function getAdminBookingsTable(
   dto: NormalizedBookingsTableFetchDto
 ): Promise<AdminBookingTableResponse> {
   const where = buildBookingsWhere(dto)
+  const orderBy = buildBookingsOrderBy(dto)
   const skip = (dto.page - 1) * dto.pageSize
 
   const [total, bookings, filters] = await Promise.all([
@@ -327,14 +352,7 @@ export async function getAdminBookingsTable(
     }),
     prisma.booking.findMany({
       where,
-      orderBy: [
-        {
-          startDate: 'desc'
-        },
-        {
-          createdAt: 'desc'
-        }
-      ],
+      orderBy,
       skip,
       take: dto.pageSize,
       select: {

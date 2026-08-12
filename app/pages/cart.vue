@@ -45,6 +45,13 @@ const breadcrumbItems = [
   }
 ]
 
+useSeoMeta({
+  title: 'Корзина аренды',
+  description: 'Корзина аренды DuckПрокат. Проверьте выбранные товары, даты проката, пункт выдачи и стоимость заказа перед оформлением.',
+  ogTitle: 'Корзина аренды',
+  ogDescription: 'Корзина аренды DuckПрокат. Проверьте выбранные товары, даты проката, пункт выдачи и стоимость заказа перед оформлением.'
+})
+
 const hasUnavailableItems = computed(() => {
   return cartItems.value.some(item => !item.isAvailable)
 })

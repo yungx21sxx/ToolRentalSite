@@ -89,6 +89,13 @@ export default defineEventHandler(async (event): Promise<AuthUserResponse> => {
     data: { used: true }
   })
 
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      temporary: false
+    }
+  })
+
   const token = generateToken(user.id)
   setCookie(event, 'auth_token', token, {
     httpOnly: true,
