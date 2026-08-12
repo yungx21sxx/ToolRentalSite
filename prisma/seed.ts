@@ -184,7 +184,22 @@ async function seedProducts() {
   return totalProducts
 }
 
+async function seedAdminUser() {
+  await prisma.user.create({
+    data: {
+      email: 'yungx21sxx@gmail.com',
+      role: 'Admin',
+      name: 'Сергей',
+      surname: 'Молчанов',
+      phone: '+79288514084',
+      temporary: true,
+      emailVerified: true
+    }
+  })
+}
+
 async function main() {
+  await seedAdminUser()
   await seedCatalogCategories()
   await seedRentalPointsData()
   const productsCount = await seedProducts()

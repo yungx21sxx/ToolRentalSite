@@ -17,6 +17,11 @@ export default defineNuxtConfig({
     url: SITE_URL,
     name: 'DuckПрокат'
   },
+  routeRules: {
+    '/admin/*': {
+      ssr: false
+    }
+  },
   seo: {
     automaticDefaults: true,
     metaDataFiles: true,

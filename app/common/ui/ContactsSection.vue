@@ -141,15 +141,20 @@ const quickContacts: ContactItem[] = [
           </div>
         </div>
 
-        <div class="rounded-[28px] border border-default bg-white p-3 shadow-sm sm:p-4">
+        <div class="mt-6">
           <div class="mb-4 flex items-start justify-between gap-3 px-2 pt-2 sm:px-3">
-            <div>
-              <p class="text-xs font-medium uppercase tracking-[0.12em] text-primary">
+            <div class="space-y-3">
+              <div class="inline-flex items-center gap-2 rounded-full bg-primary/8 px-3 py-1 text-xs font-medium text-primary">
+                <span class="size-1.5 rounded-full bg-primary" />
                 Как нас найти
-              </p>
-              <h3 class="mt-1 text-lg font-semibold text-highlighted sm:text-xl">
-                Пункт выдачи на карте
-              </h3>
+              </div>
+
+              <div class="space-y-2">
+                <h3 class="text-xl font-semibold tracking-tight text-highlighted sm:text-2xl">
+                  Пункт выдачи
+                  <span class="text-primary">на карте</span>
+                </h3>
+              </div>
             </div>
 
             <div class="hidden rounded-full bg-neutral-50 px-3 py-1 text-xs text-muted ring-1 ring-inset ring-default sm:block">

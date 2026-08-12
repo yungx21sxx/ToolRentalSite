@@ -26,3 +26,4 @@ logs
 /app/generated/prisma
 /prisma/dev.db
 /public/uploads
+/uploads

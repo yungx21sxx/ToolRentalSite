@@ -4,14 +4,13 @@ import type {
   AdminProductFormSubmitEvent
 } from '../types/form'
 
-import { storeToRefs } from 'pinia'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { createError, navigateTo } from '#app'
+import { storeToRefs } from 'pinia'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 
 import { ApiError } from '~/common/api/client'
 import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'
 import { deleteAdminProductRequest, fetchAdminProductForm } from '../api/product-crud.api'
-import AdminProductDescriptionEditor from '../components/AdminProductDescriptionEditor.vue'
 import FileUploader from '../components/FileUploader.vue'
 import { useCreateProduct } from '../composables/useCreateProduct'
 import { useUpdateProduct } from '../composables/useUpdateProduct'
@@ -38,6 +37,7 @@ const isLoading = ref(false)
 const isInitialized = ref(false)
 const submitError = ref('')
 const isDeleteModalOpen = ref(false)
+const AdminProductDescriptionEditor = defineAsyncComponent(() => import('../components/AdminProductDescriptionEditor.vue'))
 
 const {
   categories,
@@ -331,9 +331,22 @@ await initializeForm()
           name="descriptionHTML"
           class="mt-4"
         >
-          <AdminProductDescriptionEditor
-            v-model="state.descriptionHTML"
-          />
+          <ClientOnly>
+            <AdminProductDescriptionEditor
+              v-model="state.descriptionHTML"
+            />
+
+            <template #fallback>
+              <UTextarea
+                :model-value="state.descriptionHTML"
+                autoresize
+                :rows="8"
+                class="w-full"
+                placeholder="Загрузка редактора..."
+                disabled
+              />
+            </template>
+          </ClientOnly>
         </UFormField>
       </div>
 
