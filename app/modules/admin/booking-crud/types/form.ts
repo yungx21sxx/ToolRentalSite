@@ -19,6 +19,7 @@ export interface AdminBookingSubCategoryOption {
 export interface AdminBookingItemState {
   productId: string
   productName: string
+  productSKU: string
   quantity: number
   dailyPrice: number
   deposit: number

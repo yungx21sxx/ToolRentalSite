@@ -39,10 +39,6 @@ const sortOptions: SortOptionItem[] = [
     value: 'price-desc'
   },
   {
-    label: 'По популярности',
-    value: 'popularity-desc'
-  },
-  {
     label: 'По алфавиту А-Я',
     value: 'alphabet-asc'
   },
@@ -79,7 +75,7 @@ const hasSelectedDates = computed(() => {
 })
 
 const selectedRentalPointModel = computed({
-  get: () => rentalPointId.value ?? undefined,
+  get: () => rentalPointId.value ?? rentalPointOptions.value[0]?.value,
   set: (value: string | number | null) => {
     if (value === null) {
       catalogStore.updateRentalPoint(null)

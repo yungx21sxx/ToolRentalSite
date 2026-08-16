@@ -1,5 +1,6 @@
 export type AdminProductsSortBy
   = | 'default'
+    | 'createdAt-asc'
     | 'price-asc'
     | 'price-desc'
     | 'alphabet-asc'

@@ -1,8 +1,13 @@
 import { fakerRU as faker } from '@faker-js/faker'
 import { prisma } from '../server/shared/prisma.js'
+import { rentalPoints } from '../shared/config/rental-points'
 import { seedCategories } from '../shared/config/seedCategories.js'
 
 const seedRentalPoints = rentalPoints
+const SEED_SKU_LENGTH = 8
+const SEED_SKU_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+const SEED_SKU_CHARACTERS = SEED_SKU_ALPHABET.split('')
+const generatedSeedSkus = new Set<string>()
 
 async function seedCatalogCategories() {
   for (const categoryData of seedCategories) {
@@ -86,8 +91,18 @@ async function seedRentalPointsData() {
   }
 }
 
-function buildSeedSku(subCategorySlug: string, index: number) {
-  return `seed-${subCategorySlug}-${String(index + 1).padStart(3, '0')}`
+function buildSeedSku() {
+  let sku = ''
+
+  do {
+    sku = Array.from({ length: SEED_SKU_LENGTH }, () => {
+      return faker.helpers.arrayElement(SEED_SKU_CHARACTERS)
+    }).join('')
+  } while (generatedSeedSkus.has(sku))
+
+  generatedSeedSkus.add(sku)
+
+  return sku
 }
 
 function buildProductName(subCategoryName: string) {
@@ -140,30 +155,27 @@ async function seedProducts() {
     await prisma.product.deleteMany({
       where: {
         subCategoryId: subCategory.id,
-        SKU: {
-          startsWith: 'seed-'
-        }
+        mock: true
       }
     })
 
     await prisma.product.createMany({
-      data: Array.from({ length: productCount }, (_, index) => ({
+      data: Array.from({ length: productCount }, () => ({
         name: buildProductName(subCategory.name),
-        SKU: buildSeedSku(subCategory.slug, index),
+        SKU: buildSeedSku(),
         InventoryNumber: faker.number.int({ min: 10000, max: 99999 }),
         subCategoryId: subCategory.id,
         descriptionHTML: buildProductDescription(),
         deposit: faker.number.int({ min: 1000, max: 20000, multipleOf: 500 }),
-        dailyPrice: faker.number.int({ min: 300, max: 5000, multipleOf: 100 })
+        dailyPrice: faker.number.int({ min: 300, max: 5000, multipleOf: 100 }),
+        mock: true
       }))
     })
 
     const seededProducts = await prisma.product.findMany({
       where: {
         subCategoryId: subCategory.id,
-        SKU: {
-          startsWith: 'seed-'
-        }
+        mock: true
       },
       select: {
         id: true

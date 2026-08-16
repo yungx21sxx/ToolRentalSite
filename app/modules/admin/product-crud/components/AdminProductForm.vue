@@ -4,9 +4,9 @@ import type {
   AdminProductFormSubmitEvent
 } from '../types/form'
 
-import { createError, navigateTo } from '#app'
 import { storeToRefs } from 'pinia'
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
+import { createError, navigateTo } from '#app'
 
 import { ApiError } from '~/common/api/client'
 import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'

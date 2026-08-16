@@ -430,10 +430,6 @@ export type ProductRentalPointUncheckedUpdateManyWithoutProductNestedInput = {
   deleteMany?: Prisma.ProductRentalPointScalarWhereInput | Prisma.ProductRentalPointScalarWhereInput[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type ProductRentalPointCreateWithoutRentalPointInput = {
   stockQuantity?: number
   isActive?: boolean

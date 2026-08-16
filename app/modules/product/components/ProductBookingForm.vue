@@ -75,7 +75,7 @@ const hasCompleteDateRange = computed(() => {
 })
 
 const selectedRentalPointModel = computed({
-  get: () => props.bookingQuery.rentalPointId ?? undefined,
+  get: () => props.bookingQuery.rentalPointId ?? props.rentalPointOptions[0]?.value,
   set: (value: string | number | null) => {
     if (value === null) {
       emit('change', { rentalPointId: null })
@@ -92,6 +92,31 @@ const selectedRentalPointModel = computed({
 
 const hasSelectedRentalPoint = computed(() => {
   return Boolean(props.bookingQuery.rentalPointId)
+})
+
+const bookingRequirementsAlert = computed(() => {
+  const missingItems: string[] = []
+
+  if (!hasCompleteDateRange.value) {
+    missingItems.push('даты аренды')
+  }
+
+  if (!hasSelectedRentalPoint.value) {
+    missingItems.push('пункт проката')
+  }
+
+  if (!missingItems.length) {
+    return null
+  }
+
+  return {
+    title: 'Чтобы добавить товар в корзину, заполните параметры аренды',
+    description: `Не выбрано: ${missingItems.join(', ')}.`
+  }
+})
+
+const canAddToCart = computed(() => {
+  return props.isAvailable && hasCompleteDateRange.value && hasSelectedRentalPoint.value
 })
 
 const isFavorite = computed(() => {
@@ -180,13 +205,6 @@ function handleAddToCart() {
             @click="emit('change', { startDate: null, endDate: null })"
           />
         </div>
-
-        <p
-          v-if="!hasCompleteDateRange"
-          class="mt-2 text-xs text-warning"
-        >
-          Выберите даты аренды, чтобы добавить товар в корзину.
-        </p>
       </div>
 
       <div class="rounded-2xl border border-default bg-neutral-50 p-3">
@@ -285,13 +303,38 @@ function handleAddToCart() {
         </div>
       </div>
 
+      <UAlert
+        v-else-if="bookingRequirementsAlert"
+        color="warning"
+        variant="soft"
+        icon="i-lucide-circle-alert"
+        :title="bookingRequirementsAlert.title"
+        :description="bookingRequirementsAlert.description"
+      >
+        <template
+          v-if="!hasCompleteDateRange"
+          #actions
+        >
+          <UButton
+            color="primary"
+            variant="outline"
+            size="sm"
+            icon="i-lucide-calendar-days"
+            class="rounded-xl"
+            @click="isDatePickerOpen = true"
+          >
+            Выбрать даты
+          </UButton>
+        </template>
+      </UAlert>
+
       <UButton
         v-else
         color="primary"
         size="lg"
         icon="i-lucide-shopping-cart"
         class="w-full justify-center rounded-2xl"
-        :disabled="!isAvailable || !hasCompleteDateRange"
+        :disabled="!canAddToCart"
         @click="handleAddToCart"
       >
         Добавить в корзину

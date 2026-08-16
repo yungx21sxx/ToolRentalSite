@@ -109,7 +109,7 @@ function shouldShowToggle(category: CatalogInitCategoryResponse) {
         <div class="space-y-4 pt-2 text-sm text-muted">
           <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
             <p class="text-sm text-muted">
-              © 2026 Прокат инструмента
+              © 2026 Duck Прокат
             </p>
 
             <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">

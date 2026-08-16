@@ -1,16 +1,14 @@
 import nodemailer from 'nodemailer'
 import { prisma } from '#server/shared/prisma'
 
-const logoSVG = '<img src="https://aura-tour-abkhazia.ru/logo.png" alt="Аура Тур Абхазия" />'
-
 export async function sendEmailVerificationCode(email: string, code: string) {
   const transporter = nodemailer.createTransport({
     service: 'gmail',
     host: 'smtp.gmail.com',
     port: 465,
     auth: {
-      user: 'aura.tour.abkhazia@gmail.com',
-      pass: 'opyc advt eszx arql'
+      user: process.env.OTP_MAIL as string,
+      pass: process.env.OTP_MAIL_PASS as string
     }
   })
   const htmlContent = `

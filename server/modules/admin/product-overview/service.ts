@@ -26,6 +26,7 @@ function normalizePositiveInteger(value: number | undefined, fallback: number) {
 
 function normalizeSortBy(value: ProductTableFetchDto['filters']['sortBy']) {
   switch (value) {
+    case 'createdAt-asc':
     case 'price-asc':
     case 'price-desc':
     case 'alphabet-asc':
@@ -143,6 +144,8 @@ function chunkItems<T>(items: T[], size: number) {
 
 function getOrderBy(sortBy: ProductTableFetchDto['filters']['sortBy']): Prisma.ProductOrderByWithRelationInput[] {
   switch (normalizeSortBy(sortBy)) {
+    case 'createdAt-asc':
+      return [{ createdAt: 'asc' }, { name: 'asc' }]
     case 'price-asc':
       return [{ dailyPrice: 'asc' }, { name: 'asc' }]
     case 'price-desc':
@@ -169,6 +172,9 @@ function sortProductsInMemory(
 ) {
   return [...products].sort((left, right) => {
     switch (normalizeSortBy(sortBy)) {
+      case 'createdAt-asc':
+        return compareDates(left.createdAt, right.createdAt)
+          || compareStrings(left.name, right.name)
       case 'price-asc':
         return compareNumbers(left.dailyPrice, right.dailyPrice)
           || compareStrings(left.name, right.name)
@@ -214,7 +220,7 @@ function mapProductRow(product: {
       endDate: Date
     }
   }>
-}): AdminProductTableRowResponse & { createdAt: Date } {
+}): AdminProductTableRowResponse {
   const availableQuantity = product.availableIn.reduce((total, item) => total + item.stockQuantity, 0)
   const profit = product.bookingItems.reduce((total, item) => {
     if (!revenueStatuses.has(item.booking.status as BookingStatus)) {
@@ -236,7 +242,7 @@ function mapProductRow(product: {
     availableQuantity,
     bookingsCount: product.bookingItems.length,
     profit,
-    createdAt: product.createdAt
+    createdAt: product.createdAt.toISOString()
   }
 }
 
@@ -317,7 +323,6 @@ async function fetchDetailedRowsByIds(productIds: string[], rentPointUUID: strin
     .sort((left, right) => {
       return (orderMap.get(left.id) ?? 0) - (orderMap.get(right.id) ?? 0)
     })
-    .map(({ createdAt: _createdAt, ...row }) => row)
 }
 
 async function getMetricsByProductIds(productIds: string[], dailyPriceByProductId: Map<string, number>) {
@@ -548,7 +553,6 @@ export async function getAdminProductsTable(dto: ProductTableFetchDto): Promise<
 
     paginatedRows = orderedProducts
       .map(product => mapProductRow(product))
-      .map(({ createdAt: _createdAt, ...row }) => row)
   }
 
   return {

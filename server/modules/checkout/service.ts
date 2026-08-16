@@ -5,6 +5,7 @@ import type {
 } from '#server/modules/checkout/types'
 
 import { buildCustomerName, normalizeCheckoutPayload } from '#server/modules/checkout/normalize'
+import { sendTelegramBookingNotification } from '#server/modules/telegram/service'
 import { prisma } from '#server/shared/prisma'
 import { getConfirmedBookingsByProductIds } from '#server/utils/booking-availability'
 
@@ -83,7 +84,8 @@ export async function createCheckoutBooking({
       id: payload.rentalPointId
     },
     select: {
-      id: true
+      id: true,
+      address: true
     }
   })
 
@@ -108,6 +110,8 @@ export async function createCheckoutBooking({
     },
     select: {
       id: true,
+      name: true,
+      SKU: true,
       dailyPrice: true,
       deposit: true,
       availableIn: {
@@ -206,6 +210,34 @@ export async function createCheckoutBooking({
       status: true
     }
   })
+
+  try {
+    await sendTelegramBookingNotification({
+      bookingId: booking.id,
+      customerName: buildCustomerName(payload.name, payload.surname) || payload.name,
+      email: payload.email,
+      phone: payload.phone,
+      startDate: payload.parsedStartDate,
+      endDate: payload.parsedEndDate,
+      rentalPointAddress: rentalPoint.address,
+      totalCost,
+      totalDeposit,
+      comment: payload.comment,
+      items: payload.items.map((item) => {
+        const product = productMap.get(item.uuid)
+
+        return {
+          name: product?.name ?? item.uuid,
+          sku: product?.SKU ?? item.uuid,
+          quantity: item.amount,
+          dailyPrice: product?.dailyPrice ?? 0,
+          deposit: product?.deposit ?? 0
+        }
+      })
+    })
+  } catch (error) {
+    console.error('[telegram] Failed to send booking notification', error)
+  }
 
   return {
     bookingId: booking.id,

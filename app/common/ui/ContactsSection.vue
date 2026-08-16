@@ -11,7 +11,7 @@ interface ContactItem {
 const legalDetails = [
   {
     label: 'Юридическое лицо',
-    value: 'ООО "ЮгПрокат Сервис"'
+    value: 'ООО "Duck Прокат"'
   },
   {
     label: 'ИНН',
@@ -23,7 +23,7 @@ const legalDetails = [
   },
   {
     label: 'Юридический адрес',
-    value: '350020, г. Краснодар, ул. Северная, д. 214, офис 12'
+    value: 'Краснодарский край, Динской район, станица Новотитаровская, Широкая улица, 23/1А'
   }
 ] as const
 
@@ -40,9 +40,9 @@ const quickContacts: ContactItem[] = [
     icon: 'i-lucide-clock-3'
   },
   {
-    title: 'Формат работы',
-    value: 'Консультируем по наличию, залогу и подбору инструмента',
-    icon: 'i-lucide-headset'
+    title: 'Адрес',
+    value: 'Станица Новотитаровская, Широкая улица, 23/1А',
+    icon: 'i-lucide-map'
   }
 ]
 </script>
@@ -151,7 +151,7 @@ const quickContacts: ContactItem[] = [
 
               <div class="space-y-2">
                 <h3 class="text-xl font-semibold tracking-tight text-highlighted sm:text-2xl">
-                  Пункт выдачи
+                  Расположение
                   <span class="text-primary">на карте</span>
                 </h3>
               </div>

@@ -1,12 +1,12 @@
 import type { RentalPointOption } from '#shared/config/rental-points'
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
-import { rentalPoints } from '#shared/config/rental-points'
+import { computed, ref, watch } from 'vue'
+import { DEFAULT_RENTAL_POINT_ID, rentalPoints } from '#shared/config/rental-points'
 
 export const useRentalPointStore = defineStore(
   'rentalPoint',
   () => {
-    const selectedRentalPointId = ref<string | null>(null)
+    const selectedRentalPointId = ref<string | null>(DEFAULT_RENTAL_POINT_ID)
     const rentalPointOptions = computed<RentalPointOption[]>(() => {
       return rentalPoints.map(point => ({
         label: point.label,
@@ -19,17 +19,24 @@ export const useRentalPointStore = defineStore(
     })
 
     function setSelectedRentalPoint(id: string | null) {
-      if (id === null) {
-        selectedRentalPointId.value = null
+      const normalizedId = id?.trim() || DEFAULT_RENTAL_POINT_ID
+
+      if (!normalizedId || !rentalPoints.some(point => point.id === normalizedId)) {
         return
       }
 
-      if (!rentalPoints.some(point => point.id === id)) {
-        return
-      }
-
-      selectedRentalPointId.value = id
+      selectedRentalPointId.value = normalizedId
     }
+
+    watch(
+      selectedRentalPointId,
+      (value) => {
+        if (!value || !rentalPoints.some(point => point.id === value)) {
+          selectedRentalPointId.value = DEFAULT_RENTAL_POINT_ID
+        }
+      },
+      { immediate: true }
+    )
 
     return {
       rentalPoints,

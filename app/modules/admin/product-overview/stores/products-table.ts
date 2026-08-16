@@ -10,6 +10,65 @@ import {
   SEARCH_DEBOUNCE_MS
 } from '../constants/product-table'
 
+type ProductSortField = 'createdAt' | 'name' | 'dailyPrice' | 'bookingsCount' | 'profit'
+
+interface SortingStateItem {
+  id: ProductSortField
+  desc: boolean
+}
+
+type SortingState = SortingStateItem[]
+
+function mapSortByToSortingState(sortBy: AdminProductsSortBy): SortingState {
+  switch (sortBy) {
+    case 'default':
+      return [{ id: 'createdAt', desc: true }]
+    case 'createdAt-asc':
+      return [{ id: 'createdAt', desc: false }]
+    case 'alphabet-asc':
+      return [{ id: 'name', desc: false }]
+    case 'alphabet-desc':
+      return [{ id: 'name', desc: true }]
+    case 'price-asc':
+      return [{ id: 'dailyPrice', desc: false }]
+    case 'price-desc':
+      return [{ id: 'dailyPrice', desc: true }]
+    case 'bookings-asc':
+      return [{ id: 'bookingsCount', desc: false }]
+    case 'bookings-desc':
+      return [{ id: 'bookingsCount', desc: true }]
+    case 'profit-asc':
+      return [{ id: 'profit', desc: false }]
+    case 'profit-desc':
+      return [{ id: 'profit', desc: true }]
+    default:
+      return [{ id: 'createdAt', desc: true }]
+  }
+}
+
+function mapSortingStateToSortBy(sortingState?: SortingState): AdminProductsSortBy {
+  const sortingItem = sortingState?.[0]
+
+  if (!sortingItem) {
+    return 'default'
+  }
+
+  switch (sortingItem.id) {
+    case 'createdAt':
+      return sortingItem.desc ? 'default' : 'createdAt-asc'
+    case 'name':
+      return sortingItem.desc ? 'alphabet-desc' : 'alphabet-asc'
+    case 'dailyPrice':
+      return sortingItem.desc ? 'price-desc' : 'price-asc'
+    case 'bookingsCount':
+      return sortingItem.desc ? 'bookings-desc' : 'bookings-asc'
+    case 'profit':
+      return sortingItem.desc ? 'profit-desc' : 'profit-asc'
+    default:
+      return 'default'
+  }
+}
+
 export const useAdminProductsTableStore = defineStore('admin-products-table', () => {
   const page = ref(DEFAULT_PAGE)
   const pageSize = ref(DEFAULT_PAGE_SIZE)
@@ -97,12 +156,10 @@ export const useAdminProductsTableStore = defineStore('admin-products-table', ()
     }
   })
 
-  const sortModel = computed({
-    get: () => sortBy.value,
-    set: (value: string | number | null) => {
-      sortBy.value = typeof value === 'string'
-        ? value as AdminProductsSortBy
-        : 'default'
+  const sortingModel = computed<SortingState>({
+    get: () => mapSortByToSortingState(sortBy.value),
+    set: (value) => {
+      sortBy.value = mapSortingStateToSortBy(value)
       page.value = DEFAULT_PAGE
     }
   })
@@ -222,7 +279,7 @@ export const useAdminProductsTableStore = defineStore('admin-products-table', ()
     categoryModel,
     subcategoryModel,
     rentalPointModel,
-    sortModel,
+    sortingModel,
     pageSizeModel,
     updateFilterOptions,
     applySearchQuery,

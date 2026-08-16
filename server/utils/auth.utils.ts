@@ -3,8 +3,12 @@ import jwt from 'jsonwebtoken'
 import { prisma } from '#server/shared/prisma'
 
 export async function getUserFromToken(token: string) {
+  const jwtSecret = getJwtSecret()
   try {
-    const decoded = jwt.verify(token, 'gjc8aKwxK3dWgg00XiGqgaWXCuixVb7v') as { userId: string }
+    if (!jwtSecret) {
+      throw new Error('JWT_SECRET environment variable is not set')
+    }
+    const decoded = jwt.verify(token, jwtSecret) as { userId: string }
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
       select: {
@@ -25,6 +29,15 @@ export async function getUserFromToken(token: string) {
   }
 }
 
+export function getJwtSecret() {
+  const jwtSecret = process.env.JWT_SECRET as string
+  if (!jwtSecret) {
+    throw new Error('JWT_SECRET environment variable is not set')
+  }
+  return jwtSecret
+}
+
 export function generateToken(userId: string) {
-  return jwt.sign({ userId }, 'gjc8aKwxK3dWgg00XiGqgaWXCuixVb7v', { expiresIn: '21d' })
+  const jwtSecret = getJwtSecret()
+  return jwt.sign({ userId }, jwtSecret, { expiresIn: '21d' })
 }

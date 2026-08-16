@@ -179,33 +179,27 @@ watch(
         :items="breadcrumbItems"
         color="neutral"
       />
-
-      <div class="flex flex-col gap-2">
-        <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">
-          Корзина
-        </h1>
-        <p class="text-sm text-muted">
-          Здесь собраны товары с единым диапазоном дат аренды для всего заказа.
-        </p>
+      <div class="block md:flex">
+        <div class="space-y-2">
+          <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">
+            Корзина
+          </h1>
+          <p class="text-sm text-muted">
+            Здесь собраны товары с единым диапазоном дат аренды для всего заказа.
+          </p>
+        </div>
+        <UButton
+          v-if="cartItems.length"
+          color="primary"
+          variant="outline"
+          size="lg"
+          icon="i-lucide-trash-2"
+          class="rounded-2xl max-md:mt-6 md:ml-auto h-fit"
+          @click="clearCart"
+        >
+          Очистить корзину
+        </UButton>
       </div>
-
-      <CartControls
-        :start-date="startDate"
-        :end-date="endDate"
-        :rental-point-options="rentalPointOptions"
-        :selected-rental-point-id="selectedRentalPointId"
-        :has-items="Boolean(storedItems.length)"
-        @update-date-range="updateDateRange"
-        @update-rental-point="updateRentalPoint"
-        @clear-cart="clearCart"
-      />
-
-      <CartAlerts
-        :error-message="errorMessage"
-        :missing-product-ids="missingProductIds"
-        @clear-missing="clearMissingItems"
-      />
-
       <div
         v-if="!isHydrated || (isLoading && !cartItems.length)"
       >
@@ -223,6 +217,21 @@ watch(
         class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]"
       >
         <div class="space-y-4">
+          <CartControls
+            :start-date="startDate"
+            :end-date="endDate"
+            :rental-point-options="rentalPointOptions"
+            :selected-rental-point-id="selectedRentalPointId"
+            :has-items="Boolean(storedItems.length)"
+            @update-date-range="updateDateRange"
+            @update-rental-point="updateRentalPoint"
+          />
+
+          <CartAlerts
+            :error-message="errorMessage"
+            :missing-product-ids="missingProductIds"
+            @clear-missing="clearMissingItems"
+          />
           <CartItemCard
             v-for="item in cartItems"
             :key="item.id"

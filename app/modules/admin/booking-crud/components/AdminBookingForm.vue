@@ -16,13 +16,13 @@ import ProductSearchModal from '~/common/admin/ProductSearchModal.vue'
 import UserSearchModal from '~/common/admin/UserSearchModal.vue'
 import { ApiError } from '~/common/api/client'
 import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
+import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'
 import { formatPrice } from '~/common/utils/prices'
 import { deleteAdminBookingRequest, fetchAdminBookingForm } from '../api/booking-crud.api'
 import { useCreateBooking } from '../composables/useCreateBooking'
 import { useUpdateBooking } from '../composables/useUpdateBooking'
 import { useAdminBookingFormStore } from '../stores/booking-form'
 import { validateAdminBookingForm } from '../validation/booking-form'
-import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'
 
 const props = defineProps<{
   mode: 'create' | 'edit'
@@ -140,6 +140,7 @@ function handleUserSelect(payload: AdminUserSearchItemResponse) {
 function handleProductSelect(payload: Pick<
   AdminProductSearchItemResponse,
   'name'
+  | 'SKU'
   | 'uuid'
   | 'dailyPrice'
   | 'deposit'
@@ -589,7 +590,7 @@ await initializeForm()
                     {{ item.productName }}
                   </p>
                   <p class="text-xs text-muted">
-                    ID: {{ item.productId }}
+                    Артикул: {{ item.productSKU }}
                   </p>
                   <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                     <span>{{ formatPrice(item.dailyPrice) }} ₽/сут</span>

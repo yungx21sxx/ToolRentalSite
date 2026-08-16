@@ -7,8 +7,6 @@ const SORT_BY_OPTIONS: SortByOption[] = [
   'default',
   'price-asc',
   'price-desc',
-  'popularity-asc',
-  'popularity-desc',
   'alphabet-asc',
   'alphabet-desc'
 ]
@@ -37,6 +35,10 @@ function parsePositiveInteger(value: string | null, fallback: number) {
 
 function parseSortBy(value: string | null): SortByOption {
   if (!value) {
+    return 'default'
+  }
+
+  if (value === 'popularity-asc' || value === 'popularity-desc') {
     return 'default'
   }
 

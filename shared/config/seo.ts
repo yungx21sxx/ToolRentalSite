@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://duck-rent.ru'
+export const SITE_URL = 'https://duck-prokat.ru'
 export const SITE_NAME = 'DuckПрокат'
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.webp`
 export const CONTACT_PHONE = '+7 (989) 200-51-53'

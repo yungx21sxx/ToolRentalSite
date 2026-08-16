@@ -171,6 +171,7 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
       items: (response.booking?.items ?? []).map(item => ({
         productId: item.productId,
         productName: item.productName,
+        productSKU: item.productSKU,
         quantity: item.quantity,
         dailyPrice: item.dailyPrice,
         deposit: item.deposit
@@ -204,6 +205,7 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
   function addProduct(product: {
     uuid: string
     name: string
+    SKU: string
     dailyPrice: number
     deposit: number
   }) {
@@ -216,6 +218,7 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
     state.items.push({
       productId: product.uuid,
       productName: product.name,
+      productSKU: product.SKU,
       quantity: 1,
       dailyPrice: product.dailyPrice,
       deposit: product.deposit

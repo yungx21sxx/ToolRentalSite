@@ -24,7 +24,7 @@ const { count: favoriteCount } = storeToRefs(favoritesStore)
 
 const navigationItems = [
   { label: 'Главная', to: '/', icon: 'i-lucide-house' },
-  { label: 'Каталог', to: '/catalog', icon: 'i-lucide-layout-grid' },
+  { label: 'Каталог', to: '/categories', icon: 'i-lucide-layout-grid' },
   { label: 'Условия проката', to: '/rental-terms', icon: 'i-lucide-badge-help' },
   { label: 'Контакты', to: '/contacts', icon: 'i-lucide-phone' }
 ]
@@ -84,7 +84,7 @@ function isActiveLink(to: string) {
 }
 
 const selectedRentalPointModel = computed({
-  get: () => selectedRentalPointId.value ?? undefined,
+  get: () => selectedRentalPointId.value ?? rentalPointOptions.value[0]?.value,
   set: (value: string | number | null) => {
     if (value === null) {
       rentalPointStore.setSelectedRentalPoint(null)

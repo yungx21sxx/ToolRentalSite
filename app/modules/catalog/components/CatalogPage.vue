@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { navigateTo, onBeforeRouteUpdate, useRoute } from '#app'
 import { seedCategories } from '#shared/config/seedCategories'
 
@@ -11,6 +11,7 @@ import ProductsList from '~/modules/catalog/components/ProductsList.vue'
 import { useCatalogStore } from '~/modules/catalog/stores/catalog'
 import {
   buildCatalogFiltersFromRoute,
+  buildCatalogPageFromRoute,
   buildCatalogPath,
   buildCatalogRentalPointIdFromRoute,
   buildCatalogRouteQueryFromFilters
@@ -22,6 +23,11 @@ const catalogStore = useCatalogStore()
 const rentalPointStore = useRentalPointStore()
 const isMobileCategoriesOpen = ref(false)
 const isApplyingRouteState = ref(false)
+const isCatalogMounted = ref(false)
+
+function isCatalogRoutePath(path: string) {
+  return path === '/catalog' || path.startsWith('/catalog/')
+}
 
 const categorySlug = computed(() => {
   return typeof route.params.categorySlug === 'string' ? route.params.categorySlug : null
@@ -168,15 +174,52 @@ function buildCatalogStateFromRoute(targetRoute: typeof route) {
   }
 }
 
+function isSameRouteDrivenCatalogState(targetRoute: typeof route) {
+  const routeState = buildCatalogStateFromRoute(targetRoute)
+
+  return catalogStore.filters.category === routeState.filters.category
+    && catalogStore.filters.subcategory === routeState.filters.subcategory
+    && catalogStore.filters.startDate === routeState.filters.startDate
+    && catalogStore.filters.endDate === routeState.filters.endDate
+    && catalogStore.filters.sortBy === routeState.filters.sortBy
+    && catalogStore.rentalPointId === routeState.rentalPointId
+}
+
 function syncRouteToCatalogStore(targetRoute: typeof route) {
+  if (!isCatalogRoutePath(targetRoute.path)) {
+    return
+  }
+
   isApplyingRouteState.value = true
   catalogStore.applyRouteState(buildCatalogStateFromRoute(targetRoute))
   isApplyingRouteState.value = false
 }
 
-syncRouteToCatalogStore(route)
+onMounted(async () => {
+  if (!isCatalogRoutePath(route.path)) {
+    return
+  }
+
+  const isCatalogAlreadyInitialized = catalogStore.isLoaded && isSameRouteDrivenCatalogState(route)
+
+  if (!isCatalogAlreadyInitialized) {
+    syncRouteToCatalogStore(route)
+  }
+
+  isCatalogMounted.value = true
+
+  if (catalogStore.isCurrentStateLoaded) {
+    return
+  }
+
+  await catalogStore.load()
+})
 
 onBeforeRouteUpdate((to) => {
+  if (!isCatalogRoutePath(to.path)) {
+    return
+  }
+
   syncRouteToCatalogStore(to as typeof route)
 })
 
@@ -201,11 +244,10 @@ watch(
     catalogStore.rentalPointId
   ],
   async () => {
-    if (!import.meta.client || isApplyingRouteState.value) {
+    if (!import.meta.client || !isCatalogMounted.value || isApplyingRouteState.value) {
       return
     }
 
-    const routeState = buildCatalogStateFromRoute(route)
     const desiredPath = buildCatalogPath(
       catalogStore.filters.category,
       catalogStore.filters.subcategory
@@ -215,11 +257,21 @@ watch(
       undefined,
       catalogStore.rentalPointId
     )
+    const currentRouteQuery = buildCatalogRouteQueryFromFilters(
+      buildCatalogFiltersFromRoute(route.query, {
+        categorySlug: typeof route.params.categorySlug === 'string' ? route.params.categorySlug : undefined,
+        subcategorySlug: typeof route.params.subcategorySlug === 'string' ? route.params.subcategorySlug : undefined
+      }),
+      buildCatalogPageFromRoute(route.query),
+      buildCatalogRentalPointIdFromRoute(route.query)
+    )
 
-    const isSameRouteState = routeState.rentalPointId === catalogStore.rentalPointId
-      && routeState.filters.startDate === catalogStore.filters.startDate
-      && routeState.filters.endDate === catalogStore.filters.endDate
-      && routeState.filters.sortBy === catalogStore.filters.sortBy
+    const isSameRouteState = route.path === desiredPath
+      && currentRouteQuery.rentalPointId === desiredQuery.rentalPointId
+      && currentRouteQuery.startDate === desiredQuery.startDate
+      && currentRouteQuery.endDate === desiredQuery.endDate
+      && currentRouteQuery.sortBy === desiredQuery.sortBy
+      && currentRouteQuery.page === desiredQuery.page
 
     if (!isSameRouteState) {
       await navigateTo({
@@ -235,7 +287,6 @@ watch(
     await catalogStore.load()
   },
   {
-    immediate: true,
     flush: 'post'
   }
 )

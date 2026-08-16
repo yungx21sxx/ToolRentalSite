@@ -38,7 +38,8 @@ const customerForm = ref<CheckoutCustomerFormState>({
   surname: '',
   email: '',
   phone: '',
-  comment: ''
+  comment: '',
+  agreeToPolicies: false
 })
 const summary = ref<CartResponseSummary>({
   totalAmount: 0,
@@ -88,8 +89,15 @@ const hasRequiredCustomerFields = computed(() => {
   )
 })
 
+const hasAcceptedPolicies = computed(() => {
+  return customerForm.value.agreeToPolicies
+})
+
 const canSubmitRequest = computed(() => {
-  return canSubmit.value && hasRequiredCustomerFields.value && !isSubmitting.value
+  return canSubmit.value
+    && hasRequiredCustomerFields.value
+    && hasAcceptedPolicies.value
+    && !isSubmitting.value
 })
 
 function getEmptySummary(): CartResponseSummary {
@@ -145,6 +153,11 @@ async function submitCheckout() {
 
   if (!hasRequiredCustomerFields.value) {
     submitError.value = 'Заполните имя, почту и телефон перед отправкой заявки.'
+    return
+  }
+
+  if (!hasAcceptedPolicies.value) {
+    submitError.value = 'Нужно согласиться с обработкой персональных данных и пользовательским соглашением.'
     return
   }
 

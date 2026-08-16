@@ -133,7 +133,7 @@ await categoriesStore.load()
       >
     </div>
 
-    <UContainer class="relative py-16 sm:py-20 lg:py-24">
+    <UContainer class="relative py-18 sm:py-20 lg:py-24">
       <div class="mx-auto flex max-w-4xl flex-col items-center text-center">
         <UBadge
           color="error"
@@ -154,7 +154,7 @@ await categoriesStore.load()
 
         <div class="mt-8 flex flex-col items-center gap-3 sm:flex-row">
           <UButton
-            to="/catalog"
+            to="/categories"
             color="primary"
             size="lg"
             icon="i-lucide-layout-grid"

@@ -16,6 +16,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   select: [payload: {
     name: string
+    SKU: string
     uuid: string
     dailyPrice: number
     deposit: number
@@ -114,6 +115,7 @@ function resetState() {
 function handleSelect(item: AdminProductSearchItemResponse) {
   emit('select', {
     name: item.name,
+    SKU: item.SKU,
     uuid: item.uuid,
     dailyPrice: item.dailyPrice,
     deposit: item.deposit

@@ -27,3 +27,4 @@ logs
 /prisma/dev.db
 /public/uploads
 /uploads
+connect.txt

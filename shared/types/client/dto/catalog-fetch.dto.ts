@@ -1,4 +1,4 @@
-export type SortByOption = 'default' | 'price-asc' | 'price-desc' | 'popularity-asc' | 'popularity-desc' | 'alphabet-asc' | 'alphabet-desc'
+export type SortByOption = 'default' | 'price-asc' | 'price-desc' | 'alphabet-asc' | 'alphabet-desc'
 
 export interface CatalogFetchDto {
   category?: string | null

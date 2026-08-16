@@ -258,6 +258,7 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
           product: {
             select: {
               name: true,
+              SKU: true,
               dailyPrice: true,
               deposit: true
             }
@@ -307,6 +308,7 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
       items: booking.items.map(item => ({
         productId: item.productId,
         productName: item.product.name,
+        productSKU: item.product.SKU,
         quantity: item.quantity,
         dailyPrice: item.product.dailyPrice,
         deposit: item.product.deposit

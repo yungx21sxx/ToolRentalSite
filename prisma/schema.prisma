@@ -83,6 +83,7 @@ model Product {
   dailyPrice      Int     @default(0)
 
   photo String?
+  mock Boolean @default(false)
 
   bookingItems BookingItem[]
   photos       Photo[]

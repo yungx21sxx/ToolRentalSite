@@ -13,7 +13,8 @@ const state = defineModel<CheckoutCustomerFormState>({
     surname: '',
     email: '',
     phone: '',
-    comment: ''
+    comment: '',
+    agreeToPolicies: false
   })
 })
 
@@ -127,6 +128,33 @@ watch(
         icon="i-lucide-user-plus"
         description="После ввода почты для вас будет создан личный кабинет. В нём можно будет отслеживать статус заказа."
       />
+
+      <div class="rounded-2xl border border-default bg-neutral-50 p-4">
+        <div class="flex items-start gap-3">
+          <UCheckbox
+            v-model="state.agreeToPolicies"
+            name="agreeToPolicies"
+            class="pt-0.5"
+          />
+
+          <p class="text-sm leading-6 text-highlighted">
+            Я соглашаюсь с обработкой персональных данных и принимаю
+            <NuxtLink
+              to="/privacy-policy"
+              class="text-primary hover:underline"
+            >
+              политику конфиденциальности
+            </NuxtLink>
+            и
+            <NuxtLink
+              to="/terms-of-service"
+              class="text-primary hover:underline"
+            >
+              пользовательское соглашение
+            </NuxtLink>.
+          </p>
+        </div>
+      </div>
 
       <UFormField
         label="Комментарий к заявке"

@@ -219,7 +219,7 @@ watch(
 
       <div
         v-else
-        class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
+        class="grid gap-2 md:gap-3 grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
       >
         <ProductCard
           v-for="item in items"

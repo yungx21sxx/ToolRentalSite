@@ -1,4 +1,5 @@
 import type { LocationQuery, LocationQueryRaw, LocationQueryValue } from 'vue-router'
+import { DEFAULT_RENTAL_POINT_ID } from '#shared/config/rental-points'
 
 export interface ProductBookingQuery {
   startDate: string | null
@@ -34,7 +35,7 @@ export function createDefaultProductBookingQuery(): ProductBookingQuery {
     startDate: null,
     endDate: null,
     amount: 1,
-    rentalPointId: null
+    rentalPointId: DEFAULT_RENTAL_POINT_ID
   }
 }
 
@@ -47,7 +48,7 @@ export function normalizeProductBookingQuery(
     startDate: query?.startDate ?? null,
     endDate: query?.endDate ?? null,
     amount: query?.amount && query.amount > 0 ? Math.floor(query.amount) : 1,
-    rentalPointId: query?.rentalPointId?.trim() || null
+    rentalPointId: query?.rentalPointId?.trim() || DEFAULT_RENTAL_POINT_ID
   }
 }
 

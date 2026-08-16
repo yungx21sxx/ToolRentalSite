@@ -99,7 +99,7 @@ function toggleFavorite() {
         </h3>
       </NuxtLink>
 
-      <div class="mt-4 md:mt-6">
+      <div class="mt-auto pt-4 md:pt-6">
         <div class="flex items-end justify-between gap-3">
           <div class="min-w-0">
             <p class="text-[11px] uppercase tracking-[0.08em] text-muted md:text-xs">

@@ -17,7 +17,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   updateDateRange: [{ startDate: string | null, endDate: string | null }]
   updateRentalPoint: [string | null]
-  clearCart: []
 }>()
 
 const isDatePickerOpen = ref(false)
@@ -135,22 +134,7 @@ const hasSelectedRentalPoint = computed(() => {
           />
         </div>
       </div>
-
-      <div class="flex items-end justify-end">
-        <UButton
-          v-if="hasItems"
-          color="neutral"
-          variant="outline"
-          size="lg"
-          icon="i-lucide-trash-2"
-          class="rounded-2xl"
-          @click="emit('clearCart')"
-        >
-          Очистить корзину
-        </UButton>
-      </div>
     </div>
-
     <DatePickerModal
       v-model:open="isDatePickerOpen"
       v-model:dates="selectedDates"

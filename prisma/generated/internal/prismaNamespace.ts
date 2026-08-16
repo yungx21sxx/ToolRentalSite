@@ -1240,7 +1240,8 @@ export const ProductScalarFieldEnum = {
   descriptionHTML: 'descriptionHTML',
   deposit: 'deposit',
   dailyPrice: 'dailyPrice',
-  photo: 'photo'
+  photo: 'photo',
+  mock: 'mock'
 } as const
 
 export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]

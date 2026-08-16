@@ -3,6 +3,7 @@ import type { CatalogFilters } from '~/modules/catalog/types/catalog-filters'
 
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { DEFAULT_RENTAL_POINT_ID } from '#shared/config/rental-points'
 import { apiFetch } from '~/common/api/client'
 import {
   buildCatalogDtoFromFilters,
@@ -43,7 +44,7 @@ export const useCatalogStore = defineStore('catalog', () => {
   const items = ref<CatalogProductResponseItem[]>([])
   const filters = ref<CatalogFilters>(createDefaultCatalogFilters())
   const page = ref(1)
-  const rentalPointId = ref<string | null>(null)
+  const rentalPointId = ref<string | null>(DEFAULT_RENTAL_POINT_ID)
   const total = ref(0)
   const pageSize = ref(0)
   const hasMore = ref(false)
@@ -132,7 +133,7 @@ export const useCatalogStore = defineStore('catalog', () => {
   }
 
   function setRentalPointId(value: string | null) {
-    rentalPointId.value = value?.trim() || null
+    rentalPointId.value = value?.trim() || DEFAULT_RENTAL_POINT_ID
   }
 
   function updateFilters(nextFilters: Partial<CatalogFilters>) {
@@ -162,7 +163,7 @@ export const useCatalogStore = defineStore('catalog', () => {
   function applyRouteState(nextState: CatalogStateSnapshot) {
     filters.value = normalizeCatalogFilters(nextState.filters)
     page.value = normalizePage(nextState.page)
-    rentalPointId.value = nextState.rentalPointId?.trim() || null
+    rentalPointId.value = nextState.rentalPointId?.trim() || DEFAULT_RENTAL_POINT_ID
   }
 
   async function load() {
@@ -190,7 +191,7 @@ export const useCatalogStore = defineStore('catalog', () => {
     items.value = []
     filters.value = createDefaultCatalogFilters()
     page.value = 1
-    rentalPointId.value = null
+    rentalPointId.value = DEFAULT_RENTAL_POINT_ID
     total.value = 0
     pageSize.value = 0
     hasMore.value = false

@@ -57,13 +57,13 @@ function getOrderBy(sortBy: CatalogFetchDto['sortBy']): Prisma.ProductOrderByWit
       return [{ name: 'asc' }]
     case 'alphabet-desc':
       return [{ name: 'desc' }]
-    case 'popularity-asc':
-      return [{ bookingItems: { _count: 'asc' } }, { name: 'asc' }]
-    case 'popularity-desc':
-      return [{ bookingItems: { _count: 'desc' } }, { name: 'asc' }]
     case 'default':
     default:
-      return [{ createdAt: 'desc' }, { name: 'asc' }]
+      return [
+        { bookingItems: { _count: 'desc' } },
+        { createdAt: 'desc' },
+        { name: 'asc' }
+      ]
   }
 }
 

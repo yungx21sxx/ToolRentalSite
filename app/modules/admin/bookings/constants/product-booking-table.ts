@@ -6,6 +6,10 @@ export const DEFAULT_PRODUCT_BOOKINGS_PAGE_SIZE = 20
 
 export const adminProductBookingsTableColumns = [
   {
+    accessorKey: 'createdAt',
+    header: 'Дата создания'
+  },
+  {
     accessorKey: 'startDate',
     header: 'Дата начала'
   },

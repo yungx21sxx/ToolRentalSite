@@ -46,6 +46,7 @@ export interface AdminBookingRentalPointOption {
 export interface AdminBookingFormItemValue {
   productId: string
   productName: string
+  productSKU: string
   quantity: number
   dailyPrice: number
   deposit: number

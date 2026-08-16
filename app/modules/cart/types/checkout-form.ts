@@ -4,4 +4,5 @@ export interface CheckoutCustomerFormState {
   email: string
   phone: string
   comment: string
+  agreeToPolicies: boolean
 }

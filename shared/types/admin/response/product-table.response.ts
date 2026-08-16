@@ -1,5 +1,6 @@
 export interface AdminProductTableRowResponse {
   id: string
+  createdAt: string
   name: string
   SKU: string
   photo: string | null

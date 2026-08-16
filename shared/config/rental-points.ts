@@ -12,21 +12,11 @@ export interface RentalPointOption {
 
 export const rentalPoints: RentalPoint[] = [
   {
-    id: 'suvorova-171',
-    label: 'Суворова, 171',
-    address: 'Пенза, ул. Суворова, 171',
-    workHours: 'Ежедневно с 8:00 до 20:00'
-  },
-  {
-    id: 'tereshkovoy-19',
-    label: 'Терешковой, 19',
-    address: 'Пенза, ул. Терешковой, 19',
-    workHours: 'Ежедневно с 9:00 до 21:00'
-  },
-  {
-    id: 'prospekt-pobedy-88',
-    label: 'Пр. Победы, 88',
-    address: 'Пенза, пр. Победы, 88',
-    workHours: 'Ежедневно с 8:30 до 20:30'
+    id: 'shirokay-23/1a',
+    label: 'Широкая улица, 23/1А',
+    address: 'Cтаница Новотитаровская, Широкая улица, 23/1А',
+    workHours: 'Ежедневно с 9:00 до 18:00'
   }
 ]
+
+export const DEFAULT_RENTAL_POINT_ID = rentalPoints[0]?.id ?? null

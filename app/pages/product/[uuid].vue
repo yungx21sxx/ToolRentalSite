@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { createError, navigateTo, useRoute } from '#app'
 
+import { rentalPoints } from '#shared/config/rental-points'
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, withSiteUrl } from '#shared/config/seo'
 import { ApiError, apiFetch } from '~/common/api/client'
 import { useCartStore } from '~/common/stores/cart'
@@ -26,9 +27,9 @@ const cartStore = useCartStore()
 const rentalPointStore = useRentalPointStore()
 const productStore = useProductStore()
 
-const rentalPointOptions = computed(() => productStore.item?.rentalPoints?.map(point => ({
-  label: point.address,
-  value: point.rentalPointId
+const rentalPointOptions = computed(() => rentalPoints.map(point => ({
+  label: point.label,
+  value: point.id
 })) ?? [])
 const { bookingQuery, isLoaded, isLoading, item: product } = storeToRefs(productStore)
 const similarProducts = ref<SimilarProductsResponse>({
@@ -465,7 +466,7 @@ watch(() => productStore.bookingQuery, loadProductOrThrow)
             </div>
           </div>
 
-          <aside class="xl:sticky xl:top-6 xl:self-start">
+          <aside class="xl:sticky xl:top-32 xl:self-start">
             <ProductBookingForm
               :product-id="product.id"
               :booking-query="bookingQuery"

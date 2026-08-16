@@ -1,8 +1,12 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 
-const SITE_URL = 'https://duck-rent.ru'
+const SITE_URL = 'https://duck-prokat.ru'
 
 export default defineNuxtConfig({
+  runtimeConfig: {
+    telegramBotToken: process.env.TELEGRAM_BOT_TOKEN,
+    telegramChatId: process.env.TELEGRAM_CHAT_ID
+  },
   modules: [
     '@nuxt/ui',
     '@pinia/nuxt',
@@ -45,8 +49,8 @@ export default defineNuxtConfig({
       'name': 'DuckПрокат',
       'description': 'Прокат и аренда строительных инструментов, садовой техники и оборудования для ремонта. Выгодные условия, отличное состояние.',
       'url': SITE_URL,
-      'logo': `${SITE_URL}/android-chrome-256x256.png`,
-      'image': `${SITE_URL}/logo.webp`,
+      'logo': `${SITE_URL}/og-image.webp`,
+      'image': `${SITE_URL}/og-image.webp`,
       'priceRange': 'от 200₽/сутки',
       'telephone': '+7 (989) 200-51-53',
       'address': {
@@ -180,7 +184,7 @@ export default defineNuxtConfig({
   },
   nitro: {
     minify: true,
-    serveStatic: true,
+    serveStatic: false,
     compressPublicAssets: {
       brotli: true,
       gzip: true

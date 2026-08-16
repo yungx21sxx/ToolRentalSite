@@ -22,13 +22,15 @@ interface RegistrationFormState {
   name: string
   surname: string
   phone: string
+  agreeToPolicies: boolean
 }
 
 const state = reactive<RegistrationFormState>({
   email: '',
   name: '',
   surname: '',
-  phone: ''
+  phone: '',
+  agreeToPolicies: false
 })
 
 const isLoading = ref(false)
@@ -70,6 +72,13 @@ function validate(formState: RegistrationFormState): FormError[] {
     errors.push({
       name: 'phone',
       message: 'Номер телефона обязателен для заполнения'
+    })
+  }
+
+  if (!formState.agreeToPolicies) {
+    errors.push({
+      name: 'agreeToPolicies',
+      message: 'Нужно согласиться с обработкой персональных данных и пользовательским соглашением'
     })
   }
 
@@ -157,6 +166,35 @@ async function submit(event: FormSubmitEvent<RegistrationFormState>) {
       autocomplete="tel"
       required
     />
+
+    <UFormField name="agreeToPolicies">
+      <div class="rounded-2xl border border-default bg-neutral-50 p-4">
+        <div class="flex items-start gap-3">
+          <UCheckbox
+            v-model="state.agreeToPolicies"
+            name="agreeToPolicies"
+            class="pt-0.5"
+          />
+
+          <p class="text-sm leading-6 text-highlighted">
+            Я соглашаюсь с обработкой персональных данных и принимаю
+            <NuxtLink
+              to="/privacy-policy"
+              class="text-primary hover:underline"
+            >
+              политику конфиденциальности
+            </NuxtLink>
+            и
+            <NuxtLink
+              to="/terms-of-service"
+              class="text-primary hover:underline"
+            >
+              пользовательское соглашение
+            </NuxtLink>.
+          </p>
+        </div>
+      </div>
+    </UFormField>
 
     <UAlert
       v-if="serverError"

@@ -156,7 +156,7 @@ function handleQuickCategoryClick(value: string) {
 
 async function handleProductClick(productId: string) {
   isOpen.value = false
-  await navigateTo(`/product/${productId}`)
+  await navigateTo(`/product/${productId}`, { external: true })
 }
 
 onMounted(() => {

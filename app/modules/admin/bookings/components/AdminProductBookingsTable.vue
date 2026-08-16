@@ -229,6 +229,12 @@ function onDateChange(type: 'start' | 'end', value: string | number) {
         empty="Брони по товару не найдены"
         class="w-full"
       >
+        <template #createdAt-cell="{ row }">
+          <div class="min-w-[110px] text-sm text-highlighted">
+            {{ formatDate(row.original.createdAt) }}
+          </div>
+        </template>
+
         <template #startDate-cell="{ row }">
           <div class="min-w-[110px] text-sm text-highlighted">
             {{ formatDate(row.original.startDate) }}

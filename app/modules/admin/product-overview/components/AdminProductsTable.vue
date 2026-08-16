@@ -6,7 +6,6 @@ import { formatPrice } from '~/common/utils/prices'
 import { fetchAdminProductsTable } from '../api/products.api'
 import {
   ADMIN_PRODUCTS_TABLE_KEY,
-  adminProductsSortOptions,
   adminProductsTableColumns,
   pageSizeOptions
 } from '../constants/product-table'
@@ -25,7 +24,7 @@ const {
   categoryModel,
   subcategoryModel,
   rentalPointModel,
-  sortModel,
+  sortingModel,
   pageSizeModel
 } = storeToRefs(productsTableStore)
 
@@ -73,6 +72,14 @@ watch(
 onBeforeUnmount(() => {
   productsTableStore.dispose()
 })
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  }).format(new Date(value))
+}
 
 function onSearchInput(value: string | number) {
   productsTableStore.applySearchQuery(String(value ?? ''))
@@ -156,19 +163,6 @@ function onSearchInput(value: string | number) {
         </UFormField>
 
         <UFormField
-          label="Сортировка"
-          class="min-w-0"
-        >
-          <USelect
-            v-model="sortModel"
-            :items="adminProductsSortOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField
           label="На странице"
           class="min-w-0"
         >
@@ -238,12 +232,20 @@ function onSearchInput(value: string | number) {
       class="rounded-3xl border border-default bg-default shadow-sm"
     >
       <UTable
+        v-model:sorting="sortingModel"
         :data="rows"
         :columns="columns"
         :loading="pending"
+        :sorting-options="{ manualSorting: true }"
         empty="Товары не найдены"
         class="w-full"
       >
+        <template #createdAt-cell="{ row }">
+          <div class="min-w-[120px] text-sm text-highlighted">
+            {{ formatDate(row.original.createdAt) }}
+          </div>
+        </template>
+
         <template #name-cell="{ row }">
           <div class="flex min-w-[260px] items-start gap-3">
             <div class="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-default bg-elevated">
