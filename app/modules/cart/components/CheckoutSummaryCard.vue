@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { RentalPoint } from '#shared/config/rental-points'
+import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { CartResponseSummary } from '#shared/types/client/response/cart.response'
 
 import { computed } from 'vue'
@@ -7,7 +8,9 @@ import { formatDateRange } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
 
 const props = defineProps<{
+  orderType: OrderType
   summary: CartResponseSummary
+  deliveryAddress: string
   selectedRentalPoint: RentalPoint | null
   canSubmit: boolean
   isSubmitting?: boolean
@@ -28,6 +31,14 @@ const formattedDates = computed(() => {
     month: 'long'
   })
 })
+
+const isSelfPickup = computed(() => {
+  return props.orderType === 'self-pickup'
+})
+
+const orderTypeLabel = computed(() => {
+  return isSelfPickup.value ? 'Самовывоз' : 'Доставка'
+})
 </script>
 
 <template>
@@ -43,6 +54,11 @@ const formattedDates = computed(() => {
       </div>
 
       <div class="space-y-3 rounded-2xl border border-default bg-neutral-50 p-4 text-sm">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-muted">Тип заказа</span>
+          <span class="font-medium text-highlighted">{{ orderTypeLabel }}</span>
+        </div>
+
         <div class="flex items-center justify-between gap-3">
           <span class="text-muted">Товаров</span>
           <span class="font-medium text-highlighted">{{ summary.totalAmount }}</span>
@@ -71,11 +87,11 @@ const formattedDates = computed(() => {
 
       <div class="rounded-2xl border border-default bg-neutral-50 p-4">
         <p class="text-xs font-medium uppercase tracking-wide text-muted">
-          Пункт проката
+          {{ isSelfPickup ? 'Пункт проката' : 'Адрес доставки' }}
         </p>
 
         <div
-          v-if="selectedRentalPoint"
+          v-if="isSelfPickup && selectedRentalPoint"
           class="mt-2 space-y-1"
         >
           <p class="font-medium text-highlighted">
@@ -84,16 +100,20 @@ const formattedDates = computed(() => {
           <p class="text-sm text-muted">
             {{ selectedRentalPoint.address }}
           </p>
-          <p class="text-sm text-muted">
-            {{ selectedRentalPoint.workHours }}
-          </p>
         </div>
+
+        <p
+          v-else-if="isSelfPickup"
+          class="mt-2 text-sm text-muted"
+        >
+          Пункт проката не выбран.
+        </p>
 
         <p
           v-else
           class="mt-2 text-sm text-muted"
         >
-          Пункт проката не выбран.
+          {{ deliveryAddress || 'Укажите адрес доставки перед отправкой заявки.' }}
         </p>
       </div>
 
@@ -118,7 +138,7 @@ const formattedDates = computed(() => {
       />
 
       <p class="text-xs text-muted">
-        Отправка пока заглушка. Если нужно изменить даты, пункт проката или состав корзины, вернитесь назад.
+        Отправка пока заглушка. Если нужно изменить даты, параметры получения или состав корзины, вернитесь назад.
       </p>
     </div>
   </div>

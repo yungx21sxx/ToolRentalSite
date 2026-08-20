@@ -1,27 +1,41 @@
-import type { RentalPointOption } from '#shared/config/rental-points'
+import type { RentalPoint, RentalPointOption } from '#shared/config/rental-points'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { DEFAULT_RENTAL_POINT_ID, rentalPoints } from '#shared/config/rental-points'
+import { apiFetch } from '../api/client'
+
+function mapRentalPointOptions(points: RentalPoint[]) {
+  return points.map(point => ({
+    label: point.label,
+    value: point.id
+  }))
+}
 
 export const useRentalPointStore = defineStore(
   'rentalPoint',
   () => {
-    const selectedRentalPointId = ref<string | null>(DEFAULT_RENTAL_POINT_ID)
-    const rentalPointOptions = computed<RentalPointOption[]>(() => {
-      return rentalPoints.map(point => ({
-        label: point.label,
-        value: point.id
-      }))
-    })
+    const availableRentalPoints = ref<RentalPoint[]>([...rentalPoints])
+    const selectedRentalPointId = ref<string | null>(availableRentalPoints.value[0]?.id ?? DEFAULT_RENTAL_POINT_ID)
+    const rentalPointOptions = ref<RentalPointOption[]>(mapRentalPointOptions(availableRentalPoints.value))
 
     const selectedRentalPoint = computed(() => {
-      return rentalPoints.find(point => point.id === selectedRentalPointId.value) ?? null
+      return availableRentalPoints.value.find(point => point.id === selectedRentalPointId.value) ?? null
     })
 
-    function setSelectedRentalPoint(id: string | null) {
-      const normalizedId = id?.trim() || DEFAULT_RENTAL_POINT_ID
+    async function loadRentalPoints() {
+      const response = await apiFetch<RentalPoint[]>('/api/init/rental-points')
+      availableRentalPoints.value = response
+      rentalPointOptions.value = mapRentalPointOptions(response)
 
-      if (!normalizedId || !rentalPoints.some(point => point.id === normalizedId)) {
+      if (!response.some(point => point.id === selectedRentalPointId.value)) {
+        selectedRentalPointId.value = response[0]?.id ?? null
+      }
+    }
+
+    function setSelectedRentalPoint(id: string | null) {
+      const normalizedId = id?.trim() || availableRentalPoints.value[0]?.id || null
+
+      if (!normalizedId || !availableRentalPoints.value.some(point => point.id === normalizedId)) {
         return
       }
 
@@ -31,18 +45,19 @@ export const useRentalPointStore = defineStore(
     watch(
       selectedRentalPointId,
       (value) => {
-        if (!value || !rentalPoints.some(point => point.id === value)) {
-          selectedRentalPointId.value = DEFAULT_RENTAL_POINT_ID
+        if (!value || !availableRentalPoints.value.some(point => point.id === value)) {
+          selectedRentalPointId.value = availableRentalPoints.value[0]?.id ?? null
         }
       },
       { immediate: true }
     )
 
     return {
-      rentalPoints,
+      rentalPoints: availableRentalPoints,
       rentalPointOptions,
       selectedRentalPointId,
       selectedRentalPoint,
+      loadRentalPoints,
       setSelectedRentalPoint
     }
   },

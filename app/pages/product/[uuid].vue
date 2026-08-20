@@ -2,11 +2,9 @@
 import type { SimilarProductsResponse } from '#shared/types/client/response/catalog.response'
 
 import { storeToRefs } from 'pinia'
-import { computed, ref, watch } from 'vue'
 import { createError, navigateTo, useRoute } from '#app'
 
 import { rentalPoints } from '#shared/config/rental-points'
-import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, withSiteUrl } from '#shared/config/seo'
 import { ApiError, apiFetch } from '~/common/api/client'
 import { useCartStore } from '~/common/stores/cart'
 import { useRentalPointStore } from '~/common/stores/rental-point'
@@ -16,6 +14,7 @@ import ProductBookingForm from '~/modules/product/components/ProductBookingForm.
 import ProductOverviewCard from '~/modules/product/components/ProductOverviewCard.vue'
 import ProductPhotoGallery from '~/modules/product/components/ProductPhotoGallery.vue'
 import ProductSimilarCarousel from '~/modules/product/components/ProductSimilarCarousel.vue'
+import { useProductSeo } from '~/modules/product/composables/useProductSeo'
 import { useProductStore } from '~/modules/product/stores/product'
 import {
   buildProductBookingQueryFromRoute,
@@ -31,7 +30,7 @@ const rentalPointOptions = computed(() => rentalPoints.map(point => ({
   label: point.label,
   value: point.id
 })) ?? [])
-const { bookingQuery, isLoaded, isLoading, item: product } = storeToRefs(productStore)
+const { bookingQuery, item: product } = storeToRefs(productStore)
 const similarProducts = ref<SimilarProductsResponse>({
   items: [],
   totalCount: 0
@@ -71,224 +70,31 @@ const shouldConfirmDateChange = computed(() => {
     || cartStore.endDate !== bookingQuery.value.endDate
 })
 
-const breadcrumbItems = computed(() => {
-  if (!product.value) {
-    return [
-      {
-        label: 'Главная',
-        to: '/',
-        icon: 'i-lucide-house'
-      },
-      {
-        label: 'Каталог',
-        to: '/catalog'
-      }
-    ]
-  }
-
-  return [
-    {
-      label: 'Главная',
-      to: '/',
-      icon: 'i-lucide-house'
-    },
-    {
-      label: 'Каталог',
-      to: '/catalog'
-    },
-    {
-      label: product.value.subCategory.category.name,
-      to: `/catalog/${product.value.subCategory.category.slug}`
-    },
-    {
-      label: product.value.subCategory.name,
-      to: `/catalog/${product.value.subCategory.category.slug}/${product.value.subCategory.slug}`
-    },
-    {
-      label: product.value.name
-    }
-  ]
+const {
+  breadcrumbItems,
+  productCategorySlug,
+  productSubCategorySlug,
+  applySeo
+} = useProductSeo({
+  product,
+  routePath: computed(() => route.path)
 })
 
-const productCategorySlug = computed(() => {
-  return product.value?.subCategory.category.slug ?? ''
-})
-
-const productSubCategorySlug = computed(() => {
-  return product.value?.subCategory.slug ?? ''
-})
-
-const canonicalUrl = computed(() => withSiteUrl(route.path))
-
-const productImages = computed(() => {
-  if (!product.value) {
-    return [DEFAULT_OG_IMAGE]
-  }
-
-  const photoUrls = product.value.photos.map(photo => withSiteUrl(photo.urlFull))
-
-  if (photoUrls.length > 0) {
-    return photoUrls
-  }
-
-  return [withSiteUrl(product.value.photo || '/product-mock.png')]
-})
-
-const productPlainDescription = computed(() => {
-  const rawDescription = product.value?.descriptionHTML
-    ?.replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-
-  if (rawDescription) {
-    return rawDescription.slice(0, 220)
-  }
-
-  if (!product.value) {
-    return 'Карточка товара проката строительного инструмента в DuckПрокат.'
-  }
-
-  return `${product.value.name} в аренду в Краснодаре. Категория: ${product.value.subCategory.category.name}, подкатегория: ${product.value.subCategory.name}.`
-})
-
-const productSeoTitle = computed(() => {
-  if (!product.value) {
-    return 'Карточка товара'
-  }
-
-  return `${product.value.name} напрокат в Краснодаре`
-})
-
-const productSeoDescription = computed(() => {
-  if (!product.value) {
-    return 'Прокат строительного инструмента и оборудования в Краснодаре с удобным онлайн-бронированием.'
-  }
-
-  const priceLabel = new Intl.NumberFormat('ru-RU').format(product.value.dailyPrice)
-
-  return `${product.value.name} в аренду в Краснодаре от ${priceLabel} ₽ в сутки. ${productPlainDescription.value}`
-})
-
-const productSchemaBreadcrumbItems = computed(() => {
-  if (!product.value) {
-    return [
-      {
-        '@type': 'ListItem' as const,
-        'position': 1,
-        'name': 'Главная',
-        'item': SITE_URL
-      },
-      {
-        '@type': 'ListItem' as const,
-        'position': 2,
-        'name': 'Каталог',
-        'item': withSiteUrl('/catalog')
-      }
-    ]
-  }
-
-  return [
-    {
-      '@type': 'ListItem' as const,
-      'position': 1,
-      'name': 'Главная',
-      'item': SITE_URL
-    },
-    {
-      '@type': 'ListItem' as const,
-      'position': 2,
-      'name': 'Каталог',
-      'item': withSiteUrl('/catalog')
-    },
-    {
-      '@type': 'ListItem' as const,
-      'position': 3,
-      'name': product.value.subCategory.category.name,
-      'item': withSiteUrl(`/catalog/${product.value.subCategory.category.slug}`)
-    },
-    {
-      '@type': 'ListItem' as const,
-      'position': 4,
-      'name': product.value.subCategory.name,
-      'item': withSiteUrl(`/catalog/${product.value.subCategory.category.slug}/${product.value.subCategory.slug}`)
-    },
-    {
-      '@type': 'ListItem' as const,
-      'position': 5,
-      'name': product.value.name,
-      'item': canonicalUrl.value
-    }
-  ]
-})
-
-useSeoMeta({
-  title: () => productSeoTitle.value,
-  description: () => productSeoDescription.value,
-  ogTitle: () => productSeoTitle.value,
-  ogDescription: () => productSeoDescription.value,
-  ogImage: () => productImages.value[0] || DEFAULT_OG_IMAGE,
-  ogUrl: () => canonicalUrl.value,
-  twitterTitle: () => productSeoTitle.value,
-  twitterDescription: () => productSeoDescription.value,
-  twitterImage: () => productImages.value[0] || DEFAULT_OG_IMAGE,
-  twitterCard: 'summary_large_image'
-})
-
-useHead({
-  link: [
-    {
-      rel: 'canonical',
-      href: () => canonicalUrl.value
-    }
-  ]
-})
-
-useSchemaOrg(() => {
-  const pageNode = defineWebPage({
-    '@id': `${canonicalUrl.value}#webpage`,
-    'url': canonicalUrl.value,
-    'name': productSeoTitle.value,
-    'description': productSeoDescription.value,
-    'isPartOf': {
-      '@id': `${SITE_URL}#website`
-    }
-  })
-
-  const breadcrumbNode = defineBreadcrumb({
-    '@id': `${canonicalUrl.value}#breadcrumb`,
-    'itemListElement': productSchemaBreadcrumbItems.value
-  })
-
-  if (!product.value) {
-    return [pageNode, breadcrumbNode]
-  }
-
-  return [
-    pageNode,
-    breadcrumbNode,
-    defineProduct({
-      '@id': `${canonicalUrl.value}#product`,
-      'name': product.value.name,
-      'sku': product.value.SKU,
-      'description': productSeoDescription.value,
-      'image': productImages.value,
-      'category': `${product.value.subCategory.category.name} / ${product.value.subCategory.name}`,
-      'brand': defineOrganization({
-        name: SITE_NAME
-      }),
-      'offers': defineOffer({
-        url: canonicalUrl.value,
-        price: product.value.dailyPrice,
-        priceCurrency: 'RUB',
-        availability: product.value.isAvailable
-          ? 'https://schema.org/InStock'
-          : 'https://schema.org/OutOfStock'
-      })
-    })
-  ]
-})
+applySeo()
 
 async function updateBookingQuery(nextQuery: Partial<typeof bookingQuery.value>) {
+  const hasStartDateUpdate = Object.hasOwn(nextQuery, 'startDate')
+  const hasEndDateUpdate = Object.hasOwn(nextQuery, 'endDate')
+  const previousStartDate = bookingQuery.value.startDate
+  const previousEndDate = bookingQuery.value.endDate
+  const nextStartDate = hasStartDateUpdate ? (nextQuery.startDate ?? null) : previousStartDate
+  const nextEndDate = hasEndDateUpdate ? (nextQuery.endDate ?? null) : previousEndDate
+  const hasDateRangeChanged = nextStartDate !== previousStartDate
+    || nextEndDate !== previousEndDate
+  const isDateReset = hasDateRangeChanged
+    && nextStartDate === null
+    && nextEndDate === null
+
   productStore.setBookingQuery(nextQuery)
   rentalPointStore.setSelectedRentalPoint(bookingQuery.value.rentalPointId)
 
@@ -296,8 +102,16 @@ async function updateBookingQuery(nextQuery: Partial<typeof bookingQuery.value>)
     path: route.path,
     query: buildProductRouteQueryFromBookingQuery(bookingQuery.value)
   })
-  const { startDate, endDate, items } = storeToRefs(cartStore)
-  if (items.value.length > 0 && (startDate.value !== bookingQuery.value.startDate || endDate.value !== bookingQuery.value.endDate)) {
+
+  if (
+    cartItem.value
+    && hasDateRangeChanged
+    && !isDateReset
+    && (
+      cartStore.startDate !== bookingQuery.value.startDate
+      || cartStore.endDate !== bookingQuery.value.endDate
+    )
+  ) {
     datesChangeInCartConfirmModal.value = true
   }
 }
@@ -332,9 +146,12 @@ async function loadSimilarProducts() {
     similarProducts.value = await apiFetch<SimilarProductsResponse>('/api/product/similar', {
       query: {
         productId: product.value.id,
+        orderType: bookingQuery.value.orderType ?? undefined,
         startDate: bookingQuery.value.startDate ?? undefined,
         endDate: bookingQuery.value.endDate ?? undefined,
-        rentalPointId: bookingQuery.value.rentalPointId ?? undefined
+        rentalPointId: bookingQuery.value.orderType === 'self-pickup'
+          ? bookingQuery.value.rentalPointId ?? undefined
+          : undefined
       }
     })
   } catch {
@@ -349,8 +166,19 @@ async function loadSimilarProducts() {
 
 function syncProductBookingStateFromRoute() {
   const routeBookingQuery = buildProductBookingQueryFromRoute(route.query)
+  const bookingOrderType = typeof route.query.orderType === 'string'
+    ? routeBookingQuery.orderType
+    : cartStore.orderType
+  const bookingDates = {
+    startDate: routeBookingQuery.startDate ?? cartStore.startDate,
+    endDate: routeBookingQuery.endDate ?? cartStore.endDate
+  }
 
-  productStore.setBookingQuery(routeBookingQuery)
+  productStore.setBookingQuery({
+    ...routeBookingQuery,
+    orderType: bookingOrderType,
+    ...bookingDates
+  })
   rentalPointStore.setSelectedRentalPoint(routeBookingQuery.rentalPointId)
 }
 
@@ -363,10 +191,21 @@ function addCurrentProductToCart() {
     startDate: bookingQuery.value.startDate,
     endDate: bookingQuery.value.endDate
   })
+  cartStore.setOrderType(bookingQuery.value.orderType)
   cartStore.upsertItem({
     uuid: product.value.id,
     amount: bookingQuery.value.amount
   })
+}
+
+function getSelectedRentalPointStock() {
+  if (!product.value || !bookingQuery.value.rentalPointId) {
+    return 0
+  }
+
+  return product.value.rentalPoints.find(
+    rentalPoint => rentalPoint.rentalPointId === bookingQuery.value.rentalPointId
+  )?.stockQuantity ?? 0
 }
 
 async function updateCurrentProductCartAmount(value: number | null | undefined) {
@@ -374,7 +213,11 @@ async function updateCurrentProductCartAmount(value: number | null | undefined) 
     return
   }
 
-  const amount = value && value > 0 ? Math.floor(value) : 1
+  const normalizedAmount = value && value > 0 ? Math.floor(value) : 1
+  const selectedRentalPointStock = getSelectedRentalPointStock()
+  const amount = selectedRentalPointStock > 0
+    ? Math.min(normalizedAmount, selectedRentalPointStock)
+    : 1
 
   cartStore.upsertItem({
     uuid: product.value.id,
@@ -409,27 +252,7 @@ watch(() => productStore.bookingQuery, loadProductOrThrow)
       <ProductAdmin />
 
       <div
-        v-if="isLoading && !isLoaded"
-        class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]"
-      >
-        <div class="overflow-hidden rounded-3xl border border-default bg-default shadow-sm">
-          <div class="aspect-[4/3] animate-pulse bg-elevated/60" />
-        </div>
-
-        <div class="rounded-3xl border border-default bg-default p-5 shadow-sm">
-          <div class="animate-pulse space-y-4">
-            <div class="h-7 w-2/3 rounded-xl bg-elevated/60" />
-            <div class="h-5 w-1/3 rounded-xl bg-elevated/50" />
-            <div class="h-20 rounded-2xl bg-elevated/50" />
-            <div class="h-20 rounded-2xl bg-elevated/50" />
-            <div class="h-20 rounded-2xl bg-elevated/50" />
-            <div class="h-12 rounded-2xl bg-elevated/60" />
-          </div>
-        </div>
-      </div>
-
-      <div
-        v-else-if="product"
+        v-if="product"
         class="space-y-6"
       >
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
@@ -471,6 +294,7 @@ watch(() => productStore.bookingQuery, loadProductOrThrow)
               :product-id="product.id"
               :booking-query="bookingQuery"
               :rental-point-options="rentalPointOptions"
+              :rental-points="product.rentalPoints"
               :rental-days="product.rentalDays"
               :total-price="product.totalPrice"
               :is-available="product.isAvailable"

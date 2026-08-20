@@ -14,6 +14,7 @@ export interface AdminProductSubCategoryOption {
 export interface AdminProductRentalPointState {
   rentalPointId: string
   rentalPointLabel: string
+  rentalPointAddress: string
   stockQuantity: number
   isActive: boolean
 }

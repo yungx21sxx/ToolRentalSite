@@ -2,6 +2,7 @@
 CREATE TABLE "RentalPoint" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "address" TEXT NOT NULL,
+    "label" TEXT NOT NULL,
     "phone" TEXT
 );
 
@@ -109,6 +110,8 @@ CREATE TABLE "Booking" (
     "clientId" TEXT,
     "pickupPointId" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'Pending',
+    "type" TEXT NOT NULL DEFAULT 'SelfPickup',
+    "deliveryAddress" TEXT,
     "totalCost" INTEGER NOT NULL DEFAULT 0,
     "deposit" INTEGER NOT NULL DEFAULT 0,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -117,8 +120,8 @@ CREATE TABLE "Booking" (
     "customerName" TEXT,
     "customerPhone" TEXT,
     "customerEmail" TEXT,
-    CONSTRAINT "Booking_clientId_fkey" FOREIGN KEY ("clientId") REFERENCES "User" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT "Booking_pickupPointId_fkey" FOREIGN KEY ("pickupPointId") REFERENCES "RentalPoint" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+    CONSTRAINT "Booking_clientId_fkey" FOREIGN KEY ("clientId") REFERENCES "User" ("id") ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT "Booking_pickupPointId_fkey" FOREIGN KEY ("pickupPointId") REFERENCES "RentalPoint" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
 -- CreateTable

@@ -3,7 +3,6 @@ import type { CatalogResponse } from '#shared/types/client/response/catalog.resp
 import type { Prisma } from '../../../prisma/generated/client'
 
 import { prisma } from '../../shared/prisma'
-import { getConfirmedBookingsByProductIds } from '../../utils/booking-availability'
 
 const PAGE_SIZE = 24
 
@@ -42,11 +41,6 @@ function getRentalDays(startDate: string | null | undefined, endDate: string | n
 
   return Math.max(1, diffInDays)
 }
-
-function hasValidDateRange(startDate: string | null | undefined, endDate: string | null | undefined) {
-  return Boolean(parseDate(startDate) && parseDate(endDate))
-}
-
 function getOrderBy(sortBy: CatalogFetchDto['sortBy']): Prisma.ProductOrderByWithRelationInput[] {
   switch (sortBy) {
     case 'price-asc':
@@ -72,13 +66,13 @@ export default defineEventHandler(async (event): Promise<CatalogResponse> => {
 
   const category = dto.category?.trim() || null
   const subcategory = dto.subcategory?.trim() || null
-  const rentalPointId = dto.rentalPointId?.trim() || null
+  const orderType = dto.orderType === 'delivery' ? 'delivery' : 'self-pickup'
+  const rentalPointId = orderType === 'self-pickup'
+    ? dto.rentalPointId?.trim() || null
+    : null
   const page = normalizePositiveInteger(dto.page, 1)
   const sortBy = dto.sortBy ?? 'default'
   const rentalDays = getRentalDays(dto.startDate, dto.endDate)
-  const shouldCheckAvailability = hasValidDateRange(dto.startDate, dto.endDate)
-  const parsedStartDate = parseDate(dto.startDate)
-  const parsedEndDate = parseDate(dto.endDate)
 
   const where: Prisma.ProductWhereInput = {
     subCategory: {
@@ -129,32 +123,12 @@ export default defineEventHandler(async (event): Promise<CatalogResponse> => {
     })
   ])
 
-  const confirmedBookingsByProductId = new Map<string, number>()
-
-  if (shouldCheckAvailability && parsedStartDate && parsedEndDate && products.length > 0) {
-    const productIds = products.map(product => product.id)
-    const bookingCounts = await getConfirmedBookingsByProductIds({
-      productIds,
-      rentalPointId,
-      parsedStartDate,
-      parsedEndDate
-    })
-
-    for (const [productId, bookedQuantity] of bookingCounts.entries()) {
-      confirmedBookingsByProductId.set(productId, bookedQuantity)
-    }
-  }
-
   return {
     items: products.map((product) => {
       const availableQuantity = product.availableIn.reduce((totalQuantity, rentalPoint) => {
         return totalQuantity + rentalPoint.stockQuantity
       }, 0)
-      const confirmedBookingsCount = confirmedBookingsByProductId.get(product.id) ?? 0
-      const requiredQuantity = shouldCheckAvailability
-        ? confirmedBookingsCount + 1
-        : 1
-      const isAvailable = availableQuantity >= requiredQuantity
+      const isAvailable = availableQuantity >= 1
 
       return {
         id: product.id,

@@ -10,8 +10,48 @@ await categoriesStore.load()
 </script>
 
 <template>
-  <section class="py-6 sm:py-8">
+  <section
+    id="main-categories"
+    class="py-6 sm:py-8"
+  >
     <UContainer class="space-y-6">
+      <div class="flex items-center gap-4">
+        <div class="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-default bg-primary/10 text-primary">
+          <UIcon
+            name="i-lucide-flame"
+            class="size-6"
+          />
+        </div>
+
+        <h2 class="max-w-2xl text-2xl font-semibold tracking-tight text-highlighted sm:text-3xl">
+          Популярные <span class="text-primary">категории</span>
+        </h2>
+
+        <div class="hidden h-px flex-1 bg-linear-to-r from-primary/20 via-primary/5 to-transparent md:block" />
+
+        <UButton
+          to="/categories"
+          color="neutral"
+          variant="ghost"
+          icon="i-lucide-arrow-right"
+          trailing
+          class="hidden rounded-full md:inline-flex"
+        >
+          Смотреть все категории
+        </UButton>
+      </div>
+
+      <UButton
+        to="/categories"
+        color="primary"
+        variant="outline"
+        icon="i-lucide-arrow-right"
+        trailing
+        class="w-full justify-center rounded-xl md:hidden"
+      >
+        Смотреть все категории
+      </UButton>
+
       <div
         v-if="categories.length"
         class="grid gap-2 md:gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
@@ -49,17 +89,6 @@ await categoriesStore.load()
           </div>
         </NuxtLink>
       </div>
-
-      <UButton
-        to="/catalog"
-        color="primary"
-        icon="i-lucide-arrow-right"
-        trailing
-        block
-        class="sm:hidden"
-      >
-        Весь каталог
-      </UButton>
     </UContainer>
   </section>
 </template>

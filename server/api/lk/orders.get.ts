@@ -28,12 +28,14 @@ export default defineEventHandler(async (event): Promise<LkOrdersResponse> => {
     select: {
       id: true,
       status: true,
+      type: true,
       createdAt: true,
       startDate: true,
       endDate: true,
       totalCost: true,
       deposit: true,
       comment: true,
+      deliveryAddress: true,
       pickupPoint: {
         select: {
           id: true,
@@ -80,6 +82,7 @@ export default defineEventHandler(async (event): Promise<LkOrdersResponse> => {
       return {
         id: booking.id,
         status: booking.status,
+        type: booking.type,
         createdAt: booking.createdAt.toISOString(),
         startDate: booking.startDate.toISOString(),
         endDate: booking.endDate.toISOString(),
@@ -88,6 +91,7 @@ export default defineEventHandler(async (event): Promise<LkOrdersResponse> => {
         totalCost: booking.totalCost,
         totalDeposit: booking.deposit,
         comment: booking.comment,
+        deliveryAddress: booking.deliveryAddress,
         pickupPoint: booking.pickupPoint,
         items
       }

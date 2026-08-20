@@ -26,9 +26,15 @@ const cartStore = useCartStore()
 const favoritesStore = useFavoritesStore()
 const rentalPointStore = useRentalPointStore()
 const authStore = useAuth()
-const { rentalPointOptions, selectedRentalPoint, selectedRentalPointId } = storeToRefs(rentalPointStore)
+const { rentalPointOptions, selectedRentalPointId } = storeToRefs(rentalPointStore)
 const { totalAmount: cartCount } = storeToRefs(cartStore)
 const { count: favoriteCount } = storeToRefs(favoritesStore)
+
+const messengers = [
+  { title: 'MAX', image: '/max_logo.png', href: 'https://max.ru/u/f9LHodD0cOKYUrRwfnAEVq7L8Sngcwtjjl9LNnPhkvGGbeptS-lkLEvMlzw' },
+  { title: 'Telegram', icon: 'i-simple-icons-telegram', href: 'https://t.me/DuckPROkat' },
+  { title: 'WhatsApp', icon: 'i-simple-icons-whatsapp', href: 'https://wa.me/qr/DSC5IEGCXJ6QG1' }
+]
 
 const isOpen = computed({
   get: () => props.open,
@@ -67,6 +73,12 @@ function openAuthModal() {
   closeMenu()
   authStore.openAuthModal()
 }
+
+async function logout() {
+  closeMenu()
+  await authStore.logout()
+  await navigateTo('/')
+}
 </script>
 
 <template>
@@ -74,6 +86,10 @@ function openAuthModal() {
     v-model:open="isOpen"
     side="left"
     class="max-w-sm"
+    :ui="{
+      overlay: 'bg-black/28 backdrop-blur-[2px] data-[state=open]:animate-[fade-in_260ms_ease-out] data-[state=closed]:animate-[fade-out_180ms_ease-in]',
+      content: 'data-[state=open]:animate-[slide-in-from-left_420ms_cubic-bezier(0.16,1,0.3,1)] data-[state=closed]:animate-[slide-out-to-left_200ms_cubic-bezier(0.4,0,1,1)]'
+    }"
   >
     <template #header>
       <div class="flex min-w-0 w-full items-center justify-between gap-3">
@@ -141,23 +157,34 @@ function openAuthModal() {
                 </p>
               </div>
             </a>
+          </div>
 
-            <div class="flex items-start gap-3 rounded-2xl border border-default bg-neutral-50 px-3 py-3">
-              <div class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary">
+          <div class="border-t border-default/80 pt-5">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+              Мессенджеры
+            </p>
+
+            <div class="mt-3 flex flex-wrap gap-2">
+              <a
+                v-for="messenger in messengers"
+                :key="messenger.title"
+                :href="messenger.href"
+                class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-[13px] font-medium text-highlighted ring-1 ring-inset ring-default transition-colors hover:text-primary"
+              >
+                <img
+                  v-if="messenger.image"
+                  :src="messenger.image"
+                  :alt="messenger.title"
+                  class="size-4 rounded-sm object-contain"
+                >
                 <UIcon
-                  name="i-lucide-clock-3"
+                  v-else-if="messenger.icon"
+                  :name="messenger.icon"
                   class="size-4"
                 />
-              </div>
 
-              <div class="min-w-0">
-                <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
-                  Режим работы
-                </p>
-                <p class="mt-1 text-sm font-medium text-highlighted">
-                  {{ selectedRentalPoint?.workHours ?? 'Ежедневно с 9:00 до 18:00' }}
-                </p>
-              </div>
+                <span>{{ messenger.title }}</span>
+              </a>
             </div>
           </div>
         </div>
@@ -218,7 +245,49 @@ function openAuthModal() {
           </UButton>
         </div>
 
+        <div
+          v-if="authStore.isAuth"
+          class="space-y-2"
+        >
+          <UButton
+            to="/lk"
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-user-round"
+            block
+            class="justify-center rounded-xl"
+            @click="closeMenu"
+          >
+            Личный кабинет
+          </UButton>
+
+          <UButton
+            v-if="authStore.isAdmin"
+            to="/admin"
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-shield"
+            block
+            class="justify-center rounded-xl"
+            @click="closeMenu"
+          >
+            Админка
+          </UButton>
+
+          <UButton
+            color="error"
+            variant="soft"
+            icon="i-lucide-log-out"
+            block
+            class="justify-center rounded-xl"
+            @click="logout"
+          >
+            Выйти
+          </UButton>
+        </div>
+
         <UButton
+          v-else
           color="primary"
           variant="solid"
           icon="i-lucide-user-round"

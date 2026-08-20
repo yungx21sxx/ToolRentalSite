@@ -2,7 +2,8 @@ import type {
   AdminStatisticsPickupPointItem,
   AdminStatisticsResponse,
   AdminStatisticsRevenuePoint,
-  AdminStatisticsStatusItem
+  AdminStatisticsStatusItem,
+  AdminStatisticsUserProfitItem
 } from '#shared/types/admin/response/statistics.response'
 import { prisma } from '#server/shared/prisma'
 
@@ -35,6 +36,10 @@ const bookingStatusLabels: Record<BookingStatus, string> = {
 
 function sumBy<T>(items: T[], getValue: (item: T) => number) {
   return items.reduce((total, item) => total + getValue(item), 0)
+}
+
+function buildFullName(name: string, surname: string | null, patronymic: string | null) {
+  return [surname, name, patronymic].filter(Boolean).join(' ')
 }
 
 function createMonthStart(date: Date) {
@@ -191,6 +196,15 @@ export async function getAdminStatistics(
       status: true,
       totalCost: true,
       deposit: true,
+      administratedById: true,
+      administratedBy: {
+        select: {
+          id: true,
+          name: true,
+          surname: true,
+          patronymic: true
+        }
+      },
       pickupPointId: true,
       pickupPoint: {
         select: {
@@ -284,6 +298,37 @@ export async function getAdminStatistics(
         || left.label.localeCompare(right.label, 'ru')
     })
 
+  const userProfitMap = new Map<string, AdminStatisticsUserProfitItem>()
+
+  revenueBookings.forEach((booking) => {
+    if (!booking.administratedById || !booking.administratedBy) {
+      return
+    }
+
+    const current = userProfitMap.get(booking.administratedById) ?? {
+      id: booking.administratedBy.id,
+      label: buildFullName(
+        booking.administratedBy.name,
+        booking.administratedBy.surname,
+        booking.administratedBy.patronymic
+      ),
+      bookings: 0,
+      revenue: 0
+    }
+
+    current.bookings += 1
+    current.revenue += booking.totalCost
+
+    userProfitMap.set(booking.administratedById, current)
+  })
+
+  const userProfits = Array.from(userProfitMap.values())
+    .sort((left, right) => {
+      return right.revenue - left.revenue
+        || right.bookings - left.bookings
+        || left.label.localeCompare(right.label, 'ru')
+    })
+
   return {
     overview: {
       totalRevenue,
@@ -296,11 +341,13 @@ export async function getAdminStatistics(
       activeBookings: bookings.filter(booking => activeStatuses.has(booking.status as BookingStatus)).length,
       pendingBookings: bookings.filter(booking => booking.status === BookingStatus.Pending).length,
       completedBookings: bookings.filter(booking => booking.status === BookingStatus.Completed).length,
+      overdueBookings: bookings.filter(booking => booking.status === BookingStatus.Overdue).length,
       cancelledBookings: bookings.filter(booking => booking.status === BookingStatus.Cancelled).length
     },
     revenueDynamics,
     bookingsByStatus,
     pickupPoints,
+    userProfits,
     generatedAt: new Date().toISOString()
   }
 }

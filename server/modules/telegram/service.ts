@@ -13,6 +13,8 @@ interface SendTelegramBookingNotificationParams {
   phone: string
   startDate: Date
   endDate: Date
+  orderType: 'delivery' | 'self-pickup'
+  deliveryAddress: string | null
   rentalPointAddress: string
   totalCost: number
   totalDeposit: number
@@ -63,6 +65,7 @@ function buildItemsBlock(items: TelegramBookingNotificationItem[]) {
 }
 
 function buildBookingNotificationMessage(params: SendTelegramBookingNotificationParams) {
+  const orderTypeLabel = params.orderType === 'delivery' ? 'Доставка' : 'Самовывоз'
   const lines = [
     '📦 <b>Новая заявка на аренду</b>',
     '',
@@ -71,10 +74,16 @@ function buildBookingNotificationMessage(params: SendTelegramBookingNotification
     `<b>Телефон:</b> ${escapeTelegramHtml(params.phone)}`,
     `<b>Email:</b> ${escapeTelegramHtml(params.email)}`,
     `<b>Даты аренды:</b> ${formatDate(params.startDate)} - ${formatDate(params.endDate)}`,
-    `<b>Пункт проката:</b> ${escapeTelegramHtml(params.rentalPointAddress)}`,
+    `<b>Тип получения:</b> ${escapeTelegramHtml(orderTypeLabel)}`,
     `<b>Стоимость аренды:</b> ${formatPrice(params.totalCost)} ₽`,
     `<b>Залог:</b> ${formatPrice(params.totalDeposit)} ₽`
   ]
+
+  if (params.orderType === 'delivery' && params.deliveryAddress) {
+    lines.splice(7, 0, `<b>Адрес доставки:</b> ${escapeTelegramHtml(params.deliveryAddress)}`)
+  } else {
+    lines.splice(7, 0, `<b>Пункт проката:</b> ${escapeTelegramHtml(params.rentalPointAddress)}`)
+  }
 
   if (params.comment) {
     lines.push(`<b>Комментарий:</b> ${escapeTelegramHtml(params.comment)}`)

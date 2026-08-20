@@ -1,4 +1,5 @@
 export interface CheckoutCustomerFormState {
+  deliveryAddress: string
   name: string
   surname: string
   email: string

@@ -21,6 +21,13 @@ export interface AdminStatisticsPickupPointItem {
   revenue: number
 }
 
+export interface AdminStatisticsUserProfitItem {
+  id: string
+  label: string
+  bookings: number
+  revenue: number
+}
+
 export interface AdminStatisticsOverview {
   totalRevenue: number
   currentMonthRevenue: number
@@ -32,6 +39,7 @@ export interface AdminStatisticsOverview {
   activeBookings: number
   pendingBookings: number
   completedBookings: number
+  overdueBookings: number
   cancelledBookings: number
 }
 
@@ -40,5 +48,6 @@ export interface AdminStatisticsResponse {
   revenueDynamics: AdminStatisticsRevenuePoint[]
   bookingsByStatus: AdminStatisticsStatusItem[]
   pickupPoints: AdminStatisticsPickupPointItem[]
+  userProfits: AdminStatisticsUserProfitItem[]
   generatedAt: string
 }

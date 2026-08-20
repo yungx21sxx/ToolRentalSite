@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { DatePicker as VDatePicker } from 'v-calendar'
 import { computed, ref, watch } from 'vue'
+import { UDrawer, UModal } from '#components'
 import { useDevice } from '#imports'
 
 interface DatePickerModelValue {
@@ -89,6 +90,23 @@ const formattedSelection = computed(() => {
     : formatter.format(draftDates.value.endDate as Date)
 })
 
+const overlayComponent = computed(() => {
+  return isMobile ? UDrawer : UModal
+})
+
+const overlayUi = computed(() => {
+  if (isMobile) {
+    return {
+      content: 'flex h-[92dvh] max-h-[92dvh] flex-col',
+      body: 'flex min-h-0 flex-1 flex-col overflow-y-auto'
+    }
+  }
+
+  return {
+    content: 'sm:max-w-2xl'
+  }
+})
+
 watch(
   isOpen,
   (value) => {
@@ -142,15 +160,13 @@ function applyDates() {
 </script>
 
 <template>
-  <UModal
+  <component
+    :is="overlayComponent"
     v-model:open="isOpen"
-    :fullscreen="isMobile"
     :dismissible="true"
     :title="isMobile ? 'Выбор дат' : 'Выберите даты аренды'"
     :description="formattedSelection"
-    :ui="{
-      content: isMobile ? 'h-screen max-h-screen rounded-none pb-20' : 'sm:max-w-2xl'
-    }"
+    :ui="overlayUi"
   >
     <template #body>
       <div
@@ -199,5 +215,5 @@ function applyDates() {
         </div>
       </div>
     </template>
-  </UModal>
+  </component>
 </template>

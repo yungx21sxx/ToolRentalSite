@@ -1,14 +1,25 @@
 <script lang="ts" setup>
 import type { RentalPoint } from '#shared/config/rental-points'
+import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { CartResponseSummary } from '#shared/types/client/response/cart.response'
 
+import { computed } from 'vue'
 import { formatPrice } from '~/common/utils/prices'
 
-defineProps<{
+const props = defineProps<{
+  orderType: OrderType
   summary: CartResponseSummary
   selectedRentalPoint: RentalPoint | null
   canCheckout: boolean
 }>()
+
+const isSelfPickup = computed(() => {
+  return props.orderType === 'self-pickup'
+})
+
+const orderTypeLabel = computed(() => {
+  return isSelfPickup.value ? 'Самовывоз' : 'Доставка'
+})
 </script>
 
 <template>
@@ -24,6 +35,11 @@ defineProps<{
       </div>
 
       <div class="space-y-3 rounded-2xl border border-default bg-neutral-50 p-4 text-sm">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-muted">Тип заказа</span>
+          <span class="font-medium text-highlighted">{{ orderTypeLabel }}</span>
+        </div>
+
         <div class="flex items-center justify-between gap-3">
           <span class="text-muted">Товаров</span>
           <span class="font-medium text-highlighted">{{ summary.totalAmount }}</span>
@@ -47,11 +63,11 @@ defineProps<{
 
       <div class="rounded-2xl border border-default bg-neutral-50 p-4">
         <p class="text-xs font-medium uppercase tracking-wide text-muted">
-          Пункт проката
+          {{ isSelfPickup ? 'Пункт проката' : 'Тип получения' }}
         </p>
 
         <div
-          v-if="selectedRentalPoint"
+          v-if="isSelfPickup && selectedRentalPoint"
           class="mt-2 space-y-1"
         >
           <p class="font-medium text-highlighted">
@@ -60,16 +76,20 @@ defineProps<{
           <p class="text-sm text-muted">
             {{ selectedRentalPoint.address }}
           </p>
-          <p class="text-sm text-muted">
-            {{ selectedRentalPoint.workHours }}
-          </p>
         </div>
+
+        <p
+          v-else-if="isSelfPickup"
+          class="mt-2 text-sm text-muted"
+        >
+          Выберите точку проката, чтобы корректно проверить остатки.
+        </p>
 
         <p
           v-else
           class="mt-2 text-sm text-muted"
         >
-          Выберите точку проката, чтобы корректно проверить остатки.
+          Для доставки пункт проката не требуется.
         </p>
       </div>
 
@@ -84,7 +104,7 @@ defineProps<{
         Оформить заказ
       </UButton>
       <UAlert
-        v-if="!selectedRentalPoint"
+        v-if="isSelfPickup && !selectedRentalPoint"
         class="mt-4"
         variant="subtle"
         icon="i-lucide-circle-alert"
@@ -93,16 +113,16 @@ defineProps<{
       />
 
       <UAlert
-        v-if="selectedRentalPoint && !canCheckout"
+        v-if="(isSelfPickup ? selectedRentalPoint : true) && !canCheckout"
         class="mt-4"
         variant="subtle"
         icon="i-lucide-circle-alert"
         title="Некоторые товары не доступны!"
-        description="Пожалуйста, измените пункт выдачи или даты."
+        :description="isSelfPickup ? 'Пожалуйста, измените пункт выдачи или даты.' : 'Пожалуйста, измените даты аренды.'"
       />
 
       <p class="text-xs text-muted">
-        Оформление пока заглушка. Для активации выберите даты, пункт проката и убедитесь, что все товары доступны.
+        Оформление пока заглушка. Для активации выберите даты и убедитесь, что все товары доступны.
       </p>
     </div>
   </div>

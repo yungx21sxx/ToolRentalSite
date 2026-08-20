@@ -13,9 +13,12 @@ const isHydrated = ref(false)
 let intersectionObserver: IntersectionObserver | null = null
 
 const productQuery = computed(() => ({
+  orderType: filters.value.orderType ?? undefined,
   startDate: filters.value.startDate ?? undefined,
   endDate: filters.value.endDate ?? undefined,
-  rentalPointId: rentalPointId.value ?? undefined
+  rentalPointId: filters.value.orderType === 'self-pickup'
+    ? rentalPointId.value ?? undefined
+    : undefined
 }))
 
 const showSkeleton = computed(() => {

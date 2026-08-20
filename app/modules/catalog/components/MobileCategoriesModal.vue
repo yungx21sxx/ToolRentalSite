@@ -15,15 +15,36 @@ const catalogStore = useCatalogStore()
 const { items: categories, isLoaded } = storeToRefs(categoriesStore)
 const { filters, rentalPointId } = storeToRefs(catalogStore)
 const openedCategoryValues = ref<string[]>([])
+const searchQuery = ref('')
 
 const accordionItems = computed(() => {
-  return categories.value.map(category => ({
-    value: category.slug,
-    label: category.name,
-    productCount: category.productCount,
-    image: `/categories-icons/${category.slug}.svg`,
-    category
-  }))
+  const query = searchQuery.value.toLowerCase().trim()
+
+  return categories.value
+    .map((category) => {
+      // Ищем совпадения в названии категории или её подкатегориях
+      const isCategoryMatch = category.name.toLowerCase().includes(query)
+      const matchingSubCategories = category.subCategories.filter(sub =>
+        sub.name.toLowerCase().includes(query)
+      )
+
+      // Если есть запрос и он совпал с категорией или подкатегорией - оставляем
+      const isMatch = !query || isCategoryMatch || matchingSubCategories.length > 0
+
+      return {
+        value: category.slug,
+        label: category.name,
+        productCount: category.productCount,
+        image: `/categories-icons/${category.slug}.svg`,
+        category: {
+          ...category,
+          // Если ищем по подкатегориям, показываем только совпавшие (если сама категория не совпала)
+          subCategories: (query && !isCategoryMatch) ? matchingSubCategories : category.subCategories
+        },
+        isMatch
+      }
+    })
+    .filter(item => item.isMatch)
 })
 
 function getSubCategoryHref(categorySlug: string, subCategorySlug: string) {
@@ -105,26 +126,83 @@ watch(
   (value) => {
     if (value) {
       syncOpenedCategories()
+    } else {
+      // Очищаем поиск при закрытии модалки
+      searchQuery.value = ''
+    }
+  }
+)
+
+watch(
+  searchQuery,
+  (newQuery) => {
+    // Если ввели запрос, автоматически раскрываем все найденные категории
+    if (newQuery.trim()) {
+      openedCategoryValues.value = accordionItems.value.map(item => item.value)
+    } else {
+      syncOpenedCategories()
     }
   }
 )
 </script>
 
 <template>
-  <UModal
+  <UDrawer
     v-model:open="isOpen"
-    fullscreen
     title="Категории"
     description="Выберите раздел каталога"
     :ui="{
-      content: 'h-screen max-h-screen rounded-none',
+      content: 'flex h-[92dvh] max-h-[92dvh] flex-col',
       body: 'flex min-h-0 flex-1 flex-col overflow-hidden p-0'
     }"
   >
     <template #body>
-      <div class="flex min-h-0 flex-1 flex-col bg-neutral-50">
-        <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+      <div class="flex min-h-0 flex-1 flex-col">
+        <div class="border-b border-default bg-white py-3">
+          <UInput
+            v-model="searchQuery"
+            icon="i-lucide-search"
+            placeholder="Поиск по категориям..."
+            variant="outline"
+            size="lg"
+            class="w-full"
+            :ui="{ trailing: 'pointer-events-auto' }"
+          >
+            <template
+              v-if="searchQuery"
+              #trailing
+            >
+              <UButton
+                color="neutral"
+                variant="ghost"
+                icon="i-lucide-x"
+                size="sm"
+                class="pointer-events-auto rounded-full"
+                @click="searchQuery = ''"
+              />
+            </template>
+          </UInput>
+        </div>
+
+        <div class="min-h-0 flex-1 overflow-y-auto py-4">
+          <div
+            v-if="accordionItems.length === 0"
+            class="flex flex-col items-center justify-center py-12 text-center"
+          >
+            <UIcon
+              name="i-lucide-search-x"
+              class="size-12 text-muted/30"
+            />
+            <p class="mt-4 text-sm font-medium text-highlighted">
+              Ничего не найдено
+            </p>
+            <p class="mt-1 text-sm text-muted">
+              Попробуйте изменить запрос
+            </p>
+          </div>
+
           <UAccordion
+            v-else
             v-model="openedCategoryValues"
             type="multiple"
             :items="accordionItems"
@@ -217,5 +295,5 @@ watch(
         </div>
       </div>
     </template>
-  </UModal>
+  </UDrawer>
 </template>

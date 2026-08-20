@@ -1,5 +1,6 @@
 import type { BookingStatus } from '#shared/enums/bookings'
 
+export type BookingTypeFilter = 'Delivery' | 'SelfPickup'
 export type BookingsTableSortField = 'createdAt' | 'startDate' | 'endDate'
 export type BookingsTableSortDirection = 'asc' | 'desc'
 
@@ -31,6 +32,7 @@ export interface BookingsTableFetchDto {
     startDate: string | null
     endDate: string | null
     status: BookingStatus | null
+    type: BookingTypeFilter | null
     categoryUUID: string | null
     subcategoryUUID: string | null
     rentPointUUID: string | null

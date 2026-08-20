@@ -9,7 +9,7 @@ export default defineAppConfig({
       variants: {
         size: {
           md: {
-            base: 'h-10 px-3 text-sm gap-1.5',
+            base: 'h-10 rounded-xl px-3 text-sm font-medium gap-1.5 transition-all duration-200 active:scale-[0.99]',
             leadingIcon: 'size-5',
             leadingAvatarSize: '2xs',
             trailingIcon: 'size-5'

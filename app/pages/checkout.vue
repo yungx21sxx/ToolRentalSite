@@ -22,7 +22,7 @@ const cartStore = useCartStore()
 const rentalPointStore = useRentalPointStore()
 const authStore = useAuth()
 
-const { endDate, items: storedItems, startDate } = storeToRefs(cartStore)
+const { endDate, items: storedItems, orderType, startDate } = storeToRefs(cartStore)
 const { selectedRentalPoint, selectedRentalPointId } = storeToRefs(rentalPointStore)
 
 const isHydrated = ref(false)
@@ -34,6 +34,7 @@ const checkoutSuccess = ref<CheckoutResponse | null>(null)
 const missingProductIds = ref<string[]>([])
 const cartItems = ref<CartResponseItem[]>([])
 const customerForm = ref<CheckoutCustomerFormState>({
+  deliveryAddress: '',
   name: '',
   surname: '',
   email: '',
@@ -75,10 +76,14 @@ const hasUnavailableItems = computed(() => {
   return cartItems.value.some(item => !item.isAvailable)
 })
 
+const isSelfPickup = computed(() => {
+  return orderType.value === 'self-pickup'
+})
+
 const canSubmit = computed(() => {
   return cartItems.value.length > 0
     && !hasUnavailableItems.value
-    && Boolean(startDate.value && endDate.value && selectedRentalPointId.value)
+    && Boolean(startDate.value && endDate.value && (isSelfPickup.value ? selectedRentalPointId.value : true))
 })
 
 const hasRequiredCustomerFields = computed(() => {
@@ -96,6 +101,7 @@ const hasAcceptedPolicies = computed(() => {
 const canSubmitRequest = computed(() => {
   return canSubmit.value
     && hasRequiredCustomerFields.value
+    && (!isSelfPickup.value ? Boolean(customerForm.value.deliveryAddress.trim()) : true)
     && hasAcceptedPolicies.value
     && !isSubmitting.value
 })
@@ -130,6 +136,7 @@ async function loadCart() {
       method: 'POST',
       body: {
         items: storedItems.value,
+        orderType: orderType.value,
         startDate: startDate.value,
         endDate: endDate.value,
         rentalPointId: selectedRentalPointId.value
@@ -161,8 +168,18 @@ async function submitCheckout() {
     return
   }
 
-  if (!startDate.value || !endDate.value || !selectedRentalPointId.value) {
-    submitError.value = 'Для отправки заявки должны быть выбраны даты аренды и пункт проката.'
+  if (!startDate.value || !endDate.value) {
+    submitError.value = 'Для отправки заявки должны быть выбраны даты аренды.'
+    return
+  }
+
+  if (isSelfPickup.value && !selectedRentalPointId.value) {
+    submitError.value = 'Для самовывоза нужно выбрать пункт проката.'
+    return
+  }
+
+  if (!isSelfPickup.value && !customerForm.value.deliveryAddress.trim()) {
+    submitError.value = 'Для доставки укажите адрес доставки.'
     return
   }
 
@@ -178,7 +195,9 @@ async function submitCheckout() {
       method: 'POST',
       body: {
         items: storedItems.value,
-        rentalPointId: selectedRentalPointId.value,
+        orderType: orderType.value,
+        rentalPointId: isSelfPickup.value ? selectedRentalPointId.value : null,
+        deliveryAddress: isSelfPickup.value ? null : customerForm.value.deliveryAddress.trim(),
         startDate: startDate.value,
         endDate: endDate.value,
         name: customerForm.value.name.trim(),
@@ -208,6 +227,7 @@ onMounted(() => {
 watch(
   () => [
     isHydrated.value,
+    orderType.value,
     selectedRentalPointId.value,
     startDate.value,
     endDate.value,
@@ -261,7 +281,7 @@ watch(
         v-if="!canSubmit && storedItems.length > 0 && !isLoading"
         class="rounded-3xl border border-warning/30 bg-warning/5 p-4 text-sm text-highlighted"
       >
-        Для завершения оформления должны быть выбраны даты аренды, пункт проката, а все товары должны быть доступны.
+        Для завершения оформления должны быть выбраны даты аренды, а все товары должны быть доступны.
       </div>
 
       <div
@@ -366,12 +386,14 @@ watch(
       >
         <div class="space-y-6">
           <CheckoutBookingInfoCard
+            :order-type="orderType"
             :start-date="startDate"
             :end-date="endDate"
-            :selected-rental-point="selectedRentalPoint"
+            :selected-rental-point="isSelfPickup ? selectedRentalPoint : null"
           />
 
           <CheckoutCustomerFormCard
+            :order-type="orderType"
             :model-value="customerForm"
             @update:model-value="customerForm = $event"
           />
@@ -399,8 +421,10 @@ watch(
 
         <aside class="xl:sticky xl:top-6 xl:self-start">
           <CheckoutSummaryCard
+            :order-type="orderType"
             :summary="summary"
-            :selected-rental-point="selectedRentalPoint"
+            :delivery-address="customerForm.deliveryAddress"
+            :selected-rental-point="isSelfPickup ? selectedRentalPoint : null"
             :can-submit="canSubmitRequest"
             :is-submitting="isSubmitting"
             :submit-error="submitError"

@@ -9,15 +9,17 @@ import type {
   AdminBookingUpsertResponse
 } from '#shared/types/admin/booking-crud'
 import type { BookingStatus as PrismaBookingStatus } from '../../../../prisma/generated/client'
-
 import { prisma } from '#server/shared/prisma'
+
+import { DEFAULT_RENTAL_POINT_ID } from '#shared/config/rental-points'
+import { BookingStatus } from '#shared/enums/bookings'
 
 function buildFullName(name: string, surname: string | null, patronymic: string | null) {
   return [surname, name, patronymic].filter(Boolean).join(' ')
 }
 
 function formatDateForInput(value: Date | null) {
-  return value ? value.toISOString().slice(0, 10) : null
+  return value ? value.toISOString() : null
 }
 
 async function loadFormOptions() {
@@ -172,11 +174,14 @@ async function resolveProductsForBooking(payload: NormalizedAdminBookingPayload)
   return productMap
 }
 
-async function validateBookingTarget(payload: NormalizedAdminBookingPayload, bookingId?: string) {
+async function validateBookingTarget(
+  pickupPointId: string,
+  bookingId?: string
+) {
   const [rentalPoint, existingBooking] = await Promise.all([
     prisma.rentalPoint.findUnique({
       where: {
-        id: payload.pickupPointId
+        id: pickupPointId
       },
       select: {
         id: true
@@ -216,6 +221,62 @@ function buildBookingItems(payload: NormalizedAdminBookingPayload) {
   }))
 }
 
+async function resolveAdministratedByIdForCreate(
+  payload: NormalizedAdminBookingPayload,
+  sessionUserId: string | null
+) {
+  if (payload.status !== BookingStatus.Active) {
+    return null
+  }
+
+  if (!sessionUserId) {
+    throw createError({
+      statusCode: 401,
+      statusMessage: 'Не удалось определить администратора для активной брони.'
+    })
+  }
+
+  return sessionUserId
+}
+
+async function resolveAdministratedByIdForUpdate(
+  payload: NormalizedAdminEditBookingPayload,
+  sessionUserId: string | null
+) {
+  if (payload.status === BookingStatus.Active) {
+    if (!sessionUserId) {
+      throw createError({
+        statusCode: 401,
+        statusMessage: 'Не удалось определить администратора для активной брони.'
+      })
+    }
+
+    return sessionUserId
+  }
+
+  if (payload.status === BookingStatus.Cancelled) {
+    return null
+  }
+
+  const existingBooking = await prisma.booking.findUnique({
+    where: {
+      id: payload.id
+    },
+    select: {
+      administratedById: true
+    }
+  })
+
+  if (!existingBooking) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Бронь не найдена.'
+    })
+  }
+
+  return existingBooking.administratedById
+}
+
 export async function getAdminBookingFormData(bookingId?: string): Promise<AdminBookingFormResponse> {
   const options = await loadFormOptions()
 
@@ -235,6 +296,8 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
       startDate: true,
       endDate: true,
       closeDate: true,
+      type: true,
+      deliveryAddress: true,
       pickupPointId: true,
       status: true,
       totalCost: true,
@@ -286,7 +349,9 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
       startDate: formatDateForInput(booking.startDate) ?? '',
       endDate: formatDateForInput(booking.endDate) ?? '',
       closeDate: formatDateForInput(booking.closeDate),
+      orderType: booking.type === 'Delivery' ? 'delivery' : 'self-pickup',
       pickupPointId: booking.pickupPointId,
+      deliveryAddress: booking.deliveryAddress ?? null,
       status: booking.status as SharedBookingStatus,
       clientId: booking.client?.id ?? null,
       customerName: booking.customerName,
@@ -319,13 +384,24 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
 }
 
 export async function createAdminBooking(
-  payload: NormalizedAdminBookingPayload
+  payload: NormalizedAdminBookingPayload,
+  sessionUserId: string | null
 ): Promise<AdminBookingUpsertResponse> {
-  await validateBookingTarget(payload)
+  const bookingPickupPointId = payload.pickupPointId ?? DEFAULT_RENTAL_POINT_ID
 
-  const [clientData] = await Promise.all([
+  if (!bookingPickupPointId) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Не удалось определить пункт выдачи для брони.'
+    })
+  }
+
+  await validateBookingTarget(bookingPickupPointId)
+
+  const [clientData, , administratedById] = await Promise.all([
     resolveBookingClientData(payload),
-    resolveProductsForBooking(payload)
+    resolveProductsForBooking(payload),
+    resolveAdministratedByIdForCreate(payload, sessionUserId)
   ])
 
   const booking = await prisma.booking.create({
@@ -333,8 +409,11 @@ export async function createAdminBooking(
       startDate: payload.parsedStartDate,
       endDate: payload.parsedEndDate,
       closeDate: payload.parsedCloseDate,
-      pickupPointId: payload.pickupPointId,
+      pickupPointId: bookingPickupPointId,
       status: payload.status as PrismaBookingStatus,
+      type: payload.orderType === 'delivery' ? 'Delivery' : 'SelfPickup',
+      deliveryAddress: payload.deliveryAddress,
+      administratedById,
       clientId: clientData.clientId,
       customerName: clientData.customerName,
       customerPhone: clientData.customerPhone,
@@ -357,13 +436,24 @@ export async function createAdminBooking(
 }
 
 export async function updateAdminBooking(
-  payload: NormalizedAdminEditBookingPayload
+  payload: NormalizedAdminEditBookingPayload,
+  sessionUserId: string | null
 ): Promise<AdminBookingUpsertResponse> {
-  await validateBookingTarget(payload, payload.id)
+  const bookingPickupPointId = payload.pickupPointId ?? DEFAULT_RENTAL_POINT_ID
 
-  const [clientData] = await Promise.all([
+  if (!bookingPickupPointId) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Не удалось определить пункт выдачи для брони.'
+    })
+  }
+
+  await validateBookingTarget(bookingPickupPointId, payload.id)
+
+  const [clientData, , administratedById] = await Promise.all([
     resolveBookingClientData(payload),
-    resolveProductsForBooking(payload)
+    resolveProductsForBooking(payload),
+    resolveAdministratedByIdForUpdate(payload, sessionUserId)
   ])
 
   const booking = await prisma.booking.update({
@@ -374,8 +464,11 @@ export async function updateAdminBooking(
       startDate: payload.parsedStartDate,
       endDate: payload.parsedEndDate,
       closeDate: payload.parsedCloseDate,
-      pickupPointId: payload.pickupPointId,
+      pickupPointId: bookingPickupPointId,
       status: payload.status as PrismaBookingStatus,
+      type: payload.orderType === 'delivery' ? 'Delivery' : 'SelfPickup',
+      deliveryAddress: payload.deliveryAddress,
+      administratedById,
       clientId: clientData.clientId,
       customerName: clientData.customerName,
       customerPhone: clientData.customerPhone,

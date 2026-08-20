@@ -187,6 +187,13 @@ onBeforeUnmount(() => {
       вашу почту и введите код ниже.
     </p>
 
+    <UAlert
+      color="neutral"
+      variant="soft"
+      icon="i-lucide-mail-warning"
+      description="Если письма нет во входящих, проверьте папку «Спам» или «Промоакции»."
+    />
+
     <UFormField
       label="Код подтверждения"
       name="code"

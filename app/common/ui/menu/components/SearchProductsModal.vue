@@ -1,10 +1,13 @@
 <script lang="ts" setup>
 import type { SearchResponse, SearchResponseItem } from '#shared/types/client/response/search.response'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-
 import { navigateTo } from '#app'
 
+import { UDrawer, UModal } from '#components'
+import { seedCategories } from '#shared/config/seedCategories'
+
 import { apiFetch } from '~/common/api/client'
+import { buildCatalogPath } from '~/modules/catalog/utils/catalog-dto'
 
 defineProps<{
   quickCategories: string[]
@@ -25,6 +28,8 @@ const loadMoreTrigger = ref<HTMLDivElement | null>(null)
 const resultsContainer = ref<HTMLDivElement | null>(null)
 const lastSubmittedQuery = ref('')
 const activeRequestId = ref(0)
+const showAllCategoryMatches = ref(false)
+const showAllSubCategoryMatches = ref(false)
 
 let intersectionObserver: IntersectionObserver | null = null
 
@@ -36,8 +41,48 @@ const hasQuery = computed(() => {
   return normalizedQuery.value.length > 0
 })
 
+const matchedCategories = computed(() => {
+  const query = normalizedQuery.value.toLowerCase()
+
+  if (!query) {
+    return []
+  }
+
+  return seedCategories.filter(category => category.name.toLowerCase().includes(query))
+})
+
+const matchedSubCategories = computed(() => {
+  const query = normalizedQuery.value.toLowerCase()
+
+  if (!query) {
+    return []
+  }
+
+  return seedCategories.flatMap((category) => {
+    return category.subCategories
+      .filter(subCategory => subCategory.name.toLowerCase().includes(query))
+      .map(subCategory => ({
+        ...subCategory,
+        categoryName: category.name,
+        categorySlug: category.slug
+      }))
+  })
+})
+
+const visibleCategoryMatches = computed(() => {
+  return showAllCategoryMatches.value ? matchedCategories.value : matchedCategories.value.slice(0, 3)
+})
+
+const visibleSubCategoryMatches = computed(() => {
+  return showAllSubCategoryMatches.value ? matchedSubCategories.value : matchedSubCategories.value.slice(0, 3)
+})
+
+const hasNavigationMatches = computed(() => {
+  return matchedCategories.value.length > 0 || matchedSubCategories.value.length > 0
+})
+
 const isEmpty = computed(() => {
-  return hasQuery.value && !isLoading.value && items.value.length === 0
+  return hasQuery.value && !isLoading.value && items.value.length === 0 && !hasNavigationMatches.value
 })
 
 function clearResults() {
@@ -48,6 +93,11 @@ function clearResults() {
   isLoading.value = false
   isLoadingMore.value = false
   lastSubmittedQuery.value = ''
+}
+
+function resetNavigationMatchesState() {
+  showAllCategoryMatches.value = false
+  showAllSubCategoryMatches.value = false
 }
 
 async function fetchSearchPage(targetPage: number, useDebounce: boolean) {
@@ -154,6 +204,16 @@ function handleQuickCategoryClick(value: string) {
   searchQuery.value = value
 }
 
+async function handleCategoryClick(categorySlug: string) {
+  isOpen.value = false
+  await navigateTo(buildCatalogPath(categorySlug))
+}
+
+async function handleSubCategoryClick(categorySlug: string, subCategorySlug: string) {
+  isOpen.value = false
+  await navigateTo(buildCatalogPath(categorySlug, subCategorySlug))
+}
+
 async function handleProductClick(productId: string) {
   isOpen.value = false
   await navigateTo(`/product/${productId}`, { external: true })
@@ -177,9 +237,11 @@ watch(
     if (!value) {
       activeRequestId.value += 1
       clearResults()
+      resetNavigationMatchesState()
       return
     }
 
+    resetNavigationMatchesState()
     await searchProducts()
   }
 )
@@ -189,6 +251,7 @@ watch(
   async (value) => {
     if (!value) {
       stopObserving()
+      resetNavigationMatchesState()
       return
     }
 
@@ -206,23 +269,45 @@ watch(
     startObserving()
   }
 )
+
+const { isMobile } = useDevice()
+
+const overlayComponent = computed(() => {
+  return isMobile ? UDrawer : UModal
+})
+
+const overlayUi = computed(() => {
+  if (isMobile) {
+    return {
+      content: 'flex h-[92dvh] max-h-[92dvh] flex-col',
+      body: 'flex min-h-0 flex-1 flex-col overflow-hidden'
+    }
+  }
+
+  return {
+    content: 'sm:max-w-2xl'
+  }
+})
 </script>
 
 <template>
-  <UModal
+  <component
+    :is="overlayComponent"
     v-model:open="isOpen"
-    title="Поиск по товарам"
-    description="Например: перфоратор, уровень, бензопила"
-    class="sm:max-w-2xl"
+    title="Поиск по товарам и категориям"
+    :ui="overlayUi"
   >
     <template #body>
-      <div class="space-y-5">
+      <div
+        class="space-y-5"
+        :class="isMobile ? 'flex min-h-0 flex-1 flex-col' : ''"
+      >
         <UInput
           v-model="searchQuery"
           icon="i-lucide-search"
           class="w-full"
           size="xl"
-          placeholder="Что хотите взять в прокат?"
+          placeholder="Что хотите найти?"
           autofocus
         />
 
@@ -252,8 +337,107 @@ watch(
         <div
           v-else
           ref="resultsContainer"
-          class="max-h-[60vh] space-y-3 overflow-y-auto pr-1"
+          class="space-y-3 overflow-y-auto pr-1"
+          :class="isMobile ? 'min-h-0 flex-1' : 'xl:max-h-[60vh]'"
         >
+          <div
+            v-if="hasNavigationMatches"
+            class="space-y-4"
+          >
+            <div
+              v-if="matchedCategories.length"
+              class="space-y-2"
+            >
+              <div class="flex items-center justify-between gap-3">
+                <p class="text-sm font-medium text-highlighted">
+                  Категории
+                </p>
+                <p class="text-xs text-muted">
+                  {{ matchedCategories.length }}
+                </p>
+              </div>
+
+              <div class="space-y-2">
+                <button
+                  v-for="category in visibleCategoryMatches"
+                  :key="category.slug"
+                  type="button"
+                  class="flex w-full items-center justify-between gap-3 rounded-2xl border border-default bg-default px-4 py-3 text-left transition hover:border-primary/30 hover:bg-elevated/20"
+                  @click="handleCategoryClick(category.slug)"
+                >
+                  <span class="min-w-0 text-sm font-medium text-highlighted">
+                    {{ category.name }}
+                  </span>
+
+                  <UIcon
+                    name="i-lucide-arrow-up-right"
+                    class="size-4 shrink-0 text-muted"
+                  />
+                </button>
+              </div>
+
+              <UButton
+                v-if="matchedCategories.length > 3"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                class="-ml-2"
+                @click="showAllCategoryMatches = !showAllCategoryMatches"
+              >
+                {{ showAllCategoryMatches ? 'Свернуть' : 'Показать ещё' }}
+              </UButton>
+            </div>
+
+            <div
+              v-if="matchedSubCategories.length"
+              class="space-y-2"
+            >
+              <div class="flex items-center justify-between gap-3">
+                <p class="text-sm font-medium text-highlighted">
+                  Подкатегории
+                </p>
+                <p class="text-xs text-muted">
+                  {{ matchedSubCategories.length }}
+                </p>
+              </div>
+
+              <div class="space-y-2">
+                <button
+                  v-for="subCategory in visibleSubCategoryMatches"
+                  :key="`${subCategory.categorySlug}-${subCategory.slug}`"
+                  type="button"
+                  class="flex w-full items-center justify-between gap-3 rounded-2xl border border-default bg-default px-4 py-3 text-left transition hover:border-primary/30 hover:bg-elevated/20"
+                  @click="handleSubCategoryClick(subCategory.categorySlug, subCategory.slug)"
+                >
+                  <div class="min-w-0">
+                    <p class="text-sm font-medium text-highlighted">
+                      {{ subCategory.name }}
+                    </p>
+                    <p class="mt-0.5 text-xs text-muted">
+                      {{ subCategory.categoryName }}
+                    </p>
+                  </div>
+
+                  <UIcon
+                    name="i-lucide-arrow-up-right"
+                    class="size-4 shrink-0 text-muted"
+                  />
+                </button>
+              </div>
+
+              <UButton
+                v-if="matchedSubCategories.length > 3"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                class="-ml-2"
+                @click="showAllSubCategoryMatches = !showAllSubCategoryMatches"
+              >
+                {{ showAllSubCategoryMatches ? 'Свернуть' : 'Показать ещё' }}
+              </UButton>
+            </div>
+          </div>
+
           <div
             v-if="isLoading && !items.length"
             class="space-y-3"
@@ -273,7 +457,7 @@ watch(
 
           <div
             v-else-if="isEmpty"
-            class="rounded-2xl border border-dashed border-default p-4 text-sm text-muted"
+            class="rounded-2xl border border-dashed border-default text-sm text-muted"
           >
             По запросу «{{ normalizedQuery }}» ничего не найдено.
           </div>
@@ -282,6 +466,18 @@ watch(
             v-else
             class="space-y-3"
           >
+            <div
+              v-if="items.length"
+              class="flex items-center justify-between gap-3"
+            >
+              <p class="text-sm font-medium text-highlighted">
+                Товары
+              </p>
+              <p class="text-xs text-muted">
+                {{ total }}
+              </p>
+            </div>
+
             <button
               v-for="item in items"
               :key="item.id"
@@ -332,9 +528,9 @@ watch(
           v-if="hasQuery && total > 0"
           class="text-sm text-muted"
         >
-          Найдено: {{ total }}
+          Найдено товаров: {{ total }}
         </div>
       </div>
     </template>
-  </UModal>
+  </component>
 </template>

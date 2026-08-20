@@ -26,18 +26,21 @@ export type AggregateRentalPoint = {
 export type RentalPointMinAggregateOutputType = {
   id: string | null
   address: string | null
+  label: string | null
   phone: string | null
 }
 
 export type RentalPointMaxAggregateOutputType = {
   id: string | null
   address: string | null
+  label: string | null
   phone: string | null
 }
 
 export type RentalPointCountAggregateOutputType = {
   id: number
   address: number
+  label: number
   phone: number
   _all: number
 }
@@ -46,18 +49,21 @@ export type RentalPointCountAggregateOutputType = {
 export type RentalPointMinAggregateInputType = {
   id?: true
   address?: true
+  label?: true
   phone?: true
 }
 
 export type RentalPointMaxAggregateInputType = {
   id?: true
   address?: true
+  label?: true
   phone?: true
 }
 
 export type RentalPointCountAggregateInputType = {
   id?: true
   address?: true
+  label?: true
   phone?: true
   _all?: true
 }
@@ -137,6 +143,7 @@ export type RentalPointGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 export type RentalPointGroupByOutputType = {
   id: string
   address: string
+  label: string
   phone: string | null
   _count: RentalPointCountAggregateOutputType | null
   _min: RentalPointMinAggregateOutputType | null
@@ -164,6 +171,7 @@ export type RentalPointWhereInput = {
   NOT?: Prisma.RentalPointWhereInput | Prisma.RentalPointWhereInput[]
   id?: Prisma.StringFilter<"RentalPoint"> | string
   address?: Prisma.StringFilter<"RentalPoint"> | string
+  label?: Prisma.StringFilter<"RentalPoint"> | string
   phone?: Prisma.StringNullableFilter<"RentalPoint"> | string | null
   inventory?: Prisma.ProductRentalPointListRelationFilter
   bookings?: Prisma.BookingListRelationFilter
@@ -172,6 +180,7 @@ export type RentalPointWhereInput = {
 export type RentalPointOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  label?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   inventory?: Prisma.ProductRentalPointOrderByRelationAggregateInput
   bookings?: Prisma.BookingOrderByRelationAggregateInput
@@ -183,6 +192,7 @@ export type RentalPointWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.RentalPointWhereInput[]
   NOT?: Prisma.RentalPointWhereInput | Prisma.RentalPointWhereInput[]
   address?: Prisma.StringFilter<"RentalPoint"> | string
+  label?: Prisma.StringFilter<"RentalPoint"> | string
   phone?: Prisma.StringNullableFilter<"RentalPoint"> | string | null
   inventory?: Prisma.ProductRentalPointListRelationFilter
   bookings?: Prisma.BookingListRelationFilter
@@ -191,6 +201,7 @@ export type RentalPointWhereUniqueInput = Prisma.AtLeast<{
 export type RentalPointOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  label?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.RentalPointCountOrderByAggregateInput
   _max?: Prisma.RentalPointMaxOrderByAggregateInput
@@ -203,12 +214,14 @@ export type RentalPointScalarWhereWithAggregatesInput = {
   NOT?: Prisma.RentalPointScalarWhereWithAggregatesInput | Prisma.RentalPointScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"RentalPoint"> | string
   address?: Prisma.StringWithAggregatesFilter<"RentalPoint"> | string
+  label?: Prisma.StringWithAggregatesFilter<"RentalPoint"> | string
   phone?: Prisma.StringNullableWithAggregatesFilter<"RentalPoint"> | string | null
 }
 
 export type RentalPointCreateInput = {
   id?: string
   address: string
+  label: string
   phone?: string | null
   inventory?: Prisma.ProductRentalPointCreateNestedManyWithoutRentalPointInput
   bookings?: Prisma.BookingCreateNestedManyWithoutPickupPointInput
@@ -217,6 +230,7 @@ export type RentalPointCreateInput = {
 export type RentalPointUncheckedCreateInput = {
   id?: string
   address: string
+  label: string
   phone?: string | null
   inventory?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutRentalPointInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutPickupPointInput
@@ -225,6 +239,7 @@ export type RentalPointUncheckedCreateInput = {
 export type RentalPointUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inventory?: Prisma.ProductRentalPointUpdateManyWithoutRentalPointNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutPickupPointNestedInput
@@ -233,6 +248,7 @@ export type RentalPointUpdateInput = {
 export type RentalPointUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inventory?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutRentalPointNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutPickupPointNestedInput
@@ -241,36 +257,42 @@ export type RentalPointUncheckedUpdateInput = {
 export type RentalPointCreateManyInput = {
   id?: string
   address: string
+  label: string
   phone?: string | null
 }
 
 export type RentalPointUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RentalPointUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RentalPointCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  label?: Prisma.SortOrder
   phone?: Prisma.SortOrder
 }
 
 export type RentalPointMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  label?: Prisma.SortOrder
   phone?: Prisma.SortOrder
 }
 
 export type RentalPointMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  label?: Prisma.SortOrder
   phone?: Prisma.SortOrder
 }
 
@@ -318,6 +340,7 @@ export type RentalPointUpdateOneRequiredWithoutBookingsNestedInput = {
 export type RentalPointCreateWithoutInventoryInput = {
   id?: string
   address: string
+  label: string
   phone?: string | null
   bookings?: Prisma.BookingCreateNestedManyWithoutPickupPointInput
 }
@@ -325,6 +348,7 @@ export type RentalPointCreateWithoutInventoryInput = {
 export type RentalPointUncheckedCreateWithoutInventoryInput = {
   id?: string
   address: string
+  label: string
   phone?: string | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutPickupPointInput
 }
@@ -348,6 +372,7 @@ export type RentalPointUpdateToOneWithWhereWithoutInventoryInput = {
 export type RentalPointUpdateWithoutInventoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookings?: Prisma.BookingUpdateManyWithoutPickupPointNestedInput
 }
@@ -355,6 +380,7 @@ export type RentalPointUpdateWithoutInventoryInput = {
 export type RentalPointUncheckedUpdateWithoutInventoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutPickupPointNestedInput
 }
@@ -362,6 +388,7 @@ export type RentalPointUncheckedUpdateWithoutInventoryInput = {
 export type RentalPointCreateWithoutBookingsInput = {
   id?: string
   address: string
+  label: string
   phone?: string | null
   inventory?: Prisma.ProductRentalPointCreateNestedManyWithoutRentalPointInput
 }
@@ -369,6 +396,7 @@ export type RentalPointCreateWithoutBookingsInput = {
 export type RentalPointUncheckedCreateWithoutBookingsInput = {
   id?: string
   address: string
+  label: string
   phone?: string | null
   inventory?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutRentalPointInput
 }
@@ -392,6 +420,7 @@ export type RentalPointUpdateToOneWithWhereWithoutBookingsInput = {
 export type RentalPointUpdateWithoutBookingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inventory?: Prisma.ProductRentalPointUpdateManyWithoutRentalPointNestedInput
 }
@@ -399,6 +428,7 @@ export type RentalPointUpdateWithoutBookingsInput = {
 export type RentalPointUncheckedUpdateWithoutBookingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inventory?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutRentalPointNestedInput
 }
@@ -446,6 +476,7 @@ export type RentalPointCountOutputTypeCountBookingsArgs<ExtArgs extends runtime.
 export type RentalPointSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   address?: boolean
+  label?: boolean
   phone?: boolean
   inventory?: boolean | Prisma.RentalPoint$inventoryArgs<ExtArgs>
   bookings?: boolean | Prisma.RentalPoint$bookingsArgs<ExtArgs>
@@ -455,22 +486,25 @@ export type RentalPointSelect<ExtArgs extends runtime.Types.Extensions.InternalA
 export type RentalPointSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   address?: boolean
+  label?: boolean
   phone?: boolean
 }, ExtArgs["result"]["rentalPoint"]>
 
 export type RentalPointSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   address?: boolean
+  label?: boolean
   phone?: boolean
 }, ExtArgs["result"]["rentalPoint"]>
 
 export type RentalPointSelectScalar = {
   id?: boolean
   address?: boolean
+  label?: boolean
   phone?: boolean
 }
 
-export type RentalPointOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "address" | "phone", ExtArgs["result"]["rentalPoint"]>
+export type RentalPointOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "address" | "label" | "phone", ExtArgs["result"]["rentalPoint"]>
 export type RentalPointInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   inventory?: boolean | Prisma.RentalPoint$inventoryArgs<ExtArgs>
   bookings?: boolean | Prisma.RentalPoint$bookingsArgs<ExtArgs>
@@ -488,6 +522,7 @@ export type $RentalPointPayload<ExtArgs extends runtime.Types.Extensions.Interna
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     address: string
+    label: string
     phone: string | null
   }, ExtArgs["result"]["rentalPoint"]>
   composites: {}
@@ -916,6 +951,7 @@ export interface Prisma__RentalPointClient<T, Null = never, ExtArgs extends runt
 export interface RentalPointFieldRefs {
   readonly id: Prisma.FieldRef<"RentalPoint", 'String'>
   readonly address: Prisma.FieldRef<"RentalPoint", 'String'>
+  readonly label: Prisma.FieldRef<"RentalPoint", 'String'>
   readonly phone: Prisma.FieldRef<"RentalPoint", 'String'>
 }
     

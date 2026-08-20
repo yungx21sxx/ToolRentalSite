@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { LkOrderResponse, LkOrdersResponse, LkOrderStatus } from '#shared/types/client/response/lk-order.response'
+import type { LkOrderResponse, LkOrdersResponse, LkOrderStatus, LkOrderType } from '#shared/types/client/response/lk-order.response'
 
 import { computed } from 'vue'
 import { SCOPES } from '#shared/auth/scopes'
@@ -58,11 +58,20 @@ const statusMap: Record<LkOrderStatus, { label: string, className: string }> = {
   }
 }
 
+const orderTypeMap: Record<LkOrderType, string> = {
+  Delivery: 'Доставка',
+  SelfPickup: 'Самовывоз'
+}
+
 function getStatusMeta(status: LkOrderStatus | string) {
   return statusMap[status as LkOrderStatus] ?? {
     label: status,
     className: 'border-default bg-neutral-100 text-muted'
   }
+}
+
+function getOrderTypeLabel(type: LkOrderType | string) {
+  return orderTypeMap[type as LkOrderType] ?? type
 }
 
 function formatOrderDates(order: LkOrderResponse) {
@@ -227,13 +236,13 @@ const orders = computed(() => data.value?.items ?? [])
 
               <div class="rounded-2xl border border-default bg-neutral-50 p-4">
                 <p class="text-xs font-medium uppercase tracking-wide text-muted">
-                  Пункт проката
+                  Тип получения
                 </p>
                 <p class="mt-2 font-medium text-highlighted">
-                  {{ order.pickupPoint.address }}
+                  {{ getOrderTypeLabel(order.type) }}
                 </p>
                 <p class="mt-1 text-sm text-muted">
-                  {{ order.pickupPoint.phone || 'Телефон уточняется' }}
+                  {{ order.type === 'Delivery' ? 'Доставка по указанному адресу' : 'Самостоятельное получение в пункте проката' }}
                 </p>
               </div>
 
@@ -251,6 +260,27 @@ const orders = computed(() => data.value?.items ?? [])
                   <span class="font-medium text-highlighted">{{ formatPrice(order.totalDeposit) }} руб</span>
                 </div>
               </div>
+            </div>
+
+            <div class="rounded-2xl border border-default bg-neutral-50 p-4">
+              <p class="text-xs font-medium uppercase tracking-wide text-muted">
+                {{ order.type === 'Delivery' ? 'Адрес доставки' : 'Пункт проката' }}
+              </p>
+
+              <template v-if="order.type === 'Delivery'">
+                <p class="mt-2 font-medium text-highlighted">
+                  {{ order.deliveryAddress || 'Адрес доставки не указан' }}
+                </p>
+              </template>
+
+              <template v-else>
+                <p class="mt-2 font-medium text-highlighted">
+                  {{ order.pickupPoint.address }}
+                </p>
+                <p class="mt-1 text-sm text-muted">
+                  {{ order.pickupPoint.phone || 'Телефон уточняется' }}
+                </p>
+              </template>
             </div>
 
             <div class="space-y-3">

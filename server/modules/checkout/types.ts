@@ -18,7 +18,9 @@ export interface NormalizedCheckoutItem {
 
 export interface NormalizedCheckoutPayload {
   items: NormalizedCheckoutItem[]
-  rentalPointId: string
+  orderType: 'delivery' | 'self-pickup'
+  rentalPointId: string | null
+  deliveryAddress: string | null
   parsedStartDate: Date
   parsedEndDate: Date
   name: string

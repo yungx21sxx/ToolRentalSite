@@ -1204,6 +1204,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const RentalPointScalarFieldEnum = {
   id: 'id',
   address: 'address',
+  label: 'label',
   phone: 'phone'
 } as const
 
@@ -1318,7 +1319,10 @@ export const BookingScalarFieldEnum = {
   closeDate: 'closeDate',
   clientId: 'clientId',
   pickupPointId: 'pickupPointId',
+  administratedById: 'administratedById',
   status: 'status',
+  type: 'type',
+  deliveryAddress: 'deliveryAddress',
   totalCost: 'totalCost',
   deposit: 'deposit',
   createdAt: 'createdAt',
@@ -1416,6 +1420,13 @@ export type EnumClientTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
  * Reference to a field of type 'BookingStatus'
  */
 export type EnumBookingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'BookingType'
+ */
+export type EnumBookingTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingType'>
     
 
 

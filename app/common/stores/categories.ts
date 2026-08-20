@@ -25,7 +25,7 @@ export const useCategoriesStore = defineStore('categories', () => {
     isLoading.value = true
 
     try {
-      const response = await apiFetch<CategoriesInitResponse>('/api/categories/init')
+      const response = await apiFetch<CategoriesInitResponse>('/api/init/categories')
       items.value = response
       isLoaded.value = true
     } finally {

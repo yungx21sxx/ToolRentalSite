@@ -1,3 +1,5 @@
+import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
+
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
@@ -9,6 +11,10 @@ export interface CartStoreItem {
 interface CartDateRange {
   startDate: string | null
   endDate: string | null
+}
+
+function normalizeOrderType(value: OrderType | null | undefined): OrderType {
+  return value === 'delivery' ? 'delivery' : 'self-pickup'
 }
 
 function normalizeAmount(value: number | null | undefined) {
@@ -30,6 +36,7 @@ export const useCartStore = defineStore(
   'cart',
   () => {
     const items = ref<CartStoreItem[]>([])
+    const orderType = ref<OrderType>('self-pickup')
     const startDate = ref<string | null>(null)
     const endDate = ref<string | null>(null)
 
@@ -45,6 +52,10 @@ export const useCartStore = defineStore(
       const normalizedValue = normalizeDateRange(value)
       startDate.value = normalizedValue.startDate
       endDate.value = normalizedValue.endDate
+    }
+
+    function setOrderType(value: OrderType | null | undefined) {
+      orderType.value = normalizeOrderType(value)
     }
 
     function replaceItems(nextItems: CartStoreItem[]) {
@@ -87,17 +98,20 @@ export const useCartStore = defineStore(
 
     function clear() {
       clearItems()
+      orderType.value = 'self-pickup'
       startDate.value = null
       endDate.value = null
     }
 
     return {
       items,
+      orderType,
       startDate,
       endDate,
       itemCount,
       totalAmount,
       setDateRange,
+      setOrderType,
       replaceItems,
       upsertItem,
       removeItem,
@@ -112,7 +126,7 @@ export const useCartStore = defineStore(
         sameSite: 'lax',
         path: '/'
       }),
-      pick: ['items', 'startDate', 'endDate']
+      pick: ['items', 'orderType', 'startDate', 'endDate']
     }
   }
 )

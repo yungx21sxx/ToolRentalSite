@@ -2,13 +2,20 @@ import nodemailer from 'nodemailer'
 import { prisma } from '#server/shared/prisma'
 
 export async function sendEmailVerificationCode(email: string, code: string) {
+  const smtpUser = process.env.OTP_MAIL?.trim()
+  const smtpPass = process.env.OTP_MAIL_PASS?.trim()
+
+  if (!smtpUser || !smtpPass) {
+    throw new Error('SMTP credentials are not configured. Expected OTP_MAIL and OTP_MAIL_PASS environment variables.')
+  }
+
   const transporter = nodemailer.createTransport({
     service: 'gmail',
     host: 'smtp.gmail.com',
     port: 465,
     auth: {
-      user: process.env.OTP_MAIL as string,
-      pass: process.env.OTP_MAIL_PASS as string
+      user: smtpUser,
+      pass: smtpPass
     }
   })
   const htmlContent = `
@@ -44,7 +51,7 @@ export async function sendEmailVerificationCode(email: string, code: string) {
         </div>
   `
   const mailOptions = {
-    from: `aura.tour.abkhazia@gmail.com`,
+    from: smtpUser,
     to: email,
     subject: 'Код подтверждения электронной почты',
     html: htmlContent
@@ -54,6 +61,18 @@ export async function sendEmailVerificationCode(email: string, code: string) {
   try {
     await transporter.sendMail(mailOptions)
   } catch (error) {
+    console.error('[mail] Failed to send verification code email', {
+      to: email,
+      from: smtpUser,
+      error
+    })
+
+    if (error instanceof Error) {
+      throw new Error(`Не удалось отправить письмо с кодом подтверждения: ${error.message}`, {
+        cause: error
+      })
+    }
+
     throw new Error('Не удалось отправить письмо с кодом подтверждения')
   }
 }

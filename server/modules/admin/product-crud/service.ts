@@ -38,6 +38,7 @@ async function loadFormOptions() {
     prisma.rentalPoint.findMany({
       select: {
         id: true,
+        label: true,
         address: true
       },
       orderBy: {
@@ -58,7 +59,7 @@ async function loadFormOptions() {
     })),
     rentalPoints: rentalPoints.map(rentalPoint => ({
       value: rentalPoint.id,
-      label: rentalPoint.address,
+      label: rentalPoint.label,
       address: rentalPoint.address
     }))
   }

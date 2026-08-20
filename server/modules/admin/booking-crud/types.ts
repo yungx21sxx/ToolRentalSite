@@ -28,10 +28,12 @@ export interface NormalizedAdminBookingPayload extends Omit<
   startDate: string
   endDate: string
   closeDate: string | null
+  orderType: AdminCreateBookingDto['orderType']
+  pickupPointId: string | null
+  deliveryAddress: string | null
   parsedStartDate: Date
   parsedEndDate: Date
   parsedCloseDate: Date | null
-  pickupPointId: string
   status: BookingStatus
   totalCost: number
   deposit: number

@@ -1,5 +1,7 @@
 <script lang="ts" setup>
 import type { RentalPointOption } from '#shared/config/rental-points'
+import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
+import type { ProductRentalPointAvailabilityResponse } from '#shared/types/client/response/product.response'
 import type { ProductBookingQuery } from '../utils/product-query'
 
 import { computed, ref } from 'vue'
@@ -14,6 +16,7 @@ const props = defineProps<{
   productId: string
   bookingQuery: ProductBookingQuery
   rentalPointOptions: RentalPointOption[]
+  rentalPoints: ProductRentalPointAvailabilityResponse[]
   rentalDays: number
   totalPrice: number
   isAvailable: boolean
@@ -33,16 +36,16 @@ const favoritesStore = useFavoritesStore()
 const isDatePickerOpen = ref(false)
 const isConfirmOperationOpen = ref(false)
 
-const amountModel = computed<number>({
-  get() {
-    return props.bookingQuery.amount
+const orderTypeOptions: { label: string, value: OrderType }[] = [
+  {
+    label: 'Самовывоз',
+    value: 'self-pickup'
   },
-  set(value) {
-    emit('change', {
-      amount: value && value > 0 ? Math.floor(value) : 1
-    })
+  {
+    label: 'Доставка',
+    value: 'delivery'
   }
-})
+]
 
 const selectedDates = computed({
   get() {
@@ -74,6 +77,19 @@ const hasCompleteDateRange = computed(() => {
   return Boolean(props.bookingQuery.startDate && props.bookingQuery.endDate)
 })
 
+const selectedOrderTypeModel = computed<OrderType>({
+  get: () => props.bookingQuery.orderType ?? 'self-pickup',
+  set: (value) => {
+    emit('change', {
+      orderType: value
+    })
+  }
+})
+
+const isSelfPickup = computed(() => {
+  return selectedOrderTypeModel.value === 'self-pickup'
+})
+
 const selectedRentalPointModel = computed({
   get: () => props.bookingQuery.rentalPointId ?? props.rentalPointOptions[0]?.value,
   set: (value: string | number | null) => {
@@ -91,7 +107,57 @@ const selectedRentalPointModel = computed({
 })
 
 const hasSelectedRentalPoint = computed(() => {
-  return Boolean(props.bookingQuery.rentalPointId)
+  return !isSelfPickup.value || Boolean(props.bookingQuery.rentalPointId)
+})
+
+const totalStockQuantity = computed(() => {
+  return props.rentalPoints.reduce((totalQuantity, rentalPoint) => {
+    return totalQuantity + rentalPoint.stockQuantity
+  }, 0)
+})
+
+const selectedRentalPointStock = computed(() => {
+  if (!isSelfPickup.value) {
+    return totalStockQuantity.value
+  }
+
+  const selectedRentalPointId = props.bookingQuery.rentalPointId
+
+  if (!selectedRentalPointId) {
+    return 0
+  }
+
+  return props.rentalPoints.find(
+    rentalPoint => rentalPoint.rentalPointId === selectedRentalPointId
+  )?.stockQuantity ?? 0
+})
+
+const hasStockOnSelectedRentalPoint = computed(() => {
+  return selectedRentalPointStock.value > 0
+})
+
+const selectedRentalPointStatusLabel = computed(() => {
+  if (!isSelfPickup.value) {
+    return hasStockOnSelectedRentalPoint.value
+      ? `В наличии ${selectedRentalPointStock.value} шт.`
+      : 'Нет в наличии'
+  }
+
+  if (!hasSelectedRentalPoint.value) {
+    return 'Не выбран'
+  }
+
+  return hasStockOnSelectedRentalPoint.value
+    ? `В наличии ${selectedRentalPointStock.value} шт.`
+    : 'Нет в наличии'
+})
+
+const selectedRentalPointStatusClass = computed(() => {
+  if (!hasSelectedRentalPoint.value) {
+    return 'text-muted'
+  }
+
+  return hasStockOnSelectedRentalPoint.value ? 'text-primary' : 'text-error'
 })
 
 const bookingRequirementsAlert = computed(() => {
@@ -101,7 +167,7 @@ const bookingRequirementsAlert = computed(() => {
     missingItems.push('даты аренды')
   }
 
-  if (!hasSelectedRentalPoint.value) {
+  if (isSelfPickup.value && !hasSelectedRentalPoint.value) {
     missingItems.push('пункт проката')
   }
 
@@ -116,7 +182,10 @@ const bookingRequirementsAlert = computed(() => {
 })
 
 const canAddToCart = computed(() => {
-  return props.isAvailable && hasCompleteDateRange.value && hasSelectedRentalPoint.value
+  return props.isAvailable
+    && hasCompleteDateRange.value
+    && hasSelectedRentalPoint.value
+    && hasStockOnSelectedRentalPoint.value
 })
 
 const isFavorite = computed(() => {
@@ -145,168 +214,258 @@ function handleAddToCart() {
 
   emit('addToCart')
 }
+
+function handleCartAmountUpdate(value: number | null | undefined) {
+  const normalizedValue = value && value > 0 ? Math.floor(value) : 1
+
+  emit(
+    'updateCartAmount',
+    selectedRentalPointStock.value > 0
+      ? Math.min(normalizedValue, selectedRentalPointStock.value)
+      : 1
+  )
+}
 </script>
 
 <template>
-  <div class="rounded-3xl border border-default bg-default p-4 sm:p-5">
-    <div class="flex flex-col gap-3">
+  <div class="rounded-3xl border border-default bg-default p-4 shadow-sm sm:p-5">
+    <div class="space-y-4">
       <div class="space-y-1">
-        <h2 class="text-xl font-semibold text-highlighted">
-          Оформление аренды
-        </h2>
-        <p class="text-sm text-muted">
-          Выберите параметры аренды. Корзину подключим следующим шагом.
-        </p>
-      </div>
-
-      <div class="rounded-2xl border border-default bg-neutral-50 p-3">
-        <p class="mb-2 text-xs font-medium uppercase tracking-wide text-muted">
-          Количество
-        </p>
-
-        <UInputNumber
-          v-model="amountModel"
-          :min="1"
-          :step="1"
-          orientation="vertical"
-          size="lg"
-          class="w-full"
-        />
-      </div>
-
-      <div class="rounded-2xl border border-default bg-neutral-50 p-3">
-        <p class="mb-2 text-xs font-medium uppercase tracking-wide text-muted">
-          Даты аренды
-        </p>
-
-        <div class="flex gap-2">
-          <UButton
-            color="neutral"
-            variant="outline"
-            size="lg"
-            icon="i-lucide-calendar-days"
-            class="min-w-0 flex-1 justify-start rounded-2xl"
-            @click="isDatePickerOpen = true"
-          >
-            <span class="truncate">
-              {{ formattedDates }}
-            </span>
-          </UButton>
-
-          <UButton
-            v-if="hasSelectedDates"
-            color="neutral"
-            variant="outline"
-            size="lg"
-            square
-            icon="i-lucide-x"
-            class="shrink-0 rounded-2xl"
-            aria-label="Сбросить даты"
-            @click="emit('change', { startDate: null, endDate: null })"
-          />
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="text-xl font-semibold text-highlighted">
+            Оформление аренды
+          </h2>
         </div>
+
+        <p class="text-sm text-muted">
+          Выберите даты, пункт проката и количество.
+        </p>
       </div>
 
-      <div class="rounded-2xl border border-default bg-neutral-50 p-3">
-        <p class="mb-2 text-xs font-medium uppercase tracking-wide text-muted">
-          Пункт проката
-        </p>
+      <div class="space-y-4">
+        <div>
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+              Тип заказа
+            </p>
+            <span class="text-xs text-primary">
+              {{ orderTypeOptions.find(option => option.value === selectedOrderTypeModel)?.label ?? 'Самовывоз' }}
+            </span>
+          </div>
 
-        <div class="flex gap-2">
-          <USelect
-            v-model="selectedRentalPointModel"
-            :items="rentalPointOptions"
-            value-key="value"
-            label-key="label"
-            placeholder="Выберите пункт"
-            size="lg"
-            class="min-w-0 flex-1"
-          />
+          <div class="grid grid-cols-2 gap-2">
+            <UButton
+              v-for="option in orderTypeOptions"
+              :key="option.value"
+              color="primary"
+              :variant="selectedOrderTypeModel === option.value ? 'solid' : 'outline'"
+              size="lg"
+              class="justify-center rounded-2xl"
+              @click="selectedOrderTypeModel = option.value"
+            >
+              {{ option.label }}
+            </UButton>
+          </div>
+        </div>
 
-          <UButton
-            v-if="hasSelectedRentalPoint"
-            color="neutral"
-            variant="outline"
-            size="lg"
-            square
-            icon="i-lucide-x"
-            class="shrink-0 rounded-2xl"
-            aria-label="Сбросить пункт проката"
-            @click="emit('change', { rentalPointId: null })"
-          />
+        <div>
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+              Даты аренды
+            </p>
+            <span
+              class="text-xs"
+              :class="hasCompleteDateRange ? 'text-primary' : 'text-muted'"
+            >
+              {{ hasCompleteDateRange ? 'Выбраны' : 'Не выбраны' }}
+            </span>
+          </div>
+
+          <div class="flex gap-2">
+            <UButton
+              color="neutral"
+              variant="outline"
+              size="lg"
+              icon="i-lucide-calendar-days"
+              class="min-w-0 flex-1 justify-start rounded-2xl"
+              @click="isDatePickerOpen = true"
+            >
+              <span class="truncate">
+                {{ formattedDates }}
+              </span>
+            </UButton>
+
+            <UButton
+              v-if="hasSelectedDates"
+              color="neutral"
+              variant="outline"
+              size="lg"
+              square
+              icon="i-lucide-x"
+              class="shrink-0 rounded-2xl"
+              aria-label="Сбросить даты"
+              @click="emit('change', { startDate: null, endDate: null })"
+            />
+          </div>
+        </div>
+
+        <div
+          v-if="isSelfPickup"
+        >
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+              Пункт проката
+            </p>
+            <span
+              class="text-xs"
+              :class="selectedRentalPointStatusClass"
+            >
+              {{ selectedRentalPointStatusLabel }}
+            </span>
+          </div>
+
+          <div class="flex gap-2">
+            <USelect
+              v-model="selectedRentalPointModel"
+              :items="rentalPointOptions"
+              value-key="value"
+              label-key="label"
+              placeholder="Выберите пункт"
+              size="lg"
+              class="min-w-0 flex-1"
+            />
+
+            <UButton
+              v-if="hasSelectedRentalPoint"
+              color="neutral"
+              variant="outline"
+              size="lg"
+              square
+              icon="i-lucide-x"
+              class="shrink-0 rounded-2xl"
+              aria-label="Сбросить пункт проката"
+              @click="emit('change', { rentalPointId: null })"
+            />
+          </div>
         </div>
       </div>
 
       <div class="rounded-2xl border border-default bg-neutral-50 p-4">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+            Краткий итог
+          </p>
+          <span class="text-xs text-muted">
+            {{ props.bookingQuery.amount }} шт.
+          </span>
+        </div>
+
         <div class="space-y-2 text-sm">
           <div class="flex items-center justify-between gap-3">
             <span class="text-muted">Суток аренды</span>
-            <span class="font-medium text-highlighted">{{ rentalDays }}</span>
+            <span class="font-medium text-highlighted">
+              {{ rentalDays }}
+            </span>
           </div>
 
           <div class="flex items-center justify-between gap-3">
             <span class="text-muted">Итого</span>
-            <span class="text-base font-semibold text-highlighted">{{ formatPrice(totalPrice) }} руб</span>
+            <span class="text-lg font-semibold text-highlighted">
+              {{ formatPrice(totalPrice) }} руб
+            </span>
           </div>
         </div>
       </div>
 
       <div
         v-if="props.isInCart"
-        class="rounded-2xl border border-primary/20 bg-primary/5 p-4"
+        class="space-y-3 rounded-2xl border border-primary/20 bg-primary/5 p-4"
       >
-        <div class="flex items-start gap-3">
-          <UIcon
-            name="i-lucide-shopping-cart"
-            class="mt-0.5 size-5 shrink-0 text-primary"
-          />
-
-          <div class="min-w-0 flex-1 space-y-3">
-            <div>
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <UIcon
+                name="i-lucide-shopping-cart"
+                class="size-4 shrink-0 text-primary"
+              />
               <p class="text-sm font-medium text-highlighted">
                 Товар уже в корзине
               </p>
-              <p class="mt-1 text-xs text-muted">
-                Можно сразу изменить количество или удалить товар из корзины.
-              </p>
             </div>
-
-            <div class="space-y-2">
-              <p class="text-xs font-medium uppercase tracking-wide text-muted">
-                Количество в корзине
-              </p>
-
-              <div class="flex gap-2">
-                <UInputNumber
-                  :model-value="props.cartAmount"
-                  :min="1"
-                  :step="1"
-                  orientation="horizontal"
-                  size="lg"
-                  class="min-w-0 flex-1"
-                  @update:model-value="emit('updateCartAmount', $event)"
-                />
-
-                <UButton
-                  color="neutral"
-                  variant="outline"
-                  size="lg"
-                  square
-                  icon="i-lucide-trash-2"
-                  class="shrink-0 rounded-2xl"
-                  aria-label="Удалить из корзины"
-                  @click="emit('removeFromCart')"
-                />
-              </div>
-            </div>
+            <p class="text-xs text-muted">
+              Можно изменить количество или сразу перейти к оформлению.
+            </p>
           </div>
+
+          <UBadge
+            color="primary"
+            variant="subtle"
+            size="sm"
+            class="shrink-0 rounded-full"
+          >
+            В корзине
+          </UBadge>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+            Количество в корзине
+          </p>
+
+          <div class="flex gap-2">
+            <UInputNumber
+              :model-value="props.cartAmount"
+              :min="1"
+              :max="hasStockOnSelectedRentalPoint ? selectedRentalPointStock : undefined"
+              :step="1"
+              orientation="horizontal"
+              size="lg"
+              class="min-w-0 flex-1"
+              :disabled="!hasStockOnSelectedRentalPoint"
+              @update:model-value="handleCartAmountUpdate"
+            />
+
+            <UButton
+              color="neutral"
+              variant="outline"
+              size="lg"
+              square
+              icon="i-lucide-trash-2"
+              class="shrink-0 rounded-2xl"
+              aria-label="Удалить из корзины"
+              @click="emit('removeFromCart')"
+            />
+          </div>
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-2">
+          <UButton
+            color="primary"
+            size="lg"
+            class="w-full justify-center rounded-2xl"
+            :disabled="!canAddToCart"
+            to="/cart"
+          >
+            Перейти в корзину
+          </UButton>
+
+          <UButton
+            color="primary"
+            variant="outline"
+            size="lg"
+            class="w-full justify-center rounded-2xl"
+            :disabled="!canAddToCart"
+            to="/checkout"
+          >
+            Оформить заявку
+          </UButton>
         </div>
       </div>
 
       <UAlert
         v-else-if="bookingRequirementsAlert"
-        color="warning"
-        variant="soft"
+        color="neutral"
+        variant="outline"
         icon="i-lucide-circle-alert"
         :title="bookingRequirementsAlert.title"
         :description="bookingRequirementsAlert.description"
@@ -342,7 +501,7 @@ function handleAddToCart() {
 
       <UButton
         :color="isFavorite ? 'primary' : 'neutral'"
-        :variant="isFavorite ? 'soft' : 'outline'"
+        :variant="isFavorite ? 'soft' : 'ghost'"
         size="lg"
         :icon="isFavorite ? 'i-lucide-heart-off' : 'i-lucide-heart'"
         class="w-full justify-center rounded-2xl"

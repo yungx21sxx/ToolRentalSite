@@ -18,7 +18,7 @@ import CartSummaryCard from '~/modules/cart/components/CartSummaryCard.vue'
 const cartStore = useCartStore()
 const rentalPointStore = useRentalPointStore()
 
-const { endDate, items: storedItems, startDate } = storeToRefs(cartStore)
+const { endDate, items: storedItems, orderType, startDate } = storeToRefs(cartStore)
 const { rentalPointOptions, selectedRentalPoint, selectedRentalPointId } = storeToRefs(rentalPointStore)
 
 const isHydrated = ref(false)
@@ -56,10 +56,14 @@ const hasUnavailableItems = computed(() => {
   return cartItems.value.some(item => !item.isAvailable)
 })
 
+const isSelfPickup = computed(() => {
+  return orderType.value === 'self-pickup'
+})
+
 const canCheckout = computed(() => {
   return cartItems.value.length > 0
     && !hasUnavailableItems.value
-    && Boolean(startDate.value && endDate.value && selectedRentalPointId.value)
+    && Boolean(startDate.value && endDate.value && (isSelfPickup.value ? selectedRentalPointId.value : true))
 })
 
 function getEmptySummary(): CartResponseSummary {
@@ -72,9 +76,15 @@ function getEmptySummary(): CartResponseSummary {
 }
 
 function updateItemAmount(uuid: string, value: number | null | undefined) {
+  const item = cartItems.value.find(cartItem => cartItem.id === uuid)
+  const normalizedValue = value && value > 0 ? Math.floor(value) : 1
+  const amount = item && item.availableQuantity > 0
+    ? Math.min(normalizedValue, item.availableQuantity)
+    : 1
+
   cartStore.upsertItem({
     uuid,
-    amount: value && value > 0 ? Math.floor(value) : 1
+    amount
   })
 }
 
@@ -117,6 +127,7 @@ async function loadCart() {
       method: 'POST',
       body: {
         items: storedItems.value,
+        orderType: orderType.value,
         startDate: startDate.value,
         endDate: endDate.value,
         rentalPointId: selectedRentalPointId.value
@@ -128,7 +139,11 @@ async function loadCart() {
     missingProductIds.value = response.missingProductIds
     if (response.items.some(item => !item.isAvailable)) {
       const notification = useNotificationStore()
-      notification.error('Некоторые товары не доступны в данном пунке выдачи')
+      notification.error(
+        isSelfPickup.value
+          ? 'Некоторые товары не доступны в данном пунке выдачи'
+          : 'Некоторые товары не доступны для выбранных дат доставки'
+      )
     }
   } catch (error) {
     errorMessage.value = error instanceof ApiError
@@ -143,6 +158,10 @@ function updateDateRange(value: { startDate: string | null, endDate: string | nu
   cartStore.setDateRange(value)
 }
 
+function updateOrderType(value: 'delivery' | 'self-pickup') {
+  cartStore.setOrderType(value)
+}
+
 function updateRentalPoint(value: string | null) {
   rentalPointStore.setSelectedRentalPoint(value)
 }
@@ -154,6 +173,7 @@ onMounted(() => {
 watch(
   () => [
     isHydrated.value,
+    orderType.value,
     selectedRentalPointId.value,
     startDate.value,
     endDate.value,
@@ -218,11 +238,13 @@ watch(
       >
         <div class="space-y-4">
           <CartControls
+            :order-type="orderType"
             :start-date="startDate"
             :end-date="endDate"
             :rental-point-options="rentalPointOptions"
             :selected-rental-point-id="selectedRentalPointId"
             :has-items="Boolean(storedItems.length)"
+            @update-order-type="updateOrderType"
             @update-date-range="updateDateRange"
             @update-rental-point="updateRentalPoint"
           />
@@ -246,8 +268,9 @@ watch(
 
         <aside class="xl:sticky xl:top-6 xl:self-start">
           <CartSummaryCard
+            :order-type="orderType"
             :summary="summary"
-            :selected-rental-point="selectedRentalPoint"
+            :selected-rental-point="isSelfPickup ? selectedRentalPoint : null"
             :can-checkout="canCheckout"
           />
         </aside>

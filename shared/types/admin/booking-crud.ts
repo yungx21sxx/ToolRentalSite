@@ -1,4 +1,5 @@
 import type { BookingStatus } from '#shared/enums/bookings'
+import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 
 export interface AdminBookingItemValue {
   productId: string
@@ -9,7 +10,9 @@ export interface AdminBookingPayload {
   startDate: string
   endDate: string
   closeDate: string | null
-  pickupPointId: string
+  orderType: OrderType
+  pickupPointId: string | null
+  deliveryAddress: string | null
   status: BookingStatus
   totalCost: number
   deposit: number

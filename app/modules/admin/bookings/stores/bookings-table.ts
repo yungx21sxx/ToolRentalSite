@@ -2,7 +2,8 @@ import type { BookingStatus } from '#shared/enums/bookings'
 import type {
   BookingsTableFetchDto,
   BookingsTableSortField,
-  BookingsTableSortingItemDto
+  BookingsTableSortingItemDto,
+  BookingTypeFilter
 } from '#shared/types/admin/dto/bookings-table-fetch.dto'
 import type { AdminBookingTableFiltersResponse } from '#shared/types/admin/response/booking-table.response'
 
@@ -51,6 +52,7 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
   const startDate = ref<string | null>(null)
   const endDate = ref<string | null>(null)
   const statusFilter = ref<BookingStatus | null>(null)
+  const typeFilter = ref<BookingTypeFilter | null>(null)
   const categoryUUID = ref<string | null>(null)
   const subcategoryUUID = ref<string | null>(null)
   const rentPointUUID = ref<string | null>(null)
@@ -125,6 +127,16 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
     }
   })
 
+  const typeModel = computed({
+    get: () => typeFilter.value ?? 'all',
+    set: (value: string | number | null) => {
+      typeFilter.value = typeof value === 'string' && value !== 'all'
+        ? value as BookingTypeFilter
+        : null
+      page.value = DEFAULT_PAGE
+    }
+  })
+
   const subcategoryModel = computed({
     get: () => subcategoryUUID.value ?? 'all',
     set: (value: string | number | null) => {
@@ -168,6 +180,7 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
       startDate: startDate.value,
       endDate: endDate.value,
       status: statusFilter.value,
+      type: typeFilter.value,
       categoryUUID: categoryUUID.value,
       subcategoryUUID: subcategoryUUID.value,
       rentPointUUID: rentPointUUID.value
@@ -179,6 +192,7 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
       startDate.value
       || endDate.value
       || statusFilter.value
+      || typeFilter.value
       || categoryUUID.value
       || subcategoryUUID.value
       || rentPointUUID.value
@@ -237,6 +251,7 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
     startDate.value = null
     endDate.value = null
     statusFilter.value = null
+    typeFilter.value = null
     categoryUUID.value = null
     subcategoryUUID.value = null
     rentPointUUID.value = null
@@ -258,6 +273,7 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
     rentalPointOptions,
     sortingModel,
     statusModel,
+    typeModel,
     categoryModel,
     subcategoryModel,
     rentalPointModel,

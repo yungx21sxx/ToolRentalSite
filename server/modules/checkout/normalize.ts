@@ -52,12 +52,14 @@ export function buildCustomerName(name: string, surname: string | null) {
 }
 
 export function normalizeCheckoutPayload(dto: CheckoutDto): NormalizedCheckoutPayload {
+  const orderType = dto.orderType === 'delivery' ? 'delivery' : 'self-pickup'
   const name = normalizeNullableString(dto.name)
   const surname = normalizeNullableString(dto.surname)
   const email = normalizeEmail(dto.email)
   const phone = normalizeNullableString(dto.phone)
   const comment = normalizeNullableString(dto.comment)
   const rentalPointId = normalizeNullableString(dto.rentalPointId)
+  const deliveryAddress = normalizeNullableString(dto.deliveryAddress)
   const parsedStartDate = parseRequiredDate(dto.startDate, 'Дата начала аренды')
   const parsedEndDate = parseRequiredDate(dto.endDate, 'Дата окончания аренды')
 
@@ -82,10 +84,17 @@ export function normalizeCheckoutPayload(dto: CheckoutDto): NormalizedCheckoutPa
     })
   }
 
-  if (!rentalPointId) {
+  if (orderType === 'self-pickup' && !rentalPointId) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Выберите пункт проката перед оформлением заявки.'
+    })
+  }
+
+  if (orderType === 'delivery' && !deliveryAddress) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Укажите адрес доставки перед оформлением заявки.'
     })
   }
 
@@ -125,7 +134,9 @@ export function normalizeCheckoutPayload(dto: CheckoutDto): NormalizedCheckoutPa
 
   return {
     items,
+    orderType,
     rentalPointId,
+    deliveryAddress,
     parsedStartDate,
     parsedEndDate,
     name,

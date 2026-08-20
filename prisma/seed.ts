@@ -81,11 +81,13 @@ async function seedRentalPointsData() {
         id: rentalPointData.id
       },
       update: {
-        address: rentalPointData.address
+        address: rentalPointData.address,
+        label: rentalPointData.label
       },
       create: {
         id: rentalPointData.id,
-        address: rentalPointData.address
+        address: rentalPointData.address,
+        label: rentalPointData.label
       }
     })
   }
@@ -160,16 +162,20 @@ async function seedProducts() {
     })
 
     await prisma.product.createMany({
-      data: Array.from({ length: productCount }, () => ({
-        name: buildProductName(subCategory.name),
-        SKU: buildSeedSku(),
-        InventoryNumber: faker.number.int({ min: 10000, max: 99999 }),
-        subCategoryId: subCategory.id,
-        descriptionHTML: buildProductDescription(),
-        deposit: faker.number.int({ min: 1000, max: 20000, multipleOf: 500 }),
-        dailyPrice: faker.number.int({ min: 300, max: 5000, multipleOf: 100 }),
-        mock: true
-      }))
+      data: Array.from({ length: productCount }, () => {
+        const dailyPrice = faker.number.int({ min: 300, max: 5000, multipleOf: 100 })
+
+        return {
+          name: buildProductName(subCategory.name),
+          SKU: buildSeedSku(),
+          InventoryNumber: faker.number.int({ min: 10000, max: 99999 }),
+          subCategoryId: subCategory.id,
+          descriptionHTML: buildProductDescription(),
+          deposit: Math.trunc(dailyPrice / 2),
+          dailyPrice,
+          mock: true
+        }
+      })
     })
 
     const seededProducts = await prisma.product.findMany({
@@ -204,6 +210,17 @@ async function seedAdminUser() {
       name: 'Сергей',
       surname: 'Молчанов',
       phone: '+79288514084',
+      temporary: true,
+      emailVerified: true
+    }
+  })
+  await prisma.user.create({
+    data: {
+      email: 'iurii10031999@gmail.com',
+      role: 'Admin',
+      name: 'Чернышев',
+      surname: 'Юрий',
+      phone: '+79282466640',
       temporary: true,
       emailVerified: true
     }

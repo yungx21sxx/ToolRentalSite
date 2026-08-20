@@ -184,7 +184,7 @@ export default defineNuxtConfig({
   },
   nitro: {
     minify: true,
-    serveStatic: false,
+    serveStatic: true,
     compressPublicAssets: {
       brotli: true,
       gzip: true

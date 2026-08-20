@@ -1,6 +1,7 @@
-import type { SortByOption } from '#shared/types/client/dto/catalog-fetch.dto'
+import type { OrderType, SortByOption } from '#shared/types/client/dto/catalog-fetch.dto'
 
 export interface CatalogQueryDto {
+  orderType?: OrderType
   rentalPointId?: string | null
   startDate?: string | null
   endDate?: string | null

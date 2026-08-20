@@ -2,7 +2,6 @@ import type { CartFetchDto } from '#shared/types/client/dto/cart-fetch.dto'
 import type { CartResponse } from '#shared/types/client/response/cart.response'
 
 import { prisma } from '../../shared/prisma'
-import { getConfirmedBookingsByProductIds } from '../../utils/booking-availability'
 
 function normalizePositiveInteger(value: number | undefined, fallback: number) {
   if (!Number.isFinite(value) || value === undefined) {
@@ -16,25 +15,11 @@ function normalizeNullableString(value: string | null | undefined) {
   return value?.trim() || null
 }
 
-function parseDate(value: string | null | undefined) {
-  if (!value) {
-    return null
-  }
-
-  const parsedDate = new Date(value)
-
-  if (Number.isNaN(parsedDate.getTime())) {
-    return null
-  }
-
-  return parsedDate
-}
-
 function getRentalDays(startDate: string | null | undefined, endDate: string | null | undefined) {
-  const parsedStartDate = parseDate(startDate)
-  const parsedEndDate = parseDate(endDate)
+  const parsedStartDate = startDate ? new Date(startDate) : null
+  const parsedEndDate = endDate ? new Date(endDate) : null
 
-  if (!parsedStartDate || !parsedEndDate) {
+  if (!parsedStartDate || !parsedEndDate || Number.isNaN(parsedStartDate.getTime()) || Number.isNaN(parsedEndDate.getTime())) {
     return 1
   }
 
@@ -43,11 +28,6 @@ function getRentalDays(startDate: string | null | undefined, endDate: string | n
 
   return Math.max(1, diffInDays)
 }
-
-function hasValidDateRange(startDate: string | null | undefined, endDate: string | null | undefined) {
-  return Boolean(parseDate(startDate) && parseDate(endDate))
-}
-
 export default defineEventHandler(async (event): Promise<CartResponse> => {
   const dto = await readBody<CartFetchDto>(event)
 
@@ -85,13 +65,13 @@ export default defineEventHandler(async (event): Promise<CartResponse> => {
   }
 
   const productIds = normalizedItems.map(item => item.uuid)
-  const rentalPointId = normalizeNullableString(dto.rentalPointId)
+  const orderType = dto.orderType === 'delivery' ? 'delivery' : 'self-pickup'
+  const rentalPointId = orderType === 'self-pickup'
+    ? normalizeNullableString(dto.rentalPointId)
+    : null
   const startDate = normalizeNullableString(dto.startDate)
   const endDate = normalizeNullableString(dto.endDate)
   const rentalDays = getRentalDays(startDate, endDate)
-  const parsedStartDate = parseDate(startDate)
-  const parsedEndDate = parseDate(endDate)
-  const shouldCheckAvailability = hasValidDateRange(startDate, endDate)
 
   const products = await prisma.product.findMany({
     where: {
@@ -121,17 +101,6 @@ export default defineEventHandler(async (event): Promise<CartResponse> => {
   const productMap = new Map(products.map(product => [product.id, product]))
   const missingProductIds = productIds.filter(productId => !productMap.has(productId))
 
-  let confirmedBookingsByProductId = new Map<string, number>()
-
-  if (shouldCheckAvailability && parsedStartDate && parsedEndDate) {
-    confirmedBookingsByProductId = await getConfirmedBookingsByProductIds({
-      productIds,
-      rentalPointId,
-      parsedStartDate,
-      parsedEndDate
-    })
-  }
-
   const items = normalizedItems.flatMap((item) => {
     const product = productMap.get(item.uuid)
 
@@ -142,10 +111,6 @@ export default defineEventHandler(async (event): Promise<CartResponse> => {
     const availableQuantity = product.availableIn.reduce((totalQuantity, rentalPoint) => {
       return totalQuantity + rentalPoint.stockQuantity
     }, 0)
-    const confirmedBookingsCount = confirmedBookingsByProductId.get(product.id) ?? 0
-    const requiredQuantity = shouldCheckAvailability
-      ? confirmedBookingsCount + item.amount
-      : item.amount
 
     return [{
       id: product.id,
@@ -153,13 +118,13 @@ export default defineEventHandler(async (event): Promise<CartResponse> => {
       SKU: product.SKU,
       photo: product.photo,
       dailyPrice: product.dailyPrice,
-      deposit: product.deposit,
+      deposit: product.deposit * rentalDays,
       amount: item.amount,
       rentalDays,
       totalPrice: product.dailyPrice * rentalDays * item.amount,
-      totalDeposit: product.deposit * item.amount,
+      totalDeposit: product.deposit * rentalDays * item.amount,
       availableQuantity,
-      isAvailable: availableQuantity >= requiredQuantity
+      isAvailable: availableQuantity >= item.amount
     }]
   })
 

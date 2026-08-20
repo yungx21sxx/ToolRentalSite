@@ -8,6 +8,7 @@ import { buildCustomerName, normalizeCheckoutPayload } from '#server/modules/che
 import { sendTelegramBookingNotification } from '#server/modules/telegram/service'
 import { prisma } from '#server/shared/prisma'
 import { getConfirmedBookingsByProductIds } from '#server/utils/booking-availability'
+import { DEFAULT_RENTAL_POINT_ID } from '#shared/config/rental-points'
 
 async function resolveBookingClient(params: ResolveBookingClientParams) {
   if (params.sessionUserId) {
@@ -78,10 +79,21 @@ export async function createCheckoutBooking({
   sessionUserId
 }: CreateCheckoutBookingParams): Promise<CheckoutResponse> {
   const payload = normalizeCheckoutPayload(dto)
+  const bookingPickupPointId = payload.rentalPointId ?? DEFAULT_RENTAL_POINT_ID
+  const availabilityRentalPointId = payload.orderType === 'self-pickup'
+    ? bookingPickupPointId
+    : null
+
+  if (!bookingPickupPointId) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Не удалось определить пункт проката для оформления заявки.'
+    })
+  }
 
   const rentalPoint = await prisma.rentalPoint.findUnique({
     where: {
-      id: payload.rentalPointId
+      id: bookingPickupPointId
     },
     select: {
       id: true,
@@ -117,7 +129,7 @@ export async function createCheckoutBooking({
       availableIn: {
         where: {
           isActive: true,
-          rentalPointId: payload.rentalPointId
+          ...(availabilityRentalPointId ? { rentalPointId: availabilityRentalPointId } : {})
         },
         select: {
           stockQuantity: true
@@ -138,7 +150,7 @@ export async function createCheckoutBooking({
 
   const confirmedBookingsByProductId = await getConfirmedBookingsByProductIds({
     productIds,
-    rentalPointId: payload.rentalPointId,
+    rentalPointId: availabilityRentalPointId,
     parsedStartDate: payload.parsedStartDate,
     parsedEndDate: payload.parsedEndDate
   })
@@ -181,7 +193,7 @@ export async function createCheckoutBooking({
 
   const totalDeposit = payload.items.reduce((total, item) => {
     const product = productMap.get(item.uuid)
-    return total + (product ? product.deposit * item.amount : 0)
+    return total + (product ? product.deposit * rentalDays * item.amount : 0)
   }, 0)
 
   const booking = await prisma.booking.create({
@@ -189,8 +201,10 @@ export async function createCheckoutBooking({
       startDate: payload.parsedStartDate,
       endDate: payload.parsedEndDate,
       clientId,
-      pickupPointId: payload.rentalPointId,
+      pickupPointId: bookingPickupPointId,
       status: 'Pending',
+      type: payload.orderType === 'delivery' ? 'Delivery' : 'SelfPickup',
+      deliveryAddress: payload.deliveryAddress,
       totalCost,
       deposit: totalDeposit,
       comment: payload.comment,
@@ -219,6 +233,8 @@ export async function createCheckoutBooking({
       phone: payload.phone,
       startDate: payload.parsedStartDate,
       endDate: payload.parsedEndDate,
+      orderType: payload.orderType,
+      deliveryAddress: payload.deliveryAddress,
       rentalPointAddress: rentalPoint.address,
       totalCost,
       totalDeposit,

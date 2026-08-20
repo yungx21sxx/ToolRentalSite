@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import type { RentalPoint } from '#shared/config/rental-points'
+import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 
 import { computed } from 'vue'
 import { formatDateRange } from '~/common/utils/dates'
 
 const props = defineProps<{
+  orderType: OrderType
   startDate: string | null
   endDate: string | null
   selectedRentalPoint: RentalPoint | null
@@ -17,6 +19,14 @@ const formattedDates = computed(() => {
     emptyLabel: 'Даты не выбраны',
     month: 'long'
   })
+})
+
+const isSelfPickup = computed(() => {
+  return props.orderType === 'self-pickup'
+})
+
+const orderTypeLabel = computed(() => {
+  return isSelfPickup.value ? 'Самовывоз' : 'Доставка'
 })
 </script>
 
@@ -43,6 +53,18 @@ const formattedDates = computed(() => {
 
       <div class="rounded-2xl border border-default bg-neutral-50 p-4">
         <p class="text-xs font-medium uppercase tracking-wide text-muted">
+          Тип заказа
+        </p>
+        <p class="mt-2 text-sm font-medium text-highlighted">
+          {{ orderTypeLabel }}
+        </p>
+      </div>
+
+      <div
+        v-if="isSelfPickup"
+        class="rounded-2xl border border-default bg-neutral-50 p-4"
+      >
+        <p class="text-xs font-medium uppercase tracking-wide text-muted">
           Пункт проката
         </p>
 
@@ -55,9 +77,6 @@ const formattedDates = computed(() => {
           </p>
           <p class="text-sm text-muted">
             {{ selectedRentalPoint.address }}
-          </p>
-          <p class="text-sm text-muted">
-            {{ selectedRentalPoint.workHours }}
           </p>
         </div>
 

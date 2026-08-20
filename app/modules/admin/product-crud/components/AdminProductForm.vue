@@ -1,16 +1,17 @@
 <script lang="ts" setup>
-import type {
-  AdminProductFormState,
-  AdminProductFormSubmitEvent
-} from '../types/form'
+import type { AdminRentalPointResponse } from '#shared/types/admin/rental-point-crud'
+import type { AdminProductFormState, AdminProductFormSubmitEvent } from '../types/form'
 
 import { storeToRefs } from 'pinia'
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import { createError, navigateTo } from '#app'
 
 import { ApiError } from '~/common/api/client'
+import { useRentalPointStore } from '~/common/stores/rental-point'
 import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'
 import { deleteAdminProductRequest, fetchAdminProductForm } from '../api/product-crud.api'
+import { deleteAdminRentalPointRequest } from '../api/rental-points.api'
+import AdminRentalPointCreateForm from '../components/AdminRentalPointCreateForm.vue'
 import FileUploader from '../components/FileUploader.vue'
 import { useCreateProduct } from '../composables/useCreateProduct'
 import { useUpdateProduct } from '../composables/useUpdateProduct'
@@ -30,11 +31,13 @@ if (props.mode === 'edit' && !props.productId) {
 }
 
 const productFormStore = useAdminProductFormStore()
+const rentalPointStore = useRentalPointStore()
 const createProduct = useCreateProduct()
 const updateProduct = useUpdateProduct()
 
 const isLoading = ref(false)
 const isInitialized = ref(false)
+const deletingRentalPointIds = ref<string[]>([])
 const submitError = ref('')
 const isDeleteModalOpen = ref(false)
 const AdminProductDescriptionEditor = defineAsyncComponent(() => import('../components/AdminProductDescriptionEditor.vue'))
@@ -94,6 +97,31 @@ const subCategoryModel = computed({
     productFormStore.setSubCategory(typeof value === 'string' ? value : '')
   }
 })
+
+function isDeletingRentalPoint(rentalPointId: string) {
+  return deletingRentalPointIds.value.includes(rentalPointId)
+}
+
+async function handleRentalPointCreated(rentalPoint: AdminRentalPointResponse) {
+  productFormStore.addRentalPoint(rentalPoint)
+  await rentalPointStore.loadRentalPoints()
+}
+
+async function deleteRentalPoint(rentalPointId: string) {
+  if (isDeletingRentalPoint(rentalPointId)) {
+    return
+  }
+
+  deletingRentalPointIds.value = [...deletingRentalPointIds.value, rentalPointId]
+
+  try {
+    await deleteAdminRentalPointRequest(rentalPointId)
+    productFormStore.removeRentalPoint(rentalPointId)
+    await rentalPointStore.loadRentalPoints()
+  } finally {
+    deletingRentalPointIds.value = deletingRentalPointIds.value.filter(id => id !== rentalPointId)
+  }
+}
 
 async function initializeForm() {
   isLoading.value = true
@@ -367,6 +395,11 @@ await initializeForm()
           </p>
         </div>
 
+        <AdminRentalPointCreateForm
+          class="mt-5"
+          @created="handleRentalPointCreated"
+        />
+
         <UFormField
           name="rentalPoints"
           class="mt-5"
@@ -375,7 +408,7 @@ await initializeForm()
             <div
               v-for="rentalPoint in state.rentalPoints"
               :key="rentalPoint.rentalPointId"
-              class="rounded-2xl border border-default bg-neutral-50 p-4"
+              class="rounded-2xl border border-default bg-neutral-50 p-4 transition"
             >
               <div class="flex items-start justify-between gap-4">
                 <div class="space-y-1">
@@ -383,15 +416,33 @@ await initializeForm()
                     {{ rentalPoint.rentalPointLabel }}
                   </p>
                   <p class="text-sm text-muted">
+                    {{ rentalPoint.rentalPointAddress }}
+                  </p>
+                  <p class="text-xs text-muted">
                     ID: {{ rentalPoint.rentalPointId }}
                   </p>
                 </div>
 
-                <div class="flex items-center gap-2">
-                  <span class="text-sm text-muted">
-                    Активен
-                  </span>
-                  <USwitch v-model="rentalPoint.isActive" />
+                <div class="flex flex-col items-end gap-3">
+                  <UButton
+                    type="button"
+                    color="error"
+                    variant="soft"
+                    icon="i-lucide-trash-2"
+                    class="rounded-2xl"
+                    :loading="isDeletingRentalPoint(rentalPoint.rentalPointId)"
+                    :disabled="isSubmitting"
+                    @click="deleteRentalPoint(rentalPoint.rentalPointId)"
+                  >
+                    Удалить точку
+                  </UButton>
+
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm text-muted">
+                      Активен
+                    </span>
+                    <USwitch v-model="rentalPoint.isActive" />
+                  </div>
                 </div>
               </div>
 

@@ -41,3 +41,11 @@ export const UserSource = {
 } as const
 
 export type UserSource = (typeof UserSource)[keyof typeof UserSource]
+
+
+export const BookingType = {
+  SelfPickup: 'SelfPickup',
+  Delivery: 'Delivery'
+} as const
+
+export type BookingType = (typeof BookingType)[keyof typeof BookingType]

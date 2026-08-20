@@ -78,6 +78,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const RentalPointScalarFieldEnum = {
   id: 'id',
   address: 'address',
+  label: 'label',
   phone: 'phone'
 } as const
 
@@ -192,7 +193,10 @@ export const BookingScalarFieldEnum = {
   closeDate: 'closeDate',
   clientId: 'clientId',
   pickupPointId: 'pickupPointId',
+  administratedById: 'administratedById',
   status: 'status',
+  type: 'type',
+  deliveryAddress: 'deliveryAddress',
   totalCost: 'totalCost',
   deposit: 'deposit',
   createdAt: 'createdAt',

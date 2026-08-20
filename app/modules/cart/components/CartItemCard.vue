@@ -29,6 +29,21 @@ const productLink = computed(() => {
     })
   }
 })
+
+const hasAvailableStock = computed(() => {
+  return props.item.availableQuantity > 0
+})
+
+function handleUpdateAmount(value: number | null | undefined) {
+  const normalizedValue = value && value > 0 ? Math.floor(value) : 1
+
+  emit(
+    'updateAmount',
+    hasAvailableStock.value
+      ? Math.min(normalizedValue, props.item.availableQuantity)
+      : 1
+  )
+}
 </script>
 
 <template>
@@ -141,11 +156,13 @@ const productLink = computed(() => {
           <UInputNumber
             :model-value="item.amount"
             :min="1"
+            :max="hasAvailableStock ? item.availableQuantity : undefined"
             :step="1"
             orientation="horizontal"
             size="lg"
             class="max-w-full w-full"
-            @update:model-value="emit('updateAmount', $event)"
+            :disabled="!hasAvailableStock"
+            @update:model-value="handleUpdateAmount"
           />
         </div>
       </div>

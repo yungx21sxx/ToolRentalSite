@@ -50,8 +50,12 @@ export const adminBookingsTableColumns: TableColumn<AdminBookingTableRowResponse
     header: 'Телефон'
   },
   {
+    accessorKey: 'type',
+    header: 'Тип'
+  },
+  {
     accessorKey: 'pickupPointLabel',
-    header: 'Пункт выдачи'
+    header: 'Получение'
   },
   {
     accessorKey: 'status',

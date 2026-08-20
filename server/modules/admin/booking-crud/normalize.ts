@@ -177,6 +177,9 @@ function normalizeAdminBookingPayload(dto: AdminCreateBookingDto): NormalizedAdm
   const startDate = parseRequiredDate(dto.startDate, 'Дата начала')
   const endDate = parseRequiredDate(dto.endDate, 'Дата окончания')
   const closeDate = parseNullableDate(dto.closeDate, 'Дата закрытия')
+  const orderType = dto.orderType === 'delivery' ? 'delivery' : 'self-pickup'
+  const pickupPointId = normalizeNullableString(dto.pickupPointId)
+  const deliveryAddress = normalizeNullableString(dto.deliveryAddress)
 
   if (endDate.parsed <= startDate.parsed) {
     throw createError({
@@ -210,14 +213,30 @@ function normalizeAdminBookingPayload(dto: AdminCreateBookingDto): NormalizedAdm
     })
   }
 
+  if (orderType === 'self-pickup' && !pickupPointId) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Выберите пункт выдачи.'
+    })
+  }
+
+  if (orderType === 'delivery' && !deliveryAddress) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Укажите адрес доставки.'
+    })
+  }
+
   return {
     startDate: startDate.value,
     endDate: endDate.value,
     closeDate: closeDate.value,
+    orderType,
+    pickupPointId,
+    deliveryAddress,
     parsedStartDate: startDate.parsed,
     parsedEndDate: endDate.parsed,
     parsedCloseDate: closeDate.parsed,
-    pickupPointId: normalizeRequiredString(dto.pickupPointId, 'Пункт выдачи'),
     status: normalizeStatus(dto.status),
     totalCost: normalizeNonNegativeInteger(dto.totalCost, 'Итоговая стоимость'),
     deposit: normalizeNonNegativeInteger(dto.deposit, 'Залог'),

@@ -254,7 +254,7 @@ useSchemaOrg([
         <section
           v-for="category in filteredCategories"
           :key="category.id"
-          class="rounded-3xl border border-default bg-default p-5 sm:p-6"
+          class="rounded-3xl border border-default bg-default p-4"
         >
           <div class="flex flex-col gap-4 border-b border-default pb-4">
             <div class="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
@@ -262,7 +262,7 @@ useSchemaOrg([
                 <img
                   :src="`/categories-icons/${category.slug}.svg`"
                   :alt="category.name"
-                  class="size-8 object-contain sm:size-10"
+                  class="size-6 object-contain sm:size-8"
                   loading="lazy"
                 >
               </div>

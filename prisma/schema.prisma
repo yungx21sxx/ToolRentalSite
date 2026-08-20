@@ -35,10 +35,18 @@ enum UserSource {
   Submit
   Manual
 }
+//самовывоз или доставка
+enum BookingType {
+  SelfPickup
+  Delivery
+}
 
 model RentalPoint {
   id        String               @id @default(uuid())
+  //Полный адресс
   address   String
+  //Улица и дом
+  label     String
   phone     String?
   inventory ProductRentalPoint[]
   bookings  Booking[]
@@ -149,8 +157,9 @@ model User {
   //место рождения
   birthPlace             String?
 
-  bookings               Booking[]
+  bookings               Booking[] @relation("ClientBookings")
   emailVerificationCodes EmailVerificationCode[]
+  administratedBookings  Booking[] @relation("AdministratedBookings")
 }
 
 model EmailVerificationCode {
@@ -171,13 +180,19 @@ model Booking {
   endDate       DateTime
   closeDate     DateTime?
   clientId      String?
-  client        User?       @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  pickupPoint   RentalPoint @relation(fields: [pickupPointId], references: [id], onDelete: Cascade)
+  client        User?       @relation("ClientBookings", fields: [clientId], references: [id])
+  pickupPoint   RentalPoint @relation(fields: [pickupPointId], references: [id], onDelete: Restrict)
   pickupPointId String
+
+  administratedBy   User?    @relation("AdministratedBookings", fields: [administratedById], references: [id])
+  administratedById String?
 
   items  BookingItem[]
   status BookingStatus @default(Pending)
-
+  //самовывоз или доставка
+  type BookingType @default(SelfPickup)
+  deliveryAddress String?
+  
   totalCost Int @default(0)
   deposit   Int @default(0)
 

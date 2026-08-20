@@ -25,14 +25,19 @@ function normalizeTitle(title?: string) {
   return title?.trim() || undefined
 }
 
+function normalizeMessage(message?: string) {
+  return message?.trim() || undefined
+}
+
 export function useNotificationStore() {
   const toast = useToast()
 
   const push = (input: NotificationInput) => {
     const type = input.type ?? 'info'
+    const description = normalizeMessage(input.message)
     const item = toast.add({
       title: normalizeTitle(input.title),
-      description: input.message,
+      ...(description ? { description } : {}),
       color: resolveToastColor(type),
       duration: input.timeout ?? (type === 'error' ? 5000 : 3200)
     })

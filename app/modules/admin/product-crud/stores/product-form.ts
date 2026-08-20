@@ -4,6 +4,9 @@ import type {
   AdminProductFormResponse
 } from '#shared/types/admin/product-crud'
 import type {
+  AdminRentalPointResponse
+} from '#shared/types/admin/rental-point-crud'
+import type {
   AdminProductCategoryOption,
   AdminProductFormState,
   AdminProductRentalPointState,
@@ -41,9 +44,12 @@ function createRentalPointState(
     return {
       rentalPointId: rentalPoint.value,
       rentalPointLabel: rentalPoint.label,
+      rentalPointAddress: rentalPoint.address,
       stockQuantity: existingValue?.stockQuantity ?? 0,
       isActive: existingValue?.isActive ?? false
     }
+  }).sort((left, right) => {
+    return left.rentalPointAddress.localeCompare(right.rentalPointAddress, 'ru')
   })
 }
 
@@ -148,6 +154,25 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
     resetState()
   }
 
+  function addRentalPoint(rentalPoint: AdminRentalPointResponse) {
+    state.rentalPoints = [
+      ...state.rentalPoints,
+      {
+        rentalPointId: rentalPoint.id,
+        rentalPointLabel: rentalPoint.label,
+        rentalPointAddress: rentalPoint.address,
+        stockQuantity: 0,
+        isActive: false
+      }
+    ].sort((left, right) => {
+      return left.rentalPointAddress.localeCompare(right.rentalPointAddress, 'ru')
+    })
+  }
+
+  function removeRentalPoint(rentalPointId: string) {
+    state.rentalPoints = state.rentalPoints.filter(rentalPoint => rentalPoint.rentalPointId !== rentalPointId)
+  }
+
   function buildCreatePayload(): AdminCreateProductDto {
     const rentalPoints = (state.rentalPoints as AdminProductRentalPointState[]).map(
       (rentalPoint): AdminCreateProductDto['rentalPoints'][number] => ({
@@ -192,6 +217,8 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
     setSubCategory,
     initialize,
     clear,
+    addRentalPoint,
+    removeRentalPoint,
     buildCreatePayload,
     buildUpdatePayload
   }

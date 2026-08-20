@@ -178,6 +178,7 @@ function isSameRouteDrivenCatalogState(targetRoute: typeof route) {
   const routeState = buildCatalogStateFromRoute(targetRoute)
 
   return catalogStore.filters.category === routeState.filters.category
+    && catalogStore.filters.orderType === routeState.filters.orderType
     && catalogStore.filters.subcategory === routeState.filters.subcategory
     && catalogStore.filters.startDate === routeState.filters.startDate
     && catalogStore.filters.endDate === routeState.filters.endDate
@@ -236,6 +237,7 @@ watch(
 watch(
   () => [
     catalogStore.filters.category,
+    catalogStore.filters.orderType,
     catalogStore.filters.subcategory,
     catalogStore.filters.startDate,
     catalogStore.filters.endDate,
@@ -268,6 +270,7 @@ watch(
 
     const isSameRouteState = route.path === desiredPath
       && currentRouteQuery.rentalPointId === desiredQuery.rentalPointId
+      && currentRouteQuery.orderType === desiredQuery.orderType
       && currentRouteQuery.startDate === desiredQuery.startDate
       && currentRouteQuery.endDate === desiredQuery.endDate
       && currentRouteQuery.sortBy === desiredQuery.sortBy
@@ -304,14 +307,31 @@ watch(
             class="w-full justify-center rounded-full"
             @click="isMobileCategoriesOpen = true"
           >
-            Категории
+            Выбрать категорию
           </UButton>
         </div>
 
         <div class="flex items-start gap-6">
           <DesktopCatagoriesSidebar />
 
-          <div class="min-w-0 flex-1">
+          <div class="min-w-0 flex-1 flex flex-col gap-4">
+            <div
+              v-if="matchedCategory && !matchedSubcategory && matchedCategory.subCategories.length > 0"
+              class="-mx-4 flex overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 scrollbar-hide"
+            >
+              <div class="flex gap-2">
+                <NuxtLink
+                  v-for="sub in matchedCategory.subCategories"
+                  :key="sub.slug"
+                  :to="buildCatalogPath(matchedCategory.slug, sub.slug)"
+                  class="shrink-0 whitespace-nowrap rounded-full border border-default bg-white px-4 py-2 text-sm font-medium text-highlighted transition-colors hover:border-primary/30 hover:text-primary"
+                  @click.prevent="catalogStore.selectSubcategory(matchedCategory.slug, sub.slug)"
+                >
+                  {{ sub.name }}
+                </NuxtLink>
+              </div>
+            </div>
+
             <ProductsList />
           </div>
         </div>

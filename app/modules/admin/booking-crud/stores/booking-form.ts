@@ -4,6 +4,7 @@ import type {
   AdminCreateBookingDto,
   AdminEditBookingDto
 } from '#shared/types/admin/booking-crud'
+import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type {
   AdminBookingCategoryOption,
   AdminBookingFormState,
@@ -43,7 +44,9 @@ function createEmptyState(): AdminBookingFormState {
     startDate: '',
     endDate: '',
     closeDate: '',
+    orderType: 'self-pickup',
     pickupPointId: '',
+    deliveryAddress: '',
     status: BookingStatus.Pending,
     totalCost: 0,
     deposit: 0,
@@ -110,6 +113,10 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
     return subCategories.value.filter(subCategory => subCategory.categoryId === state.categoryId)
   })
 
+  const isSelfPickup = computed(() => {
+    return state.orderType === 'self-pickup'
+  })
+
   function resetState() {
     Object.assign(state, createEmptyState())
   }
@@ -143,6 +150,10 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
     }
   }
 
+  function setOrderType(orderType: OrderType) {
+    state.orderType = orderType
+  }
+
   function initialize(response: AdminBookingFormResponse) {
     const customerNameParts = splitCustomerName(response.booking?.customerName)
 
@@ -154,7 +165,9 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
       startDate: response.booking?.startDate ?? '',
       endDate: response.booking?.endDate ?? '',
       closeDate: response.booking?.closeDate ?? '',
+      orderType: response.booking?.orderType ?? 'self-pickup',
       pickupPointId: response.booking?.pickupPointId ?? '',
+      deliveryAddress: response.booking?.deliveryAddress ?? '',
       status: response.booking?.status ?? BookingStatus.Pending,
       totalCost: response.booking?.totalCost ?? 0,
       deposit: response.booking?.deposit ?? 0,
@@ -246,7 +259,7 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
 
       return {
         totalCost: totals.totalCost + (item.dailyPrice * rentalDays * quantity),
-        deposit: totals.deposit + (item.deposit * quantity)
+        deposit: totals.deposit + (item.deposit * rentalDays * quantity)
       }
     }, {
       totalCost: 0,
@@ -259,7 +272,13 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
       startDate: state.startDate,
       endDate: state.endDate,
       closeDate: state.closeDate || null,
-      pickupPointId: state.pickupPointId,
+      orderType: state.orderType,
+      pickupPointId: state.orderType === 'self-pickup'
+        ? (state.pickupPointId.trim() || null)
+        : null,
+      deliveryAddress: state.orderType === 'delivery'
+        ? (state.deliveryAddress.trim() || null)
+        : null,
       status: state.status,
       totalCost: Number(state.totalCost) || 0,
       deposit: Number(state.deposit) || 0,
@@ -288,6 +307,8 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
     subCategories,
     subCategoryOptions,
     rentalPoints,
+    isSelfPickup,
+    setOrderType,
     setCategory,
     setSubCategory,
     initialize,

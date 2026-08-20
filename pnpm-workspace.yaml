@@ -5,6 +5,7 @@ allowBuilds:
   '@prisma/engines': true
   '@tailwindcss/oxide': false
   better-sqlite3: true
+  core-js: true
   esbuild: true
   maplibre-gl: true
   prisma: true

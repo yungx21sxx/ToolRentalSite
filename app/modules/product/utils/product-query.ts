@@ -1,7 +1,9 @@
 import type { LocationQuery, LocationQueryRaw, LocationQueryValue } from 'vue-router'
+import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import { DEFAULT_RENTAL_POINT_ID } from '#shared/config/rental-points'
 
 export interface ProductBookingQuery {
+  orderType: OrderType
   startDate: string | null
   endDate: string | null
   amount: number
@@ -32,6 +34,7 @@ function parsePositiveInteger(value: string | null, fallback: number) {
 
 export function createDefaultProductBookingQuery(): ProductBookingQuery {
   return {
+    orderType: 'self-pickup',
     startDate: null,
     endDate: null,
     amount: 1,
@@ -45,6 +48,7 @@ export function normalizeProductBookingQuery(
   return {
     ...createDefaultProductBookingQuery(),
     ...query,
+    orderType: query?.orderType === 'delivery' ? 'delivery' : 'self-pickup',
     startDate: query?.startDate ?? null,
     endDate: query?.endDate ?? null,
     amount: query?.amount && query.amount > 0 ? Math.floor(query.amount) : 1,
@@ -54,6 +58,7 @@ export function normalizeProductBookingQuery(
 
 export function buildProductBookingQueryFromRoute(query: LocationQuery): ProductBookingQuery {
   return normalizeProductBookingQuery({
+    orderType: getQueryValue(query.orderType) === 'delivery' ? 'delivery' : 'self-pickup',
     startDate: getQueryValue(query.startDate),
     endDate: getQueryValue(query.endDate),
     amount: parsePositiveInteger(getQueryValue(query.amount), 1),
@@ -65,9 +70,10 @@ export function buildProductRouteQueryFromBookingQuery(
   query: ProductBookingQuery
 ): LocationQueryRaw {
   return {
+    orderType: query.orderType === 'delivery' ? 'delivery' : undefined,
     startDate: query.startDate ?? undefined,
     endDate: query.endDate ?? undefined,
     amount: query.amount > 1 ? query.amount : undefined,
-    rentalPointId: query.rentalPointId ?? undefined
+    rentalPointId: query.orderType === 'self-pickup' ? query.rentalPointId ?? undefined : undefined
   }
 }

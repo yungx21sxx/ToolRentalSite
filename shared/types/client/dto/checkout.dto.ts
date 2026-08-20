@@ -1,8 +1,11 @@
 import type { CartFetchItemDto } from '#shared/types/client/dto/cart-fetch.dto'
+import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 
 export interface CheckoutDto {
   items: CartFetchItemDto[]
-  rentalPointId: string
+  orderType?: OrderType
+  rentalPointId?: string | null
+  deliveryAddress?: string | null
   startDate: string
   endDate: string
   name: string

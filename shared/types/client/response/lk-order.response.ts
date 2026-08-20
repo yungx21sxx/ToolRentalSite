@@ -1,4 +1,5 @@
 export type LkOrderStatus = 'Pending' | 'Confirmed' | 'Active' | 'Cancelled' | 'Completed' | 'Overdue'
+export type LkOrderType = 'Delivery' | 'SelfPickup'
 
 export interface LkOrderItemResponse {
   productId: string
@@ -21,6 +22,7 @@ export interface LkOrderPickupPointResponse {
 export interface LkOrderResponse {
   id: string
   status: LkOrderStatus
+  type: LkOrderType
   createdAt: string
   startDate: string
   endDate: string
@@ -29,6 +31,7 @@ export interface LkOrderResponse {
   totalCost: number
   totalDeposit: number
   comment: string | null
+  deliveryAddress: string | null
   pickupPoint: LkOrderPickupPointResponse
   items: LkOrderItemResponse[]
 }

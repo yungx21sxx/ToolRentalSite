@@ -1,6 +1,9 @@
 export type SortByOption = 'default' | 'price-asc' | 'price-desc' | 'alphabet-asc' | 'alphabet-desc'
 
+// доставка/самовывоз
+export type OrderType = 'delivery' | 'self-pickup'
 export interface CatalogFetchDto {
+  orderType: OrderType
   category?: string | null
   subcategory?: string | null
   rentalPointId?: string | null

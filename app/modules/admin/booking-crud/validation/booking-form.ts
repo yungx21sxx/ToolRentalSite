@@ -51,6 +51,7 @@ function validateNonNegativeNumber(
 export function validateAdminBookingForm(formState: AdminBookingFormState): AdminBookingFormError[] {
   const errors: AdminBookingFormError[] = []
   const seenProductIds = new Set<string>()
+  const isSelfPickup = formState.orderType === 'self-pickup'
 
   const startDateError = validateRequiredText(
     formState.startDate,
@@ -62,16 +63,26 @@ export function validateAdminBookingForm(formState: AdminBookingFormState): Admi
     'endDate',
     'Укажите дату окончания аренды'
   )
-  const pickupPointError = validateRequiredText(
-    formState.pickupPointId,
-    'pickupPointId',
-    'Выберите пункт выдачи'
-  )
+  const pickupPointError = isSelfPickup
+    ? validateRequiredText(
+        formState.pickupPointId,
+        'pickupPointId',
+        'Выберите пункт выдачи'
+      )
+    : null
+  const deliveryAddressError = !isSelfPickup
+    ? validateRequiredText(
+        formState.deliveryAddress,
+        'deliveryAddress',
+        'Укажите адрес доставки'
+      )
+    : null
 
   for (const error of [
     startDateError,
     endDateError,
     pickupPointError,
+    deliveryAddressError,
     validateNonNegativeNumber(
       formState.totalCost,
       'totalCost',

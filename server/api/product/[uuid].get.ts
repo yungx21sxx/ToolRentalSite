@@ -1,7 +1,6 @@
 import type { ProductResponse } from '#shared/types/client/response/product.response'
 
 import { prisma } from '../../shared/prisma'
-import { getConfirmedBookingsByProductIds } from '../../utils/booking-availability'
 
 function normalizePositiveInteger(value: unknown, fallback: number) {
   const normalizedValue = Array.isArray(value) ? value[0] : value
@@ -24,25 +23,11 @@ function normalizeNullableString(value: unknown) {
   return normalizedValue.trim() || null
 }
 
-function parseDate(value: string | null | undefined) {
-  if (!value) {
-    return null
-  }
-
-  const parsedDate = new Date(value)
-
-  if (Number.isNaN(parsedDate.getTime())) {
-    return null
-  }
-
-  return parsedDate
-}
-
 function getRentalDays(startDate: string | null | undefined, endDate: string | null | undefined) {
-  const parsedStartDate = parseDate(startDate)
-  const parsedEndDate = parseDate(endDate)
+  const parsedStartDate = startDate ? new Date(startDate) : null
+  const parsedEndDate = endDate ? new Date(endDate) : null
 
-  if (!parsedStartDate || !parsedEndDate) {
+  if (!parsedStartDate || !parsedEndDate || Number.isNaN(parsedStartDate.getTime()) || Number.isNaN(parsedEndDate.getTime())) {
     return 1
   }
 
@@ -51,11 +36,6 @@ function getRentalDays(startDate: string | null | undefined, endDate: string | n
 
   return Math.max(1, diffInDays)
 }
-
-function hasValidDateRange(startDate: string | null | undefined, endDate: string | null | undefined) {
-  return Boolean(parseDate(startDate) && parseDate(endDate))
-}
-
 export default defineEventHandler(async (event): Promise<ProductResponse> => {
   const uuid = getRouterParam(event, 'uuid')?.trim()
 
@@ -70,11 +50,7 @@ export default defineEventHandler(async (event): Promise<ProductResponse> => {
   const amount = normalizePositiveInteger(query.amount, 1)
   const startDate = normalizeNullableString(query.startDate)
   const endDate = normalizeNullableString(query.endDate)
-  const rentalPointId = normalizeNullableString(query.rentalPointId)
   const rentalDays = getRentalDays(startDate, endDate)
-  const shouldCheckAvailability = hasValidDateRange(startDate, endDate)
-  const parsedStartDate = parseDate(startDate)
-  const parsedEndDate = parseDate(endDate)
 
   const product = await prisma.product.findUnique({
     where: {
@@ -148,26 +124,12 @@ export default defineEventHandler(async (event): Promise<ProductResponse> => {
     })
   }
 
-  let confirmedBookingsCount = 0
-
-  if (shouldCheckAvailability && parsedStartDate && parsedEndDate) {
-    const confirmedBookingsByProductId = await getConfirmedBookingsByProductIds({
-      productIds: [uuid],
-      rentalPointId,
-      parsedStartDate,
-      parsedEndDate
-    })
-
-    confirmedBookingsCount = confirmedBookingsByProductId.get(uuid) ?? 0
-  }
-
   const availableQuantity = product.availableIn.reduce((totalQuantity, rentalPoint) => {
     return totalQuantity + rentalPoint.stockQuantity
   }, 0)
 
-  const isAvailable = shouldCheckAvailability
-    ? availableQuantity >= confirmedBookingsCount + amount
-    : availableQuantity >= amount
+  const isAvailable = availableQuantity >= amount
+  const totalDeposit = product.deposit * rentalDays * amount
 
   return {
     id: product.id,
@@ -176,7 +138,7 @@ export default defineEventHandler(async (event): Promise<ProductResponse> => {
     photo: product.photo,
     photos: product.photos,
     dailyPrice: product.dailyPrice,
-    deposit: product.deposit,
+    deposit: totalDeposit,
     descriptionHTML: product.descriptionHTML,
     amount,
     rentalDays,

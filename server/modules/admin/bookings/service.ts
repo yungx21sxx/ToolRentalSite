@@ -79,6 +79,12 @@ function buildBookingsWhere(dto: NormalizedBookingsTableFetchDto): Prisma.Bookin
     })
   }
 
+  if (dto.filters.type) {
+    filters.push({
+      type: dto.filters.type
+    })
+  }
+
   if (dto.filters.rentPointUUID) {
     filters.push({
       pickupPointId: dto.filters.rentPointUUID
@@ -165,20 +171,21 @@ function buildProductBookingsWhere(dto: NormalizedBookingsProductTableFetchDto):
 function buildBookingsOrderBy(
   dto: NormalizedBookingsTableFetchDto
 ): Prisma.BookingOrderByWithRelationInput[] {
-  return dto.sorting.map((item) => {
-    switch (item.field) {
-      case 'createdAt':
-        return {
-          createdAt: item.direction
-        }
-      case 'startDate':
-        return {
-          startDate: item.direction
-        }
-      case 'endDate':
-        return {
-          endDate: item.direction
-        }
+  return dto.sorting.map<Prisma.BookingOrderByWithRelationInput>((item) => {
+    if (item.field === 'createdAt') {
+      return {
+        createdAt: item.direction
+      }
+    }
+
+    if (item.field === 'startDate') {
+      return {
+        startDate: item.direction
+      }
+    }
+
+    return {
+      endDate: item.direction
     }
   })
 }
@@ -190,6 +197,8 @@ function mapTableRow(booking: {
   endDate: Date
   closeDate: Date | null
   status: string
+  type: 'Delivery' | 'SelfPickup'
+  deliveryAddress: string | null
   totalCost: number
   deposit: number
   customerName: string | null
@@ -232,6 +241,8 @@ function mapTableRow(booking: {
     userId: booking.client?.id ?? null,
     userFullName: fullName,
     phone,
+    type: booking.type,
+    deliveryAddress: booking.deliveryAddress,
     pickupPointId: booking.pickupPoint.id,
     pickupPointLabel: booking.pickupPoint.address,
     status: booking.status as SharedBookingStatus,
@@ -317,6 +328,8 @@ function buildBookingTableSelect() {
     endDate: true,
     closeDate: true,
     status: true,
+    type: true,
+    deliveryAddress: true,
     totalCost: true,
     deposit: true,
     customerName: true,

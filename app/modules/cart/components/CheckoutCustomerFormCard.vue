@@ -1,14 +1,20 @@
 <script lang="ts" setup>
+import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { CheckoutCustomerFormState } from '../types/checkout-form'
 
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useAuth } from '~/common/auth/useAuth'
 import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
+
+const props = defineProps<{
+  orderType: OrderType
+}>()
 
 const authStore = useAuth()
 const state = defineModel<CheckoutCustomerFormState>({
   required: true,
   default: () => ({
+    deliveryAddress: '',
     name: '',
     surname: '',
     email: '',
@@ -16,6 +22,10 @@ const state = defineModel<CheckoutCustomerFormState>({
     comment: '',
     agreeToPolicies: false
   })
+})
+
+const isDelivery = computed(() => {
+  return props.orderType === 'delivery'
 })
 
 function fillFromAuthUser() {
@@ -52,6 +62,20 @@ watch(
 <template>
   <div class="rounded-3xl border border-default bg-default p-5 shadow-sm">
     <div class="space-y-4">
+      <UFormField
+        v-if="isDelivery"
+        label="Адрес доставки"
+        name="deliveryAddress"
+      >
+        <UTextarea
+          v-model="state.deliveryAddress"
+          :rows="3"
+          autoresize
+          placeholder="Укажите полный адрес доставки, подъезд, этаж, код домофона и другие детали."
+          class="w-full"
+        />
+      </UFormField>
+
       <div class="space-y-1">
         <h2 class="text-xl font-semibold text-highlighted">
           Контактные данные

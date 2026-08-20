@@ -223,5 +223,12 @@ export const seedCategories: SeedCategory[] = [
       { name: 'Бензиновые электростанции', slug: 'benzinovye_elektrostantsii' },
       { name: 'Дизельные электростанции', slug: 'dizelnye_elektrostantsii' }
     ]
+  },
+  {
+    name: 'Турестический инвентарь',
+    slug: 'tourism',
+    subCategories: [
+      { name: 'Палатки', slug: 'palatki' }
+    ]
   }
 ]

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AuthUserResponse } from '#shared/types/client/response/auth-user.response'
 import { computed } from 'vue'
+import { UDrawer, UModal } from '#components'
 import { useAuth } from '~/common/auth/useAuth'
 import useAuthStep from '../composables/useAuthStep'
 import LoginForm from './LoginForm.vue'
@@ -43,6 +44,23 @@ const isConfirmStep = computed(() => {
   return authStep.value.step === 'CONFIRM-CODE'
 })
 
+const overlayComponent = computed(() => {
+  return isMobile ? UDrawer : UModal
+})
+
+const overlayUi = computed(() => {
+  if (isMobile) {
+    return {
+      content: 'flex h-[92dvh] max-h-[92dvh] flex-col',
+      body: 'flex min-h-0 flex-1 flex-col overflow-y-auto'
+    }
+  }
+
+  return {
+    content: 'sm:max-w-lg'
+  }
+})
+
 function onLoginSuccess(email: string) {
   updateAuthStep({
     step: 'CONFIRM-CODE',
@@ -68,15 +86,12 @@ async function onAuthSuccess(_userResponse: AuthUserResponse) {
 </script>
 
 <template>
-  <UModal
+  <component
+    :is="overlayComponent"
     v-model:open="modalOpen"
-    :fullscreen="isMobile"
-    title="Авторизация"
+    :title="isMobile ? '' : 'Авторизация'"
     :dismissible="!auth.isLoading"
-    :ui="{
-      content: 'sm:max-w-lg',
-      body: 'p-5 sm:p-6'
-    }"
+    :ui="overlayUi"
   >
     <template #body>
       <div class="space-y-6">
@@ -131,5 +146,5 @@ async function onAuthSuccess(_userResponse: AuthUserResponse) {
         </p>
       </div>
     </template>
-  </UModal>
+  </component>
 </template>

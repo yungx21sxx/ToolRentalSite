@@ -1,5 +1,7 @@
 import type { BookingStatus } from '#shared/enums/bookings'
 
+export type AdminBookingType = 'Delivery' | 'SelfPickup'
+
 export interface AdminBookingTableProductResponse {
   productId: string
   productShortName: string
@@ -14,6 +16,8 @@ export interface AdminBookingTableRowResponse {
   userId: string | null
   userFullName: string
   phone: string
+  type: AdminBookingType
+  deliveryAddress: string | null
   pickupPointId: string
   pickupPointLabel: string
   status: BookingStatus

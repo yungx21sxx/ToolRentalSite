@@ -2,7 +2,8 @@
 import type {
   AdminStatisticsPickupPointItem,
   AdminStatisticsResponse,
-  AdminStatisticsStatusItem
+  AdminStatisticsStatusItem,
+  AdminStatisticsUserProfitItem
 } from '#shared/types/admin/response/statistics.response'
 
 import { computed, ref } from 'vue'
@@ -151,6 +152,13 @@ const overviewCards = computed(() => {
       accent: 'bg-success/10 text-success'
     },
     {
+      label: 'Просрочено',
+      value: String(overview.overdueBookings),
+      hint: 'Брони, которые уже должны быть закрыты',
+      icon: 'i-lucide-alarm-clock',
+      accent: 'bg-error/10 text-error'
+    },
+    {
       label: 'Отменено',
       value: String(overview.cancelledBookings),
       hint: 'Полезно для контроля конверсии заявок',
@@ -170,6 +178,10 @@ const revenueChartData = computed(() => {
 
 const pickupPoints = computed<AdminStatisticsPickupPointItem[]>(() => {
   return statistics.value?.pickupPoints.slice(0, 6) ?? []
+})
+
+const userProfits = computed<AdminStatisticsUserProfitItem[]>(() => {
+  return statistics.value?.userProfits ?? []
 })
 
 const totalStatuses = computed(() => {
@@ -488,6 +500,55 @@ function formatXAxisTick(_value: number, index = 0) {
           class="rounded-2xl border border-dashed border-default p-6 text-sm text-muted"
         >
           Пока нет данных по точкам проката.
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-default bg-default p-5 shadow-sm">
+        <div class="mb-5 space-y-1">
+          <h3 class="text-lg font-semibold text-highlighted">
+            Прибыль по сотрудникам
+          </h3>
+          <p class="text-sm text-muted">
+            Список ответственных сотрудников, отсортированный по выручке их броней.
+          </p>
+        </div>
+
+        <div
+          v-if="userProfits.length"
+          class="space-y-3"
+        >
+          <div
+            v-for="user in userProfits"
+            :key="user.id"
+            class="rounded-2xl border border-default/80 bg-neutral-50/50 p-4"
+          >
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div class="space-y-1">
+                <p class="font-medium text-highlighted">
+                  {{ user.label }}
+                </p>
+                <p class="text-sm text-muted">
+                  Броней: {{ user.bookings }}
+                </p>
+              </div>
+
+              <div class="text-left sm:text-right">
+                <p class="text-sm text-muted">
+                  Выручка
+                </p>
+                <p class="text-lg font-semibold text-highlighted">
+                  {{ formatPrice(user.revenue) }} ₽
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          v-else
+          class="rounded-2xl border border-dashed border-default p-6 text-sm text-muted"
+        >
+          Пока нет данных по сотрудникам.
         </div>
       </div>
     </template>

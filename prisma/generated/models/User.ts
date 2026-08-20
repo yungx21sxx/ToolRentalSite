@@ -353,6 +353,7 @@ export type UserWhereInput = {
   birthPlace?: Prisma.StringNullableFilter<"User"> | string | null
   bookings?: Prisma.BookingListRelationFilter
   emailVerificationCodes?: Prisma.EmailVerificationCodeListRelationFilter
+  administratedBookings?: Prisma.BookingListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -380,6 +381,7 @@ export type UserOrderByWithRelationInput = {
   birthPlace?: Prisma.SortOrderInput | Prisma.SortOrder
   bookings?: Prisma.BookingOrderByRelationAggregateInput
   emailVerificationCodes?: Prisma.EmailVerificationCodeOrderByRelationAggregateInput
+  administratedBookings?: Prisma.BookingOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -410,6 +412,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   birthPlace?: Prisma.StringNullableFilter<"User"> | string | null
   bookings?: Prisma.BookingListRelationFilter
   emailVerificationCodes?: Prisma.EmailVerificationCodeListRelationFilter
+  administratedBookings?: Prisma.BookingListRelationFilter
 }, "id" | "email" | "phone">
 
 export type UserOrderByWithAggregationInput = {
@@ -495,6 +498,7 @@ export type UserCreateInput = {
   birthPlace?: string | null
   bookings?: Prisma.BookingCreateNestedManyWithoutClientInput
   emailVerificationCodes?: Prisma.EmailVerificationCodeCreateNestedManyWithoutUserInput
+  administratedBookings?: Prisma.BookingCreateNestedManyWithoutAdministratedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -522,6 +526,7 @@ export type UserUncheckedCreateInput = {
   birthPlace?: string | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutClientInput
   emailVerificationCodes?: Prisma.EmailVerificationCodeUncheckedCreateNestedManyWithoutUserInput
+  administratedBookings?: Prisma.BookingUncheckedCreateNestedManyWithoutAdministratedByInput
 }
 
 export type UserUpdateInput = {
@@ -549,6 +554,7 @@ export type UserUpdateInput = {
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookings?: Prisma.BookingUpdateManyWithoutClientNestedInput
   emailVerificationCodes?: Prisma.EmailVerificationCodeUpdateManyWithoutUserNestedInput
+  administratedBookings?: Prisma.BookingUpdateManyWithoutAdministratedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -576,6 +582,7 @@ export type UserUncheckedUpdateInput = {
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutClientNestedInput
   emailVerificationCodes?: Prisma.EmailVerificationCodeUncheckedUpdateManyWithoutUserNestedInput
+  administratedBookings?: Prisma.BookingUncheckedUpdateManyWithoutAdministratedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -782,6 +789,12 @@ export type UserCreateNestedOneWithoutBookingsInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
+export type UserCreateNestedOneWithoutAdministratedBookingsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdministratedBookingsInput, Prisma.UserUncheckedCreateWithoutAdministratedBookingsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdministratedBookingsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
 export type UserUpdateOneWithoutBookingsNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutBookingsInput, Prisma.UserUncheckedCreateWithoutBookingsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutBookingsInput
@@ -790,6 +803,16 @@ export type UserUpdateOneWithoutBookingsNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBookingsInput, Prisma.UserUpdateWithoutBookingsInput>, Prisma.UserUncheckedUpdateWithoutBookingsInput>
+}
+
+export type UserUpdateOneWithoutAdministratedBookingsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdministratedBookingsInput, Prisma.UserUncheckedCreateWithoutAdministratedBookingsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdministratedBookingsInput
+  upsert?: Prisma.UserUpsertWithoutAdministratedBookingsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdministratedBookingsInput, Prisma.UserUpdateWithoutAdministratedBookingsInput>, Prisma.UserUncheckedUpdateWithoutAdministratedBookingsInput>
 }
 
 export type UserCreateWithoutEmailVerificationCodesInput = {
@@ -816,6 +839,7 @@ export type UserCreateWithoutEmailVerificationCodesInput = {
   passportIssuedAt?: Date | string | null
   birthPlace?: string | null
   bookings?: Prisma.BookingCreateNestedManyWithoutClientInput
+  administratedBookings?: Prisma.BookingCreateNestedManyWithoutAdministratedByInput
 }
 
 export type UserUncheckedCreateWithoutEmailVerificationCodesInput = {
@@ -842,6 +866,7 @@ export type UserUncheckedCreateWithoutEmailVerificationCodesInput = {
   passportIssuedAt?: Date | string | null
   birthPlace?: string | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutClientInput
+  administratedBookings?: Prisma.BookingUncheckedCreateNestedManyWithoutAdministratedByInput
 }
 
 export type UserCreateOrConnectWithoutEmailVerificationCodesInput = {
@@ -884,6 +909,7 @@ export type UserUpdateWithoutEmailVerificationCodesInput = {
   passportIssuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookings?: Prisma.BookingUpdateManyWithoutClientNestedInput
+  administratedBookings?: Prisma.BookingUpdateManyWithoutAdministratedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailVerificationCodesInput = {
@@ -910,6 +936,7 @@ export type UserUncheckedUpdateWithoutEmailVerificationCodesInput = {
   passportIssuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutClientNestedInput
+  administratedBookings?: Prisma.BookingUncheckedUpdateManyWithoutAdministratedByNestedInput
 }
 
 export type UserCreateWithoutBookingsInput = {
@@ -936,6 +963,7 @@ export type UserCreateWithoutBookingsInput = {
   passportIssuedAt?: Date | string | null
   birthPlace?: string | null
   emailVerificationCodes?: Prisma.EmailVerificationCodeCreateNestedManyWithoutUserInput
+  administratedBookings?: Prisma.BookingCreateNestedManyWithoutAdministratedByInput
 }
 
 export type UserUncheckedCreateWithoutBookingsInput = {
@@ -962,11 +990,71 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   passportIssuedAt?: Date | string | null
   birthPlace?: string | null
   emailVerificationCodes?: Prisma.EmailVerificationCodeUncheckedCreateNestedManyWithoutUserInput
+  administratedBookings?: Prisma.BookingUncheckedCreateNestedManyWithoutAdministratedByInput
 }
 
 export type UserCreateOrConnectWithoutBookingsInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutBookingsInput, Prisma.UserUncheckedCreateWithoutBookingsInput>
+}
+
+export type UserCreateWithoutAdministratedBookingsInput = {
+  id?: string
+  temporary?: boolean
+  role?: $Enums.UserRole
+  name: string
+  surname?: string | null
+  patronymic?: string | null
+  emailVerified?: boolean
+  source?: $Enums.UserSource
+  email?: string | null
+  phone: string
+  createdAt?: Date | string
+  address?: string | null
+  comment?: string | null
+  clientType?: $Enums.ClientType
+  saleAmount?: number
+  birthday?: Date | string | null
+  passportSeries?: string | null
+  passportNumber?: string | null
+  passportIssuedBy?: string | null
+  passportDepartmentCode?: string | null
+  passportIssuedAt?: Date | string | null
+  birthPlace?: string | null
+  bookings?: Prisma.BookingCreateNestedManyWithoutClientInput
+  emailVerificationCodes?: Prisma.EmailVerificationCodeCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAdministratedBookingsInput = {
+  id?: string
+  temporary?: boolean
+  role?: $Enums.UserRole
+  name: string
+  surname?: string | null
+  patronymic?: string | null
+  emailVerified?: boolean
+  source?: $Enums.UserSource
+  email?: string | null
+  phone: string
+  createdAt?: Date | string
+  address?: string | null
+  comment?: string | null
+  clientType?: $Enums.ClientType
+  saleAmount?: number
+  birthday?: Date | string | null
+  passportSeries?: string | null
+  passportNumber?: string | null
+  passportIssuedBy?: string | null
+  passportDepartmentCode?: string | null
+  passportIssuedAt?: Date | string | null
+  birthPlace?: string | null
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutClientInput
+  emailVerificationCodes?: Prisma.EmailVerificationCodeUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAdministratedBookingsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdministratedBookingsInput, Prisma.UserUncheckedCreateWithoutAdministratedBookingsInput>
 }
 
 export type UserUpsertWithoutBookingsInput = {
@@ -1004,6 +1092,7 @@ export type UserUpdateWithoutBookingsInput = {
   passportIssuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerificationCodes?: Prisma.EmailVerificationCodeUpdateManyWithoutUserNestedInput
+  administratedBookings?: Prisma.BookingUpdateManyWithoutAdministratedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookingsInput = {
@@ -1030,6 +1119,72 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   passportIssuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerificationCodes?: Prisma.EmailVerificationCodeUncheckedUpdateManyWithoutUserNestedInput
+  administratedBookings?: Prisma.BookingUncheckedUpdateManyWithoutAdministratedByNestedInput
+}
+
+export type UserUpsertWithoutAdministratedBookingsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdministratedBookingsInput, Prisma.UserUncheckedUpdateWithoutAdministratedBookingsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdministratedBookingsInput, Prisma.UserUncheckedCreateWithoutAdministratedBookingsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdministratedBookingsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdministratedBookingsInput, Prisma.UserUncheckedUpdateWithoutAdministratedBookingsInput>
+}
+
+export type UserUpdateWithoutAdministratedBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  temporary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  surname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patronymic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  source?: Prisma.EnumUserSourceFieldUpdateOperationsInput | $Enums.UserSource
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientType?: Prisma.EnumClientTypeFieldUpdateOperationsInput | $Enums.ClientType
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passportSeries?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passportNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passportIssuedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passportDepartmentCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passportIssuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookings?: Prisma.BookingUpdateManyWithoutClientNestedInput
+  emailVerificationCodes?: Prisma.EmailVerificationCodeUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdministratedBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  temporary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  surname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patronymic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  source?: Prisma.EnumUserSourceFieldUpdateOperationsInput | $Enums.UserSource
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientType?: Prisma.EnumClientTypeFieldUpdateOperationsInput | $Enums.ClientType
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passportSeries?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passportNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passportIssuedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passportDepartmentCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passportIssuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutClientNestedInput
+  emailVerificationCodes?: Prisma.EmailVerificationCodeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1040,11 +1195,13 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
 export type UserCountOutputType = {
   bookings: number
   emailVerificationCodes: number
+  administratedBookings: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bookings?: boolean | UserCountOutputTypeCountBookingsArgs
   emailVerificationCodes?: boolean | UserCountOutputTypeCountEmailVerificationCodesArgs
+  administratedBookings?: boolean | UserCountOutputTypeCountAdministratedBookingsArgs
 }
 
 /**
@@ -1069,6 +1226,13 @@ export type UserCountOutputTypeCountBookingsArgs<ExtArgs extends runtime.Types.E
  */
 export type UserCountOutputTypeCountEmailVerificationCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.EmailVerificationCodeWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAdministratedBookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookingWhereInput
 }
 
 
@@ -1097,6 +1261,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   birthPlace?: boolean
   bookings?: boolean | Prisma.User$bookingsArgs<ExtArgs>
   emailVerificationCodes?: boolean | Prisma.User$emailVerificationCodesArgs<ExtArgs>
+  administratedBookings?: boolean | Prisma.User$administratedBookingsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1179,6 +1344,7 @@ export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bookings?: boolean | Prisma.User$bookingsArgs<ExtArgs>
   emailVerificationCodes?: boolean | Prisma.User$emailVerificationCodesArgs<ExtArgs>
+  administratedBookings?: boolean | Prisma.User$administratedBookingsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1189,6 +1355,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     bookings: Prisma.$BookingPayload<ExtArgs>[]
     emailVerificationCodes: Prisma.$EmailVerificationCodePayload<ExtArgs>[]
+    administratedBookings: Prisma.$BookingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1609,6 +1776,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   bookings<T extends Prisma.User$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   emailVerificationCodes<T extends Prisma.User$emailVerificationCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$emailVerificationCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailVerificationCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  administratedBookings<T extends Prisma.User$administratedBookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$administratedBookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2096,6 +2264,30 @@ export type User$emailVerificationCodesArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.EmailVerificationCodeScalarFieldEnum | Prisma.EmailVerificationCodeScalarFieldEnum[]
+}
+
+/**
+ * User.administratedBookings
+ */
+export type User$administratedBookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Booking
+   */
+  select?: Prisma.BookingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Booking
+   */
+  omit?: Prisma.BookingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingInclude<ExtArgs> | null
+  where?: Prisma.BookingWhereInput
+  orderBy?: Prisma.BookingOrderByWithRelationInput | Prisma.BookingOrderByWithRelationInput[]
+  cursor?: Prisma.BookingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookingScalarFieldEnum | Prisma.BookingScalarFieldEnum[]
 }
 
 /**

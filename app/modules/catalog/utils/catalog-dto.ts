@@ -1,5 +1,5 @@
 import type { LocationQuery, LocationQueryRaw, LocationQueryValue } from 'vue-router'
-import type { CatalogFetchDto, SortByOption } from '#shared/types/client/dto/catalog-fetch.dto'
+import type { CatalogFetchDto, OrderType, SortByOption } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { CatalogQueryDto } from '#shared/types/client/dto/catalog-query.dto'
 import type { CatalogFilters } from '~/modules/catalog/types/catalog-filters'
 
@@ -10,6 +10,8 @@ const SORT_BY_OPTIONS: SortByOption[] = [
   'alphabet-asc',
   'alphabet-desc'
 ]
+
+const ORDER_TYPE_OPTIONS: OrderType[] = ['delivery', 'self-pickup']
 
 function getQueryValue(value: LocationQueryValue | LocationQueryValue[] | undefined) {
   if (Array.isArray(value)) {
@@ -47,12 +49,23 @@ function parseSortBy(value: string | null): SortByOption {
     : 'default'
 }
 
+function parseOrderType(value: string | null): OrderType {
+  if (!value) {
+    return 'self-pickup'
+  }
+
+  return ORDER_TYPE_OPTIONS.includes(value as OrderType)
+    ? value as OrderType
+    : 'self-pickup'
+}
+
 export function buildCatalogRentalPointIdFromRoute(query: LocationQuery) {
   return getQueryValue(query.rentalPointId)
 }
 
 export function createDefaultCatalogFilters(): CatalogFilters {
   return {
+    orderType: 'self-pickup',
     category: null,
     subcategory: null,
     startDate: null,
@@ -65,6 +78,7 @@ export function normalizeCatalogFilters(filters?: Partial<CatalogFilters>): Cata
   return {
     ...createDefaultCatalogFilters(),
     ...filters,
+    orderType: filters?.orderType ?? 'self-pickup',
     category: filters?.category?.trim() || null,
     subcategory: filters?.subcategory?.trim() || null,
     startDate: filters?.startDate ?? null,
@@ -81,6 +95,7 @@ export function buildCatalogFiltersFromRoute(
   }
 ): CatalogFilters {
   return normalizeCatalogFilters({
+    orderType: parseOrderType(getQueryValue(query.orderType)),
     category: params.categorySlug ?? null,
     subcategory: params.subcategorySlug ?? null,
     startDate: getQueryValue(query.startDate),
@@ -111,7 +126,8 @@ export function buildCatalogQueryFromFilters(
   rentalPointId: string | null = null
 ): CatalogQueryDto {
   return {
-    rentalPointId,
+    orderType: filters.orderType ?? 'self-pickup',
+    rentalPointId: filters.orderType === 'self-pickup' ? rentalPointId : null,
     startDate: filters.startDate ?? null,
     endDate: filters.endDate ?? null,
     page,
@@ -127,6 +143,7 @@ export function buildCatalogRouteQueryFromFilters(
   const query = buildCatalogQueryFromFilters(filters, page, rentalPointId)
 
   return {
+    orderType: query.orderType && query.orderType !== 'self-pickup' ? query.orderType : undefined,
     rentalPointId: query.rentalPointId ?? undefined,
     startDate: query.startDate ?? undefined,
     endDate: query.endDate ?? undefined,
@@ -141,6 +158,7 @@ export function buildCatalogDtoFromFilters(
   rentalPointId: string | null = null
 ): CatalogFetchDto {
   return {
+    orderType: filters.orderType ?? 'self-pickup',
     ...buildCatalogQueryFromFilters(filters, page, rentalPointId),
     category: filters.category,
     subcategory: filters.subcategory
@@ -148,7 +166,8 @@ export function buildCatalogDtoFromFilters(
 }
 
 export function isSameCatalogFilters(left: CatalogFilters, right: CatalogFilters) {
-  return left.category === right.category
+  return left.orderType === right.orderType
+    && left.category === right.category
     && left.subcategory === right.subcategory
     && left.startDate === right.startDate
     && left.endDate === right.endDate

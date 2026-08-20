@@ -7,7 +7,8 @@ import type {
   BookingsTableFetchDto,
   BookingsTableSortDirection,
   BookingsTableSortField,
-  BookingsTableSortingItemDto
+  BookingsTableSortingItemDto,
+  BookingTypeFilter
 } from '#shared/types/admin/dto/bookings-table-fetch.dto'
 
 import { BookingStatus } from '#shared/enums/bookings'
@@ -24,6 +25,7 @@ const allowedStatuses = new Set<BookingStatus>([
   BookingStatus.Completed,
   BookingStatus.Overdue
 ])
+const allowedTypes = new Set<BookingTypeFilter>(['Delivery', 'SelfPickup'])
 const allowedSortingFields = new Set<BookingsTableSortField>(
   DEFAULT_BOOKINGS_TABLE_SORTING.map(item => item.field)
 )
@@ -61,6 +63,21 @@ function normalizeStatus(value: BookingStatus | null | undefined) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Указан некорректный фильтр статуса брони.'
+    })
+  }
+
+  return value
+}
+
+function normalizeType(value: BookingTypeFilter | null | undefined) {
+  if (value == null) {
+    return null
+  }
+
+  if (!allowedTypes.has(value)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Указан некорректный фильтр типа заказа.'
     })
   }
 
@@ -136,6 +153,7 @@ export function normalizeBookingsTableFetchDto(
       startDate: normalizeDate(dto?.filters?.startDate, 'Дата начала'),
       endDate: normalizeDate(dto?.filters?.endDate, 'Дата окончания'),
       status: normalizeStatus(dto?.filters?.status),
+      type: normalizeType(dto?.filters?.type),
       categoryUUID: normalizeUuid(dto?.filters?.categoryUUID),
       subcategoryUUID: normalizeUuid(dto?.filters?.subcategoryUUID),
       rentPointUUID: normalizeUuid(dto?.filters?.rentPointUUID)

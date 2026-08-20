@@ -9,6 +9,37 @@ import { buildCatalogPath } from '~/modules/catalog/utils/catalog-dto'
 
 const MAX_VISIBLE_SUBCATEGORIES = 5
 
+interface FooterMessengerLink {
+  label: string
+  href: string
+  icon?: string
+  image?: string
+}
+
+const primaryPhone = {
+  label: 'Основной телефон',
+  value: '+7 (989) 200-51-53',
+  href: 'tel:+79892005153',
+  icon: 'i-lucide-phone'
+} as const
+
+const messengerLinks = [
+  { title: 'MAX', image: '/max_logo.png', href: 'https://max.ru/u/f9LHodD0cOKYUrRwfnAEVq7L8Sngcwtjjl9LNnPhkvGGbeptS-lkLEvMlzw' },
+  { title: 'Telegram', icon: 'i-simple-icons-telegram', href: 'https://t.me/DuckPROkat' },
+  { title: 'WhatsApp', icon: 'i-simple-icons-whatsapp', href: 'https://wa.me/qr/DSC5IEGCXJ6QG1' }
+]
+
+const pickupPoints = [
+  {
+    city: 'Станица Новотитаровская',
+    address: 'Широкая улица, 23/1А'
+  },
+  {
+    city: 'Посёлок Южный',
+    address: 'Северная улица, 16Д'
+  }
+] as const
+
 const categoriesStore = useCategoriesStore()
 const { items: categories } = storeToRefs(categoriesStore)
 const expandedCategories = ref<Record<string, boolean>>({})
@@ -48,6 +79,87 @@ function shouldShowToggle(category: CatalogInitCategoryResponse) {
   <footer class="mt-10 bg-default border-t border-default">
     <UContainer class="py-10 sm:py-12">
       <div class="space-y-10">
+        <div class="grid gap-6 border-b border-default pb-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+          <div class="space-y-4">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+                Контакты
+              </p>
+
+              <div class="mt-2 flex items-center gap-2.5">
+                <UIcon
+                  :name="primaryPhone.icon"
+                  class="size-4 shrink-0 text-primary"
+                />
+
+                <div class="flex min-w-0 flex-col gap-0.5">
+                  <p class="text-[13px] text-muted/80">
+                    {{ primaryPhone.label }}
+                  </p>
+
+                  <a
+                    :href="primaryPhone.href"
+                    class="text-lg font-semibold tracking-[-0.02em] text-highlighted transition-colors hover:text-primary sm:text-xl"
+                  >
+                    {{ primaryPhone.value }}
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                Мессенджеры
+              </p>
+
+              <div class="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+                <a
+                  v-for="messenger in messengerLinks"
+                  :key="messenger.title"
+                  :href="messenger.href"
+                  class="inline-flex items-center gap-2 text-[13px] font-medium text-highlighted transition-colors hover:text-primary"
+                >
+                  <img
+                    v-if="messenger.image"
+                    :src="messenger.image"
+                    :alt="messenger.title"
+                    class="size-3.5 object-contain"
+                  >
+
+                  <UIcon
+                    v-else-if="messenger.icon"
+                    :name="messenger.icon"
+                    class="size-3.5"
+                  />
+
+                  <span>{{ messenger.title }}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+              Точки выдачи
+            </p>
+
+            <div class="mt-2 grid gap-3 sm:grid-cols-2">
+              <div
+                v-for="point in pickupPoints"
+                :key="point.city"
+                class="space-y-1"
+              >
+                <p class="text-[13px] text-muted/80">
+                  {{ point.city }}
+                </p>
+                <p class="text-sm font-semibold leading-6 text-highlighted">
+                  {{ point.address }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div
           v-if="hasLoadError"
           class="py-2"
@@ -62,7 +174,7 @@ function shouldShowToggle(category: CatalogInitCategoryResponse) {
 
         <div
           v-else
-          class="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2 xl:grid-cols-3"
+          class="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2 xl:grid-cols-4"
         >
           <section
             v-for="category in categories"
@@ -71,7 +183,7 @@ function shouldShowToggle(category: CatalogInitCategoryResponse) {
           >
             <NuxtLink
               :to="buildCatalogPath(category.slug)"
-              class="text-base font-semibold text-highlighted transition-colors hover:text-primary"
+              class="text-base font-semibold text-primary transition-colors hover:text-primary"
             >
               {{ category.name }}
             </NuxtLink>
