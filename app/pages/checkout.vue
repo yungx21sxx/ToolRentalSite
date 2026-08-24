@@ -412,6 +412,7 @@ watch(
               v-for="item in cartItems"
               :key="item.id"
               :item="item"
+              :order-type="orderType"
               :start-date="startDate"
               :end-date="endDate"
               :rental-point-id="selectedRentalPointId"

@@ -1,14 +1,15 @@
 <script lang="ts" setup>
 import type {
+  AdminStatisticsCategoryRevenueItem,
   AdminStatisticsPickupPointItem,
   AdminStatisticsResponse,
   AdminStatisticsStatusItem,
   AdminStatisticsUserProfitItem
 } from '#shared/types/admin/response/statistics.response'
 
-import { computed, ref } from 'vue'
 import { useDevice } from '#imports'
 import { BookingStatus } from '#shared/enums/bookings'
+import { computed, ref } from 'vue'
 
 import DatePickerModal from '~/common/ui/date-pickers/DatePickerModal.vue'
 import { formatDateRange } from '~/common/utils/dates'
@@ -114,6 +115,15 @@ const overviewCards = computed(() => {
       accent: 'bg-primary/10 text-primary'
     },
     {
+      label: hasSelectedDates.value ? 'Расходы за период' : 'Общие расходы',
+      value: `${formatPrice(overview.totalExpenses)} ₽`,
+      hint: hasSelectedDates.value
+        ? 'Сумма расходов в выбранном диапазоне'
+        : 'Сумма всех заведённых расходов',
+      icon: 'i-lucide-credit-card',
+      accent: 'bg-error/10 text-error'
+    },
+    {
       label: hasSelectedDates.value ? 'Броней в периоде' : 'Выручка за месяц',
       value: hasSelectedDates.value
         ? String(overview.totalBookings)
@@ -176,6 +186,54 @@ const revenueChartData = computed(() => {
   })) ?? []
 })
 
+const categoryRevenuePalette = [
+  {
+    color: 'primary',
+    icon: 'i-lucide-drill'
+  },
+  {
+    color: 'success',
+    icon: 'i-lucide-hammer'
+  },
+  {
+    color: 'warning',
+    icon: 'i-lucide-wrench'
+  },
+  {
+    color: 'error',
+    icon: 'i-lucide-scan-search'
+  },
+  {
+    color: 'secondary',
+    icon: 'i-lucide-package'
+  },
+  {
+    color: 'neutral',
+    icon: 'i-lucide-folder'
+  }
+] as const
+
+const categoryRevenueItems = computed(() => {
+  return (statistics.value?.revenueByCategory ?? []).map((item, index) => ({
+    label: item.label,
+    value: item.revenue,
+    color: categoryRevenuePalette[index % categoryRevenuePalette.length]?.color ?? 'neutral',
+    icon: categoryRevenuePalette[index % categoryRevenuePalette.length]?.icon ?? 'i-lucide-folder'
+  }))
+})
+
+const categoryRevenueLegend = computed(() => {
+  return (statistics.value?.revenueByCategory ?? []).map((item, index) => ({
+    ...item,
+    color: categoryRevenueItems.value[index]?.color ?? 'neutral',
+    icon: categoryRevenueItems.value[index]?.icon ?? 'i-lucide-folder'
+  }))
+})
+
+const totalCategoryRevenue = computed(() => {
+  return (statistics.value?.revenueByCategory ?? []).reduce((total, item) => total + item.revenue, 0)
+})
+
 const pickupPoints = computed<AdminStatisticsPickupPointItem[]>(() => {
   return statistics.value?.pickupPoints.slice(0, 6) ?? []
 })
@@ -232,6 +290,14 @@ function formatYAxisTick(value: number) {
 
 function formatXAxisTick(_value: number, index = 0) {
   return revenueChartData.value[index]?.label ?? ''
+}
+
+function getCategoryRevenuePercent(item: AdminStatisticsCategoryRevenueItem) {
+  if (!totalCategoryRevenue.value) {
+    return 0
+  }
+
+  return Math.round((item.revenue / totalCategoryRevenue.value) * 100)
 }
 </script>
 
@@ -341,6 +407,8 @@ function formatXAxisTick(_value: number, index = 0) {
       </div>
     </div>
 
+    
+
     <template v-else-if="statistics">
       <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div
@@ -371,6 +439,41 @@ function formatXAxisTick(_value: number, index = 0) {
               </p>
             </div>
           </div>
+        </div>
+      </div>
+      <div class="rounded-3xl border border-default bg-default p-5 shadow-sm">
+        <div class="mb-5 space-y-1">
+          <h3 class="text-lg font-semibold text-highlighted">
+            Выручка по категориям
+          </h3>
+          <p class="text-sm text-muted">
+            Короткая выжимка по категориям товаров через тот же прогресс-компонент.
+          </p>
+        </div>
+
+        <div
+          v-if="categoryRevenueItems.length"
+          class="space-y-5"
+        >
+          <UProgressGroup
+            status
+            :max="Math.max(totalCategoryRevenue, 1)"
+            :items="categoryRevenueItems"
+            class="w-full"
+          >
+            <template #item-trailing="{ item }">
+      {{ formatPrice(item.value) }} ₽
+    </template>
+        </UProgressGroup>
+
+      
+        </div>
+
+        <div
+          v-else
+          class="rounded-2xl border border-dashed border-default p-6 text-sm text-muted"
+        >
+          Пока нет данных по выручке категорий.
         </div>
       </div>
 

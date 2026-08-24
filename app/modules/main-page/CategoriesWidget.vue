@@ -16,10 +16,10 @@ await categoriesStore.load()
   >
     <UContainer class="space-y-6">
       <div class="flex items-center gap-4">
-        <div class="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-default bg-primary/10 text-primary">
+        <div class="flex size-9 shrink-0 items-center justify-center rounded-2xl border border-default bg-primary/10 text-primary">
           <UIcon
             name="i-lucide-flame"
-            class="size-6"
+            class="size-5"
           />
         </div>
 

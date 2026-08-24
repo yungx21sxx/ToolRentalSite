@@ -1,31 +1,84 @@
 <script lang="ts" setup>
-const rules = [
+const deliveryTypeItems = [
   {
-    title: 'Оставьте заявку',
-    description: 'Свяжитесь с нами по телефону или отправьте заявку на нашем сайте.',
-    icon: 'i-lucide-phone-call'
+    label: 'Самовывоз',
+    value: 'self-pickup'
   },
   {
-    title: 'Приезжайте за оборудованием',
-    description: 'Приезжайте в офис или на склад для заключения договора и получения техники.',
-    icon: 'i-lucide-map-pinned'
-  },
-  {
-    title: 'Подготовьте документы',
-    description: 'При наличии прописки РФ предъявите паспорт для заключения договора.',
-    icon: 'i-lucide-id-card'
-  },
-  {
-    title: 'Учтите условия залога',
-    description: 'При отсутствии прописки РФ или документов оборудование выдается под денежный залог.',
-    icon: 'i-lucide-wallet'
-  },
-  {
-    title: 'Завершите оформление',
-    description: 'Заключите договор, оплатите прокат и заберите оборудование.',
-    icon: 'i-lucide-file-signature'
+    label: 'Доставка',
+    value: 'delivery'
   }
 ] as const
+
+const rulesByDeliveryType = {
+  'self-pickup': [
+    {
+      title: 'Оставьте заявку',
+      description: 'Позвоните нам или отправьте заявку на сайте, чтобы мы подтвердили наличие техники.',
+      icon: 'i-lucide-phone-call'
+    },
+    {
+      title: 'Подтвердите детали',
+      description: 'Согласуйте даты аренды, стоимость и пункт самовывоза с менеджером.',
+      icon: 'i-lucide-badge-check'
+    },
+    {
+      title: 'Подготовьте документы',
+      description: 'Для оформления договора понадобится паспорт РФ. При необходимости уточним условия заранее.',
+      icon: 'i-lucide-id-card'
+    },
+    {
+      title: 'Приезжайте за техникой',
+      description: 'Подъезжайте в выбранный пункт проката, подпишите договор и при необходимости внесите залог.',
+      icon: 'i-lucide-map-pinned'
+    },
+    {
+      title: 'Заберите оборудование',
+      description: 'Оплатите аренду, примите технику и сразу можете начинать работу.',
+      icon: 'i-lucide-file-signature'
+    }
+  ],
+  delivery: [
+    {
+      title: 'Оставьте заявку',
+      description: 'Позвоните нам или отправьте заявку на сайте, чтобы мы подобрали технику и окно доставки.',
+      icon: 'i-lucide-phone-call'
+    },
+    {
+      title: 'Согласуйте адрес и время',
+      description: 'Менеджер уточнит адрес, дату, время доставки и стоимость аренды.',
+      icon: 'i-lucide-truck'
+    },
+    {
+      title: 'Отправьте данные для договора',
+      description: 'Подготовьте паспортные данные и контактную информацию для оформления документов.',
+      icon: 'i-lucide-id-card'
+    },
+    {
+      title: 'Примите доставку',
+      description: 'В назначенное время привезем оборудование, оформим договор и при необходимости примем залог.',
+      icon: 'i-lucide-package-check'
+    },
+    {
+      title: 'Подтвердите получение',
+      description: 'Оплатите аренду, проверьте комплектность и начинайте пользоваться техникой.',
+      icon: 'i-lucide-file-signature'
+    }
+  ]
+} as const
+
+type DeliveryType = 'self-pickup' | 'delivery'
+
+const selectedDeliveryType = ref<DeliveryType>('self-pickup')
+const deliveryTypeTabs = computed(() => [...deliveryTypeItems])
+const rules = computed(() => rulesByDeliveryType[selectedDeliveryType.value])
+const rulesDescription = computed(() => {
+  return selectedDeliveryType.value === 'self-pickup'
+    ? 'Пять простых шагов от заявки до получения оборудования в пункте проката.'
+    : 'Пять понятных шагов от заявки до доставки оборудования по вашему адресу.'
+})
+
+const { isMobile } = useDevice()
 </script>
 
 <template>
@@ -45,7 +98,7 @@ const rules = [
             </h2>
 
             <p class="max-w-2xl text-sm leading-6 text-muted sm:text-base">
-              Пять простых шагов от заявки до получения оборудования.
+              {{ rulesDescription }}
             </p>
           </div>
         </div>
@@ -53,35 +106,38 @@ const rules = [
         <div class="hidden h-px flex-1 bg-linear-to-r from-primary/20 via-primary/5 to-transparent md:block" />
       </div>
 
-      <div class="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <article
-          v-for="(rule, index) in rules"
-          :key="rule.title"
-          class="rounded-3xl border border-default bg-white p-5 sm:p-6"
-        >
-          <div class="flex items-center gap-3">
-            <div class="flex size-12 items-center justify-center rounded-2xl bg-primary/8 text-primary">
-              <UIcon
-                :name="rule.icon"
-                class="size-6"
-              />
-            </div>
-          </div>
+      <UTabs
+        v-model="selectedDeliveryType"
+        :items="deliveryTypeTabs"
+        value-key="value"
+        color="primary"
+        variant="pill"
+        :content="false"
+        class="w-full"
+        :ui="{
+          list: 'mr-auto grid w-full max-w-md grid-cols-2',
+          trigger: 'justify-center rounded-2xl'
+        }"
+      />
 
-          <div class="mt-4 flex items-center gap-2">
-            <div class="flex size-8 items-center justify-center rounded-full bg-elevated text-sm font-semibold text-highlighted">
-              {{ index + 1 }}
-            </div>
-            <h3 class=" text-base font-semibold text-highlighted sm:text-lg">
-              {{ rule.title }}
-            </h3>
-          </div>
+      <UTimeline
+        color="primary"
+        :default-value="rules.length - 1"
+        :orientation="isMobile ? 'vertical' : 'horizontal'"
+        :items="[...rules]"
+      >
+        <template #title="{ item }">
+          <h3 class="mb-1 text-[18px] font-semibold text-highlighted">
+            {{ item.title }}
+          </h3>
+        </template>
 
-          <p class="mt-2 text-sm leading-6 text-muted">
-            {{ rule.description }}
+        <template #description="{ item }">
+          <p class="text-sm leading-6 text-muted">
+            {{ item.description }}
           </p>
-        </article>
-      </div>
+        </template>
+      </UTimeline>
     </UContainer>
   </section>
 </template>

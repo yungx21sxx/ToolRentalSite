@@ -5,10 +5,8 @@ import { computed, ref, watch } from 'vue'
 import { useDevice } from '#imports'
 
 import { adminNavigationItems } from '~/common/admin/navigation'
-import { useAuth } from '~/common/auth/useAuth'
 
 const route = useRoute()
-const authStore = useAuth()
 const { isMobile } = useDevice()
 const open = ref(!isMobile)
 
@@ -28,11 +26,6 @@ const currentSection = computed(() => {
 })
 
 const pageTitle = computed(() => currentSection.value?.label ?? 'Панель управления')
-
-async function logout() {
-  await authStore.logout()
-  await navigateTo('/')
-}
 
 function closeSidebar() {
   open.value = false

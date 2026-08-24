@@ -159,12 +159,13 @@ export default defineNuxtConfig({
   vite: {
     optimizeDeps: {
       include: [
-        'nuxt-charts',
+        '@nuxt/ui > prosemirror-gapcursor',
+        '@nuxt/ui > prosemirror-model',
         '@nuxt/ui > prosemirror-state',
         '@nuxt/ui > prosemirror-transform',
-        '@nuxt/ui > prosemirror-model',
         '@nuxt/ui > prosemirror-view',
-        '@nuxt/ui > prosemirror-gapcursor'
+        'nuxt-charts',
+        'vue-draggable-next'
       ]
     },
     build: {
@@ -174,8 +175,6 @@ export default defineNuxtConfig({
             if (id.includes('node_modules')) {
               if (id.includes('v-calendar') || id.includes('@popperjs/core'))
                 return 'calendar'
-              if (id.includes('tiptap'))
-                return 'tiptap'
             }
           }
         }

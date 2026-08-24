@@ -4,6 +4,7 @@ import { navigateTo, onBeforeRouteUpdate, useRoute } from '#app'
 import { seedCategories } from '#shared/config/seedCategories'
 
 import { DEFAULT_OG_IMAGE, SITE_URL, withSiteUrl } from '#shared/config/seo'
+import { useCategoriesStore } from '~/common/stores/categories'
 import { useRentalPointStore } from '~/common/stores/rental-point'
 import DesktopCatagoriesSidebar from '~/modules/catalog/components/DesktopCatagoriesSidebar.vue'
 import MobileCategoriesModal from '~/modules/catalog/components/MobileCategoriesModal.vue'
@@ -20,6 +21,7 @@ import CatalogHeader from './CatalogHeader.vue'
 
 const route = useRoute()
 const catalogStore = useCatalogStore()
+const categoriesStore = useCategoriesStore()
 const rentalPointStore = useRentalPointStore()
 const isMobileCategoriesOpen = ref(false)
 const isApplyingRouteState = ref(false)
@@ -53,6 +55,30 @@ const matchedSubcategory = computed(() => {
   return matchedCategory.value?.subCategories.find(
     subCategory => subCategory.slug === subcategorySlug.value
   ) ?? null
+})
+
+const visibleSubcategories = computed(() => {
+  if (!matchedCategory.value) {
+    return []
+  }
+
+  const categoryWithCounts = categoriesStore.items.find(category => category.slug === matchedCategory.value?.slug)
+  const productCountBySlug = new Map(
+    (categoryWithCounts?.subCategories ?? []).map(subCategory => [subCategory.slug, subCategory.productCount])
+  )
+
+  return matchedCategory.value.subCategories
+    .map(subCategory => ({
+      ...subCategory,
+      productCount: productCountBySlug.get(subCategory.slug) ?? 0
+    }))
+    .sort((left, right) => {
+      if (right.productCount !== left.productCount) {
+        return right.productCount - left.productCount
+      }
+
+      return left.name.localeCompare(right.name, 'ru')
+    })
 })
 
 const seoTargetName = computed(() => {
@@ -316,18 +342,21 @@ watch(
 
           <div class="min-w-0 flex-1 flex flex-col gap-4">
             <div
-              v-if="matchedCategory && !matchedSubcategory && matchedCategory.subCategories.length > 0"
-              class="-mx-4 flex overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 scrollbar-hide"
+              v-if="matchedCategory && !matchedSubcategory && visibleSubcategories.length > 0"
+              class="pb-2"
             >
-              <div class="flex gap-2">
+              <div class="-mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-hide sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
                 <NuxtLink
-                  v-for="sub in matchedCategory.subCategories"
+                  v-for="sub in visibleSubcategories"
                   :key="sub.slug"
                   :to="buildCatalogPath(matchedCategory.slug, sub.slug)"
-                  class="shrink-0 whitespace-nowrap rounded-full border border-default bg-white px-4 py-2 text-sm font-medium text-highlighted transition-colors hover:border-primary/30 hover:text-primary"
+                  class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-default bg-white px-4 py-2 text-sm text-highlighted transition-colors hover:border-primary/30 hover:text-primary"
                   @click.prevent="catalogStore.selectSubcategory(matchedCategory.slug, sub.slug)"
                 >
-                  {{ sub.name }}
+                  <span>{{ sub.name }}</span>
+                  <span class="rounded-full bg-elevated px-2 py-0.5 text-xs text-muted">
+                    {{ sub.productCount }}
+                  </span>
                 </NuxtLink>
               </div>
             </div>

@@ -19,6 +19,12 @@ export const adminNavigationItems: AdminNavigationItem[] = [
     icon: 'i-lucide-package'
   },
   {
+    label: 'Расходы',
+    description: 'Управление расходами.',
+    to: '/admin/expenses',
+    icon: 'i-lucide-credit-card'
+  },
+  {
     label: 'Статистика',
     description: 'Просмотр статистики по арендам.',
     to: '/admin/statistics',

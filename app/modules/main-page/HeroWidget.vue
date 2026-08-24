@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import SearchProductsModal from '~/common/ui/menu/components/SearchProductsModal.vue'
+import { mainPageHighlights } from '~/modules/main-page/highlights'
 
 const heroBackgroundIcons = [
   {
@@ -82,29 +83,20 @@ const heroBackgroundIcons = [
   }
 ]
 
-const heroHighlights = [
-  {
-    label: 'Бесплатная доставка',
-    mobileLabel: 'Доставка 0₽',
-    icon: 'i-lucide-truck'
-  },
-  {
-    label: 'Скидки постоянным клиентам',
-    mobileLabel: 'Скидки своим',
-    icon: 'i-lucide-percent'
-  },
-  {
-    label: 'Всегда исправная техника',
-    mobileLabel: 'Исправная техника',
-    icon: 'i-lucide-settings-2'
-  }
-]
 const quickCategories = [
   'Перфораторы',
   'Бензопилы',
   'Шлифмашины',
   'Лестницы'
 ]
+
+const heroHighlights = mainPageHighlights
+const selectedHighlight = ref<typeof heroHighlights[number]['label']>(heroHighlights[0]?.label ?? '')
+const selectedHighlightItem = computed(() => {
+  return heroHighlights.find(highlight => highlight.label === selectedHighlight.value) ?? heroHighlights[0]
+})
+const selectedHighlightDescription = computed(() => selectedHighlightItem.value?.description ?? '')
+
 const isSearchOpen = ref(false)
 </script>
 
@@ -150,24 +142,32 @@ const isSearchOpen = ref(false)
         </p>
 
         <div class="mt-6 flex w-full max-w-3xl flex-wrap gap-1.5 sm:gap-2.5">
-          <div
+          <button
             v-for="highlight in heroHighlights"
             :key="highlight.label"
-            class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/85 px-2.5 py-1 text-[14px] text-slate-700 backdrop-blur-sm sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[14px] backdrop-blur-sm transition-colors sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
+            :class="selectedHighlight === highlight.label
+              ? 'border-primary/25 bg-primary/10 text-primary'
+              : 'border-slate-200/80 bg-white/85 text-slate-700 hover:border-primary/20 hover:bg-primary/5 hover:text-primary'"
+            @click="selectedHighlight = highlight.label"
           >
             <UIcon
               :name="highlight.icon"
-              class="size-3 shrink-0 text-primary sm:size-4"
+              class="size-3 shrink-0 sm:size-4"
             />
-            <span class="font-medium text-highlighted">
+            <span
+              class="font-medium"
+              :class="selectedHighlight === highlight.label ? 'text-primary' : 'text-highlighted'"
+            >
               <span class="sm:hidden">{{ highlight.mobileLabel || highlight.label }}</span>
               <span class="hidden sm:inline">{{ highlight.label }}</span>
             </span>
-          </div>
+          </button>
         </div>
 
         <p class="mt-3 text-xs leading-5 text-muted sm:text-[13px]">
-          Бесплатная доставка действует в радиусе 15 км от пунктов выдачи.
+          {{ selectedHighlightDescription }}
         </p>
 
         <div class="mt-8 flex flex-wrap items-center gap-4">

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { CartResponseItem } from '#shared/types/client/response/cart.response'
 
 import { computed } from 'vue'
@@ -8,6 +9,7 @@ import { buildProductRouteQueryFromBookingQuery } from '~/modules/product/utils/
 
 const props = defineProps<{
   item: CartResponseItem
+  orderType: OrderType
   startDate: string | null
   endDate: string | null
   rentalPointId: string | null
@@ -17,6 +19,7 @@ const productLink = computed(() => {
   return {
     path: `/product/${props.item.id}`,
     query: buildProductRouteQueryFromBookingQuery({
+      orderType: props.orderType,
       amount: props.item.amount,
       startDate: props.startDate,
       endDate: props.endDate,
@@ -29,15 +32,15 @@ const productLink = computed(() => {
 <template>
   <article class="rounded-3xl border border-default bg-default p-3 shadow-sm sm:p-5">
     <div class="space-y-3 sm:space-y-4">
-      <div class="flex flex-col gap-3 min-[421px]:flex-row min-[421px]:items-start">
+      <div class="flex items-stretch gap-3">
         <NuxtLink
           :to="productLink"
-          class="w-[100px] shrink-0 overflow-hidden rounded-2xl border border-default bg-neutral-50 max-[420px]:w-full max-[420px]:max-w-[180px]"
+          class="w-[96px] shrink-0 self-stretch overflow-hidden rounded-2xl border border-default bg-neutral-50 sm:w-[120px]"
         >
           <img
             :src="item.photo || '/product-mock.png'"
             :alt="item.name"
-            class="h-[100px] w-[100px] object-cover max-[420px]:h-[180px] max-[420px]:w-full sm:h-[120px] sm:w-[120px]"
+            class="h-full w-full object-cover"
             loading="lazy"
           >
         </NuxtLink>

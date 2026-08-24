@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
-const MAP_URL = 'https://yandex.ru/map-widget/v1/?ll=38.998390%2C45.232239&mode=search&oid=196335323632&ol=biz&z=17.03'
+const MAP_URL = 'https://yandex.ru/map-widget/v1/?um=constructor%3A0fe488b5e8690bc241787c1349357ab709f45bbc149717e09b7bcb58d16264c9&amp;source=constructor'
 
 const rootElement = ref<HTMLElement | null>(null)
 const shouldLoad = ref(false)

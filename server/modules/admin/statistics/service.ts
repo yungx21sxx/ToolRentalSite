@@ -1,11 +1,12 @@
+import { prisma } from '#server/shared/prisma'
 import type {
+  AdminStatisticsCategoryRevenueItem,
   AdminStatisticsPickupPointItem,
   AdminStatisticsResponse,
   AdminStatisticsRevenuePoint,
   AdminStatisticsStatusItem,
   AdminStatisticsUserProfitItem
 } from '#shared/types/admin/response/statistics.response'
-import { prisma } from '#server/shared/prisma'
 
 import { BookingStatus } from '#shared/enums/bookings'
 
@@ -54,6 +55,13 @@ function addDays(date: Date, days: number) {
   const next = new Date(date)
   next.setDate(next.getDate() + days)
   return next
+}
+
+function getRentalDays(startDate: Date, endDate: Date) {
+  const diffInMs = endDate.getTime() - startDate.getTime()
+  const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24))
+
+  return Math.max(1, diffInDays)
 }
 
 function isValidDate(date: Date) {
@@ -172,50 +180,97 @@ export async function getAdminStatistics(
   const startDate = parseDate(filters.startDate)
   const endDate = parseDate(filters.endDate)
   const endDateExclusive = endDate ? addDays(endDate, 1) : null
-  const bookings = await prisma.booking.findMany({
-    where: {
-      ...(startDate
-        ? {
-            createdAt: {
-              gte: startDate
+  const [bookings, expensesAggregation] = await Promise.all([
+    prisma.booking.findMany({
+      where: {
+        ...(startDate
+          ? {
+              createdAt: {
+                gte: startDate
+              }
             }
-          }
-        : {}),
-      ...(endDateExclusive
-        ? {
-            createdAt: {
-              ...(startDate ? { gte: startDate } : {}),
-              lt: endDateExclusive
+          : {}),
+        ...(endDateExclusive
+          ? {
+              createdAt: {
+                ...(startDate ? { gte: startDate } : {}),
+                lt: endDateExclusive
+              }
             }
-          }
-        : {})
-    },
-    select: {
-      id: true,
-      createdAt: true,
-      status: true,
-      totalCost: true,
-      deposit: true,
-      administratedById: true,
-      administratedBy: {
-        select: {
-          id: true,
-          name: true,
-          surname: true,
-          patronymic: true
-        }
+          : {})
       },
-      pickupPointId: true,
-      pickupPoint: {
-        select: {
-          address: true
+      select: {
+        id: true,
+        createdAt: true,
+        startDate: true,
+        endDate: true,
+        status: true,
+        totalCost: true,
+        deposit: true,
+        administratedById: true,
+        administratedBy: {
+          select: {
+            id: true,
+            name: true,
+            surname: true,
+            patronymic: true
+          }
+        },
+        pickupPointId: true,
+        pickupPoint: {
+          select: {
+            address: true
+          }
+        },
+        items: {
+          select: {
+            quantity: true,
+            product: {
+              select: {
+                dailyPrice: true,
+                subCategory: {
+                  select: {
+                    category: {
+                      select: {
+                        id: true,
+                        name: true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
-    }
-  })
+    }),
+    prisma.expense.aggregate({
+      _sum: {
+        amount: true
+      },
+      where: {
+        ...(startDate
+          ? {
+              expenseDate: {
+                gte: startDate
+              }
+            }
+          : {}),
+        ...(endDateExclusive
+          ? {
+              expenseDate: {
+                ...(startDate ? { gte: startDate } : {}),
+                lt: endDateExclusive
+              }
+            }
+          : {})
+      }
+    })
+  ])
 
   const revenueBookings = bookings.filter(booking => revenueStatuses.has(booking.status as BookingStatus))
   const totalRevenue = sumBy(revenueBookings, booking => booking.totalCost)
+  const totalExpenses = expensesAggregation._sum.amount ?? 0
   const totalDeposits = sumBy(revenueBookings, booking => booking.deposit)
   const averageCheck = revenueBookings.length
     ? Math.round(totalRevenue / revenueBookings.length)
@@ -329,9 +384,34 @@ export async function getAdminStatistics(
         || left.label.localeCompare(right.label, 'ru')
     })
 
+  const categoryRevenueMap = new Map<string, AdminStatisticsCategoryRevenueItem>()
+
+  revenueBookings.forEach((booking) => {
+    const rentalDays = getRentalDays(booking.startDate, booking.endDate)
+
+    booking.items.forEach((item) => {
+      const category = item.product.subCategory.category
+      const current = categoryRevenueMap.get(category.id) ?? {
+        id: category.id,
+        label: category.name,
+        revenue: 0
+      }
+
+      current.revenue += item.product.dailyPrice * rentalDays * item.quantity
+      categoryRevenueMap.set(category.id, current)
+    })
+  })
+
+  const revenueByCategory = Array.from(categoryRevenueMap.values())
+    .sort((left, right) => {
+      return right.revenue - left.revenue
+        || left.label.localeCompare(right.label, 'ru')
+    })
+
   return {
     overview: {
       totalRevenue,
+      totalExpenses,
       currentMonthRevenue,
       previousMonthRevenue,
       revenueGrowth,
@@ -345,6 +425,7 @@ export async function getAdminStatistics(
       cancelledBookings: bookings.filter(booking => booking.status === BookingStatus.Cancelled).length
     },
     revenueDynamics,
+    revenueByCategory,
     bookingsByStatus,
     pickupPoints,
     userProfits,

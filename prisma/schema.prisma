@@ -35,6 +35,7 @@ enum UserSource {
   Submit
   Manual
 }
+
 //самовывоз или доставка
 enum BookingType {
   SelfPickup
@@ -50,6 +51,7 @@ model RentalPoint {
   phone     String?
   inventory ProductRentalPoint[]
   bookings  Booking[]
+  expenses  Expense[]
 }
 
 model Category {
@@ -89,16 +91,17 @@ model Product {
   descriptionHTML String?
   deposit         Int     @default(0)
   dailyPrice      Int     @default(0)
+  purchasePrice   Int     @default(0)
 
   photo String?
-  mock Boolean @default(false)
+  mock  Boolean @default(false)
 
   bookingItems BookingItem[]
   photos       Photo[]
 }
 
 model Photo {
-  id        String               @id @default(uuid())
+  id        String   @id @default(uuid())
   urlMin    String
   urlFull   String
   rotation  Int      @default(0)
@@ -132,8 +135,8 @@ model User {
   surname    String?
   patronymic String?
 
-  emailVerified Boolean @default(false)
-  source      UserSource @default(Submit)
+  emailVerified Boolean    @default(false)
+  source        UserSource @default(Submit)
 
   email                  String?    @unique
   phone                  String     @unique
@@ -157,9 +160,10 @@ model User {
   //место рождения
   birthPlace             String?
 
-  bookings               Booking[] @relation("ClientBookings")
+  bookings               Booking[]               @relation("ClientBookings")
   emailVerificationCodes EmailVerificationCode[]
-  administratedBookings  Booking[] @relation("AdministratedBookings")
+  administratedBookings  Booking[]               @relation("AdministratedBookings")
+  createdExpenses        Expense[]               @relation("CreatedExpenses")
 }
 
 model EmailVerificationCode {
@@ -174,6 +178,14 @@ model EmailVerificationCode {
   lastAttempt DateTime @default(now()) // Время последней попытки
 }
 
+model ExtraService {
+  id String @id @default(uuid())
+  name String
+  price Int
+  bookingId String
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
 model Booking {
   id            String      @id @default(uuid())
   startDate     DateTime
@@ -184,15 +196,17 @@ model Booking {
   pickupPoint   RentalPoint @relation(fields: [pickupPointId], references: [id], onDelete: Restrict)
   pickupPointId String
 
-  administratedBy   User?    @relation("AdministratedBookings", fields: [administratedById], references: [id])
+  administratedBy   User?   @relation("AdministratedBookings", fields: [administratedById], references: [id])
   administratedById String?
+  saleAmount      Int     @default(0)
+  extraServices   ExtraService[]
 
-  items  BookingItem[]
-  status BookingStatus @default(Pending)
+  items           BookingItem[]
+  status          BookingStatus @default(Pending)
   //самовывоз или доставка
-  type BookingType @default(SelfPickup)
+  type            BookingType   @default(SelfPickup)
   deliveryAddress String?
-  
+
   totalCost Int @default(0)
   deposit   Int @default(0)
 
@@ -216,4 +230,34 @@ model BookingItem {
   @@id([bookingId, productId])
   @@index([productId])
   @@index([bookingId])
+}
+
+model ExpenseCategory {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  expenses    Expense[]
+}
+
+model Expense {
+  id          String          @id @default(uuid())
+  title       String
+  amount      Int
+  categoryId  String
+  category    ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  expenseDate DateTime
+  comment     String?
+
+  rentalPointId String?
+  rentalPoint   RentalPoint? @relation(fields: [rentalPointId], references: [id], onDelete: SetNull)
+
+  createdById String?
+  createdBy   User?   @relation("CreatedExpenses", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expenseDate])
+  @@index([categoryId])
+  @@index([rentalPointId, expenseDate])
 }

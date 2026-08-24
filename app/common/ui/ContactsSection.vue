@@ -44,6 +44,7 @@ const branches = [
   {
     title: 'Филиал 1',
     location: 'Станица Новотитаровская, Широкая улица, 23/1А',
+    routeHref: 'https://yandex.ru/maps/-/CTwwySNA',
     details: [
       {
         label: 'Телефон',
@@ -61,6 +62,7 @@ const branches = [
   {
     title: 'Филиал 2',
     location: 'Посёлок Южный, Северная улица, 16Д',
+    routeHref: 'https://yandex.ru/maps/-/CTwwy-pH',
     details: [
       {
         label: 'Телефон',
@@ -106,7 +108,7 @@ const branches = [
       <div class="space-y-4">
         <div class="rounded-[28px] border border-default bg-white p-5 shadow-sm sm:p-6 lg:p-8">
           <div class="grid gap-5 xl:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
-            <article class="rounded-3xl bg-neutral-50 p-5 sm:p-6">
+            <article>
               <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
                 Основной контакт
               </p>
@@ -170,6 +172,16 @@ const branches = [
                       {{ branch.location }}
                     </h4>
                   </div>
+
+                  <a
+                    :href="branch.routeHref"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-[13px] font-medium text-highlighted ring-1 ring-inset ring-default transition-colors hover:text-primary"
+                  >
+                    <UIcon name="i-lucide-route" class="size-4 shrink-0 text-primary" />
+                    <span>Проложить маршрут</span>
+                  </a>
 
                   <div class="mt-6 space-y-4">
                     <div v-for="detail in branch.details" :key="detail.label" class="space-y-1.5">

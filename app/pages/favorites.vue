@@ -16,7 +16,7 @@ const favoritesStore = useFavoritesStore()
 const cartStore = useCartStore()
 const rentalPointStore = useRentalPointStore()
 
-const { endDate, startDate } = storeToRefs(cartStore)
+const { endDate, orderType, startDate } = storeToRefs(cartStore)
 const { uuids } = storeToRefs(favoritesStore)
 const { selectedRentalPoint, selectedRentalPointId } = storeToRefs(rentalPointStore)
 
@@ -56,6 +56,7 @@ function buildProductLink(productId: string) {
   return {
     path: `/product/${productId}`,
     query: buildProductRouteQueryFromBookingQuery({
+      orderType: orderType.value,
       amount: 1,
       startDate: startDate.value,
       endDate: endDate.value,

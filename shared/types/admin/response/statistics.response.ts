@@ -28,8 +28,15 @@ export interface AdminStatisticsUserProfitItem {
   revenue: number
 }
 
+export interface AdminStatisticsCategoryRevenueItem {
+  id: string
+  label: string
+  revenue: number
+}
+
 export interface AdminStatisticsOverview {
   totalRevenue: number
+  totalExpenses: number
   currentMonthRevenue: number
   previousMonthRevenue: number
   revenueGrowth: number | null
@@ -46,6 +53,7 @@ export interface AdminStatisticsOverview {
 export interface AdminStatisticsResponse {
   overview: AdminStatisticsOverview
   revenueDynamics: AdminStatisticsRevenuePoint[]
+  revenueByCategory: AdminStatisticsCategoryRevenueItem[]
   bookingsByStatus: AdminStatisticsStatusItem[]
   pickupPoints: AdminStatisticsPickupPointItem[]
   userProfits: AdminStatisticsUserProfitItem[]
