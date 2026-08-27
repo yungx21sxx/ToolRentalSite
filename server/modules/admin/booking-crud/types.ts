@@ -1,12 +1,17 @@
 import type { BookingStatus } from '#shared/enums/bookings'
 import type {
-  AdminBookingFormResponse,
-  AdminCreateBookingDto
+    AdminBookingFormResponse,
+    AdminCreateBookingDto
 } from '#shared/types/admin/booking-crud'
 
 export interface NormalizedAdminBookingItem {
   productId: string
   quantity: number
+}
+
+export interface NormalizedAdminBookingExtraService {
+  name: string
+  price: number
 }
 
 export interface NormalizedAdminBookingPayload extends Omit<
@@ -21,7 +26,9 @@ export interface NormalizedAdminBookingPayload extends Omit<
   | 'customerPhone'
   | 'customerEmail'
   | 'comment'
+  | 'saleAmount'
   | 'totalCost'
+  | 'saleTotalCost'
   | 'deposit'
   | 'status'
 > {
@@ -35,7 +42,9 @@ export interface NormalizedAdminBookingPayload extends Omit<
   parsedEndDate: Date
   parsedCloseDate: Date | null
   status: BookingStatus
+  saleAmount: number
   totalCost: number
+  saleTotalCost: number
   deposit: number
   clientId: string | null
   customerName: string | null
@@ -43,6 +52,7 @@ export interface NormalizedAdminBookingPayload extends Omit<
   customerEmail: string | null
   comment: string | null
   items: NormalizedAdminBookingItem[]
+  extraServices: NormalizedAdminBookingExtraService[]
 }
 
 export interface NormalizedAdminEditBookingPayload extends NormalizedAdminBookingPayload {

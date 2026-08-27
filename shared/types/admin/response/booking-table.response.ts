@@ -7,6 +7,11 @@ export interface AdminBookingTableProductResponse {
   productShortName: string
 }
 
+export interface AdminBookingTableExtraServiceResponse {
+  name: string
+  price: number
+}
+
 export interface AdminBookingTableRowResponse {
   id: string
   createdAt: string
@@ -21,11 +26,14 @@ export interface AdminBookingTableRowResponse {
   pickupPointId: string
   pickupPointLabel: string
   status: BookingStatus
+  saleAmount: number
   totalCost: number
+  saleTotalCost: number
   deposit: number
   productId: string | null
   productShortName: string
   products: AdminBookingTableProductResponse[]
+  extraServices: AdminBookingTableExtraServiceResponse[]
 }
 
 export interface AdminBookingTableMetaResponse {

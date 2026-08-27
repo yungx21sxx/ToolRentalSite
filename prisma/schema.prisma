@@ -179,11 +179,11 @@ model EmailVerificationCode {
 }
 
 model ExtraService {
-  id String @id @default(uuid())
-  name String
-  price Int
+  id        String  @id @default(uuid())
+  name      String
+  price     Int
   bookingId String
-  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 }
 
 model Booking {
@@ -196,10 +196,10 @@ model Booking {
   pickupPoint   RentalPoint @relation(fields: [pickupPointId], references: [id], onDelete: Restrict)
   pickupPointId String
 
-  administratedBy   User?   @relation("AdministratedBookings", fields: [administratedById], references: [id])
+  administratedBy   User?          @relation("AdministratedBookings", fields: [administratedById], references: [id])
   administratedById String?
-  saleAmount      Int     @default(0)
-  extraServices   ExtraService[]
+  saleAmount        Int            @default(0)
+  extraServices     ExtraService[]
 
   items           BookingItem[]
   status          BookingStatus @default(Pending)
@@ -209,6 +209,8 @@ model Booking {
 
   totalCost Int @default(0)
   deposit   Int @default(0)
+
+  saleTotalCost Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -242,7 +244,7 @@ model ExpenseCategory {
 model Expense {
   id          String          @id @default(uuid())
   title       String
-  amount      Int
+  amount      Int             @default(0)
   categoryId  String
   category    ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   expenseDate DateTime

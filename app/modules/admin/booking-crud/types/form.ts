@@ -1,8 +1,8 @@
 import type { BookingStatus } from '#shared/enums/bookings'
 import type {
-  AdminBookingFormResponse,
-  AdminCreateBookingDto,
-  AdminEditBookingDto
+    AdminBookingFormResponse,
+    AdminCreateBookingDto,
+    AdminEditBookingDto
 } from '#shared/types/admin/booking-crud'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 
@@ -26,6 +26,11 @@ export interface AdminBookingItemState {
   deposit: number
 }
 
+export interface AdminBookingExtraServiceState {
+  name: string
+  price: number
+}
+
 export interface AdminBookingFormState {
   startDate: string
   endDate: string
@@ -34,7 +39,9 @@ export interface AdminBookingFormState {
   pickupPointId: string
   deliveryAddress: string
   status: BookingStatus
+  saleAmount: number
   totalCost: number
+  saleTotalCost: number
   deposit: number
   clientId: string
   clientFullName: string
@@ -47,6 +54,7 @@ export interface AdminBookingFormState {
   categoryId: string
   subCategoryId: string
   items: AdminBookingItemState[]
+  extraServices: AdminBookingExtraServiceState[]
 }
 
 export interface AdminBookingFormError {

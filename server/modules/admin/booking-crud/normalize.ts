@@ -1,14 +1,16 @@
 import type {
-  NormalizedAdminBookingItem,
-  NormalizedAdminBookingPayload,
-  NormalizedAdminEditBookingPayload
+    NormalizedAdminBookingExtraService,
+    NormalizedAdminBookingItem,
+    NormalizedAdminBookingPayload,
+    NormalizedAdminEditBookingPayload
 } from '#server/modules/admin/booking-crud/types'
 import type {
-  AdminCreateBookingDto,
-  AdminEditBookingDto
+    AdminCreateBookingDto,
+    AdminEditBookingDto
 } from '#shared/types/admin/booking-crud'
 
 import { BookingStatus } from '#shared/enums/bookings'
+import { calculateBookingSaleTotalCost } from '#shared/utils/booking-pricing'
 
 const allowedStatuses = new Set<BookingStatus>([
   BookingStatus.Pending,
@@ -99,6 +101,19 @@ function normalizeNonNegativeInteger(value: number | null | undefined, label: st
   return Math.max(0, Math.floor(value))
 }
 
+function normalizeSalePercent(value: number | null | undefined) {
+  const saleAmount = normalizeNonNegativeInteger(value, 'Скидка')
+
+  if (saleAmount > 100) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Скидка не может быть больше 100%.'
+    })
+  }
+
+  return saleAmount
+}
+
 function normalizeItems(items: AdminCreateBookingDto['items'] | AdminEditBookingDto['items']): NormalizedAdminBookingItem[] {
   if (!Array.isArray(items) || !items.length) {
     throw createError({
@@ -124,6 +139,23 @@ function normalizeItems(items: AdminCreateBookingDto['items'] | AdminEditBooking
     return {
       productId,
       quantity: normalizePositiveInteger(item?.quantity, 'Количество товара')
+    }
+  })
+}
+
+function normalizeExtraServices(
+  extraServices: AdminCreateBookingDto['extraServices'] | AdminEditBookingDto['extraServices']
+): NormalizedAdminBookingExtraService[] {
+  if (!Array.isArray(extraServices)) {
+    return []
+  }
+
+  return extraServices.map((service, index) => {
+    const name = normalizeRequiredString(service?.name, `Название доп. услуги #${index + 1}`)
+
+    return {
+      name,
+      price: normalizeNonNegativeInteger(service?.price, `Стоимость доп. услуги "${name}"`)
     }
   })
 }
@@ -227,6 +259,19 @@ function normalizeAdminBookingPayload(dto: AdminCreateBookingDto): NormalizedAdm
     })
   }
 
+  const saleAmount = normalizeSalePercent(dto.saleAmount)
+  const totalCost = normalizeNonNegativeInteger(dto.totalCost, 'Стоимость до скидки')
+  const saleTotalCost = normalizeNonNegativeInteger(dto.saleTotalCost, 'Стоимость со скидкой')
+  const expectedSaleTotalCost = calculateBookingSaleTotalCost(totalCost, saleAmount)
+  const extraServices = normalizeExtraServices(dto.extraServices)
+
+  if (saleTotalCost !== expectedSaleTotalCost) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: `Стоимость со скидкой должна быть ${expectedSaleTotalCost} ₽.`
+    })
+  }
+
   return {
     startDate: startDate.value,
     endDate: endDate.value,
@@ -238,14 +283,17 @@ function normalizeAdminBookingPayload(dto: AdminCreateBookingDto): NormalizedAdm
     parsedEndDate: endDate.parsed,
     parsedCloseDate: closeDate.parsed,
     status: normalizeStatus(dto.status),
-    totalCost: normalizeNonNegativeInteger(dto.totalCost, 'Итоговая стоимость'),
+    saleAmount,
+    totalCost,
+    saleTotalCost,
     deposit: normalizeNonNegativeInteger(dto.deposit, 'Залог'),
     clientId,
     customerName,
     customerPhone,
     customerEmail: normalizeEmail(dto.customerEmail),
     comment: normalizeNullableString(dto.comment),
-    items: normalizeItems(dto.items)
+    items: normalizeItems(dto.items),
+    extraServices
   }
 }
 

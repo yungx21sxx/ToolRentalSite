@@ -405,6 +405,7 @@ export const ModelName = {
   ProductRentalPoint: 'ProductRentalPoint',
   User: 'User',
   EmailVerificationCode: 'EmailVerificationCode',
+  ExtraService: 'ExtraService',
   Booking: 'Booking',
   BookingItem: 'BookingItem',
   ExpenseCategory: 'ExpenseCategory',
@@ -424,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "rentalPoint" | "category" | "subCategory" | "product" | "photo" | "productRentalPoint" | "user" | "emailVerificationCode" | "booking" | "bookingItem" | "expenseCategory" | "expense"
+    modelProps: "rentalPoint" | "category" | "subCategory" | "product" | "photo" | "productRentalPoint" | "user" | "emailVerificationCode" | "extraService" | "booking" | "bookingItem" | "expenseCategory" | "expense"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1020,6 +1021,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ExtraService: {
+      payload: Prisma.$ExtraServicePayload<ExtArgs>
+      fields: Prisma.ExtraServiceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExtraServiceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraServicePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExtraServiceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraServicePayload>
+        }
+        findFirst: {
+          args: Prisma.ExtraServiceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraServicePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExtraServiceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraServicePayload>
+        }
+        findMany: {
+          args: Prisma.ExtraServiceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraServicePayload>[]
+        }
+        create: {
+          args: Prisma.ExtraServiceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraServicePayload>
+        }
+        createMany: {
+          args: Prisma.ExtraServiceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExtraServiceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraServicePayload>[]
+        }
+        delete: {
+          args: Prisma.ExtraServiceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraServicePayload>
+        }
+        update: {
+          args: Prisma.ExtraServiceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraServicePayload>
+        }
+        deleteMany: {
+          args: Prisma.ExtraServiceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExtraServiceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExtraServiceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraServicePayload>[]
+        }
+        upsert: {
+          args: Prisma.ExtraServiceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraServicePayload>
+        }
+        aggregate: {
+          args: Prisma.ExtraServiceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExtraService>
+        }
+        groupBy: {
+          args: Prisma.ExtraServiceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExtraServiceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExtraServiceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExtraServiceCountAggregateOutputType> | number
+        }
+      }
+    }
     Booking: {
       payload: Prisma.$BookingPayload<ExtArgs>
       fields: Prisma.BookingFieldRefs
@@ -1392,6 +1467,7 @@ export const ProductScalarFieldEnum = {
   descriptionHTML: 'descriptionHTML',
   deposit: 'deposit',
   dailyPrice: 'dailyPrice',
+  purchasePrice: 'purchasePrice',
   photo: 'photo',
   mock: 'mock'
 } as const
@@ -1463,6 +1539,16 @@ export const EmailVerificationCodeScalarFieldEnum = {
 export type EmailVerificationCodeScalarFieldEnum = (typeof EmailVerificationCodeScalarFieldEnum)[keyof typeof EmailVerificationCodeScalarFieldEnum]
 
 
+export const ExtraServiceScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  price: 'price',
+  bookingId: 'bookingId'
+} as const
+
+export type ExtraServiceScalarFieldEnum = (typeof ExtraServiceScalarFieldEnum)[keyof typeof ExtraServiceScalarFieldEnum]
+
+
 export const BookingScalarFieldEnum = {
   id: 'id',
   startDate: 'startDate',
@@ -1471,11 +1557,13 @@ export const BookingScalarFieldEnum = {
   clientId: 'clientId',
   pickupPointId: 'pickupPointId',
   administratedById: 'administratedById',
+  saleAmount: 'saleAmount',
   status: 'status',
   type: 'type',
   deliveryAddress: 'deliveryAddress',
   totalCost: 'totalCost',
   deposit: 'deposit',
+  saleTotalCost: 'saleTotalCost',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   comment: 'comment',
@@ -1771,6 +1859,7 @@ export type GlobalOmitConfig = {
   productRentalPoint?: Prisma.ProductRentalPointOmit
   user?: Prisma.UserOmit
   emailVerificationCode?: Prisma.EmailVerificationCodeOmit
+  extraService?: Prisma.ExtraServiceOmit
   booking?: Prisma.BookingOmit
   bookingItem?: Prisma.BookingItemOmit
   expenseCategory?: Prisma.ExpenseCategoryOmit

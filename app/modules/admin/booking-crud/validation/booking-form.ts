@@ -1,7 +1,13 @@
+import {
+  calculateBookingSaleDiscountValue,
+  calculateBookingSaleTotalCost
+} from '#shared/utils/booking-pricing'
 import type {
   AdminBookingFormError,
   AdminBookingFormState
 } from '../types/form'
+
+const ONE_DAY_IN_MS = 1000 * 60 * 60 * 24
 
 function validateRequiredText(
   value: string,
@@ -48,10 +54,37 @@ function validateNonNegativeNumber(
   } satisfies AdminBookingFormError
 }
 
+function getRentalDays(startDate: string, endDate: string) {
+  const parsedStartDate = new Date(startDate)
+  const parsedEndDate = new Date(endDate)
+
+  if (Number.isNaN(parsedStartDate.getTime()) || Number.isNaN(parsedEndDate.getTime())) {
+    return 1
+  }
+
+  return Math.max(
+    1,
+    Math.ceil((parsedEndDate.getTime() - parsedStartDate.getTime()) / ONE_DAY_IN_MS)
+  )
+}
+
 export function validateAdminBookingForm(formState: AdminBookingFormState): AdminBookingFormError[] {
   const errors: AdminBookingFormError[] = []
   const seenProductIds = new Set<string>()
   const isSelfPickup = formState.orderType === 'self-pickup'
+  const rentalDays = getRentalDays(formState.startDate, formState.endDate)
+  const itemsSubtotal = formState.items.reduce((total, item) => {
+    const quantity = Number(item.quantity) || 0
+
+    return total + (item.dailyPrice * rentalDays * quantity)
+  }, 0)
+  const extraServicesTotal = formState.extraServices.reduce((total, service) => {
+    return total + (Number(service.price) || 0)
+  }, 0)
+  const expectedSaleTotalCost = calculateBookingSaleTotalCost(
+    formState.totalCost,
+    formState.saleAmount
+  )
 
   const startDateError = validateRequiredText(
     formState.startDate,
@@ -79,6 +112,11 @@ export function validateAdminBookingForm(formState: AdminBookingFormState): Admi
     : null
 
   for (const error of [
+    validateNonNegativeNumber(
+      formState.saleAmount,
+      'saleAmount',
+      'Укажите корректную скидку'
+    ),
     startDateError,
     endDateError,
     pickupPointError,
@@ -86,7 +124,12 @@ export function validateAdminBookingForm(formState: AdminBookingFormState): Admi
     validateNonNegativeNumber(
       formState.totalCost,
       'totalCost',
-      'Укажите корректную итоговую стоимость'
+      'Укажите корректную стоимость до скидки'
+    ),
+    validateNonNegativeNumber(
+      formState.saleTotalCost,
+      'saleTotalCost',
+      'Укажите корректную стоимость со скидкой'
     ),
     validateNonNegativeNumber(
       formState.deposit,
@@ -98,6 +141,41 @@ export function validateAdminBookingForm(formState: AdminBookingFormState): Admi
     if (error) {
       errors.push(error)
     }
+  }
+
+  if (
+    Number.isFinite(formState.saleAmount)
+    && formState.saleAmount > 100
+  ) {
+    errors.push({
+      name: 'saleAmount',
+      message: 'Скидка не может быть больше 100%'
+    })
+  }
+
+  if (
+    Number.isFinite(formState.totalCost)
+    && formState.totalCost !== (itemsSubtotal + extraServicesTotal)
+  ) {
+    errors.push({
+      name: 'totalCost',
+      message: `Стоимость до скидки должна быть ${itemsSubtotal + extraServicesTotal} ₽ по выбранным товарам и доп. услугам`
+    })
+  }
+
+  if (
+    Number.isFinite(formState.saleTotalCost)
+    && formState.saleTotalCost !== expectedSaleTotalCost
+  ) {
+    const discountValue = calculateBookingSaleDiscountValue(
+      formState.totalCost,
+      formState.saleAmount
+    )
+
+    errors.push({
+      name: 'saleTotalCost',
+      message: `Стоимость со скидкой должна быть ${expectedSaleTotalCost} ₽ при скидке ${formState.saleAmount}% (${discountValue} ₽)`
+    })
   }
 
   if (!formState.clientId.trim()) {
@@ -178,6 +256,22 @@ export function validateAdminBookingForm(formState: AdminBookingFormState): Admi
       errors.push({
         name: `items.${index}.quantity`,
         message: `Количество для "${item.productName}" должно быть не меньше 1`
+      })
+    }
+  })
+
+  formState.extraServices.forEach((service, index) => {
+    if (!service.name.trim()) {
+      errors.push({
+        name: `extraServices.${index}.name`,
+        message: 'Укажите название доп. услуги'
+      })
+    }
+
+    if (!Number.isFinite(service.price) || service.price < 0) {
+      errors.push({
+        name: `extraServices.${index}.price`,
+        message: 'Стоимость доп. услуги должна быть 0 или больше'
       })
     }
   })

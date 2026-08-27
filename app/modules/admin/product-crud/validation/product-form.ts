@@ -71,6 +71,11 @@ export function validateAdminProductForm(formState: AdminProductFormState): Admi
     'deposit',
     'Залог должен быть неотрицательным'
   )
+  const purchasePriceError = validateNonNegativeInteger(
+    formState.purchasePrice,
+    'purchasePrice',
+    'Закупочная цена должна быть неотрицательной'
+  )
 
   for (const error of [
     nameError,
@@ -79,7 +84,8 @@ export function validateAdminProductForm(formState: AdminProductFormState): Admi
     subCategoryError,
     inventoryError,
     dailyPriceError,
-    depositError
+    depositError,
+    purchasePriceError
   ]) {
     if (error) {
       errors.push(error)

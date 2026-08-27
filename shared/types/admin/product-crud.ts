@@ -20,6 +20,7 @@ export interface AdminProductPayload {
   descriptionHTML: string | null
   deposit: number
   dailyPrice: number
+  purchasePrice: number
   rentalPoints: AdminProductRentalPointValue[]
   photos: AdminProductPhotoValue[]
 }
@@ -40,6 +41,21 @@ export interface AdminProductSubCategoryOption {
   categorySlug: string
 }
 
+export interface AdminProductCategorySubCategoryItem {
+  id: string
+  name: string
+  slug: string
+  productCount: number
+}
+
+export interface AdminProductCategoryItem {
+  id: string
+  name: string
+  slug: string
+  productCount: number
+  subCategories: AdminProductCategorySubCategoryItem[]
+}
+
 export interface AdminProductRentalPointOption {
   value: string
   label: string
@@ -48,6 +64,7 @@ export interface AdminProductRentalPointOption {
 
 export interface AdminProductFormResponse {
   product: (AdminProductPayload & { id: string }) | null
+  categories: AdminProductCategoryItem[]
   subCategories: AdminProductSubCategoryOption[]
   rentalPoints: AdminProductRentalPointOption[]
 }

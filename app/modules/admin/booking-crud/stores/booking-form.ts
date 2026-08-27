@@ -1,19 +1,26 @@
 import type {
-  AdminBookingFormResponse,
-  AdminBookingRentalPointOption,
-  AdminCreateBookingDto,
-  AdminEditBookingDto
+    AdminBookingFormResponse,
+    AdminBookingRentalPointOption,
+    AdminCreateBookingDto,
+    AdminEditBookingDto
 } from '#shared/types/admin/booking-crud'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type {
-  AdminBookingCategoryOption,
-  AdminBookingFormState,
-  AdminBookingSubCategoryOption
+    AdminBookingCategoryOption,
+    AdminBookingExtraServiceState,
+    AdminBookingFormState,
+    AdminBookingSubCategoryOption
 } from '../types/form'
 
+import { BookingStatus } from '#shared/enums/bookings'
+import {
+    calculateBookingSaleDiscountValue,
+    calculateBookingSaleTotalCost,
+    normalizeBookingMoney,
+    normalizeBookingSalePercent
+} from '#shared/utils/booking-pricing'
 import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
-import { BookingStatus } from '#shared/enums/bookings'
 
 const ONE_DAY_IN_MS = 1000 * 60 * 60 * 24
 
@@ -48,7 +55,9 @@ function createEmptyState(): AdminBookingFormState {
     pickupPointId: '',
     deliveryAddress: '',
     status: BookingStatus.Pending,
+    saleAmount: 0,
     totalCost: 0,
+    saleTotalCost: 0,
     deposit: 0,
     clientId: '',
     clientFullName: '',
@@ -60,7 +69,8 @@ function createEmptyState(): AdminBookingFormState {
     comment: '',
     categoryId: '',
     subCategoryId: '',
-    items: []
+    items: [],
+    extraServices: []
   }
 }
 
@@ -169,7 +179,9 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
       pickupPointId: response.booking?.pickupPointId ?? '',
       deliveryAddress: response.booking?.deliveryAddress ?? '',
       status: response.booking?.status ?? BookingStatus.Pending,
+      saleAmount: response.booking?.saleAmount ?? 0,
       totalCost: response.booking?.totalCost ?? 0,
+      saleTotalCost: response.booking?.saleTotalCost ?? 0,
       deposit: response.booking?.deposit ?? 0,
       clientId: response.booking?.clientId ?? '',
       clientFullName: response.booking?.user?.fullName ?? '',
@@ -188,6 +200,10 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
         quantity: item.quantity,
         dailyPrice: item.dailyPrice,
         deposit: item.deposit
+      })),
+      extraServices: (response.booking?.extraServices ?? []).map(service => ({
+        name: service.name,
+        price: service.price
       }))
     } satisfies AdminBookingFormState)
   }
@@ -244,6 +260,17 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
     state.items = state.items.filter(item => item.productId !== productId)
   }
 
+  function addExtraService() {
+    state.extraServices.push({
+      name: '',
+      price: 0
+    } satisfies AdminBookingExtraServiceState)
+  }
+
+  function removeExtraService(index: number) {
+    state.extraServices = state.extraServices.filter((_, currentIndex) => currentIndex !== index)
+  }
+
   function clear() {
     categories.value = []
     subCategories.value = []
@@ -254,17 +281,36 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
   function calculateSuggestedPricing() {
     const rentalDays = getRentalDays(state.startDate, state.endDate)
 
-    return state.items.reduce((totals, item) => {
+    const totals = state.items.reduce((accumulator, item) => {
       const quantity = Number(item.quantity) || 0
 
       return {
-        totalCost: totals.totalCost + (item.dailyPrice * rentalDays * quantity),
-        deposit: totals.deposit + (item.deposit * rentalDays * quantity)
+        itemsSubtotal: accumulator.itemsSubtotal + (item.dailyPrice * rentalDays * quantity),
+        deposit: accumulator.deposit + (item.deposit * rentalDays * quantity)
       }
     }, {
-      totalCost: 0,
+      itemsSubtotal: 0,
       deposit: 0
     })
+
+    const extraServicesTotal = state.extraServices.reduce((total, service) => {
+      return total + (Number(service.price) || 0)
+    }, 0)
+
+    const totalCost = normalizeBookingMoney(totals.itemsSubtotal + extraServicesTotal)
+    const saleAmount = normalizeBookingSalePercent(state.saleAmount)
+    const saleDiscountValue = calculateBookingSaleDiscountValue(totalCost, saleAmount)
+    const saleTotalCost = calculateBookingSaleTotalCost(totalCost, saleAmount)
+
+    return {
+      itemsSubtotal: totalCost,
+      extraServicesTotal: normalizeBookingMoney(extraServicesTotal),
+      saleAmount,
+      saleDiscountValue,
+      totalCost,
+      saleTotalCost,
+      deposit: totals.deposit
+    }
   }
 
   function buildCreatePayload(): AdminCreateBookingDto {
@@ -280,8 +326,10 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
         ? (state.deliveryAddress.trim() || null)
         : null,
       status: state.status,
-      totalCost: Number(state.totalCost) || 0,
-      deposit: Number(state.deposit) || 0,
+      saleAmount: normalizeBookingSalePercent(state.saleAmount),
+      totalCost: normalizeBookingMoney(state.totalCost),
+      saleTotalCost: normalizeBookingMoney(state.saleTotalCost),
+      deposit: normalizeBookingMoney(state.deposit),
       clientId: state.clientId.trim() || null,
       customerName: buildCustomerName(state) || null,
       customerPhone: state.customerPhone.trim() || null,
@@ -290,6 +338,10 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
       items: state.items.map(item => ({
         productId: item.productId,
         quantity: Number(item.quantity) || 0
+      })),
+      extraServices: state.extraServices.map(service => ({
+        name: service.name.trim(),
+        price: normalizeBookingMoney(service.price)
       }))
     }
   }
@@ -316,6 +368,8 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
     clearSelectedUser,
     addProduct,
     removeProduct,
+    addExtraService,
+    removeExtraService,
     clear,
     calculateSuggestedPricing,
     buildCreatePayload,

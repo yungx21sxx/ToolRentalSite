@@ -18,6 +18,7 @@ export interface NormalizedAdminProductPayload extends AdminProductPayload {
   descriptionHTML: string | null
   deposit: number
   dailyPrice: number
+  purchasePrice: number
   rentalPoints: NormalizedAdminProductRentalPoint[]
   photos: NormalizedAdminProductPhoto[]
 }

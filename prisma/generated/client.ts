@@ -82,6 +82,11 @@ export type User = Prisma.UserModel
  */
 export type EmailVerificationCode = Prisma.EmailVerificationCodeModel
 /**
+ * Model ExtraService
+ * 
+ */
+export type ExtraService = Prisma.ExtraServiceModel
+/**
  * Model Booking
  * 
  */

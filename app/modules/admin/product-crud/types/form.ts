@@ -28,6 +28,7 @@ export interface AdminProductFormState {
   descriptionHTML: string
   deposit: number
   dailyPrice: number
+  purchasePrice: number
   rentalPoints: AdminProductRentalPointState[]
   photos: AdminProductPhotoValue[]
 }

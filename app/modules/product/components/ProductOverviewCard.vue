@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { ProductResponse } from '#shared/types/client/response/product.response'
+import type { ProductResponse } from '#shared/types/client/response/product.response';
 
-import { formatPrice } from '~/common/utils/prices'
+import { formatPrice } from '~/common/utils/prices';
 
 defineProps<{
   product: ProductResponse
@@ -30,9 +30,6 @@ defineProps<{
           Артикул: {{ product.SKU }}
         </span>
 
-        <span class="text-muted">
-          Остаток: {{ product.availableQuantity }} шт.
-        </span>
       </div>
     </div>
 
@@ -71,11 +68,11 @@ defineProps<{
     >
       <div class="space-y-2">
         <h2 class="text-base font-semibold text-highlighted">
-          Остаток по пунктам проката
+          Пункты проката
         </h2>
 
         <p class="text-sm text-muted">
-          Выберите удобную точку получения и проверьте количество товара на месте.
+          Выберите удобную точку получения из доступных пунктов проката.
         </p>
       </div>
 
@@ -88,10 +85,6 @@ defineProps<{
           <p class="text-sm font-medium leading-6 text-highlighted">
             {{ rentalPoint.address }}
           </p>
-
-          <span class="shrink-0 rounded-full bg-primary/8 px-3 py-1 text-sm font-medium text-primary">
-            {{ rentalPoint.stockQuantity }} шт.
-          </span>
         </div>
       </div>
     </div>

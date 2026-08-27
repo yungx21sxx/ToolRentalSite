@@ -76,15 +76,11 @@ function getEmptySummary(): CartResponseSummary {
 }
 
 function updateItemAmount(uuid: string, value: number | null | undefined) {
-  const item = cartItems.value.find(cartItem => cartItem.id === uuid)
   const normalizedValue = value && value > 0 ? Math.floor(value) : 1
-  const amount = item && item.availableQuantity > 0
-    ? Math.min(normalizedValue, item.availableQuantity)
-    : 1
 
   cartStore.upsertItem({
     uuid,
-    amount
+    amount: normalizedValue
   })
 }
 

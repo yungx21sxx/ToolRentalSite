@@ -33,20 +33,6 @@ function handleUserSelect(payload: AdminUserSearchItemResponse) {
     </div>
 
     <div class="mt-5 space-y-4">
-      <UFormField
-        v-if="isDelivery"
-        label="Адрес доставки"
-        name="deliveryAddress"
-      >
-        <UTextarea
-          v-model="state.deliveryAddress"
-          :rows="3"
-          autoresize
-          placeholder="Укажите полный адрес доставки, подъезд, этаж, код домофона и другие детали."
-          class="w-full"
-        />
-      </UFormField>
-
       <div class="rounded-2xl border border-dashed border-default p-4">
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div class="space-y-1">

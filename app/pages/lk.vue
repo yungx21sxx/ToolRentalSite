@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { LkOrderResponse, LkOrdersResponse, LkOrderStatus, LkOrderType } from '#shared/types/client/response/lk-order.response'
 
-import { computed } from 'vue'
 import { SCOPES } from '#shared/auth/scopes'
+import { computed } from 'vue'
 
 import { apiFetch } from '~/common/api/client'
 import { formatDateRange } from '~/common/utils/dates'
@@ -200,159 +200,188 @@ const orders = computed(() => data.value?.items ?? [])
         <article
           v-for="order in orders"
           :key="order.id"
-          class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6"
+          class="rounded-3xl border border-default bg-default p-4 shadow-sm sm:p-5"
         >
-          <div class="space-y-5">
-            <div class="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
-              <div class="space-y-1">
-                <h2 class="text-xl font-semibold text-highlighted">
-                  Заказ №{{ order.id }}
-                </h2>
-                <p class="text-sm text-muted">
-                  Создан {{ formatCreatedAt(order.createdAt) }}
-                </p>
-              </div>
-
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-2">
               <span
-                class="inline-flex w-fit items-center rounded-full border px-3 py-1 text-sm font-medium"
+                class="inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-medium"
                 :class="getStatusMeta(order.status).className"
               >
                 {{ getStatusMeta(order.status).label }}
               </span>
+              <span class="truncate text-xs font-medium text-muted">
+                #{{ order.id.slice(0, 8) }}
+              </span>
             </div>
 
-            <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_280px]">
-              <div class="rounded-2xl border border-default bg-neutral-50 p-4">
-                <p class="text-xs font-medium uppercase tracking-wide text-muted">
-                  Период аренды
-                </p>
-                <p class="mt-2 font-medium text-highlighted">
-                  {{ formatOrderDates(order) }}
-                </p>
-                <p class="mt-1 text-sm text-muted">
-                  {{ order.rentalDays }} сут.
-                </p>
-              </div>
-
-              <div class="rounded-2xl border border-default bg-neutral-50 p-4">
-                <p class="text-xs font-medium uppercase tracking-wide text-muted">
-                  Тип получения
-                </p>
-                <p class="mt-2 font-medium text-highlighted">
-                  {{ getOrderTypeLabel(order.type) }}
-                </p>
-                <p class="mt-1 text-sm text-muted">
-                  {{ order.type === 'Delivery' ? 'Доставка по указанному адресу' : 'Самостоятельное получение в пункте проката' }}
-                </p>
-              </div>
-
-              <div class="rounded-2xl border border-default bg-neutral-50 p-4">
-                <div class="flex items-center justify-between gap-3 text-sm">
-                  <span class="text-muted">Товаров</span>
-                  <span class="font-medium text-highlighted">{{ order.totalAmount }}</span>
-                </div>
-                <div class="mt-3 flex items-center justify-between gap-3 text-sm">
-                  <span class="text-muted">Аренда</span>
-                  <span class="font-medium text-highlighted">{{ formatPrice(order.totalCost) }} руб</span>
-                </div>
-                <div class="mt-3 flex items-center justify-between gap-3 text-sm">
-                  <span class="text-muted">Залог</span>
-                  <span class="font-medium text-highlighted">{{ formatPrice(order.totalDeposit) }} руб</span>
-                </div>
-              </div>
+            <div class="flex items-center gap-2">
+              <span class="text-right text-xs font-medium text-muted">
+                Создан {{ formatCreatedAt(order.createdAt) }}
+              </span>
             </div>
+          </div>
 
-            <div class="rounded-2xl border border-default bg-neutral-50 p-4">
-              <p class="text-xs font-medium uppercase tracking-wide text-muted">
-                {{ order.type === 'Delivery' ? 'Адрес доставки' : 'Пункт проката' }}
+          <div class="mt-4 space-y-0.5">
+            <h2 class="text-base font-semibold text-highlighted">
+              Заказ №{{ order.id }}
+            </h2>
+          </div>
+
+          <div class="mt-2 grid gap-3 border-t border-default pt-4 sm:grid-cols-2">
+            <div class="space-y-1">
+              <p class="text-[11px] uppercase tracking-wide text-muted">
+                Период
               </p>
-
-              <template v-if="order.type === 'Delivery'">
-                <p class="mt-2 font-medium text-highlighted">
-                  {{ order.deliveryAddress || 'Адрес доставки не указан' }}
-                </p>
-              </template>
-
-              <template v-else>
-                <p class="mt-2 font-medium text-highlighted">
-                  {{ order.pickupPoint.address }}
-                </p>
-                <p class="mt-1 text-sm text-muted">
-                  {{ order.pickupPoint.phone || 'Телефон уточняется' }}
-                </p>
-              </template>
+              <p class="text-sm font-medium text-highlighted">
+                {{ formatOrderDates(order) }}
+              </p>
+              <p class="text-xs text-muted">
+                {{ order.rentalDays }} сут.
+              </p>
             </div>
 
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-3">
-                <h3 class="text-base font-semibold text-highlighted">
-                  Состав заказа
-                </h3>
-                <span class="text-sm text-muted">
-                  {{ order.items.length }} поз.
+            <div class="space-y-1">
+              <p class="text-[11px] uppercase tracking-wide text-muted">
+                Тип
+              </p>
+              <p class="line-clamp-2 text-sm font-medium text-highlighted">
+                {{ getOrderTypeLabel(order.type) }}
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-2 space-y-1 border-t border-default pt-2">
+            <p class="text-[11px] uppercase tracking-wide text-muted">
+              {{ order.type === 'Delivery' ? 'Адрес доставки' : 'Пункт выдачи' }}
+            </p>
+            <p class="line-clamp-2 text-sm font-medium text-highlighted">
+              {{ order.type === 'Delivery' ? (order.deliveryAddress || 'Адрес не указан') : order.pickupPoint.address }}
+            </p>
+            <p
+              v-if="order.type !== 'Delivery'"
+              class="text-xs text-muted"
+            >
+              {{ order.pickupPoint.phone || 'Телефон уточняется' }}
+            </p>
+          </div>
+
+          <div class="mt-2 space-y-1 border-t border-default pt-2">
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-[11px] uppercase tracking-wide text-muted">
+                Товары
+              </p>
+              <span class="text-xs text-muted">
+                {{ order.items.length }} поз.
+              </span>
+            </div>
+            <div
+              v-if="order.items.length"
+              class="space-y-1.5"
+            >
+              <div
+                v-for="item in order.items"
+                :key="`${order.id}-${item.productId}`"
+                class="flex items-center justify-between gap-3 rounded-2xl bg-elevated px-3 py-2"
+              >
+                <div class="flex min-w-0 items-center gap-3">
+                  <img
+                    :src="item.photo || '/product-mock.png'"
+                    :alt="item.name"
+                    class="h-12 w-12 shrink-0 rounded-2xl border border-default object-cover"
+                    loading="lazy"
+                  >
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-medium text-highlighted">
+                      {{ item.name }}
+                    </p>
+                    <p class="truncate text-xs text-muted">
+                      Артикул: {{ item.SKU }} · {{ item.quantity }} шт.
+                    </p>
+                  </div>
+                </div>
+                <p class="shrink-0 text-sm font-medium text-highlighted">
+                  {{ formatPrice(item.totalPrice) }} ₽
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-2 flex items-end justify-between gap-3 border-t border-default pt-2">
+            <div class="space-y-1">
+              <p class="text-[11px] uppercase tracking-wide text-muted">
+                Итого
+              </p>
+              <div
+                v-if="order.saleAmount > 0"
+                class="space-y-1"
+              >
+                <p class="text-sm font-medium text-muted line-through">
+                  {{ formatPrice(order.totalCost) }} ₽
+                </p>
+                <p class="text-[18px] font-semibold text-highlighted">
+                  {{ formatPrice(order.saleTotalCost) }} ₽
+                </p>
+                <p class="text-xs text-muted">
+                  Скидка {{ order.saleAmount }}%
+                </p>
+              </div>
+              <p
+                v-else
+                class="text-[18px] font-semibold text-highlighted"
+              >
+                {{ formatPrice(order.totalCost) }} ₽
+              </p>
+            </div>
+
+            <div class="text-right">
+              <p class="text-xs text-muted">
+                Залог
+              </p>
+              <p class="text-sm font-medium text-highlighted">
+                {{ formatPrice(order.totalDeposit) }} ₽
+              </p>
+            </div>
+          </div>
+
+          <div
+            v-if="order.extraServices.length"
+            class="mt-2 space-y-1 border-t border-default pt-2"
+          >
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-[11px] uppercase tracking-wide text-muted">
+                Доп. услуги
+              </p>
+              <span class="text-xs text-muted">
+                {{ order.extraServices.length }} поз.
+              </span>
+            </div>
+            <div class="space-y-1.5">
+              <div
+                v-for="(service, serviceIndex) in order.extraServices"
+                :key="`${order.id}-service-${serviceIndex}`"
+                class="flex items-center justify-between gap-3 rounded-2xl bg-elevated px-3 py-2"
+              >
+                <span class="truncate text-sm text-highlighted">
+                  {{ service.name }}
+                </span>
+                <span class="shrink-0 text-sm font-medium text-highlighted">
+                  {{ formatPrice(service.price) }} ₽
                 </span>
               </div>
-
-              <div class="space-y-3">
-                <div
-                  v-for="item in order.items"
-                  :key="`${order.id}-${item.productId}`"
-                  class="flex flex-col gap-3 rounded-2xl border border-default bg-neutral-50 p-3 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div class="flex min-w-0 items-start gap-3">
-                    <img
-                      :src="item.photo || '/product-mock.png'"
-                      :alt="item.name"
-                      class="h-20 w-20 shrink-0 rounded-2xl border border-default object-cover"
-                      loading="lazy"
-                    >
-
-                    <div class="min-w-0 space-y-1">
-                      <p class="font-medium text-highlighted break-words">
-                        {{ item.name }}
-                      </p>
-                      <p class="text-sm text-muted break-words">
-                        Артикул: {{ item.SKU }}
-                      </p>
-                      <p class="text-sm text-muted">
-                        {{ formatPrice(item.dailyPrice) }} руб/сут
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="grid grid-cols-2 gap-3 text-sm sm:w-[300px]">
-                    <div>
-                      <p class="text-muted">
-                        Количество
-                      </p>
-                      <p class="mt-1 font-medium text-highlighted">
-                        {{ item.quantity }} шт.
-                      </p>
-                    </div>
-                    <div>
-                      <p class="text-muted">
-                        Итого
-                      </p>
-                      <p class="mt-1 font-medium text-highlighted">
-                        {{ formatPrice(item.totalPrice) }} руб
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
+          </div>
 
-            <div
-              v-if="order.comment"
-              class="rounded-2xl border border-default bg-neutral-50 p-4"
-            >
-              <p class="text-xs font-medium uppercase tracking-wide text-muted">
-                Комментарий к заказу
-              </p>
-              <p class="mt-2 text-sm text-highlighted">
-                {{ order.comment }}
-              </p>
-            </div>
+          <div
+            v-if="order.comment"
+            class="mt-2 space-y-1 border-t border-default pt-2"
+          >
+            <p class="text-[11px] uppercase tracking-wide text-muted">
+              Комментарий к заказу
+            </p>
+            <p class="text-sm text-highlighted">
+              {{ order.comment }}
+            </p>
           </div>
         </article>
       </div>

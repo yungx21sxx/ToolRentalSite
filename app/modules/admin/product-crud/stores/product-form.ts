@@ -1,16 +1,16 @@
 import type {
-  AdminCreateProductDto,
-  AdminEditProductDto,
-  AdminProductFormResponse
+    AdminCreateProductDto,
+    AdminEditProductDto,
+    AdminProductFormResponse
 } from '#shared/types/admin/product-crud'
 import type {
-  AdminRentalPointResponse
+    AdminRentalPointResponse
 } from '#shared/types/admin/rental-point-crud'
 import type {
-  AdminProductCategoryOption,
-  AdminProductFormState,
-  AdminProductRentalPointState,
-  AdminProductSubCategoryOption
+    AdminProductCategoryOption,
+    AdminProductFormState,
+    AdminProductRentalPointState,
+    AdminProductSubCategoryOption
 } from '../types/form'
 
 import { defineStore } from 'pinia'
@@ -26,6 +26,7 @@ function createEmptyState(): AdminProductFormState {
     descriptionHTML: '',
     deposit: 0,
     dailyPrice: 0,
+    purchasePrice: 0,
     rentalPoints: [],
     photos: []
   }
@@ -54,20 +55,10 @@ function createRentalPointState(
 }
 
 function createCategoryOptions(response: AdminProductFormResponse): AdminProductCategoryOption[] {
-  const categoriesMap = new Map<string, AdminProductCategoryOption>()
-
-  for (const subCategory of response.subCategories) {
-    if (categoriesMap.has(subCategory.categoryId)) {
-      continue
-    }
-
-    categoriesMap.set(subCategory.categoryId, {
-      value: subCategory.categoryId,
-      label: subCategory.categoryName
-    })
-  }
-
-  return Array.from(categoriesMap.values())
+  return response.categories.map(category => ({
+    value: category.id,
+    label: category.name
+  }))
 }
 
 function createSubCategoryOptions(response: AdminProductFormResponse): AdminProductSubCategoryOption[] {
@@ -143,9 +134,34 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
       descriptionHTML: response.product?.descriptionHTML ?? '',
       deposit: response.product?.deposit ?? 0,
       dailyPrice: response.product?.dailyPrice ?? 0,
+      purchasePrice: response.product?.purchasePrice ?? 0,
       rentalPoints: createRentalPointState(response),
       photos: response.product?.photos ?? []
     } satisfies AdminProductFormState)
+  }
+
+  function updateOptions(response: AdminProductFormResponse) {
+    categories.value = createCategoryOptions(response)
+    subCategories.value = createSubCategoryOptions(response)
+
+    const categoryExists = categories.value.some(category => category.value === state.categoryId)
+
+    if (!categoryExists) {
+      state.categoryId = ''
+      state.subCategoryId = ''
+      return
+    }
+
+    const selectedSubCategory = subCategories.value.find(subCategory => subCategory.value === state.subCategoryId)
+
+    if (!selectedSubCategory) {
+      state.subCategoryId = ''
+      return
+    }
+
+    if (selectedSubCategory.categoryId !== state.categoryId) {
+      state.categoryId = selectedSubCategory.categoryId
+    }
   }
 
   function clear() {
@@ -190,6 +206,7 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
       descriptionHTML: state.descriptionHTML.trim() || null,
       deposit: Number(state.deposit) || 0,
       dailyPrice: Number(state.dailyPrice) || 0,
+      purchasePrice: Number(state.purchasePrice) || 0,
       rentalPoints,
       photos: state.photos.map((photo, index) => ({
         id: photo.id,
@@ -216,6 +233,7 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
     setCategory,
     setSubCategory,
     initialize,
+    updateOptions,
     clear,
     addRentalPoint,
     removeRentalPoint,

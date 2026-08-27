@@ -110,54 +110,16 @@ const hasSelectedRentalPoint = computed(() => {
   return !isSelfPickup.value || Boolean(props.bookingQuery.rentalPointId)
 })
 
-const totalStockQuantity = computed(() => {
-  return props.rentalPoints.reduce((totalQuantity, rentalPoint) => {
-    return totalQuantity + rentalPoint.stockQuantity
-  }, 0)
-})
-
-const selectedRentalPointStock = computed(() => {
-  if (!isSelfPickup.value) {
-    return totalStockQuantity.value
-  }
-
-  const selectedRentalPointId = props.bookingQuery.rentalPointId
-
-  if (!selectedRentalPointId) {
-    return 0
-  }
-
-  return props.rentalPoints.find(
-    rentalPoint => rentalPoint.rentalPointId === selectedRentalPointId
-  )?.stockQuantity ?? 0
-})
-
-const hasStockOnSelectedRentalPoint = computed(() => {
-  return selectedRentalPointStock.value > 0
-})
-
 const selectedRentalPointStatusLabel = computed(() => {
-  if (!isSelfPickup.value) {
-    return hasStockOnSelectedRentalPoint.value
-      ? `В наличии ${selectedRentalPointStock.value} шт.`
-      : 'Нет в наличии'
-  }
-
   if (!hasSelectedRentalPoint.value) {
     return 'Не выбран'
   }
 
-  return hasStockOnSelectedRentalPoint.value
-    ? `В наличии ${selectedRentalPointStock.value} шт.`
-    : 'Нет в наличии'
+  return 'Выбран'
 })
 
 const selectedRentalPointStatusClass = computed(() => {
-  if (!hasSelectedRentalPoint.value) {
-    return 'text-muted'
-  }
-
-  return hasStockOnSelectedRentalPoint.value ? 'text-primary' : 'text-error'
+  return hasSelectedRentalPoint.value ? 'text-primary' : 'text-muted'
 })
 
 const bookingRequirementsAlert = computed(() => {
@@ -185,7 +147,6 @@ const canAddToCart = computed(() => {
   return props.isAvailable
     && hasCompleteDateRange.value
     && hasSelectedRentalPoint.value
-    && hasStockOnSelectedRentalPoint.value
 })
 
 const isFavorite = computed(() => {
@@ -218,12 +179,7 @@ function handleAddToCart() {
 function handleCartAmountUpdate(value: number | null | undefined) {
   const normalizedValue = value && value > 0 ? Math.floor(value) : 1
 
-  emit(
-    'updateCartAmount',
-    selectedRentalPointStock.value > 0
-      ? Math.min(normalizedValue, selectedRentalPointStock.value)
-      : 1
-  )
+  emit('updateCartAmount', normalizedValue)
 }
 </script>
 
@@ -355,9 +311,6 @@ function handleCartAmountUpdate(value: number | null | undefined) {
           <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
             Краткий итог
           </p>
-          <span class="text-xs text-muted">
-            {{ props.bookingQuery.amount }} шт.
-          </span>
         </div>
 
         <div class="space-y-2 text-sm">
@@ -416,12 +369,10 @@ function handleCartAmountUpdate(value: number | null | undefined) {
             <UInputNumber
               :model-value="props.cartAmount"
               :min="1"
-              :max="hasStockOnSelectedRentalPoint ? selectedRentalPointStock : undefined"
               :step="1"
               orientation="horizontal"
               size="lg"
               class="min-w-0 flex-1"
-              :disabled="!hasStockOnSelectedRentalPoint"
               @update:model-value="handleCartAmountUpdate"
             />
 

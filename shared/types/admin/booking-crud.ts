@@ -6,6 +6,11 @@ export interface AdminBookingItemValue {
   quantity: number
 }
 
+export interface AdminBookingExtraServiceValue {
+  name: string
+  price: number
+}
+
 export interface AdminBookingPayload {
   startDate: string
   endDate: string
@@ -14,7 +19,9 @@ export interface AdminBookingPayload {
   pickupPointId: string | null
   deliveryAddress: string | null
   status: BookingStatus
+  saleAmount: number
   totalCost: number
+  saleTotalCost: number
   deposit: number
   clientId: string | null
   customerName: string | null
@@ -22,6 +29,7 @@ export interface AdminBookingPayload {
   customerEmail: string | null
   comment: string | null
   items: AdminBookingItemValue[]
+  extraServices: AdminBookingExtraServiceValue[]
 }
 
 export interface AdminCreateBookingDto extends AdminBookingPayload {}
@@ -55,6 +63,11 @@ export interface AdminBookingFormItemValue {
   deposit: number
 }
 
+export interface AdminBookingFormExtraServiceValue {
+  name: string
+  price: number
+}
+
 export interface AdminBookingFormUserValue {
   id: string
   fullName: string
@@ -62,9 +75,8 @@ export interface AdminBookingFormUserValue {
 
 export interface AdminBookingFormValue extends AdminBookingPayload {
   id: string
-  totalCost: number
-  deposit: number
   items: AdminBookingFormItemValue[]
+  extraServices: AdminBookingFormExtraServiceValue[]
   user: AdminBookingFormUserValue | null
 }
 

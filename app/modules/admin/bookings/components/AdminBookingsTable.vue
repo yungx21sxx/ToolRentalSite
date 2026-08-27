@@ -539,8 +539,27 @@ function onDateChange(type: 'start' | 'end', value: string | number) {
           </template>
 
           <template #totalCost-cell="{ row }">
-            <div class="min-w-[140px] text-sm font-medium text-highlighted">
-              {{ formatPrice(row.original.totalCost) }} ₽
+            <div class="min-w-[180px] text-sm">
+              <div
+                v-if="row.original.saleAmount > 0"
+                class="flex flex-wrap items-center gap-x-2 gap-y-1"
+              >
+                <span class="font-medium text-muted line-through">
+                  {{ formatPrice(row.original.totalCost) }} ₽
+                </span>
+                <span class="font-semibold text-highlighted">
+                  {{ formatPrice(row.original.saleTotalCost) }} ₽
+                </span>
+                <span class="text-xs text-muted">
+                  (−{{ row.original.saleAmount }}%)
+                </span>
+              </div>
+              <div
+                v-else
+                class="font-medium text-highlighted"
+              >
+                {{ formatPrice(row.original.totalCost) }} ₽
+              </div>
             </div>
           </template>
 
@@ -589,6 +608,24 @@ function onDateChange(type: 'start' | 'end', value: string | number) {
               >
                 {{ row.original.productShortName }}
               </span>
+
+              <div
+                v-if="row.original.extraServices.length"
+                class="pt-1"
+              >
+                <p class="text-[11px] uppercase tracking-wide text-muted">
+                  Услуги
+                </p>
+                <div class="mt-1 space-y-1">
+                  <div
+                    v-for="(service, serviceIndex) in row.original.extraServices"
+                    :key="`${row.original.id}-service-${serviceIndex}`"
+                    class="text-sm text-highlighted"
+                  >
+                    {{ service.name }} - {{ formatPrice(service.price) }} ₽
+                  </div>
+                </div>
+              </div>
             </div>
           </template>
 
@@ -762,7 +799,24 @@ function onDateChange(type: 'start' | 'end', value: string | number) {
                 <p class="text-[11px] uppercase tracking-wide text-muted">
                   Итого
                 </p>
-                <p class="text-[18px] font-semibold text-highlighted">
+                <div
+                  v-if="booking.saleAmount > 0"
+                  class="space-y-1"
+                >
+                  <p class="text-sm font-medium text-muted line-through">
+                    {{ formatPrice(booking.totalCost) }} ₽
+                  </p>
+                  <p class="text-[18px] font-semibold text-highlighted">
+                    {{ formatPrice(booking.saleTotalCost) }} ₽
+                  </p>
+                  <p class="text-xs text-muted">
+                    Скидка {{ booking.saleAmount }}%
+                  </p>
+                </div>
+                <p
+                  v-else
+                  class="text-[18px] font-semibold text-highlighted"
+                >
                   {{ formatPrice(booking.totalCost) }} ₽
                 </p>
               </div>
@@ -782,6 +836,29 @@ function onDateChange(type: 'start' | 'end', value: string | number) {
                     Активна до {{ formatShortDate(booking.endDate) }}
                   </span>
                 </p>
+              </div>
+            </div>
+
+            <div
+              v-if="booking.extraServices.length"
+              class="mt-2 space-y-1 border-t border-default pt-2"
+            >
+              <p class="text-[11px] uppercase tracking-wide text-muted">
+                Доп. услуги
+              </p>
+              <div class="space-y-1.5">
+                <div
+                  v-for="(service, serviceIndex) in booking.extraServices"
+                  :key="`${booking.id}-card-service-${serviceIndex}`"
+                  class="flex items-center justify-between gap-3 rounded-2xl bg-elevated px-3 py-2"
+                >
+                  <span class="truncate text-sm text-highlighted">
+                    {{ service.name }}
+                  </span>
+                  <span class="shrink-0 text-sm font-medium text-highlighted">
+                    {{ formatPrice(service.price) }} ₽
+                  </span>
+                </div>
               </div>
             </div>
 

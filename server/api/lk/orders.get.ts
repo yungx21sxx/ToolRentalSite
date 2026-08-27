@@ -32,10 +32,21 @@ export default defineEventHandler(async (event): Promise<LkOrdersResponse> => {
       createdAt: true,
       startDate: true,
       endDate: true,
+      saleAmount: true,
       totalCost: true,
+      saleTotalCost: true,
       deposit: true,
       comment: true,
       deliveryAddress: true,
+      extraServices: {
+        select: {
+          name: true,
+          price: true
+        },
+        orderBy: {
+          name: 'asc'
+        }
+      },
       pickupPoint: {
         select: {
           id: true,
@@ -88,12 +99,18 @@ export default defineEventHandler(async (event): Promise<LkOrdersResponse> => {
         endDate: booking.endDate.toISOString(),
         rentalDays,
         totalAmount: items.reduce((total, item) => total + item.quantity, 0),
+        saleAmount: booking.saleAmount,
         totalCost: booking.totalCost,
+        saleTotalCost: booking.saleTotalCost,
         totalDeposit: booking.deposit,
         comment: booking.comment,
         deliveryAddress: booking.deliveryAddress,
         pickupPoint: booking.pickupPoint,
-        items
+        items,
+        extraServices: booking.extraServices.map(service => ({
+          name: service.name,
+          price: service.price
+        }))
       }
     })
   }

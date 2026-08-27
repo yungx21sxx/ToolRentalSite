@@ -230,12 +230,8 @@ export async function getAdminStatistics(
                 dailyPrice: true,
                 subCategory: {
                   select: {
-                    category: {
-                      select: {
-                        id: true,
-                        name: true
-                      }
-                    }
+                      id: true,
+                      name: true
                   }
                 }
               }
@@ -390,7 +386,7 @@ export async function getAdminStatistics(
     const rentalDays = getRentalDays(booking.startDate, booking.endDate)
 
     booking.items.forEach((item) => {
-      const category = item.product.subCategory.category
+      const category = item.product.subCategory
       const current = categoryRevenueMap.get(category.id) ?? {
         id: category.id,
         label: category.name,

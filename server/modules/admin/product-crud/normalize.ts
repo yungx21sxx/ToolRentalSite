@@ -110,6 +110,7 @@ export function normalizeAdminCreateProductPayload(
     descriptionHTML: normalizeNullableString(dto.descriptionHTML),
     deposit: normalizeNonNegativeInteger(dto.deposit, 'Залог'),
     dailyPrice: normalizeNonNegativeInteger(dto.dailyPrice, 'Стоимость аренды за сутки'),
+    purchasePrice: normalizeNonNegativeInteger(dto.purchasePrice, 'Закупочная цена'),
     rentalPoints: normalizeRentalPoints(dto.rentalPoints),
     photos: normalizePhotos(dto.photos)
   }

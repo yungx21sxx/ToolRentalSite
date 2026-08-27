@@ -128,7 +128,7 @@ export default defineEventHandler(async (event): Promise<ProductResponse> => {
     return totalQuantity + rentalPoint.stockQuantity
   }, 0)
 
-  const isAvailable = availableQuantity >= amount
+  const isAvailable = availableQuantity > 0
   const totalDeposit = product.deposit * rentalDays * amount
 
   return {

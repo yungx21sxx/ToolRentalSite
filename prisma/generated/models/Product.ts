@@ -30,12 +30,14 @@ export type ProductAvgAggregateOutputType = {
   InventoryNumber: number | null
   deposit: number | null
   dailyPrice: number | null
+  purchasePrice: number | null
 }
 
 export type ProductSumAggregateOutputType = {
   InventoryNumber: number | null
   deposit: number | null
   dailyPrice: number | null
+  purchasePrice: number | null
 }
 
 export type ProductMinAggregateOutputType = {
@@ -49,6 +51,7 @@ export type ProductMinAggregateOutputType = {
   descriptionHTML: string | null
   deposit: number | null
   dailyPrice: number | null
+  purchasePrice: number | null
   photo: string | null
   mock: boolean | null
 }
@@ -64,6 +67,7 @@ export type ProductMaxAggregateOutputType = {
   descriptionHTML: string | null
   deposit: number | null
   dailyPrice: number | null
+  purchasePrice: number | null
   photo: string | null
   mock: boolean | null
 }
@@ -79,6 +83,7 @@ export type ProductCountAggregateOutputType = {
   descriptionHTML: number
   deposit: number
   dailyPrice: number
+  purchasePrice: number
   photo: number
   mock: number
   _all: number
@@ -89,12 +94,14 @@ export type ProductAvgAggregateInputType = {
   InventoryNumber?: true
   deposit?: true
   dailyPrice?: true
+  purchasePrice?: true
 }
 
 export type ProductSumAggregateInputType = {
   InventoryNumber?: true
   deposit?: true
   dailyPrice?: true
+  purchasePrice?: true
 }
 
 export type ProductMinAggregateInputType = {
@@ -108,6 +115,7 @@ export type ProductMinAggregateInputType = {
   descriptionHTML?: true
   deposit?: true
   dailyPrice?: true
+  purchasePrice?: true
   photo?: true
   mock?: true
 }
@@ -123,6 +131,7 @@ export type ProductMaxAggregateInputType = {
   descriptionHTML?: true
   deposit?: true
   dailyPrice?: true
+  purchasePrice?: true
   photo?: true
   mock?: true
 }
@@ -138,6 +147,7 @@ export type ProductCountAggregateInputType = {
   descriptionHTML?: true
   deposit?: true
   dailyPrice?: true
+  purchasePrice?: true
   photo?: true
   mock?: true
   _all?: true
@@ -240,6 +250,7 @@ export type ProductGroupByOutputType = {
   descriptionHTML: string | null
   deposit: number
   dailyPrice: number
+  purchasePrice: number
   photo: string | null
   mock: boolean
   _count: ProductCountAggregateOutputType | null
@@ -278,6 +289,7 @@ export type ProductWhereInput = {
   descriptionHTML?: Prisma.StringNullableFilter<"Product"> | string | null
   deposit?: Prisma.IntFilter<"Product"> | number
   dailyPrice?: Prisma.IntFilter<"Product"> | number
+  purchasePrice?: Prisma.IntFilter<"Product"> | number
   photo?: Prisma.StringNullableFilter<"Product"> | string | null
   mock?: Prisma.BoolFilter<"Product"> | boolean
   availableIn?: Prisma.ProductRentalPointListRelationFilter
@@ -297,6 +309,7 @@ export type ProductOrderByWithRelationInput = {
   descriptionHTML?: Prisma.SortOrderInput | Prisma.SortOrder
   deposit?: Prisma.SortOrder
   dailyPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrder
   photo?: Prisma.SortOrderInput | Prisma.SortOrder
   mock?: Prisma.SortOrder
   availableIn?: Prisma.ProductRentalPointOrderByRelationAggregateInput
@@ -319,6 +332,7 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   descriptionHTML?: Prisma.StringNullableFilter<"Product"> | string | null
   deposit?: Prisma.IntFilter<"Product"> | number
   dailyPrice?: Prisma.IntFilter<"Product"> | number
+  purchasePrice?: Prisma.IntFilter<"Product"> | number
   photo?: Prisma.StringNullableFilter<"Product"> | string | null
   mock?: Prisma.BoolFilter<"Product"> | boolean
   availableIn?: Prisma.ProductRentalPointListRelationFilter
@@ -338,6 +352,7 @@ export type ProductOrderByWithAggregationInput = {
   descriptionHTML?: Prisma.SortOrderInput | Prisma.SortOrder
   deposit?: Prisma.SortOrder
   dailyPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrder
   photo?: Prisma.SortOrderInput | Prisma.SortOrder
   mock?: Prisma.SortOrder
   _count?: Prisma.ProductCountOrderByAggregateInput
@@ -361,6 +376,7 @@ export type ProductScalarWhereWithAggregatesInput = {
   descriptionHTML?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
   deposit?: Prisma.IntWithAggregatesFilter<"Product"> | number
   dailyPrice?: Prisma.IntWithAggregatesFilter<"Product"> | number
+  purchasePrice?: Prisma.IntWithAggregatesFilter<"Product"> | number
   photo?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
   mock?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
 }
@@ -375,6 +391,7 @@ export type ProductCreateInput = {
   descriptionHTML?: string | null
   deposit?: number
   dailyPrice?: number
+  purchasePrice?: number
   photo?: string | null
   mock?: boolean
   availableIn?: Prisma.ProductRentalPointCreateNestedManyWithoutProductInput
@@ -394,6 +411,7 @@ export type ProductUncheckedCreateInput = {
   descriptionHTML?: string | null
   deposit?: number
   dailyPrice?: number
+  purchasePrice?: number
   photo?: string | null
   mock?: boolean
   availableIn?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutProductInput
@@ -411,6 +429,7 @@ export type ProductUpdateInput = {
   descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
   dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
   photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   availableIn?: Prisma.ProductRentalPointUpdateManyWithoutProductNestedInput
@@ -430,6 +449,7 @@ export type ProductUncheckedUpdateInput = {
   descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
   dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
   photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   availableIn?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutProductNestedInput
@@ -448,6 +468,7 @@ export type ProductCreateManyInput = {
   descriptionHTML?: string | null
   deposit?: number
   dailyPrice?: number
+  purchasePrice?: number
   photo?: string | null
   mock?: boolean
 }
@@ -462,6 +483,7 @@ export type ProductUpdateManyMutationInput = {
   descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
   dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
   photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -477,6 +499,7 @@ export type ProductUncheckedUpdateManyInput = {
   descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
   dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
   photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -502,6 +525,7 @@ export type ProductCountOrderByAggregateInput = {
   descriptionHTML?: Prisma.SortOrder
   deposit?: Prisma.SortOrder
   dailyPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrder
   photo?: Prisma.SortOrder
   mock?: Prisma.SortOrder
 }
@@ -510,6 +534,7 @@ export type ProductAvgOrderByAggregateInput = {
   InventoryNumber?: Prisma.SortOrder
   deposit?: Prisma.SortOrder
   dailyPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrder
 }
 
 export type ProductMaxOrderByAggregateInput = {
@@ -523,6 +548,7 @@ export type ProductMaxOrderByAggregateInput = {
   descriptionHTML?: Prisma.SortOrder
   deposit?: Prisma.SortOrder
   dailyPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrder
   photo?: Prisma.SortOrder
   mock?: Prisma.SortOrder
 }
@@ -538,6 +564,7 @@ export type ProductMinOrderByAggregateInput = {
   descriptionHTML?: Prisma.SortOrder
   deposit?: Prisma.SortOrder
   dailyPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrder
   photo?: Prisma.SortOrder
   mock?: Prisma.SortOrder
 }
@@ -546,6 +573,7 @@ export type ProductSumOrderByAggregateInput = {
   InventoryNumber?: Prisma.SortOrder
   deposit?: Prisma.SortOrder
   dailyPrice?: Prisma.SortOrder
+  purchasePrice?: Prisma.SortOrder
 }
 
 export type ProductNullableScalarRelationFilter = {
@@ -670,6 +698,7 @@ export type ProductCreateWithoutSubCategoryInput = {
   descriptionHTML?: string | null
   deposit?: number
   dailyPrice?: number
+  purchasePrice?: number
   photo?: string | null
   mock?: boolean
   availableIn?: Prisma.ProductRentalPointCreateNestedManyWithoutProductInput
@@ -687,6 +716,7 @@ export type ProductUncheckedCreateWithoutSubCategoryInput = {
   descriptionHTML?: string | null
   deposit?: number
   dailyPrice?: number
+  purchasePrice?: number
   photo?: string | null
   mock?: boolean
   availableIn?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutProductInput
@@ -733,6 +763,7 @@ export type ProductScalarWhereInput = {
   descriptionHTML?: Prisma.StringNullableFilter<"Product"> | string | null
   deposit?: Prisma.IntFilter<"Product"> | number
   dailyPrice?: Prisma.IntFilter<"Product"> | number
+  purchasePrice?: Prisma.IntFilter<"Product"> | number
   photo?: Prisma.StringNullableFilter<"Product"> | string | null
   mock?: Prisma.BoolFilter<"Product"> | boolean
 }
@@ -747,6 +778,7 @@ export type ProductCreateWithoutPhotosInput = {
   descriptionHTML?: string | null
   deposit?: number
   dailyPrice?: number
+  purchasePrice?: number
   photo?: string | null
   mock?: boolean
   availableIn?: Prisma.ProductRentalPointCreateNestedManyWithoutProductInput
@@ -765,6 +797,7 @@ export type ProductUncheckedCreateWithoutPhotosInput = {
   descriptionHTML?: string | null
   deposit?: number
   dailyPrice?: number
+  purchasePrice?: number
   photo?: string | null
   mock?: boolean
   availableIn?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutProductInput
@@ -797,6 +830,7 @@ export type ProductUpdateWithoutPhotosInput = {
   descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
   dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
   photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   availableIn?: Prisma.ProductRentalPointUpdateManyWithoutProductNestedInput
@@ -815,6 +849,7 @@ export type ProductUncheckedUpdateWithoutPhotosInput = {
   descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
   dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
   photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   availableIn?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutProductNestedInput
@@ -831,6 +866,7 @@ export type ProductCreateWithoutAvailableInInput = {
   descriptionHTML?: string | null
   deposit?: number
   dailyPrice?: number
+  purchasePrice?: number
   photo?: string | null
   mock?: boolean
   subCategory: Prisma.SubCategoryCreateNestedOneWithoutProductsInput
@@ -849,6 +885,7 @@ export type ProductUncheckedCreateWithoutAvailableInInput = {
   descriptionHTML?: string | null
   deposit?: number
   dailyPrice?: number
+  purchasePrice?: number
   photo?: string | null
   mock?: boolean
   bookingItems?: Prisma.BookingItemUncheckedCreateNestedManyWithoutProductInput
@@ -881,6 +918,7 @@ export type ProductUpdateWithoutAvailableInInput = {
   descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
   dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
   photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   subCategory?: Prisma.SubCategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -899,6 +937,7 @@ export type ProductUncheckedUpdateWithoutAvailableInInput = {
   descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
   dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
   photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bookingItems?: Prisma.BookingItemUncheckedUpdateManyWithoutProductNestedInput
@@ -915,6 +954,7 @@ export type ProductCreateWithoutBookingItemsInput = {
   descriptionHTML?: string | null
   deposit?: number
   dailyPrice?: number
+  purchasePrice?: number
   photo?: string | null
   mock?: boolean
   availableIn?: Prisma.ProductRentalPointCreateNestedManyWithoutProductInput
@@ -933,6 +973,7 @@ export type ProductUncheckedCreateWithoutBookingItemsInput = {
   descriptionHTML?: string | null
   deposit?: number
   dailyPrice?: number
+  purchasePrice?: number
   photo?: string | null
   mock?: boolean
   availableIn?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutProductInput
@@ -965,6 +1006,7 @@ export type ProductUpdateWithoutBookingItemsInput = {
   descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
   dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
   photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   availableIn?: Prisma.ProductRentalPointUpdateManyWithoutProductNestedInput
@@ -983,6 +1025,7 @@ export type ProductUncheckedUpdateWithoutBookingItemsInput = {
   descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
   dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
   photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   availableIn?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutProductNestedInput
@@ -999,6 +1042,7 @@ export type ProductCreateManySubCategoryInput = {
   descriptionHTML?: string | null
   deposit?: number
   dailyPrice?: number
+  purchasePrice?: number
   photo?: string | null
   mock?: boolean
 }
@@ -1013,6 +1057,7 @@ export type ProductUpdateWithoutSubCategoryInput = {
   descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
   dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
   photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   availableIn?: Prisma.ProductRentalPointUpdateManyWithoutProductNestedInput
@@ -1030,6 +1075,7 @@ export type ProductUncheckedUpdateWithoutSubCategoryInput = {
   descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
   dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
   photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   availableIn?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutProductNestedInput
@@ -1047,6 +1093,7 @@ export type ProductUncheckedUpdateManyWithoutSubCategoryInput = {
   descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
   dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
   photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -1111,6 +1158,7 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   descriptionHTML?: boolean
   deposit?: boolean
   dailyPrice?: boolean
+  purchasePrice?: boolean
   photo?: boolean
   mock?: boolean
   availableIn?: boolean | Prisma.Product$availableInArgs<ExtArgs>
@@ -1131,6 +1179,7 @@ export type ProductSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   descriptionHTML?: boolean
   deposit?: boolean
   dailyPrice?: boolean
+  purchasePrice?: boolean
   photo?: boolean
   mock?: boolean
   subCategory?: boolean | Prisma.SubCategoryDefaultArgs<ExtArgs>
@@ -1147,6 +1196,7 @@ export type ProductSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   descriptionHTML?: boolean
   deposit?: boolean
   dailyPrice?: boolean
+  purchasePrice?: boolean
   photo?: boolean
   mock?: boolean
   subCategory?: boolean | Prisma.SubCategoryDefaultArgs<ExtArgs>
@@ -1163,11 +1213,12 @@ export type ProductSelectScalar = {
   descriptionHTML?: boolean
   deposit?: boolean
   dailyPrice?: boolean
+  purchasePrice?: boolean
   photo?: boolean
   mock?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "name" | "SKU" | "InventoryNumber" | "subCategoryId" | "descriptionHTML" | "deposit" | "dailyPrice" | "photo" | "mock", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "name" | "SKU" | "InventoryNumber" | "subCategoryId" | "descriptionHTML" | "deposit" | "dailyPrice" | "purchasePrice" | "photo" | "mock", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   availableIn?: boolean | Prisma.Product$availableInArgs<ExtArgs>
   subCategory?: boolean | Prisma.SubCategoryDefaultArgs<ExtArgs>
@@ -1201,6 +1252,7 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     descriptionHTML: string | null
     deposit: number
     dailyPrice: number
+    purchasePrice: number
     photo: string | null
     mock: boolean
   }, ExtArgs["result"]["product"]>
@@ -1640,6 +1692,7 @@ export interface ProductFieldRefs {
   readonly descriptionHTML: Prisma.FieldRef<"Product", 'String'>
   readonly deposit: Prisma.FieldRef<"Product", 'Int'>
   readonly dailyPrice: Prisma.FieldRef<"Product", 'Int'>
+  readonly purchasePrice: Prisma.FieldRef<"Product", 'Int'>
   readonly photo: Prisma.FieldRef<"Product", 'String'>
   readonly mock: Prisma.FieldRef<"Product", 'Boolean'>
 }

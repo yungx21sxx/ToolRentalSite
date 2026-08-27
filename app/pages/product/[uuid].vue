@@ -198,26 +198,13 @@ function addCurrentProductToCart() {
   })
 }
 
-function getSelectedRentalPointStock() {
-  if (!product.value || !bookingQuery.value.rentalPointId) {
-    return 0
-  }
-
-  return product.value.rentalPoints.find(
-    rentalPoint => rentalPoint.rentalPointId === bookingQuery.value.rentalPointId
-  )?.stockQuantity ?? 0
-}
-
 async function updateCurrentProductCartAmount(value: number | null | undefined) {
   if (!product.value) {
     return
   }
 
   const normalizedAmount = value && value > 0 ? Math.floor(value) : 1
-  const selectedRentalPointStock = getSelectedRentalPointStock()
-  const amount = selectedRentalPointStock > 0
-    ? Math.min(normalizedAmount, selectedRentalPointStock)
-    : 1
+  const amount = normalizedAmount
 
   cartStore.upsertItem({
     uuid: product.value.id,

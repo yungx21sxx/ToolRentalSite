@@ -1,15 +1,15 @@
 import type {
-  NormalizedAdminBookingPayload,
-  NormalizedAdminEditBookingPayload
+    NormalizedAdminBookingPayload,
+    NormalizedAdminEditBookingPayload
 } from '#server/modules/admin/booking-crud/types'
+import { prisma } from '#server/shared/prisma'
 import type { BookingStatus as SharedBookingStatus } from '#shared/enums/bookings'
 import type {
-  AdminBookingFormResponse,
-  AdminBookingSubCategoryOption,
-  AdminBookingUpsertResponse
+    AdminBookingFormResponse,
+    AdminBookingSubCategoryOption,
+    AdminBookingUpsertResponse
 } from '#shared/types/admin/booking-crud'
 import type { BookingStatus as PrismaBookingStatus } from '../../../../prisma/generated/client'
-import { prisma } from '#server/shared/prisma'
 
 import { DEFAULT_RENTAL_POINT_ID } from '#shared/config/rental-points'
 import { BookingStatus } from '#shared/enums/bookings'
@@ -221,6 +221,13 @@ function buildBookingItems(payload: NormalizedAdminBookingPayload) {
   }))
 }
 
+function buildExtraServices(payload: NormalizedAdminBookingPayload) {
+  return payload.extraServices.map(service => ({
+    name: service.name,
+    price: service.price
+  }))
+}
+
 async function resolveAdministratedByIdForCreate(
   payload: NormalizedAdminBookingPayload,
   sessionUserId: string | null
@@ -300,12 +307,23 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
       deliveryAddress: true,
       pickupPointId: true,
       status: true,
+      saleAmount: true,
       totalCost: true,
+      saleTotalCost: true,
       deposit: true,
       customerName: true,
       customerPhone: true,
       customerEmail: true,
       comment: true,
+      extraServices: {
+        select: {
+          name: true,
+          price: true
+        },
+        orderBy: {
+          name: 'asc'
+        }
+      },
       client: {
         select: {
           id: true,
@@ -358,8 +376,14 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
       customerPhone: booking.customerPhone,
       customerEmail: booking.customerEmail,
       comment: booking.comment,
+      saleAmount: booking.saleAmount,
       totalCost: booking.totalCost,
+      saleTotalCost: booking.saleTotalCost,
       deposit: booking.deposit,
+      extraServices: booking.extraServices.map(service => ({
+        name: service.name,
+        price: service.price
+      })),
       user: booking.client
         ? {
             id: booking.client.id,
@@ -419,8 +443,13 @@ export async function createAdminBooking(
       customerPhone: clientData.customerPhone,
       customerEmail: clientData.customerEmail,
       comment: payload.comment,
+      saleAmount: payload.saleAmount,
       totalCost: payload.totalCost,
+      saleTotalCost: payload.saleTotalCost,
       deposit: payload.deposit,
+      extraServices: {
+        create: buildExtraServices(payload)
+      },
       items: {
         create: buildBookingItems(payload)
       }
@@ -474,8 +503,14 @@ export async function updateAdminBooking(
       customerPhone: clientData.customerPhone,
       customerEmail: clientData.customerEmail,
       comment: payload.comment,
+      saleAmount: payload.saleAmount,
       totalCost: payload.totalCost,
+      saleTotalCost: payload.saleTotalCost,
       deposit: payload.deposit,
+      extraServices: {
+        deleteMany: {},
+        create: buildExtraServices(payload)
+      },
       items: {
         deleteMany: {},
         create: buildBookingItems(payload)

@@ -333,7 +333,7 @@ export type ExpenseScalarWhereWithAggregatesInput = {
 export type ExpenseCreateInput = {
   id?: string
   title: string
-  amount: number
+  amount?: number
   expenseDate: Date | string
   comment?: string | null
   createdAt?: Date | string
@@ -346,7 +346,7 @@ export type ExpenseCreateInput = {
 export type ExpenseUncheckedCreateInput = {
   id?: string
   title: string
-  amount: number
+  amount?: number
   categoryId: string
   expenseDate: Date | string
   comment?: string | null
@@ -385,7 +385,7 @@ export type ExpenseUncheckedUpdateInput = {
 export type ExpenseCreateManyInput = {
   id?: string
   title: string
-  amount: number
+  amount?: number
   categoryId: string
   expenseDate: Date | string
   comment?: string | null
@@ -604,7 +604,7 @@ export type ExpenseUncheckedUpdateManyWithoutCategoryNestedInput = {
 export type ExpenseCreateWithoutRentalPointInput = {
   id?: string
   title: string
-  amount: number
+  amount?: number
   expenseDate: Date | string
   comment?: string | null
   createdAt?: Date | string
@@ -616,7 +616,7 @@ export type ExpenseCreateWithoutRentalPointInput = {
 export type ExpenseUncheckedCreateWithoutRentalPointInput = {
   id?: string
   title: string
-  amount: number
+  amount?: number
   categoryId: string
   expenseDate: Date | string
   comment?: string | null
@@ -669,7 +669,7 @@ export type ExpenseScalarWhereInput = {
 export type ExpenseCreateWithoutCreatedByInput = {
   id?: string
   title: string
-  amount: number
+  amount?: number
   expenseDate: Date | string
   comment?: string | null
   createdAt?: Date | string
@@ -681,7 +681,7 @@ export type ExpenseCreateWithoutCreatedByInput = {
 export type ExpenseUncheckedCreateWithoutCreatedByInput = {
   id?: string
   title: string
-  amount: number
+  amount?: number
   categoryId: string
   expenseDate: Date | string
   comment?: string | null
@@ -718,7 +718,7 @@ export type ExpenseUpdateManyWithWhereWithoutCreatedByInput = {
 export type ExpenseCreateWithoutCategoryInput = {
   id?: string
   title: string
-  amount: number
+  amount?: number
   expenseDate: Date | string
   comment?: string | null
   createdAt?: Date | string
@@ -730,7 +730,7 @@ export type ExpenseCreateWithoutCategoryInput = {
 export type ExpenseUncheckedCreateWithoutCategoryInput = {
   id?: string
   title: string
-  amount: number
+  amount?: number
   expenseDate: Date | string
   comment?: string | null
   rentalPointId?: string | null
@@ -767,7 +767,7 @@ export type ExpenseUpdateManyWithWhereWithoutCategoryInput = {
 export type ExpenseCreateManyRentalPointInput = {
   id?: string
   title: string
-  amount: number
+  amount?: number
   categoryId: string
   expenseDate: Date | string
   comment?: string | null
@@ -815,7 +815,7 @@ export type ExpenseUncheckedUpdateManyWithoutRentalPointInput = {
 export type ExpenseCreateManyCreatedByInput = {
   id?: string
   title: string
-  amount: number
+  amount?: number
   categoryId: string
   expenseDate: Date | string
   comment?: string | null
@@ -863,7 +863,7 @@ export type ExpenseUncheckedUpdateManyWithoutCreatedByInput = {
 export type ExpenseCreateManyCategoryInput = {
   id?: string
   title: string
-  amount: number
+  amount?: number
   expenseDate: Date | string
   comment?: string | null
   rentalPointId?: string | null

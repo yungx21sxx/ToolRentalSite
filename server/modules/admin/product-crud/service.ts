@@ -10,7 +10,29 @@ import type {
 import { prisma } from '#server/shared/prisma'
 
 async function loadFormOptions() {
-  const [subCategories, rentalPoints] = await Promise.all([
+  const [categories, subCategories, rentalPoints] = await Promise.all([
+    prisma.category.findMany({
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        subCategories: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            _count: {
+              select: {
+                products: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: {
+        name: 'asc'
+      }
+    }),
     prisma.subCategory.findMany({
       select: {
         id: true,
@@ -48,6 +70,20 @@ async function loadFormOptions() {
   ])
 
   return {
+    categories: categories.map(category => ({
+      id: category.id,
+      name: category.name,
+      slug: category.slug,
+      productCount: category.subCategories.reduce((total, subCategory) => {
+        return total + subCategory._count.products
+      }, 0),
+      subCategories: category.subCategories.map(subCategory => ({
+        id: subCategory.id,
+        name: subCategory.name,
+        slug: subCategory.slug,
+        productCount: subCategory._count.products
+      }))
+    })),
     subCategories: subCategories.map(subCategory => ({
       value: subCategory.id,
       label: `${subCategory.category.name} / ${subCategory.name}`,
@@ -204,6 +240,7 @@ export async function getAdminProductFormData(productId?: string): Promise<Admin
       descriptionHTML: true,
       deposit: true,
       dailyPrice: true,
+      purchasePrice: true,
       photos: {
         select: {
           id: true,
@@ -248,6 +285,7 @@ export async function getAdminProductFormData(productId?: string): Promise<Admin
       descriptionHTML: product.descriptionHTML,
       deposit: product.deposit,
       dailyPrice: product.dailyPrice,
+      purchasePrice: product.purchasePrice,
       photos: product.photos,
       rentalPoints: product.availableIn
     },
@@ -273,6 +311,7 @@ export async function createAdminProduct(
         descriptionHTML: payload.descriptionHTML,
         deposit: payload.deposit,
         dailyPrice: payload.dailyPrice,
+        purchasePrice: payload.purchasePrice,
         photo: coverPhoto?.urlMin ?? null,
         availableIn: {
           createMany: {
@@ -363,6 +402,7 @@ export async function updateAdminProduct(
         descriptionHTML: payload.descriptionHTML,
         deposit: payload.deposit,
         dailyPrice: payload.dailyPrice,
+        purchasePrice: payload.purchasePrice,
         photo: coverPhoto?.urlMin ?? null,
         availableIn: {
           deleteMany: {},

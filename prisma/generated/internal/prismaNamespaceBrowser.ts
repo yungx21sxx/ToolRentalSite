@@ -59,6 +59,7 @@ export const ModelName = {
   ProductRentalPoint: 'ProductRentalPoint',
   User: 'User',
   EmailVerificationCode: 'EmailVerificationCode',
+  ExtraService: 'ExtraService',
   Booking: 'Booking',
   BookingItem: 'BookingItem',
   ExpenseCategory: 'ExpenseCategory',
@@ -118,6 +119,7 @@ export const ProductScalarFieldEnum = {
   descriptionHTML: 'descriptionHTML',
   deposit: 'deposit',
   dailyPrice: 'dailyPrice',
+  purchasePrice: 'purchasePrice',
   photo: 'photo',
   mock: 'mock'
 } as const
@@ -189,6 +191,16 @@ export const EmailVerificationCodeScalarFieldEnum = {
 export type EmailVerificationCodeScalarFieldEnum = (typeof EmailVerificationCodeScalarFieldEnum)[keyof typeof EmailVerificationCodeScalarFieldEnum]
 
 
+export const ExtraServiceScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  price: 'price',
+  bookingId: 'bookingId'
+} as const
+
+export type ExtraServiceScalarFieldEnum = (typeof ExtraServiceScalarFieldEnum)[keyof typeof ExtraServiceScalarFieldEnum]
+
+
 export const BookingScalarFieldEnum = {
   id: 'id',
   startDate: 'startDate',
@@ -197,11 +209,13 @@ export const BookingScalarFieldEnum = {
   clientId: 'clientId',
   pickupPointId: 'pickupPointId',
   administratedById: 'administratedById',
+  saleAmount: 'saleAmount',
   status: 'status',
   type: 'type',
   deliveryAddress: 'deliveryAddress',
   totalCost: 'totalCost',
   deposit: 'deposit',
+  saleTotalCost: 'saleTotalCost',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   comment: 'comment',

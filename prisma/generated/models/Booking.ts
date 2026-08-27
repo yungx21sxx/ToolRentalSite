@@ -27,13 +27,17 @@ export type AggregateBooking = {
 }
 
 export type BookingAvgAggregateOutputType = {
+  saleAmount: number | null
   totalCost: number | null
   deposit: number | null
+  saleTotalCost: number | null
 }
 
 export type BookingSumAggregateOutputType = {
+  saleAmount: number | null
   totalCost: number | null
   deposit: number | null
+  saleTotalCost: number | null
 }
 
 export type BookingMinAggregateOutputType = {
@@ -44,11 +48,13 @@ export type BookingMinAggregateOutputType = {
   clientId: string | null
   pickupPointId: string | null
   administratedById: string | null
+  saleAmount: number | null
   status: $Enums.BookingStatus | null
   type: $Enums.BookingType | null
   deliveryAddress: string | null
   totalCost: number | null
   deposit: number | null
+  saleTotalCost: number | null
   createdAt: Date | null
   updatedAt: Date | null
   comment: string | null
@@ -65,11 +71,13 @@ export type BookingMaxAggregateOutputType = {
   clientId: string | null
   pickupPointId: string | null
   administratedById: string | null
+  saleAmount: number | null
   status: $Enums.BookingStatus | null
   type: $Enums.BookingType | null
   deliveryAddress: string | null
   totalCost: number | null
   deposit: number | null
+  saleTotalCost: number | null
   createdAt: Date | null
   updatedAt: Date | null
   comment: string | null
@@ -86,11 +94,13 @@ export type BookingCountAggregateOutputType = {
   clientId: number
   pickupPointId: number
   administratedById: number
+  saleAmount: number
   status: number
   type: number
   deliveryAddress: number
   totalCost: number
   deposit: number
+  saleTotalCost: number
   createdAt: number
   updatedAt: number
   comment: number
@@ -102,13 +112,17 @@ export type BookingCountAggregateOutputType = {
 
 
 export type BookingAvgAggregateInputType = {
+  saleAmount?: true
   totalCost?: true
   deposit?: true
+  saleTotalCost?: true
 }
 
 export type BookingSumAggregateInputType = {
+  saleAmount?: true
   totalCost?: true
   deposit?: true
+  saleTotalCost?: true
 }
 
 export type BookingMinAggregateInputType = {
@@ -119,11 +133,13 @@ export type BookingMinAggregateInputType = {
   clientId?: true
   pickupPointId?: true
   administratedById?: true
+  saleAmount?: true
   status?: true
   type?: true
   deliveryAddress?: true
   totalCost?: true
   deposit?: true
+  saleTotalCost?: true
   createdAt?: true
   updatedAt?: true
   comment?: true
@@ -140,11 +156,13 @@ export type BookingMaxAggregateInputType = {
   clientId?: true
   pickupPointId?: true
   administratedById?: true
+  saleAmount?: true
   status?: true
   type?: true
   deliveryAddress?: true
   totalCost?: true
   deposit?: true
+  saleTotalCost?: true
   createdAt?: true
   updatedAt?: true
   comment?: true
@@ -161,11 +179,13 @@ export type BookingCountAggregateInputType = {
   clientId?: true
   pickupPointId?: true
   administratedById?: true
+  saleAmount?: true
   status?: true
   type?: true
   deliveryAddress?: true
   totalCost?: true
   deposit?: true
+  saleTotalCost?: true
   createdAt?: true
   updatedAt?: true
   comment?: true
@@ -269,11 +289,13 @@ export type BookingGroupByOutputType = {
   clientId: string | null
   pickupPointId: string
   administratedById: string | null
+  saleAmount: number
   status: $Enums.BookingStatus
   type: $Enums.BookingType
   deliveryAddress: string | null
   totalCost: number
   deposit: number
+  saleTotalCost: number
   createdAt: Date
   updatedAt: Date
   comment: string | null
@@ -313,11 +335,13 @@ export type BookingWhereInput = {
   clientId?: Prisma.StringNullableFilter<"Booking"> | string | null
   pickupPointId?: Prisma.StringFilter<"Booking"> | string
   administratedById?: Prisma.StringNullableFilter<"Booking"> | string | null
+  saleAmount?: Prisma.IntFilter<"Booking"> | number
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFilter<"Booking"> | $Enums.BookingType
   deliveryAddress?: Prisma.StringNullableFilter<"Booking"> | string | null
   totalCost?: Prisma.IntFilter<"Booking"> | number
   deposit?: Prisma.IntFilter<"Booking"> | number
+  saleTotalCost?: Prisma.IntFilter<"Booking"> | number
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   comment?: Prisma.StringNullableFilter<"Booking"> | string | null
@@ -327,6 +351,7 @@ export type BookingWhereInput = {
   client?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   pickupPoint?: Prisma.XOR<Prisma.RentalPointScalarRelationFilter, Prisma.RentalPointWhereInput>
   administratedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  extraServices?: Prisma.ExtraServiceListRelationFilter
   items?: Prisma.BookingItemListRelationFilter
 }
 
@@ -338,11 +363,13 @@ export type BookingOrderByWithRelationInput = {
   clientId?: Prisma.SortOrderInput | Prisma.SortOrder
   pickupPointId?: Prisma.SortOrder
   administratedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  saleAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   type?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   totalCost?: Prisma.SortOrder
   deposit?: Prisma.SortOrder
+  saleTotalCost?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -352,6 +379,7 @@ export type BookingOrderByWithRelationInput = {
   client?: Prisma.UserOrderByWithRelationInput
   pickupPoint?: Prisma.RentalPointOrderByWithRelationInput
   administratedBy?: Prisma.UserOrderByWithRelationInput
+  extraServices?: Prisma.ExtraServiceOrderByRelationAggregateInput
   items?: Prisma.BookingItemOrderByRelationAggregateInput
 }
 
@@ -366,11 +394,13 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   clientId?: Prisma.StringNullableFilter<"Booking"> | string | null
   pickupPointId?: Prisma.StringFilter<"Booking"> | string
   administratedById?: Prisma.StringNullableFilter<"Booking"> | string | null
+  saleAmount?: Prisma.IntFilter<"Booking"> | number
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFilter<"Booking"> | $Enums.BookingType
   deliveryAddress?: Prisma.StringNullableFilter<"Booking"> | string | null
   totalCost?: Prisma.IntFilter<"Booking"> | number
   deposit?: Prisma.IntFilter<"Booking"> | number
+  saleTotalCost?: Prisma.IntFilter<"Booking"> | number
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   comment?: Prisma.StringNullableFilter<"Booking"> | string | null
@@ -380,6 +410,7 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   client?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   pickupPoint?: Prisma.XOR<Prisma.RentalPointScalarRelationFilter, Prisma.RentalPointWhereInput>
   administratedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  extraServices?: Prisma.ExtraServiceListRelationFilter
   items?: Prisma.BookingItemListRelationFilter
 }, "id">
 
@@ -391,11 +422,13 @@ export type BookingOrderByWithAggregationInput = {
   clientId?: Prisma.SortOrderInput | Prisma.SortOrder
   pickupPointId?: Prisma.SortOrder
   administratedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  saleAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   type?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   totalCost?: Prisma.SortOrder
   deposit?: Prisma.SortOrder
+  saleTotalCost?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -420,11 +453,13 @@ export type BookingScalarWhereWithAggregatesInput = {
   clientId?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   pickupPointId?: Prisma.StringWithAggregatesFilter<"Booking"> | string
   administratedById?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  saleAmount?: Prisma.IntWithAggregatesFilter<"Booking"> | number
   status?: Prisma.EnumBookingStatusWithAggregatesFilter<"Booking"> | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeWithAggregatesFilter<"Booking"> | $Enums.BookingType
   deliveryAddress?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   totalCost?: Prisma.IntWithAggregatesFilter<"Booking"> | number
   deposit?: Prisma.IntWithAggregatesFilter<"Booking"> | number
+  saleTotalCost?: Prisma.IntWithAggregatesFilter<"Booking"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
   comment?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
@@ -438,11 +473,13 @@ export type BookingCreateInput = {
   startDate: Date | string
   endDate: Date | string
   closeDate?: Date | string | null
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
@@ -452,6 +489,7 @@ export type BookingCreateInput = {
   client?: Prisma.UserCreateNestedOneWithoutBookingsInput
   pickupPoint: Prisma.RentalPointCreateNestedOneWithoutBookingsInput
   administratedBy?: Prisma.UserCreateNestedOneWithoutAdministratedBookingsInput
+  extraServices?: Prisma.ExtraServiceCreateNestedManyWithoutBookingInput
   items?: Prisma.BookingItemCreateNestedManyWithoutBookingInput
 }
 
@@ -463,17 +501,20 @@ export type BookingUncheckedCreateInput = {
   clientId?: string | null
   pickupPointId: string
   administratedById?: string | null
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
   customerName?: string | null
   customerPhone?: string | null
   customerEmail?: string | null
+  extraServices?: Prisma.ExtraServiceUncheckedCreateNestedManyWithoutBookingInput
   items?: Prisma.BookingItemUncheckedCreateNestedManyWithoutBookingInput
 }
 
@@ -482,11 +523,13 @@ export type BookingUpdateInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -496,6 +539,7 @@ export type BookingUpdateInput = {
   client?: Prisma.UserUpdateOneWithoutBookingsNestedInput
   pickupPoint?: Prisma.RentalPointUpdateOneRequiredWithoutBookingsNestedInput
   administratedBy?: Prisma.UserUpdateOneWithoutAdministratedBookingsNestedInput
+  extraServices?: Prisma.ExtraServiceUpdateManyWithoutBookingNestedInput
   items?: Prisma.BookingItemUpdateManyWithoutBookingNestedInput
 }
 
@@ -507,17 +551,20 @@ export type BookingUncheckedUpdateInput = {
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
   administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extraServices?: Prisma.ExtraServiceUncheckedUpdateManyWithoutBookingNestedInput
   items?: Prisma.BookingItemUncheckedUpdateManyWithoutBookingNestedInput
 }
 
@@ -529,11 +576,13 @@ export type BookingCreateManyInput = {
   clientId?: string | null
   pickupPointId: string
   administratedById?: string | null
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
@@ -547,11 +596,13 @@ export type BookingUpdateManyMutationInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -568,11 +619,13 @@ export type BookingUncheckedUpdateManyInput = {
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
   administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -591,6 +644,11 @@ export type BookingOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type BookingScalarRelationFilter = {
+  is?: Prisma.BookingWhereInput
+  isNot?: Prisma.BookingWhereInput
+}
+
 export type BookingCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
@@ -599,11 +657,13 @@ export type BookingCountOrderByAggregateInput = {
   clientId?: Prisma.SortOrder
   pickupPointId?: Prisma.SortOrder
   administratedById?: Prisma.SortOrder
+  saleAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   type?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrder
   totalCost?: Prisma.SortOrder
   deposit?: Prisma.SortOrder
+  saleTotalCost?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   comment?: Prisma.SortOrder
@@ -613,8 +673,10 @@ export type BookingCountOrderByAggregateInput = {
 }
 
 export type BookingAvgOrderByAggregateInput = {
+  saleAmount?: Prisma.SortOrder
   totalCost?: Prisma.SortOrder
   deposit?: Prisma.SortOrder
+  saleTotalCost?: Prisma.SortOrder
 }
 
 export type BookingMaxOrderByAggregateInput = {
@@ -625,11 +687,13 @@ export type BookingMaxOrderByAggregateInput = {
   clientId?: Prisma.SortOrder
   pickupPointId?: Prisma.SortOrder
   administratedById?: Prisma.SortOrder
+  saleAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   type?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrder
   totalCost?: Prisma.SortOrder
   deposit?: Prisma.SortOrder
+  saleTotalCost?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   comment?: Prisma.SortOrder
@@ -646,11 +710,13 @@ export type BookingMinOrderByAggregateInput = {
   clientId?: Prisma.SortOrder
   pickupPointId?: Prisma.SortOrder
   administratedById?: Prisma.SortOrder
+  saleAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   type?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrder
   totalCost?: Prisma.SortOrder
   deposit?: Prisma.SortOrder
+  saleTotalCost?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   comment?: Prisma.SortOrder
@@ -660,13 +726,10 @@ export type BookingMinOrderByAggregateInput = {
 }
 
 export type BookingSumOrderByAggregateInput = {
+  saleAmount?: Prisma.SortOrder
   totalCost?: Prisma.SortOrder
   deposit?: Prisma.SortOrder
-}
-
-export type BookingScalarRelationFilter = {
-  is?: Prisma.BookingWhereInput
-  isNot?: Prisma.BookingWhereInput
+  saleTotalCost?: Prisma.SortOrder
 }
 
 export type BookingCreateNestedManyWithoutPickupPointInput = {
@@ -795,6 +858,20 @@ export type BookingUncheckedUpdateManyWithoutAdministratedByNestedInput = {
   deleteMany?: Prisma.BookingScalarWhereInput | Prisma.BookingScalarWhereInput[]
 }
 
+export type BookingCreateNestedOneWithoutExtraServicesInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutExtraServicesInput, Prisma.BookingUncheckedCreateWithoutExtraServicesInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutExtraServicesInput
+  connect?: Prisma.BookingWhereUniqueInput
+}
+
+export type BookingUpdateOneRequiredWithoutExtraServicesNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutExtraServicesInput, Prisma.BookingUncheckedCreateWithoutExtraServicesInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutExtraServicesInput
+  upsert?: Prisma.BookingUpsertWithoutExtraServicesInput
+  connect?: Prisma.BookingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BookingUpdateToOneWithWhereWithoutExtraServicesInput, Prisma.BookingUpdateWithoutExtraServicesInput>, Prisma.BookingUncheckedUpdateWithoutExtraServicesInput>
+}
+
 export type EnumBookingStatusFieldUpdateOperationsInput = {
   set?: $Enums.BookingStatus
 }
@@ -822,11 +899,13 @@ export type BookingCreateWithoutPickupPointInput = {
   startDate: Date | string
   endDate: Date | string
   closeDate?: Date | string | null
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
@@ -835,6 +914,7 @@ export type BookingCreateWithoutPickupPointInput = {
   customerEmail?: string | null
   client?: Prisma.UserCreateNestedOneWithoutBookingsInput
   administratedBy?: Prisma.UserCreateNestedOneWithoutAdministratedBookingsInput
+  extraServices?: Prisma.ExtraServiceCreateNestedManyWithoutBookingInput
   items?: Prisma.BookingItemCreateNestedManyWithoutBookingInput
 }
 
@@ -845,17 +925,20 @@ export type BookingUncheckedCreateWithoutPickupPointInput = {
   closeDate?: Date | string | null
   clientId?: string | null
   administratedById?: string | null
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
   customerName?: string | null
   customerPhone?: string | null
   customerEmail?: string | null
+  extraServices?: Prisma.ExtraServiceUncheckedCreateNestedManyWithoutBookingInput
   items?: Prisma.BookingItemUncheckedCreateNestedManyWithoutBookingInput
 }
 
@@ -895,11 +978,13 @@ export type BookingScalarWhereInput = {
   clientId?: Prisma.StringNullableFilter<"Booking"> | string | null
   pickupPointId?: Prisma.StringFilter<"Booking"> | string
   administratedById?: Prisma.StringNullableFilter<"Booking"> | string | null
+  saleAmount?: Prisma.IntFilter<"Booking"> | number
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFilter<"Booking"> | $Enums.BookingType
   deliveryAddress?: Prisma.StringNullableFilter<"Booking"> | string | null
   totalCost?: Prisma.IntFilter<"Booking"> | number
   deposit?: Prisma.IntFilter<"Booking"> | number
+  saleTotalCost?: Prisma.IntFilter<"Booking"> | number
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   comment?: Prisma.StringNullableFilter<"Booking"> | string | null
@@ -913,11 +998,13 @@ export type BookingCreateWithoutClientInput = {
   startDate: Date | string
   endDate: Date | string
   closeDate?: Date | string | null
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
@@ -926,6 +1013,7 @@ export type BookingCreateWithoutClientInput = {
   customerEmail?: string | null
   pickupPoint: Prisma.RentalPointCreateNestedOneWithoutBookingsInput
   administratedBy?: Prisma.UserCreateNestedOneWithoutAdministratedBookingsInput
+  extraServices?: Prisma.ExtraServiceCreateNestedManyWithoutBookingInput
   items?: Prisma.BookingItemCreateNestedManyWithoutBookingInput
 }
 
@@ -936,17 +1024,20 @@ export type BookingUncheckedCreateWithoutClientInput = {
   closeDate?: Date | string | null
   pickupPointId: string
   administratedById?: string | null
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
   customerName?: string | null
   customerPhone?: string | null
   customerEmail?: string | null
+  extraServices?: Prisma.ExtraServiceUncheckedCreateNestedManyWithoutBookingInput
   items?: Prisma.BookingItemUncheckedCreateNestedManyWithoutBookingInput
 }
 
@@ -964,11 +1055,13 @@ export type BookingCreateWithoutAdministratedByInput = {
   startDate: Date | string
   endDate: Date | string
   closeDate?: Date | string | null
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
@@ -977,6 +1070,7 @@ export type BookingCreateWithoutAdministratedByInput = {
   customerEmail?: string | null
   client?: Prisma.UserCreateNestedOneWithoutBookingsInput
   pickupPoint: Prisma.RentalPointCreateNestedOneWithoutBookingsInput
+  extraServices?: Prisma.ExtraServiceCreateNestedManyWithoutBookingInput
   items?: Prisma.BookingItemCreateNestedManyWithoutBookingInput
 }
 
@@ -987,17 +1081,20 @@ export type BookingUncheckedCreateWithoutAdministratedByInput = {
   closeDate?: Date | string | null
   clientId?: string | null
   pickupPointId: string
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
   customerName?: string | null
   customerPhone?: string | null
   customerEmail?: string | null
+  extraServices?: Prisma.ExtraServiceUncheckedCreateNestedManyWithoutBookingInput
   items?: Prisma.BookingItemUncheckedCreateNestedManyWithoutBookingInput
 }
 
@@ -1042,16 +1139,18 @@ export type BookingUpdateManyWithWhereWithoutAdministratedByInput = {
   data: Prisma.XOR<Prisma.BookingUpdateManyMutationInput, Prisma.BookingUncheckedUpdateManyWithoutAdministratedByInput>
 }
 
-export type BookingCreateWithoutItemsInput = {
+export type BookingCreateWithoutExtraServicesInput = {
   id?: string
   startDate: Date | string
   endDate: Date | string
   closeDate?: Date | string | null
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
@@ -1061,6 +1160,119 @@ export type BookingCreateWithoutItemsInput = {
   client?: Prisma.UserCreateNestedOneWithoutBookingsInput
   pickupPoint: Prisma.RentalPointCreateNestedOneWithoutBookingsInput
   administratedBy?: Prisma.UserCreateNestedOneWithoutAdministratedBookingsInput
+  items?: Prisma.BookingItemCreateNestedManyWithoutBookingInput
+}
+
+export type BookingUncheckedCreateWithoutExtraServicesInput = {
+  id?: string
+  startDate: Date | string
+  endDate: Date | string
+  closeDate?: Date | string | null
+  clientId?: string | null
+  pickupPointId: string
+  administratedById?: string | null
+  saleAmount?: number
+  status?: $Enums.BookingStatus
+  type?: $Enums.BookingType
+  deliveryAddress?: string | null
+  totalCost?: number
+  deposit?: number
+  saleTotalCost?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  comment?: string | null
+  customerName?: string | null
+  customerPhone?: string | null
+  customerEmail?: string | null
+  items?: Prisma.BookingItemUncheckedCreateNestedManyWithoutBookingInput
+}
+
+export type BookingCreateOrConnectWithoutExtraServicesInput = {
+  where: Prisma.BookingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookingCreateWithoutExtraServicesInput, Prisma.BookingUncheckedCreateWithoutExtraServicesInput>
+}
+
+export type BookingUpsertWithoutExtraServicesInput = {
+  update: Prisma.XOR<Prisma.BookingUpdateWithoutExtraServicesInput, Prisma.BookingUncheckedUpdateWithoutExtraServicesInput>
+  create: Prisma.XOR<Prisma.BookingCreateWithoutExtraServicesInput, Prisma.BookingUncheckedCreateWithoutExtraServicesInput>
+  where?: Prisma.BookingWhereInput
+}
+
+export type BookingUpdateToOneWithWhereWithoutExtraServicesInput = {
+  where?: Prisma.BookingWhereInput
+  data: Prisma.XOR<Prisma.BookingUpdateWithoutExtraServicesInput, Prisma.BookingUncheckedUpdateWithoutExtraServicesInput>
+}
+
+export type BookingUpdateWithoutExtraServicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalCost?: Prisma.IntFieldUpdateOperationsInput | number
+  deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  client?: Prisma.UserUpdateOneWithoutBookingsNestedInput
+  pickupPoint?: Prisma.RentalPointUpdateOneRequiredWithoutBookingsNestedInput
+  administratedBy?: Prisma.UserUpdateOneWithoutAdministratedBookingsNestedInput
+  items?: Prisma.BookingItemUpdateManyWithoutBookingNestedInput
+}
+
+export type BookingUncheckedUpdateWithoutExtraServicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
+  administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalCost?: Prisma.IntFieldUpdateOperationsInput | number
+  deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  items?: Prisma.BookingItemUncheckedUpdateManyWithoutBookingNestedInput
+}
+
+export type BookingCreateWithoutItemsInput = {
+  id?: string
+  startDate: Date | string
+  endDate: Date | string
+  closeDate?: Date | string | null
+  saleAmount?: number
+  status?: $Enums.BookingStatus
+  type?: $Enums.BookingType
+  deliveryAddress?: string | null
+  totalCost?: number
+  deposit?: number
+  saleTotalCost?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  comment?: string | null
+  customerName?: string | null
+  customerPhone?: string | null
+  customerEmail?: string | null
+  client?: Prisma.UserCreateNestedOneWithoutBookingsInput
+  pickupPoint: Prisma.RentalPointCreateNestedOneWithoutBookingsInput
+  administratedBy?: Prisma.UserCreateNestedOneWithoutAdministratedBookingsInput
+  extraServices?: Prisma.ExtraServiceCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutItemsInput = {
@@ -1071,17 +1283,20 @@ export type BookingUncheckedCreateWithoutItemsInput = {
   clientId?: string | null
   pickupPointId: string
   administratedById?: string | null
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
   customerName?: string | null
   customerPhone?: string | null
   customerEmail?: string | null
+  extraServices?: Prisma.ExtraServiceUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutItemsInput = {
@@ -1105,11 +1320,13 @@ export type BookingUpdateWithoutItemsInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1119,6 +1336,7 @@ export type BookingUpdateWithoutItemsInput = {
   client?: Prisma.UserUpdateOneWithoutBookingsNestedInput
   pickupPoint?: Prisma.RentalPointUpdateOneRequiredWithoutBookingsNestedInput
   administratedBy?: Prisma.UserUpdateOneWithoutAdministratedBookingsNestedInput
+  extraServices?: Prisma.ExtraServiceUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutItemsInput = {
@@ -1129,17 +1347,20 @@ export type BookingUncheckedUpdateWithoutItemsInput = {
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
   administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extraServices?: Prisma.ExtraServiceUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateManyPickupPointInput = {
@@ -1149,11 +1370,13 @@ export type BookingCreateManyPickupPointInput = {
   closeDate?: Date | string | null
   clientId?: string | null
   administratedById?: string | null
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
@@ -1167,11 +1390,13 @@ export type BookingUpdateWithoutPickupPointInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1180,6 +1405,7 @@ export type BookingUpdateWithoutPickupPointInput = {
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   client?: Prisma.UserUpdateOneWithoutBookingsNestedInput
   administratedBy?: Prisma.UserUpdateOneWithoutAdministratedBookingsNestedInput
+  extraServices?: Prisma.ExtraServiceUpdateManyWithoutBookingNestedInput
   items?: Prisma.BookingItemUpdateManyWithoutBookingNestedInput
 }
 
@@ -1190,17 +1416,20 @@ export type BookingUncheckedUpdateWithoutPickupPointInput = {
   closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extraServices?: Prisma.ExtraServiceUncheckedUpdateManyWithoutBookingNestedInput
   items?: Prisma.BookingItemUncheckedUpdateManyWithoutBookingNestedInput
 }
 
@@ -1211,11 +1440,13 @@ export type BookingUncheckedUpdateManyWithoutPickupPointInput = {
   closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1231,11 +1462,13 @@ export type BookingCreateManyClientInput = {
   closeDate?: Date | string | null
   pickupPointId: string
   administratedById?: string | null
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
@@ -1251,11 +1484,13 @@ export type BookingCreateManyAdministratedByInput = {
   closeDate?: Date | string | null
   clientId?: string | null
   pickupPointId: string
+  saleAmount?: number
   status?: $Enums.BookingStatus
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   totalCost?: number
   deposit?: number
+  saleTotalCost?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   comment?: string | null
@@ -1269,11 +1504,13 @@ export type BookingUpdateWithoutClientInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1282,6 +1519,7 @@ export type BookingUpdateWithoutClientInput = {
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pickupPoint?: Prisma.RentalPointUpdateOneRequiredWithoutBookingsNestedInput
   administratedBy?: Prisma.UserUpdateOneWithoutAdministratedBookingsNestedInput
+  extraServices?: Prisma.ExtraServiceUpdateManyWithoutBookingNestedInput
   items?: Prisma.BookingItemUpdateManyWithoutBookingNestedInput
 }
 
@@ -1292,17 +1530,20 @@ export type BookingUncheckedUpdateWithoutClientInput = {
   closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
   administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extraServices?: Prisma.ExtraServiceUncheckedUpdateManyWithoutBookingNestedInput
   items?: Prisma.BookingItemUncheckedUpdateManyWithoutBookingNestedInput
 }
 
@@ -1313,11 +1554,13 @@ export type BookingUncheckedUpdateManyWithoutClientInput = {
   closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
   administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1331,11 +1574,13 @@ export type BookingUpdateWithoutAdministratedByInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1344,6 +1589,7 @@ export type BookingUpdateWithoutAdministratedByInput = {
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   client?: Prisma.UserUpdateOneWithoutBookingsNestedInput
   pickupPoint?: Prisma.RentalPointUpdateOneRequiredWithoutBookingsNestedInput
+  extraServices?: Prisma.ExtraServiceUpdateManyWithoutBookingNestedInput
   items?: Prisma.BookingItemUpdateManyWithoutBookingNestedInput
 }
 
@@ -1354,17 +1600,20 @@ export type BookingUncheckedUpdateWithoutAdministratedByInput = {
   closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extraServices?: Prisma.ExtraServiceUncheckedUpdateManyWithoutBookingNestedInput
   items?: Prisma.BookingItemUncheckedUpdateManyWithoutBookingNestedInput
 }
 
@@ -1375,11 +1624,13 @@ export type BookingUncheckedUpdateManyWithoutAdministratedByInput = {
   closeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalCost?: Prisma.IntFieldUpdateOperationsInput | number
   deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1394,10 +1645,12 @@ export type BookingUncheckedUpdateManyWithoutAdministratedByInput = {
  */
 
 export type BookingCountOutputType = {
+  extraServices: number
   items: number
 }
 
 export type BookingCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  extraServices?: boolean | BookingCountOutputTypeCountExtraServicesArgs
   items?: boolean | BookingCountOutputTypeCountItemsArgs
 }
 
@@ -1409,6 +1662,13 @@ export type BookingCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
    * Select specific fields to fetch from the BookingCountOutputType
    */
   select?: Prisma.BookingCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * BookingCountOutputType without action
+ */
+export type BookingCountOutputTypeCountExtraServicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExtraServiceWhereInput
 }
 
 /**
@@ -1427,11 +1687,13 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   clientId?: boolean
   pickupPointId?: boolean
   administratedById?: boolean
+  saleAmount?: boolean
   status?: boolean
   type?: boolean
   deliveryAddress?: boolean
   totalCost?: boolean
   deposit?: boolean
+  saleTotalCost?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   comment?: boolean
@@ -1441,6 +1703,7 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   client?: boolean | Prisma.Booking$clientArgs<ExtArgs>
   pickupPoint?: boolean | Prisma.RentalPointDefaultArgs<ExtArgs>
   administratedBy?: boolean | Prisma.Booking$administratedByArgs<ExtArgs>
+  extraServices?: boolean | Prisma.Booking$extraServicesArgs<ExtArgs>
   items?: boolean | Prisma.Booking$itemsArgs<ExtArgs>
   _count?: boolean | Prisma.BookingCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
@@ -1453,11 +1716,13 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   clientId?: boolean
   pickupPointId?: boolean
   administratedById?: boolean
+  saleAmount?: boolean
   status?: boolean
   type?: boolean
   deliveryAddress?: boolean
   totalCost?: boolean
   deposit?: boolean
+  saleTotalCost?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   comment?: boolean
@@ -1477,11 +1742,13 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   clientId?: boolean
   pickupPointId?: boolean
   administratedById?: boolean
+  saleAmount?: boolean
   status?: boolean
   type?: boolean
   deliveryAddress?: boolean
   totalCost?: boolean
   deposit?: boolean
+  saleTotalCost?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   comment?: boolean
@@ -1501,11 +1768,13 @@ export type BookingSelectScalar = {
   clientId?: boolean
   pickupPointId?: boolean
   administratedById?: boolean
+  saleAmount?: boolean
   status?: boolean
   type?: boolean
   deliveryAddress?: boolean
   totalCost?: boolean
   deposit?: boolean
+  saleTotalCost?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   comment?: boolean
@@ -1514,11 +1783,12 @@ export type BookingSelectScalar = {
   customerEmail?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "startDate" | "endDate" | "closeDate" | "clientId" | "pickupPointId" | "administratedById" | "status" | "type" | "deliveryAddress" | "totalCost" | "deposit" | "createdAt" | "updatedAt" | "comment" | "customerName" | "customerPhone" | "customerEmail", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "startDate" | "endDate" | "closeDate" | "clientId" | "pickupPointId" | "administratedById" | "saleAmount" | "status" | "type" | "deliveryAddress" | "totalCost" | "deposit" | "saleTotalCost" | "createdAt" | "updatedAt" | "comment" | "customerName" | "customerPhone" | "customerEmail", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   client?: boolean | Prisma.Booking$clientArgs<ExtArgs>
   pickupPoint?: boolean | Prisma.RentalPointDefaultArgs<ExtArgs>
   administratedBy?: boolean | Prisma.Booking$administratedByArgs<ExtArgs>
+  extraServices?: boolean | Prisma.Booking$extraServicesArgs<ExtArgs>
   items?: boolean | Prisma.Booking$itemsArgs<ExtArgs>
   _count?: boolean | Prisma.BookingCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1539,6 +1809,7 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     client: Prisma.$UserPayload<ExtArgs> | null
     pickupPoint: Prisma.$RentalPointPayload<ExtArgs>
     administratedBy: Prisma.$UserPayload<ExtArgs> | null
+    extraServices: Prisma.$ExtraServicePayload<ExtArgs>[]
     items: Prisma.$BookingItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1549,11 +1820,13 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     clientId: string | null
     pickupPointId: string
     administratedById: string | null
+    saleAmount: number
     status: $Enums.BookingStatus
     type: $Enums.BookingType
     deliveryAddress: string | null
     totalCost: number
     deposit: number
+    saleTotalCost: number
     createdAt: Date
     updatedAt: Date
     comment: string | null
@@ -1957,6 +2230,7 @@ export interface Prisma__BookingClient<T, Null = never, ExtArgs extends runtime.
   client<T extends Prisma.Booking$clientArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$clientArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   pickupPoint<T extends Prisma.RentalPointDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RentalPointDefaultArgs<ExtArgs>>): Prisma.Prisma__RentalPointClient<runtime.Types.Result.GetResult<Prisma.$RentalPointPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   administratedBy<T extends Prisma.Booking$administratedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$administratedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  extraServices<T extends Prisma.Booking$extraServicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$extraServicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExtraServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   items<T extends Prisma.Booking$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1994,11 +2268,13 @@ export interface BookingFieldRefs {
   readonly clientId: Prisma.FieldRef<"Booking", 'String'>
   readonly pickupPointId: Prisma.FieldRef<"Booking", 'String'>
   readonly administratedById: Prisma.FieldRef<"Booking", 'String'>
+  readonly saleAmount: Prisma.FieldRef<"Booking", 'Int'>
   readonly status: Prisma.FieldRef<"Booking", 'BookingStatus'>
   readonly type: Prisma.FieldRef<"Booking", 'BookingType'>
   readonly deliveryAddress: Prisma.FieldRef<"Booking", 'String'>
   readonly totalCost: Prisma.FieldRef<"Booking", 'Int'>
   readonly deposit: Prisma.FieldRef<"Booking", 'Int'>
+  readonly saleTotalCost: Prisma.FieldRef<"Booking", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly comment: Prisma.FieldRef<"Booking", 'String'>
@@ -2439,6 +2715,30 @@ export type Booking$administratedByArgs<ExtArgs extends runtime.Types.Extensions
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * Booking.extraServices
+ */
+export type Booking$extraServicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExtraService
+   */
+  select?: Prisma.ExtraServiceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExtraService
+   */
+  omit?: Prisma.ExtraServiceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExtraServiceInclude<ExtArgs> | null
+  where?: Prisma.ExtraServiceWhereInput
+  orderBy?: Prisma.ExtraServiceOrderByWithRelationInput | Prisma.ExtraServiceOrderByWithRelationInput[]
+  cursor?: Prisma.ExtraServiceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExtraServiceScalarFieldEnum | Prisma.ExtraServiceScalarFieldEnum[]
 }
 
 /**

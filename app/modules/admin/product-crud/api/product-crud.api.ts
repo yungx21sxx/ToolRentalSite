@@ -1,4 +1,15 @@
 import type {
+  AdminCategoryResponse,
+  AdminCreateCategoryDto,
+  AdminDeleteCategoryResponse
+} from '#shared/types/admin/category-crud'
+import type {
+  AdminCreateSubCategoryDto,
+  AdminDeleteSubCategoryResponse,
+  AdminEditSubCategoryDto,
+  AdminSubCategoryResponse
+} from '#shared/types/admin/subcategory-crud'
+import type {
   AdminCreateProductDto,
   AdminEditProductDto,
   AdminProductFormResponse,
@@ -45,5 +56,63 @@ export function deleteAdminProductRequest(productId: string) {
       success: true
     },
     successMessege: 'Товар удален.'
+  })
+}
+
+export function createAdminCategoryRequest(dto: AdminCreateCategoryDto) {
+  return apiFetch<AdminCategoryResponse>('/api/admin/categories/create', {
+    method: 'POST',
+    body: dto,
+    alerts: {
+      error: true,
+      success: true
+    },
+    successMessege: 'Категория создана.'
+  })
+}
+
+export function deleteAdminCategoryRequest(categoryId: string) {
+  return apiFetch<AdminDeleteCategoryResponse>(`/api/admin/categories/${categoryId}`, {
+    method: 'DELETE',
+    alerts: {
+      error: true,
+      success: true
+    },
+    successMessege: 'Категория удалена.'
+  })
+}
+
+export function createAdminSubCategoryRequest(dto: AdminCreateSubCategoryDto) {
+  return apiFetch<AdminSubCategoryResponse>('/api/admin/subcategories/create', {
+    method: 'POST',
+    body: dto,
+    alerts: {
+      error: true,
+      success: true
+    },
+    successMessege: 'Подкатегория создана.'
+  })
+}
+
+export function updateAdminSubCategoryRequest(dto: AdminEditSubCategoryDto) {
+  return apiFetch<AdminSubCategoryResponse>('/api/admin/subcategories/edit', {
+    method: 'POST',
+    body: dto,
+    alerts: {
+      error: true,
+      success: true
+    },
+    successMessege: 'Подкатегория обновлена.'
+  })
+}
+
+export function deleteAdminSubCategoryRequest(subCategoryId: string) {
+  return apiFetch<AdminDeleteSubCategoryResponse>(`/api/admin/subcategories/${subCategoryId}`, {
+    method: 'DELETE',
+    alerts: {
+      error: true,
+      success: true
+    },
+    successMessege: 'Подкатегория удалена.'
   })
 }

@@ -1,15 +1,16 @@
 import type {
-  NormalizedBookingsProductTableFetchDto,
-  NormalizedBookingsTableFetchDto
+    NormalizedBookingsProductTableFetchDto,
+    NormalizedBookingsTableFetchDto
 } from '#server/modules/admin/bookings/types'
 import type { BookingStatus as SharedBookingStatus } from '#shared/enums/bookings'
 import type {
-  AdminBookingFilterCategoryOption,
-  AdminBookingFilterRentalPointOption,
-  AdminBookingTableProductResponse,
-  AdminBookingTableResponse,
-  AdminBookingTableRowResponse,
-  AdminProductBookingTableResponse
+    AdminBookingFilterCategoryOption,
+    AdminBookingFilterRentalPointOption,
+    AdminBookingTableExtraServiceResponse,
+    AdminBookingTableProductResponse,
+    AdminBookingTableResponse,
+    AdminBookingTableRowResponse,
+    AdminProductBookingTableResponse
 } from '#shared/types/admin/response/booking-table.response'
 import type { Prisma } from '../../../../prisma/generated/client'
 
@@ -51,6 +52,15 @@ function formatProducts(items: Array<{ product: { id: string, name: string } }>)
   return items.map(item => ({
     productId: item.product.id,
     productShortName: truncateProductName(item.product.name)
+  }))
+}
+
+function formatExtraServices(
+  extraServices: Array<{ name: string, price: number }>
+): AdminBookingTableExtraServiceResponse[] {
+  return extraServices.map(service => ({
+    name: service.name.trim(),
+    price: service.price
   }))
 }
 
@@ -199,8 +209,14 @@ function mapTableRow(booking: {
   status: string
   type: 'Delivery' | 'SelfPickup'
   deliveryAddress: string | null
+  saleAmount: number
   totalCost: number
+  saleTotalCost: number
   deposit: number
+  extraServices: Array<{
+    name: string
+    price: number
+  }>
   customerName: string | null
   customerPhone: string | null
   client: {
@@ -231,6 +247,7 @@ function mapTableRow(booking: {
   const phone = booking.client?.phone || booking.customerPhone?.trim() || 'Не указан'
   const product = formatProductLabel(booking.items)
   const products = formatProducts(booking.items)
+  const extraServices = formatExtraServices(booking.extraServices)
 
   return {
     id: booking.id,
@@ -246,11 +263,14 @@ function mapTableRow(booking: {
     pickupPointId: booking.pickupPoint.id,
     pickupPointLabel: booking.pickupPoint.address,
     status: booking.status as SharedBookingStatus,
+    saleAmount: booking.saleAmount,
     totalCost: booking.totalCost,
+    saleTotalCost: booking.saleTotalCost,
     deposit: booking.deposit,
     productId: product.productId,
     productShortName: product.productShortName,
-    products
+    products,
+    extraServices
   }
 }
 
@@ -330,8 +350,19 @@ function buildBookingTableSelect() {
     status: true,
     type: true,
     deliveryAddress: true,
+    saleAmount: true,
     totalCost: true,
+    saleTotalCost: true,
     deposit: true,
+    extraServices: {
+      select: {
+        name: true,
+        price: true
+      },
+      orderBy: {
+        name: 'asc'
+      }
+    },
     customerName: true,
     customerPhone: true,
     client: {
