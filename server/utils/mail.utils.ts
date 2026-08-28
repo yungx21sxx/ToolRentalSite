@@ -10,9 +10,9 @@ export async function sendEmailVerificationCode(email: string, code: string) {
   }
 
   const transporter = nodemailer.createTransport({
-    service: 'gmail',
     host: 'smtp.gmail.com',
     port: 465,
+    secure: true,
     auth: {
       user: smtpUser,
       pass: smtpPass
@@ -51,9 +51,10 @@ export async function sendEmailVerificationCode(email: string, code: string) {
         </div>
   `
   const mailOptions = {
-    from: smtpUser,
+    from: `"Duck Прокат" <${smtpUser}>`,
     to: email,
     subject: 'Код подтверждения электронной почты',
+    text: `Ваш код подтверждения: ${code}`,
     html: htmlContent
   }
 

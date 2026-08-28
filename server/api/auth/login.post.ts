@@ -25,8 +25,9 @@ export default defineEventHandler(async (event): Promise<AuthEmailResponse> => {
 
   try {
     await sendEmailVerificationCode(email, code)
-  } catch {
+  } catch (error: unknown) {
     await prisma.emailVerificationCode.deleteMany({ where: { userId: user.id } })
+    console.error(error)
     throw createError({
       statusCode: 500,
       statusMessage: 'Не удалось отправить код подтверждения. Попробуйте позже.'
