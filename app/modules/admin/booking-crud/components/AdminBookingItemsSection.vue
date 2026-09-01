@@ -109,7 +109,7 @@ function removeExtraService(index: number) {
           class="w-full"
         />
       </UFormField>
-          <UFormField
+      <UFormField
         v-else
         label="Адрес доставки"
         name="deliveryAddress"
@@ -122,7 +122,6 @@ function removeExtraService(index: number) {
           class="w-full"
         />
       </UFormField>
-
     </div>
 
     <div class="mt-5 grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">

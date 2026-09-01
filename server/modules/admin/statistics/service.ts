@@ -1,4 +1,3 @@
-import { prisma } from '#server/shared/prisma'
 import type {
   AdminStatisticsCategoryRevenueItem,
   AdminStatisticsPickupPointItem,
@@ -8,6 +7,7 @@ import type {
   AdminStatisticsUserProfitItem
 } from '#shared/types/admin/response/statistics.response'
 
+import { prisma } from '#server/shared/prisma'
 import { BookingStatus } from '#shared/enums/bookings'
 
 interface AdminStatisticsFilters {
@@ -122,30 +122,6 @@ function createDailyRevenueRange(startDate: Date, endDateExclusive: Date) {
   return items
 }
 
-function createMonthlyRevenueRange(startDate: Date, endDateExclusive: Date) {
-  const formatter = new Intl.DateTimeFormat('ru-RU', {
-    month: 'short',
-    year: '2-digit'
-  })
-  const items: Array<{ key: string, label: string, start: Date, end: Date }> = []
-  let cursor = createMonthStart(startDate)
-
-  while (cursor < endDateExclusive) {
-    const next = addMonths(cursor, 1)
-
-    items.push({
-      key: `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`,
-      label: formatter.format(cursor).replace('.', ''),
-      start: new Date(cursor),
-      end: next
-    })
-
-    cursor = next
-  }
-
-  return items
-}
-
 function createRevenueRangeForFilters(
   bookings: Array<{ createdAt: Date }>,
   filters: { startDate: Date | null, endDateExclusive: Date | null }
@@ -162,16 +138,7 @@ function createRevenueRangeForFilters(
 
   const startDate = filters.startDate ?? oldestBookingDate
   const endDateExclusive = filters.endDateExclusive ?? addDays(now, 1)
-  const durationInDays = Math.max(
-    1,
-    Math.ceil((endDateExclusive.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24))
-  )
-
-  if (durationInDays <= 45) {
-    return createDailyRevenueRange(startDate, endDateExclusive)
-  }
-
-  return createMonthlyRevenueRange(startDate, endDateExclusive)
+  return createDailyRevenueRange(startDate, endDateExclusive)
 }
 
 export async function getAdminStatistics(
@@ -230,8 +197,8 @@ export async function getAdminStatistics(
                 dailyPrice: true,
                 subCategory: {
                   select: {
-                      id: true,
-                      name: true
+                    id: true,
+                    name: true
                   }
                 }
               }

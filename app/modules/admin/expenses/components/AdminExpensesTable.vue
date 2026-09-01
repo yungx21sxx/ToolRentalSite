@@ -1,11 +1,12 @@
 <script lang="ts" setup>
 import type { ProgressGroupItem } from '@nuxt/ui'
 
-import { useDevice } from '#imports'
 import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
+import { useDevice } from '#imports'
 
 import DatePickerModal from '~/common/ui/date-pickers/DatePickerModal.vue'
+import { buildGroupedChartLabel, groupSequentialItemsByLimit } from '~/common/utils/chart-groups'
 import { formatDateRange } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
 import { fetchAdminExpenses } from '../api/expenses.api'
@@ -50,6 +51,7 @@ const {
 const columns = computed(() => [...adminExpensesTableColumns])
 const rows = computed(() => data.value?.items ?? [])
 const hasSelectedDates = computed(() => Boolean(startDate.value || endDate.value))
+const maxChartPoints = computed(() => isMobile ? 10 : 20)
 const summary = computed(() => {
   return data.value?.summary ?? {
     totalAmount: 0,
@@ -245,19 +247,22 @@ const expenseChartData = computed(() => {
     1,
     Math.ceil((rangeEndExclusive.getTime() - rangeStart.getTime()) / (1000 * 60 * 60 * 24))
   )
-  const chartRange = rangeDurationInDays <= 45
+  const chartRange = hasSelectedDates.value || rangeDurationInDays <= 45
     ? createExpenseDailyRange(rangeStart, rangeEndExclusive)
     : createExpenseMonthlyRange(rangeStart, rangeEndExclusive)
+  const groupedChartRange = groupSequentialItemsByLimit(chartRange, maxChartPoints.value)
 
-  return chartRange.map((period) => {
+  return groupedChartRange.map((periods) => {
+    const firstPeriod = periods[0]!
+    const lastPeriod = periods[periods.length - 1]!
     const expenses = rows.value.filter((item) => {
       const expenseDate = new Date(item.expenseDate)
 
-      return expenseDate >= period.start && expenseDate < period.end
+      return expenseDate >= firstPeriod.start && expenseDate < lastPeriod.end
     })
 
     return {
-      label: period.label,
+      label: buildGroupedChartLabel(firstPeriod.label, lastPeriod.label),
       expenses: expenses.reduce((total, item) => total + item.amount, 0)
     }
   })
@@ -267,8 +272,8 @@ const expenseChartTitle = computed(() => {
 })
 const expenseChartDescription = computed(() => {
   return hasSelectedDates.value
-    ? `Динамика расходов внутри периода ${formattedSelectedDates.value}. Для коротких диапазонов график строится по дням.`
-    : 'Динамика всех расходов из текущей выборки. Для длинных диапазонов график агрегируется по месяцам.'
+    ? `Динамика расходов внутри периода ${formattedSelectedDates.value}. По оси X отображается до ${maxChartPoints.value} сгруппированных интервалов.`
+    : `Динамика всех расходов из текущей выборки. По оси X отображается до ${maxChartPoints.value} сгруппированных интервалов.`
 })
 const expenseChartTicks = computed(() => {
   return expenseChartData.value.map((_, index) => index)
@@ -561,60 +566,60 @@ function formatExpenseXAxisTick(value: number | Date) {
       </div>
 
       <div class="rounded-3xl border border-default bg-default shadow-sm">
-      <UTable
-        :data="rows"
-        :columns="columns"
-        :loading="pending"
-        empty="Расходы не найдены"
-        class="w-full"
-      >
-        <template #expenseDate-cell="{ row }">
-          <div class="min-w-[120px] text-sm text-highlighted">
-            {{ formatDate(row.original.expenseDate) }}
-          </div>
-        </template>
+        <UTable
+          :data="rows"
+          :columns="columns"
+          :loading="pending"
+          empty="Расходы не найдены"
+          class="w-full"
+        >
+          <template #expenseDate-cell="{ row }">
+            <div class="min-w-[120px] text-sm text-highlighted">
+              {{ formatDate(row.original.expenseDate) }}
+            </div>
+          </template>
 
-        <template #title-cell="{ row }">
-          <div class="min-w-[220px]">
-            <p class="font-medium text-highlighted">
-              {{ row.original.title }}
+          <template #title-cell="{ row }">
+            <div class="min-w-[220px]">
+              <p class="font-medium text-highlighted">
+                {{ row.original.title }}
+              </p>
+              <p class="text-xs text-muted">
+                Создан {{ formatDate(row.original.createdAt) }}
+              </p>
+            </div>
+          </template>
+
+          <template #categoryName-cell="{ row }">
+            <span class="inline-flex rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
+              {{ row.original.categoryName }}
+            </span>
+          </template>
+
+          <template #rentalPointLabel-cell="{ row }">
+            <span class="text-sm text-highlighted">
+              {{ row.original.rentalPointLabel || 'Без пункта' }}
+            </span>
+          </template>
+
+          <template #amount-cell="{ row }">
+            <span class="text-sm font-medium text-error">
+              {{ formatPrice(row.original.amount) }} ₽
+            </span>
+          </template>
+
+          <template #createdByName-cell="{ row }">
+            <span class="text-sm text-highlighted">
+              {{ row.original.createdByName || 'Не указан' }}
+            </span>
+          </template>
+
+          <template #comment-cell="{ row }">
+            <p class="max-w-[320px] whitespace-pre-wrap break-words text-sm text-muted">
+              {{ row.original.comment || '—' }}
             </p>
-            <p class="text-xs text-muted">
-              Создан {{ formatDate(row.original.createdAt) }}
-            </p>
-          </div>
-        </template>
-
-        <template #categoryName-cell="{ row }">
-          <span class="inline-flex rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-            {{ row.original.categoryName }}
-          </span>
-        </template>
-
-        <template #rentalPointLabel-cell="{ row }">
-          <span class="text-sm text-highlighted">
-            {{ row.original.rentalPointLabel || 'Без пункта' }}
-          </span>
-        </template>
-
-        <template #amount-cell="{ row }">
-          <span class="text-sm font-medium text-error">
-            {{ formatPrice(row.original.amount) }} ₽
-          </span>
-        </template>
-
-        <template #createdByName-cell="{ row }">
-          <span class="text-sm text-highlighted">
-            {{ row.original.createdByName || 'Не указан' }}
-          </span>
-        </template>
-
-        <template #comment-cell="{ row }">
-          <p class="max-w-[320px] whitespace-pre-wrap break-words text-sm text-muted">
-            {{ row.original.comment || '—' }}
-          </p>
-        </template>
-      </UTable>
+          </template>
+        </UTable>
       </div>
     </div>
 

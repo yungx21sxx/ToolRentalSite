@@ -1,17 +1,17 @@
 <script lang="ts" setup>
 import type {
-  AdminStatisticsCategoryRevenueItem,
   AdminStatisticsPickupPointItem,
   AdminStatisticsResponse,
   AdminStatisticsStatusItem,
   AdminStatisticsUserProfitItem
 } from '#shared/types/admin/response/statistics.response'
 
+import { computed, ref } from 'vue'
 import { useDevice } from '#imports'
 import { BookingStatus } from '#shared/enums/bookings'
-import { computed, ref } from 'vue'
 
 import DatePickerModal from '~/common/ui/date-pickers/DatePickerModal.vue'
+import { buildGroupedChartLabel, groupSequentialItemsByLimit } from '~/common/utils/chart-groups'
 import { formatDateRange } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
 import { fetchAdminStatistics } from '../api/statistics.api'
@@ -37,6 +37,7 @@ const selectedDates = computed({
 const hasSelectedDates = computed(() => {
   return Boolean(startDateFilter.value || endDateFilter.value)
 })
+const maxChartPoints = computed(() => isMobile ? 10 : 20)
 
 const formattedSelectedDates = computed(() => {
   return formatDateRange({
@@ -179,11 +180,22 @@ const overviewCards = computed(() => {
 })
 
 const revenueChartData = computed(() => {
-  return statistics.value?.revenueDynamics.map(item => ({
-    label: item.label,
-    revenue: item.revenue,
-    bookings: item.bookings
-  })) ?? []
+  const revenueDynamics = statistics.value?.revenueDynamics ?? []
+  const groupedRevenueDynamics = groupSequentialItemsByLimit(revenueDynamics, maxChartPoints.value)
+
+  return groupedRevenueDynamics.map((items) => {
+    const firstItem = items[0]!
+    const lastItem = items[items.length - 1]!
+
+    return {
+      label: buildGroupedChartLabel(firstItem.label, lastItem.label),
+      revenue: items.reduce((total, item) => total + item.revenue, 0),
+      bookings: items.reduce((total, item) => total + item.bookings, 0)
+    }
+  })
+})
+const revenueChartTicks = computed(() => {
+  return revenueChartData.value.map((_, index) => index)
 })
 
 const categoryRevenuePalette = [
@@ -222,14 +234,6 @@ const categoryRevenueItems = computed(() => {
   }))
 })
 
-const categoryRevenueLegend = computed(() => {
-  return (statistics.value?.revenueByCategory ?? []).map((item, index) => ({
-    ...item,
-    color: categoryRevenueItems.value[index]?.color ?? 'neutral',
-    icon: categoryRevenueItems.value[index]?.icon ?? 'i-lucide-folder'
-  }))
-})
-
 const totalCategoryRevenue = computed(() => {
   return (statistics.value?.revenueByCategory ?? []).reduce((total, item) => total + item.revenue, 0)
 })
@@ -263,8 +267,8 @@ const revenueChartTitle = computed(() => {
 
 const revenueChartDescription = computed(() => {
   return hasSelectedDates.value
-    ? `Динамика внутри периода ${formattedSelectedDates.value}. Для коротких диапазонов график строится по дням.`
-    : 'Динамика за последние 12 месяцев по подтвержденным и отработанным броням.'
+    ? `Динамика внутри периода ${formattedSelectedDates.value}. По оси X отображается до ${maxChartPoints.value} сгруппированных интервалов.`
+    : `Динамика за последние 12 месяцев по подтвержденным и отработанным броням. По оси X отображается до ${maxChartPoints.value} сгруппированных интервалов.`
 })
 
 function clearDateRange() {
@@ -288,16 +292,20 @@ function formatYAxisTick(value: number) {
   return `${formatPrice(value)} ₽`
 }
 
-function formatXAxisTick(_value: number, index = 0) {
-  return revenueChartData.value[index]?.label ?? ''
-}
-
-function getCategoryRevenuePercent(item: AdminStatisticsCategoryRevenueItem) {
-  if (!totalCategoryRevenue.value) {
-    return 0
+function formatXAxisTick(value: number | Date) {
+  if (!revenueChartData.value.length) {
+    return ''
   }
 
-  return Math.round((item.revenue / totalCategoryRevenue.value) * 100)
+  const resolvedIndex = Math.max(
+    0,
+    Math.min(
+      revenueChartData.value.length - 1,
+      Math.round(typeof value === 'number' ? value : 0)
+    )
+  )
+
+  return revenueChartData.value[resolvedIndex]?.label ?? ''
 }
 </script>
 
@@ -407,8 +415,6 @@ function getCategoryRevenuePercent(item: AdminStatisticsCategoryRevenueItem) {
       </div>
     </div>
 
-    
-
     <template v-else-if="statistics">
       <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div
@@ -462,11 +468,9 @@ function getCategoryRevenuePercent(item: AdminStatisticsCategoryRevenueItem) {
             class="w-full"
           >
             <template #item-trailing="{ item }">
-      {{ formatPrice(item.value) }} ₽
-    </template>
-        </UProgressGroup>
-
-      
+              {{ formatPrice(item.value) }} ₽
+            </template>
+          </UProgressGroup>
         </div>
 
         <div
@@ -497,7 +501,7 @@ function getCategoryRevenuePercent(item: AdminStatisticsCategoryRevenueItem) {
                 :data="revenueChartData"
                 :categories="chartCategories"
                 :height="isMobile ? 280 : 360"
-                :x-num-ticks="isMobile ? 6 : 12"
+                :x-explicit-ticks="revenueChartTicks"
                 :y-num-ticks="6"
                 :x-formatter="formatXAxisTick"
                 :y-formatter="formatYAxisTick"

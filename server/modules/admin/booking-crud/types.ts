@@ -1,7 +1,7 @@
 import type { BookingStatus } from '#shared/enums/bookings'
 import type {
-    AdminBookingFormResponse,
-    AdminCreateBookingDto
+  AdminBookingFormResponse,
+  AdminCreateBookingDto
 } from '#shared/types/admin/booking-crud'
 
 export interface NormalizedAdminBookingItem {

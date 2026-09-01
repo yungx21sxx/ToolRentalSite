@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { LkOrderResponse, LkOrdersResponse, LkOrderStatus, LkOrderType } from '#shared/types/client/response/lk-order.response'
 
-import { SCOPES } from '#shared/auth/scopes'
 import { computed } from 'vue'
+import { SCOPES } from '#shared/auth/scopes'
 
 import { apiFetch } from '~/common/api/client'
 import { formatDateRange } from '~/common/utils/dates'

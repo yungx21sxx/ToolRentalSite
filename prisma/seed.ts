@@ -228,11 +228,16 @@ async function seedAdminUser() {
 }
 
 async function main() {
-  await seedAdminUser()
-  await seedCatalogCategories()
-  await seedRentalPointsData()
-  const productsCount = await seedProducts()
-  console.log(`Seeded ${seedCategories.length} categories, ${seedRentalPoints.length} rental points and ${productsCount} products`)
+  // await seedAdminUser()
+  // await seedCatalogCategories()
+  // await seedRentalPointsData()
+  // const productsCount = await seedProducts()
+  console.log(`Seeded ${seedCategories.length} categories, ${seedRentalPoints.length} rental points`)
+  await prisma.product.deleteMany({
+    where: {
+      mock: true
+    }
+  })
 }
 
 main()

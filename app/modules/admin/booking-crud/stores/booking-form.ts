@@ -1,26 +1,26 @@
 import type {
-    AdminBookingFormResponse,
-    AdminBookingRentalPointOption,
-    AdminCreateBookingDto,
-    AdminEditBookingDto
+  AdminBookingFormResponse,
+  AdminBookingRentalPointOption,
+  AdminCreateBookingDto,
+  AdminEditBookingDto
 } from '#shared/types/admin/booking-crud'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type {
-    AdminBookingCategoryOption,
-    AdminBookingExtraServiceState,
-    AdminBookingFormState,
-    AdminBookingSubCategoryOption
+  AdminBookingCategoryOption,
+  AdminBookingExtraServiceState,
+  AdminBookingFormState,
+  AdminBookingSubCategoryOption
 } from '../types/form'
 
-import { BookingStatus } from '#shared/enums/bookings'
-import {
-    calculateBookingSaleDiscountValue,
-    calculateBookingSaleTotalCost,
-    normalizeBookingMoney,
-    normalizeBookingSalePercent
-} from '#shared/utils/booking-pricing'
 import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
+import { BookingStatus } from '#shared/enums/bookings'
+import {
+  calculateBookingSaleDiscountValue,
+  calculateBookingSaleTotalCost,
+  normalizeBookingMoney,
+  normalizeBookingSalePercent
+} from '#shared/utils/booking-pricing'
 
 const ONE_DAY_IN_MS = 1000 * 60 * 60 * 24
 

@@ -1,6 +1,8 @@
 export interface SearchResponseItem {
   id: string
   name: string
+  sku: string
+  categoryName: string
   photo: string | null
   dailyPrice: number
 }

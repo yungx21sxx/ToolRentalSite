@@ -1,12 +1,12 @@
 import type {
-    NormalizedAdminBookingExtraService,
-    NormalizedAdminBookingItem,
-    NormalizedAdminBookingPayload,
-    NormalizedAdminEditBookingPayload
+  NormalizedAdminBookingExtraService,
+  NormalizedAdminBookingItem,
+  NormalizedAdminBookingPayload,
+  NormalizedAdminEditBookingPayload
 } from '#server/modules/admin/booking-crud/types'
 import type {
-    AdminCreateBookingDto,
-    AdminEditBookingDto
+  AdminCreateBookingDto,
+  AdminEditBookingDto
 } from '#shared/types/admin/booking-crud'
 
 import { BookingStatus } from '#shared/enums/bookings'

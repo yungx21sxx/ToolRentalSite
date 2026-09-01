@@ -1,8 +1,8 @@
 import type { BookingStatus } from '#shared/enums/bookings'
 import type {
-    AdminBookingFormResponse,
-    AdminCreateBookingDto,
-    AdminEditBookingDto
+  AdminBookingFormResponse,
+  AdminCreateBookingDto,
+  AdminEditBookingDto
 } from '#shared/types/admin/booking-crud'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 

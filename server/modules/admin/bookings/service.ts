@@ -1,16 +1,16 @@
 import type {
-    NormalizedBookingsProductTableFetchDto,
-    NormalizedBookingsTableFetchDto
+  NormalizedBookingsProductTableFetchDto,
+  NormalizedBookingsTableFetchDto
 } from '#server/modules/admin/bookings/types'
 import type { BookingStatus as SharedBookingStatus } from '#shared/enums/bookings'
 import type {
-    AdminBookingFilterCategoryOption,
-    AdminBookingFilterRentalPointOption,
-    AdminBookingTableExtraServiceResponse,
-    AdminBookingTableProductResponse,
-    AdminBookingTableResponse,
-    AdminBookingTableRowResponse,
-    AdminProductBookingTableResponse
+  AdminBookingFilterCategoryOption,
+  AdminBookingFilterRentalPointOption,
+  AdminBookingTableExtraServiceResponse,
+  AdminBookingTableProductResponse,
+  AdminBookingTableResponse,
+  AdminBookingTableRowResponse,
+  AdminProductBookingTableResponse
 } from '#shared/types/admin/response/booking-table.response'
 import type { Prisma } from '../../../../prisma/generated/client'
 

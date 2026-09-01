@@ -1,11 +1,11 @@
-import {
-  calculateBookingSaleDiscountValue,
-  calculateBookingSaleTotalCost
-} from '#shared/utils/booking-pricing'
 import type {
   AdminBookingFormError,
   AdminBookingFormState
 } from '../types/form'
+import {
+  calculateBookingSaleDiscountValue,
+  calculateBookingSaleTotalCost
+} from '#shared/utils/booking-pricing'
 
 const ONE_DAY_IN_MS = 1000 * 60 * 60 * 24
 

@@ -38,7 +38,7 @@ const rulesByDeliveryType = {
       icon: 'i-lucide-file-signature'
     }
   ],
-  delivery: [
+  'delivery': [
     {
       title: 'Оставьте заявку',
       description: 'Позвоните нам или отправьте заявку на сайте, чтобы мы подобрали технику и окно доставки.',

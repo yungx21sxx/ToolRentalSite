@@ -96,6 +96,50 @@ const saleDiscountValue = computed(() => {
   return suggestedPricing.value.saleDiscountValue
 })
 
+function padDatePart(value: number) {
+  return String(value).padStart(2, '0')
+}
+
+function formatLocalDateTime(date: Date) {
+  const offsetInMinutes = date.getTimezoneOffset()
+  const sign = offsetInMinutes <= 0 ? '+' : '-'
+  const absoluteOffset = Math.abs(offsetInMinutes)
+
+  return [
+    `${date.getFullYear()}-${padDatePart(date.getMonth() + 1)}-${padDatePart(date.getDate())}`,
+    `T${padDatePart(date.getHours())}:${padDatePart(date.getMinutes())}:${padDatePart(date.getSeconds())}`,
+    `${sign}${padDatePart(Math.floor(absoluteOffset / 60))}:${padDatePart(absoluteOffset % 60)}`
+  ].join('')
+}
+
+function syncEndDateTimeFromStartDate(startDateValue: string) {
+  if (!startDateValue.trim() || !state.value.endDate.trim()) {
+    return
+  }
+
+  const startDate = new Date(startDateValue)
+  const endDate = new Date(state.value.endDate)
+
+  if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+    return
+  }
+
+  const nextEndDate = new Date(endDate)
+
+  nextEndDate.setHours(
+    startDate.getHours(),
+    startDate.getMinutes(),
+    startDate.getSeconds(),
+    startDate.getMilliseconds()
+  )
+
+  const nextEndDateValue = formatLocalDateTime(nextEndDate)
+
+  if (nextEndDateValue !== state.value.endDate) {
+    state.value.endDate = nextEndDateValue
+  }
+}
+
 watch(
   () => [props.mode, props.bookingId] as const,
   async ([nextMode, nextBookingId], [prevMode, prevBookingId]) => {
@@ -129,6 +173,13 @@ watch(
   },
   {
     deep: true
+  }
+)
+
+watch(
+  () => state.value.startDate,
+  (startDateValue) => {
+    syncEndDateTimeFromStartDate(startDateValue)
   }
 )
 
@@ -197,6 +248,7 @@ syncDiscountToggle()
             label="Дата окончания"
             name="endDate"
             required
+            :time-source-value="state.startDate"
           />
 
           <AdminBookingDateTimeField

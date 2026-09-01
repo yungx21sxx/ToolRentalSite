@@ -1,15 +1,15 @@
 import type {
-    NormalizedAdminBookingPayload,
-    NormalizedAdminEditBookingPayload
+  NormalizedAdminBookingPayload,
+  NormalizedAdminEditBookingPayload
 } from '#server/modules/admin/booking-crud/types'
-import { prisma } from '#server/shared/prisma'
 import type { BookingStatus as SharedBookingStatus } from '#shared/enums/bookings'
 import type {
-    AdminBookingFormResponse,
-    AdminBookingSubCategoryOption,
-    AdminBookingUpsertResponse
+  AdminBookingFormResponse,
+  AdminBookingSubCategoryOption,
+  AdminBookingUpsertResponse
 } from '#shared/types/admin/booking-crud'
 import type { BookingStatus as PrismaBookingStatus } from '../../../../prisma/generated/client'
+import { prisma } from '#server/shared/prisma'
 
 import { DEFAULT_RENTAL_POINT_ID } from '#shared/config/rental-points'
 import { BookingStatus } from '#shared/enums/bookings'

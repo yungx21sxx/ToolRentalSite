@@ -1,16 +1,16 @@
 import type {
-    AdminCreateProductDto,
-    AdminEditProductDto,
-    AdminProductFormResponse
+  AdminCreateProductDto,
+  AdminEditProductDto,
+  AdminProductFormResponse
 } from '#shared/types/admin/product-crud'
 import type {
-    AdminRentalPointResponse
+  AdminRentalPointResponse
 } from '#shared/types/admin/rental-point-crud'
 import type {
-    AdminProductCategoryOption,
-    AdminProductFormState,
-    AdminProductRentalPointState,
-    AdminProductSubCategoryOption
+  AdminProductCategoryOption,
+  AdminProductFormState,
+  AdminProductRentalPointState,
+  AdminProductSubCategoryOption
 } from '../types/form'
 
 import { defineStore } from 'pinia'

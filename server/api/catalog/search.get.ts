@@ -41,8 +41,18 @@ export default defineEventHandler(async (event): Promise<SearchResponse> => {
     select: {
       id: true,
       name: true,
+      SKU: true,
       photo: true,
-      dailyPrice: true
+      dailyPrice: true,
+      subCategory: {
+        select: {
+          category: {
+            select: {
+              name: true
+            }
+          }
+        }
+      }
     }
   })
 
@@ -62,6 +72,8 @@ export default defineEventHandler(async (event): Promise<SearchResponse> => {
     items: paginatedResults.map(({ item }) => ({
       id: item.id,
       name: item.name,
+      sku: item.SKU,
+      categoryName: item.subCategory.category.name,
       photo: item.photo,
       dailyPrice: item.dailyPrice
     })),

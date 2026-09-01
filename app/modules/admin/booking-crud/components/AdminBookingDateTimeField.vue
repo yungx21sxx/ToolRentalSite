@@ -10,10 +10,12 @@ const props = withDefaults(defineProps<{
   description?: string
   required?: boolean
   clearable?: boolean
+  timeSourceValue?: string
 }>(), {
   description: undefined,
   required: false,
-  clearable: false
+  clearable: false,
+  timeSourceValue: ''
 })
 
 const model = defineModel<string>({
@@ -27,6 +29,10 @@ const {
   get: () => model.value,
   set: value => model.value = value
 }))
+const { dateTimeModel: timeSourceModel } = useDateTime(computed({
+  get: () => props.timeSourceValue,
+  set: () => undefined
+}))
 
 const isOpen = ref(false)
 const draftDateTime = ref<Date | null>(null)
@@ -35,8 +41,34 @@ function cloneDate(value: Date | null) {
   return value ? new Date(value.getTime()) : null
 }
 
+function applyTimeFromSource(target: Date | null, source: Date | null) {
+  if (!target || !source) {
+    return cloneDate(target)
+  }
+
+  const nextDate = cloneDate(target)
+
+  if (!nextDate) {
+    return null
+  }
+
+  nextDate.setHours(
+    source.getHours(),
+    source.getMinutes(),
+    source.getSeconds(),
+    source.getMilliseconds()
+  )
+
+  return nextDate
+}
+
 function syncDraftFromModel() {
-  draftDateTime.value = cloneDate(dateTimeModel.value)
+  if (dateTimeModel.value) {
+    draftDateTime.value = cloneDate(dateTimeModel.value)
+    return
+  }
+
+  draftDateTime.value = cloneDate(timeSourceModel.value)
 }
 
 function resetDraft() {
@@ -52,6 +84,20 @@ watch(isOpen, (open) => {
   if (open) {
     syncDraftFromModel()
   }
+})
+
+watch(draftDateTime, (value) => {
+  if (!isOpen.value || model.value.trim() || !timeSourceModel.value || !value) {
+    return
+  }
+
+  const nextValue = applyTimeFromSource(value, timeSourceModel.value)
+
+  if (nextValue?.getTime() === value.getTime()) {
+    return
+  }
+
+  draftDateTime.value = nextValue
 })
 </script>
 

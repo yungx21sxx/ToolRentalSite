@@ -46,7 +46,7 @@ export default defineNuxtConfig({
     defaults: true,
     identity: {
       '@type': 'LocalBusiness',
-      'name': 'DuckПрокат',
+      'name': 'Duck Прокат',
       'description': 'Прокат и аренда строительных инструментов, садовой техники и оборудования для ремонта. Выгодные условия, отличное состояние.',
       'url': SITE_URL,
       'logo': `${SITE_URL}/og-image.webp`,

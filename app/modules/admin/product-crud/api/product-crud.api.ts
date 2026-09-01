@@ -4,17 +4,17 @@ import type {
   AdminDeleteCategoryResponse
 } from '#shared/types/admin/category-crud'
 import type {
-  AdminCreateSubCategoryDto,
-  AdminDeleteSubCategoryResponse,
-  AdminEditSubCategoryDto,
-  AdminSubCategoryResponse
-} from '#shared/types/admin/subcategory-crud'
-import type {
   AdminCreateProductDto,
   AdminEditProductDto,
   AdminProductFormResponse,
   AdminProductUpsertResponse
 } from '#shared/types/admin/product-crud'
+import type {
+  AdminCreateSubCategoryDto,
+  AdminDeleteSubCategoryResponse,
+  AdminEditSubCategoryDto,
+  AdminSubCategoryResponse
+} from '#shared/types/admin/subcategory-crud'
 
 import { apiFetch } from '~/common/api/client'
 
