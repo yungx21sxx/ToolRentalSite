@@ -47,7 +47,7 @@ function createRentalPointState(
       rentalPointLabel: rentalPoint.label,
       rentalPointAddress: rentalPoint.address,
       stockQuantity: existingValue?.stockQuantity ?? 0,
-      isActive: existingValue?.isActive ?? false
+      isActive: existingValue?.isActive ?? !response.product
     }
   }).sort((left, right) => {
     return left.rentalPointAddress.localeCompare(right.rentalPointAddress, 'ru')
@@ -78,6 +78,7 @@ function resolveCategoryId(
 
 export const useAdminProductFormStore = defineStore('admin-product-form', () => {
   const state = reactive<AdminProductFormState>(createEmptyState())
+  const isCreatingProduct = ref(true)
   const categories = ref<AdminProductCategoryOption[]>([])
   const subCategories = ref<AdminProductSubCategoryOption[]>([])
 
@@ -86,6 +87,7 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
   })
 
   function resetState() {
+    isCreatingProduct.value = true
     Object.assign(state, createEmptyState())
   }
 
@@ -119,6 +121,7 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
   }
 
   function initialize(response: AdminProductFormResponse) {
+    isCreatingProduct.value = !response.product
     categories.value = createCategoryOptions(response)
     subCategories.value = createSubCategoryOptions(response)
 
@@ -178,7 +181,7 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
         rentalPointLabel: rentalPoint.label,
         rentalPointAddress: rentalPoint.address,
         stockQuantity: 0,
-        isActive: false
+        isActive: isCreatingProduct.value
       }
     ].sort((left, right) => {
       return left.rentalPointAddress.localeCompare(right.rentalPointAddress, 'ru')

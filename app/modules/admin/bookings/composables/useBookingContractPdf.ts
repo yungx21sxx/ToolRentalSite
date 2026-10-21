@@ -88,7 +88,7 @@ function buildContractDocument(
       inventoryNumber: item.productSKU.trim() || PLACEHOLDER,
       quantity: item.quantity,
       estimatedValue: null,
-      deposit: item.deposit * rentalDays * item.quantity,
+      deposit: item.deposit * item.quantity,
       rentalDays,
       dailyPrice: item.dailyPrice,
       totalPrice: item.dailyPrice * rentalDays * item.quantity

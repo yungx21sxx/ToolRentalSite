@@ -15,7 +15,7 @@ export const useRentalPointStore = defineStore(
   'rentalPoint',
   () => {
     const availableRentalPoints = ref<RentalPoint[]>([...rentalPoints])
-    const selectedRentalPointId = ref<string | null>(availableRentalPoints.value[0]?.id ?? DEFAULT_RENTAL_POINT_ID)
+    const selectedRentalPointId = ref<string | null>(null)
     const rentalPointOptions = ref<RentalPointOption[]>(mapRentalPointOptions(availableRentalPoints.value))
 
     const selectedRentalPoint = computed(() => {

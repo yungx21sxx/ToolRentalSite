@@ -3,6 +3,7 @@ import type { CatalogResponse } from '#shared/types/client/response/catalog.resp
 import type { Prisma } from '../../../prisma/generated/client'
 
 import { prisma } from '../../shared/prisma'
+import { getCatalogAvailabilityWhere, getCatalogInventoryWhere } from '../../utils/catalog-availability'
 
 const PAGE_SIZE = 24
 
@@ -75,6 +76,7 @@ export default defineEventHandler(async (event): Promise<CatalogResponse> => {
   const rentalDays = getRentalDays(dto.startDate, dto.endDate)
 
   const where: Prisma.ProductWhereInput = {
+    ...getCatalogAvailabilityWhere({ orderType, rentalPointId }),
     subCategory: {
       ...(subcategory ? { slug: subcategory } : {}),
       ...(category ? { category: { slug: category } } : {})
@@ -97,10 +99,7 @@ export default defineEventHandler(async (event): Promise<CatalogResponse> => {
         photo: true,
         dailyPrice: true,
         availableIn: {
-          where: {
-            isActive: true,
-            ...(rentalPointId ? { rentalPointId } : {})
-          },
+          where: getCatalogInventoryWhere({ orderType, rentalPointId }),
           select: {
             stockQuantity: true
           }
@@ -140,7 +139,7 @@ export default defineEventHandler(async (event): Promise<CatalogResponse> => {
         rentalDays,
         isAvailable
       }
-    }).filter(product => product.isAvailable),
+    }),
     page,
     pageSize: PAGE_SIZE,
     total,

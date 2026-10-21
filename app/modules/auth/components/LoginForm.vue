@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { Form } from '@nuxt/ui'
+
 import { reactive, ref } from 'vue'
 import { ApiError } from '~/common/api/client'
 import { AuthAPI } from '~/common/auth/auth.api'
@@ -24,6 +26,7 @@ const state = reactive<LoginFormState>({
   email: ''
 })
 
+const form = ref<Form<LoginFormState> | null>(null)
 const isLoading = ref(false)
 const serverError = ref('')
 
@@ -48,7 +51,27 @@ function validate(formState: LoginFormState): FormError[] {
   return errors
 }
 
+function confirmExistingCode() {
+  if (isLoading.value) {
+    return
+  }
+
+  serverError.value = ''
+  const errors = validate(state)
+  form.value?.setErrors(errors)
+
+  if (errors.length) {
+    return
+  }
+
+  emit('onSuccess', state.email.toLowerCase().trim())
+}
+
 async function submit(event: FormSubmitEvent<LoginFormState>) {
+  if (isLoading.value) {
+    return
+  }
+
   isLoading.value = true
   serverError.value = ''
 
@@ -70,13 +93,14 @@ async function submit(event: FormSubmitEvent<LoginFormState>) {
 
 <template>
   <UForm
+    ref="form"
     :state="state"
     :validate="validate"
     class="mt-6 space-y-4"
     @submit="submit"
   >
     <p class="text-sm text-muted">
-      Введите свою электронную почту, затем мы отправим на нее код подтверждения.
+      Введите электронную почту, чтобы получить код или использовать уже отправленный.
     </p>
 
     <UFormField
@@ -111,6 +135,20 @@ async function submit(event: FormSubmitEvent<LoginFormState>) {
       class="justify-center rounded-2xl"
     >
       Получить код
+    </UButton>
+
+    <UButton
+      type="button"
+      color="neutral"
+      variant="outline"
+      size="xl"
+      block
+      icon="i-lucide-key-round"
+      :disabled="isLoading"
+      class="justify-center rounded-2xl"
+      @click="confirmExistingCode"
+    >
+      Уже есть код
     </UButton>
   </UForm>
 </template>

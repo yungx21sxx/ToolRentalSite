@@ -91,7 +91,7 @@ watch(
   <section class="space-y-6">
     <div
       v-if="showSkeleton"
-      class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+      class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
     >
       <div
         v-for="index in 8"
@@ -124,7 +124,7 @@ watch(
 
     <div
       v-else
-      class="grid gap-2 sm:gap-4 grid-cols-2 xl:grid-cols-3"
+      class="grid gap-2 sm:gap-4 grid-cols-2 xl:grid-cols-4"
     >
       <ProductCard
         v-for="product in items"

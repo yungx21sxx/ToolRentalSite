@@ -52,6 +52,7 @@ model RentalPoint {
   inventory ProductRentalPoint[]
   bookings  Booking[]
   expenses  Expense[]
+  externalId Int? @unique
 }
 
 model Category {
@@ -68,7 +69,7 @@ model SubCategory {
   category   Category  @relation(fields: [categoryId], references: [id])
   categoryId String
   products   Product[]
-
+  externalId Int? @unique
   @@unique([categoryId, slug])
 }
 
@@ -79,9 +80,9 @@ model Product {
   //название
   name            String
   //aртикул
-  SKU             String
+  SKU             String?
   //инвентарный номер товара
-  InventoryNumber Int                  @default(0)
+  InventoryNumber String?
   //доступна в пунктах проката
   availableIn     ProductRentalPoint[]
   //категория
@@ -98,6 +99,8 @@ model Product {
 
   bookingItems BookingItem[]
   photos       Photo[]
+
+  externalId Int? @unique
 }
 
 model Photo {
@@ -164,6 +167,8 @@ model User {
   emailVerificationCodes EmailVerificationCode[]
   administratedBookings  Booking[]               @relation("AdministratedBookings")
   createdExpenses        Expense[]               @relation("CreatedExpenses")
+
+  externalId Int? @unique
 }
 
 model EmailVerificationCode {
@@ -219,6 +224,8 @@ model Booking {
   customerName  String?
   customerPhone String?
   customerEmail String?
+
+  externalId Int? @unique
 }
 
 model BookingItem {

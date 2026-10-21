@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "setup": "integrated",
+  "languages": [
+    "JavaScript/TypeScript",
+    "TypeScript"
+  ],
+  "stacks": [
+    "Node.js",
+    "TypeScript",
+    "Vue"
+  ],
+  "markers": [
+    "package.json",
+    "tsconfig.json"
+  ],
+  "packageName": "nuxt-ui-template-starter",
+  "suggestedRun": "npm run dev",
+  "createdAt": "2026-10-15T18:18:15.078Z",
+  "tool": "xgrok"
+}

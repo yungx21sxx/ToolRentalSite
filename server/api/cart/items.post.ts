@@ -118,13 +118,13 @@ export default defineEventHandler(async (event): Promise<CartResponse> => {
       SKU: product.SKU,
       photo: product.photo,
       dailyPrice: product.dailyPrice,
-      deposit: product.deposit * rentalDays,
+      deposit: product.deposit,
       amount: item.amount,
       rentalDays,
       totalPrice: product.dailyPrice * rentalDays * item.amount,
-      totalDeposit: product.deposit * rentalDays * item.amount,
+      totalDeposit: product.deposit * item.amount,
       availableQuantity,
-      isAvailable: availableQuantity >= item.amount
+      isAvailable: product.availableIn.length > 0
     }]
   })
 

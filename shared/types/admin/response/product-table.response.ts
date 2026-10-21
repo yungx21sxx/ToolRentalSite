@@ -8,6 +8,7 @@ export interface AdminProductTableRowResponse {
   subcategoryName: string
   rentalPointLabels: string[]
   dailyPrice: number
+  purchasePrice: number
   availableQuantity: number
   bookingsCount: number
   profit: number

@@ -2,25 +2,17 @@
 import type { CatalogInitCategoryResponse } from '#shared/types/client/response/categories-init.response'
 
 import { storeToRefs } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import { useCategoriesStore } from '~/common/stores/categories'
 import { buildCatalogPath } from '~/modules/catalog/utils/catalog-dto'
 
-const MAX_VISIBLE_SUBCATEGORIES = 5
-
-interface FooterMessengerLink {
-  label: string
-  href: string
-  icon?: string
-  image?: string
-}
+const MAX_VISIBLE_CATEGORIES = 3
+const MAX_VISIBLE_SUBCATEGORIES = 3
 
 const primaryPhone = {
-  label: 'Основной телефон',
   value: '+7 (989) 200-51-53',
-  href: 'tel:+79892005153',
-  icon: 'i-lucide-phone'
+  href: 'tel:+79892005153'
 } as const
 
 const messengerLinks = [
@@ -40,10 +32,31 @@ const pickupPoints = [
   }
 ] as const
 
+const legalLinks = [
+  { label: 'Политика конфиденциальности', to: '/privacy-policy' },
+  { label: 'Пользовательское соглашение', to: '/terms-of-service' },
+  { label: 'Правила аренды', to: '/rental-rules' }
+]
+
+const { isMobile } = useDevice()
+const currentYear = new Date().getFullYear()
 const categoriesStore = useCategoriesStore()
 const { items: categories } = storeToRefs(categoriesStore)
 const expandedCategories = ref<Record<string, boolean>>({})
+const showAllCategories = ref(false)
 const hasLoadError = ref(false)
+
+const visibleCategories = computed(() => {
+  return showAllCategories.value ? categories.value : categories.value.slice(0, MAX_VISIBLE_CATEGORIES)
+})
+
+const accordionItems = computed(() => {
+  return categories.value.map(category => ({
+    label: category.name,
+    value: category.id,
+    category
+  }))
+})
 
 try {
   await categoriesStore.load()
@@ -63,193 +76,244 @@ function toggleCategory(categoryId: string) {
 }
 
 function getVisibleSubCategories(category: CatalogInitCategoryResponse) {
-  if (isExpanded(category.id)) {
-    return category.subCategories
-  }
-
-  return category.subCategories.slice(0, MAX_VISIBLE_SUBCATEGORIES)
-}
-
-function shouldShowToggle(category: CatalogInitCategoryResponse) {
-  return category.subCategories.length > MAX_VISIBLE_SUBCATEGORIES
+  return isExpanded(category.id)
+    ? category.subCategories
+    : category.subCategories.slice(0, MAX_VISIBLE_SUBCATEGORIES)
 }
 </script>
 
 <template>
-  <footer class="mt-10 bg-default border-t border-default">
-    <UContainer class="py-10 sm:py-12">
-      <div class="space-y-10">
-        <div class="grid gap-6 border-b border-default pb-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <div class="space-y-4">
-            <div>
-              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-                Контакты
-              </p>
+  <footer class="mt-10 border-t border-slate-200 bg-white text-slate-700">
+    <UContainer>
+      <div class="grid gap-9 py-10 sm:py-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
+        <div>
+          <NuxtLink
+            to="/"
+            aria-label="Duck Прокат — на главную"
+            class="inline-flex items-baseline gap-1 rounded-sm text-2xl tracking-tight text-slate-900 outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-red-400"
+          >
+            <span class="font-bold text-red-600">Duck</span>
+            <span class="font-light text-slate-500">/</span>
+            <span class="font-medium">Прокат</span>
+          </NuxtLink>
+          <p class="mt-4 max-w-64 text-sm leading-6 text-slate-500">
+            Инструмент и оборудование для ремонта, стройки и ухода за садом.
+          </p>
+          <NuxtLink
+            to="/rental-rules"
+            class="mt-4 inline-flex items-center gap-2 rounded-sm text-sm text-slate-700 outline-none transition-colors hover:text-red-600 focus-visible:ring-2 focus-visible:ring-red-400"
+          >
+            Как арендовать
+            <UIcon name="i-lucide-arrow-up-right" class="size-4 text-slate-500" />
+          </NuxtLink>
+        </div>
 
-              <div class="mt-2 flex items-center gap-2.5">
-                <UIcon
-                  :name="primaryPhone.icon"
-                  class="size-4 shrink-0 text-primary"
-                />
-
-                <div class="flex min-w-0 flex-col gap-0.5">
-                  <p class="text-[13px] text-muted/80">
-                    {{ primaryPhone.label }}
-                  </p>
-
-                  <a
-                    :href="primaryPhone.href"
-                    class="text-lg font-semibold tracking-[-0.02em] text-highlighted transition-colors hover:text-primary sm:text-xl"
-                  >
-                    {{ primaryPhone.value }}
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-                Мессенджеры
-              </p>
-
-              <div class="mt-2 flex flex-wrap gap-x-4 gap-y-2">
-                <a
-                  v-for="messenger in messengerLinks"
-                  :key="messenger.title"
-                  :href="messenger.href"
-                  class="inline-flex items-center gap-2 text-[13px] font-medium text-highlighted transition-colors hover:text-primary"
-                >
-                  <img
-                    v-if="messenger.image"
-                    :src="messenger.image"
-                    :alt="messenger.title"
-                    class="size-3.5 object-contain"
-                  >
-
-                  <UIcon
-                    v-else-if="messenger.icon"
-                    :name="messenger.icon"
-                    class="size-3.5"
-                  />
-
-                  <span>{{ messenger.title }}</span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-              Точки выдачи
-            </p>
-
-            <div class="mt-2 grid gap-3 sm:grid-cols-2">
-              <div
-                v-for="point in pickupPoints"
-                :key="point.city"
-                class="space-y-1"
+        <div>
+          <h2 class="text-xs font-medium uppercase tracking-widest text-red-600">
+            На связи
+          </h2>
+          <a
+            :href="primaryPhone.href"
+            class="mt-4 inline-flex rounded-sm text-xl font-semibold tracking-tight text-slate-900 outline-none transition-colors hover:text-red-600 focus-visible:ring-2 focus-visible:ring-red-400 sm:text-2xl"
+          >
+            {{ primaryPhone.value }}
+          </a>
+          <p class="mt-2 text-sm text-slate-500">
+            Позвоните или напишите в мессенджер
+          </p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a
+              v-for="messenger in messengerLinks"
+              :key="messenger.title"
+              :href="messenger.href"
+              class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-700 outline-none transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-red-400"
+            >
+              <img
+                v-if="messenger.image"
+                :src="messenger.image"
+                alt=""
+                class="size-4 object-contain"
+                loading="lazy"
               >
-                <p class="text-[13px] text-muted/80">
+              <UIcon
+                v-else-if="messenger.icon"
+                :name="messenger.icon"
+                class="size-4"
+              />
+              {{ messenger.title }}
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="text-xs font-medium uppercase tracking-widest text-red-600">
+            Где забрать инструмент
+          </h2>
+          <div class="mt-4 space-y-4">
+            <div
+              v-for="point in pickupPoints"
+              :key="point.city"
+              class="flex items-start gap-3"
+            >
+              <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <UIcon name="i-lucide-map-pin" class="size-4" />
+              </span>
+              <div>
+                <p class="text-xs leading-5 text-slate-500">
                   {{ point.city }}
                 </p>
-                <p class="text-sm font-semibold leading-6 text-highlighted">
+                <p class="text-sm font-medium leading-6 text-slate-900">
                   {{ point.address }}
                 </p>
               </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <div
-          v-if="hasLoadError"
-          class="py-2"
-        >
+      <nav aria-label="Каталог в подвале сайта" class="border-t border-slate-200 py-8 sm:py-10">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
+          <h2 class="text-xs font-medium uppercase tracking-widest text-red-600">
+            Каталог инструмента
+          </h2>
           <NuxtLink
             to="/catalog"
-            class="text-sm font-medium text-primary transition-colors hover:text-primary/80"
+            class="inline-flex min-h-9 items-center gap-2 rounded-sm text-sm font-medium text-red-600 outline-none transition-colors hover:text-red-700 focus-visible:ring-2 focus-visible:ring-red-400"
           >
-            Перейти в каталог
+            Весь каталог
+            <UIcon name="i-lucide-arrow-up-right" class="size-4 text-slate-500" />
           </NuxtLink>
         </div>
 
-        <div
-          v-else
-          class="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2 xl:grid-cols-4"
-        >
-          <section
-            v-for="category in categories"
-            :key="category.id"
-            class="min-w-0"
-          >
-            <NuxtLink
-              :to="buildCatalogPath(category.slug)"
-              class="text-base font-semibold text-primary transition-colors hover:text-primary"
-            >
-              {{ category.name }}
-            </NuxtLink>
+        <p v-if="hasLoadError || !categories.length" class="text-sm text-slate-500">
+          Все инструменты и оборудование — в каталоге.
+        </p>
 
-            <ul class="mt-4 space-y-2">
+        <UAccordion
+          v-else-if="isMobile"
+          type="multiple"
+          :items="accordionItems"
+          :ui="{
+            item: 'border-slate-200 last:border-b-0',
+            trigger: 'gap-3 py-4 text-sm font-medium text-slate-900 hover:text-red-600 data-[state=open]:text-red-600 hover:no-underline focus-visible:ring-2 focus-visible:ring-red-400',
+            trailingIcon: 'text-slate-500 group-data-[state=open]:text-red-600',
+            body: 'pt-0 pb-4'
+          }"
+        >
+          <template #body="{ item }">
+            <NuxtLink
+              :to="buildCatalogPath(item.category.slug)"
+              class="mb-2 flex min-h-11 items-center justify-between gap-3 rounded-xl bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700 outline-none transition-colors hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-400"
+            >
+              Все в категории
+              <UIcon name="i-lucide-arrow-up-right" class="size-4 shrink-0 text-slate-500" />
+            </NuxtLink>
+            <ul class="space-y-1">
               <li
-                v-for="subCategory in getVisibleSubCategories(category)"
+                v-for="subCategory in item.category.subCategories"
                 :key="subCategory.id"
               >
                 <NuxtLink
-                  :to="buildCatalogPath(category.slug, subCategory.slug)"
-                  class="flex items-center justify-between gap-3 py-1 text-sm text-muted transition-colors hover:text-highlighted"
+                  :to="buildCatalogPath(item.category.slug, subCategory.slug)"
+                  class="flex min-h-11 items-center justify-between gap-4 rounded-xl px-3 py-2.5 text-sm text-slate-500 outline-none transition-colors hover:bg-slate-100 hover:text-red-600 focus-visible:ring-2 focus-visible:ring-red-400"
                 >
                   <span>{{ subCategory.name }}</span>
-                  <span class="shrink-0 text-xs text-dimmed">
+                  <span class="shrink-0 text-xs tabular-nums text-slate-500">
                     {{ subCategory.productCount }}
                   </span>
                 </NuxtLink>
               </li>
             </ul>
+          </template>
+        </UAccordion>
 
-            <UButton
-              v-if="shouldShowToggle(category)"
-              color="neutral"
-              variant="ghost"
-              size="sm"
-              class="mt-3 -ms-3 px-3"
-              @click="toggleCategory(category.id)"
+        <template v-else>
+          <div id="footer-categories" class="grid grid-cols-3 gap-x-8 gap-y-8 lg:gap-x-12">
+            <section
+              v-for="category in visibleCategories"
+              :key="category.id"
+              class="min-w-0"
             >
-              {{ isExpanded(category.id) ? 'Свернуть' : 'Смотреть еще' }}
-            </UButton>
-          </section>
-        </div>
+              <h3>
+                <NuxtLink
+                  :to="buildCatalogPath(category.slug)"
+                  class="group inline-flex items-start gap-2 rounded-sm text-sm font-semibold leading-6 text-red-600 outline-none transition-colors hover:text-red-700 focus-visible:ring-2 focus-visible:ring-red-400"
+                >
+                  {{ category.name }}
+                  <UIcon name="i-lucide-arrow-up-right" class="mt-1 size-4 shrink-0 text-slate-400 transition-colors group-hover:text-red-600" />
+                </NuxtLink>
+              </h3>
 
-        <div class="space-y-4 pt-2 text-sm text-muted">
-          <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
-            <p class="text-sm text-muted">
-              © 2026 Duck Прокат
-            </p>
+              <ul :id="`footer-subcategories-${category.id}`" class="mt-3 space-y-1">
+                <li
+                  v-for="subCategory in getVisibleSubCategories(category)"
+                  :key="subCategory.id"
+                >
+                  <NuxtLink
+                    :to="buildCatalogPath(category.slug, subCategory.slug)"
+                    class="group flex items-center justify-between gap-4 rounded-sm py-1.5 text-sm leading-5 text-slate-500 outline-none transition-colors hover:text-red-600 focus-visible:ring-2 focus-visible:ring-red-400"
+                  >
+                    <span>{{ subCategory.name }}</span>
+                    <span class="shrink-0 text-xs tabular-nums text-slate-500 transition-colors group-hover:text-red-600">
+                      {{ subCategory.productCount }}
+                    </span>
+                  </NuxtLink>
+                </li>
+              </ul>
 
-            <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-              <NuxtLink
-                to="/privacy-policy"
-                class="transition-colors hover:text-highlighted"
+              <button
+                v-if="category.subCategories.length > MAX_VISIBLE_SUBCATEGORIES"
+                type="button"
+                :aria-expanded="isExpanded(category.id)"
+                :aria-controls="`footer-subcategories-${category.id}`"
+                class="mt-3 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm text-xs font-medium text-red-600 outline-none transition-colors hover:text-red-700 focus-visible:ring-2 focus-visible:ring-red-400"
+                @click="toggleCategory(category.id)"
               >
-                Политика конфиденциальности
-              </NuxtLink>
-              <NuxtLink
-                to="/terms-of-service"
-                class="transition-colors hover:text-highlighted"
-              >
-                Пользовательское соглашение
-              </NuxtLink>
-              <NuxtLink
-                to="/rental-rules"
-                class="transition-colors hover:text-highlighted"
-              >
-                Правила аренды
-              </NuxtLink>
-            </div>
+                {{ isExpanded(category.id) ? 'Свернуть' : `Показать ещё ${category.subCategories.length - MAX_VISIBLE_SUBCATEGORIES}` }}
+                <UIcon
+                  :name="isExpanded(category.id) ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+                  class="size-3.5 text-slate-500"
+                />
+              </button>
+            </section>
           </div>
 
-          <p class="max-w-3xl text-xs leading-5 text-dimmed">
-            Информация, размещенная на сайте, носит исключительно информационный характер и не является публичной офертой.
+          <button
+            v-if="categories.length > MAX_VISIBLE_CATEGORIES"
+            type="button"
+            :aria-expanded="showAllCategories"
+            aria-controls="footer-categories"
+            class="mt-7 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-red-100 bg-red-50 px-4 text-sm text-red-700 outline-none transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-red-400"
+            @click="showAllCategories = !showAllCategories"
+          >
+            {{ showAllCategories ? 'Свернуть категории' : `Ещё категории · ${categories.length - MAX_VISIBLE_CATEGORIES}` }}
+            <UIcon
+              :name="showAllCategories ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+              class="size-4 text-slate-500"
+            />
+          </button>
+        </template>
+      </nav>
+
+      <div class="border-t border-slate-200 py-6 sm:py-7">
+        <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <p class="shrink-0 text-xs text-slate-500">
+            © {{ currentYear }} Duck Прокат
           </p>
+          <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-6">
+            <NuxtLink
+              v-for="link in legalLinks"
+              :key="link.to"
+              :to="link.to"
+              class="w-fit rounded-sm text-xs leading-5 text-slate-500 outline-none transition-colors hover:text-red-600 focus-visible:ring-2 focus-visible:ring-red-400"
+            >
+              {{ link.label }}
+            </NuxtLink>
+          </div>
         </div>
+        <p class="mt-5 max-w-3xl text-xs leading-5 text-slate-500">
+          Информация на сайте носит справочный характер и не является публичной офертой.
+        </p>
       </div>
     </UContainer>
   </footer>

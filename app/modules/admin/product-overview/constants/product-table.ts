@@ -50,6 +50,11 @@ export const adminProductsTableColumns: TableColumn<AdminProductTableRowResponse
     header: createSortableHeader('Цена')
   },
   {
+    accessorKey: 'purchasePrice',
+    header: 'Закупочная стоимость',
+    enableSorting: false
+  },
+  {
     accessorKey: 'availableQuantity',
     header: 'Остаток'
   },

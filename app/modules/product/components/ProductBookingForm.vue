@@ -18,6 +18,8 @@ const props = defineProps<{
   rentalPointOptions: RentalPointOption[]
   rentalPoints: ProductRentalPointAvailabilityResponse[]
   rentalDays: number
+  dailyPrice: number
+  deposit: number
   totalPrice: number
   isAvailable: boolean
   isInCart: boolean
@@ -315,19 +317,43 @@ function handleCartAmountUpdate(value: number | null | undefined) {
 
         <div class="space-y-2 text-sm">
           <div class="flex items-center justify-between gap-3">
-            <span class="text-muted">Суток аренды</span>
+            <span class="text-muted">Цена за сутки</span>
             <span class="font-medium text-highlighted">
-              {{ rentalDays }}
+              {{ formatPrice(dailyPrice) }} руб
             </span>
           </div>
 
           <div class="flex items-center justify-between gap-3">
-            <span class="text-muted">Итого</span>
+            <span class="text-muted">Суток аренды</span>
+            <span class="font-medium text-highlighted">
+              {{ hasCompleteDateRange ? rentalDays : 'Не выбраны даты' }}
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-muted">Количество</span>
+            <span class="font-medium text-highlighted">
+              {{ bookingQuery.amount }} шт.
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-muted">Залог за весь срок</span>
+            <span class="font-medium text-highlighted">
+              {{ formatPrice(deposit) }} руб
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 border-t border-default pt-3">
+            <span class="text-muted">Итого за аренду</span>
             <span class="text-lg font-semibold text-highlighted">
-              {{ formatPrice(totalPrice) }} руб
+              {{ hasCompleteDateRange ? `${formatPrice(totalPrice)} руб` : 'Выберите даты' }}
             </span>
           </div>
         </div>
+        <p class="mt-3 text-xs text-muted">
+          Залог вносится отдельно и не зависит от количества дней аренды.
+        </p>
       </div>
 
       <div
@@ -412,31 +438,17 @@ function handleCartAmountUpdate(value: number | null | undefined) {
           </UButton>
         </div>
       </div>
-
-      <UAlert
+      <UButton
         v-else-if="bookingRequirementsAlert"
-        color="neutral"
-        variant="outline"
-        icon="i-lucide-circle-alert"
-        :title="bookingRequirementsAlert.title"
-        :description="bookingRequirementsAlert.description"
+        color="primary"
+        block
+
+        icon="i-lucide-calendar-days"
+        class="rounded-xl"
+        @click="isDatePickerOpen = true"
       >
-        <template
-          v-if="!hasCompleteDateRange"
-          #actions
-        >
-          <UButton
-            color="primary"
-            variant="outline"
-            size="sm"
-            icon="i-lucide-calendar-days"
-            class="rounded-xl"
-            @click="isDatePickerOpen = true"
-          >
-            Выбрать даты
-          </UButton>
-        </template>
-      </UAlert>
+        Выбрать даты
+      </UButton>
 
       <UButton
         v-else

@@ -317,6 +317,12 @@ function onSearchInput(value: string | number) {
           </div>
         </template>
 
+        <template #purchasePrice-cell="{ row }">
+          <div class="min-w-[160px] text-sm font-medium text-highlighted">
+            {{ formatPrice(row.original.purchasePrice) }} ₽
+          </div>
+        </template>
+
         <template #availableQuantity-cell="{ row }">
           <div class="min-w-[90px] text-sm text-highlighted">
             {{ row.original.availableQuantity }}

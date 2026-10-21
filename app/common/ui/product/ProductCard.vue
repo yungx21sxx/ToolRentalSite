@@ -56,7 +56,7 @@ function toggleFavorite() {
           <img
             :src="imageSrc"
             :alt="product.name"
-            class="h-[132px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] sm:h-[150px] xl:h-[190px]"
+            class="h-[142px] w-full object-contain transition-transform duration-500 group-hover:scale-[1.04] sm:h-[150px] xl:h-[190px]"
             loading="lazy"
           >
 
@@ -85,27 +85,27 @@ function toggleFavorite() {
       />
     </div>
 
-    <div class="flex flex-1 flex-col p-3 md:p-4">
-      <p class="text-[11px] uppercase tracking-[0.08em] text-dimmed md:text-xs">
+    <div class="flex flex-1 flex-col p-3 md:p-3">
+      <p class="text-[9px] uppercase tracking-[0.08em] text-dimmed md:text-[10px]">
         Артикул: {{ product.SKU }}
       </p>
 
       <NuxtLink
         :to="productHref"
-        class="mt-2"
+        class="mt-1"
       >
-        <h3 class="line-clamp-2 text-sm font-semibold leading-5 text-highlighted transition-colors group-hover:text-primary md:text-[18px] md:leading-6">
+        <h3 class="line-clamp-2 text-sm font-semibold leading-5 text-highlighted transition-colors group-hover:text-primary md:text-[16px] md:leading-6">
           {{ product.name }}
         </h3>
       </NuxtLink>
 
-      <div class="mt-auto pt-4 md:pt-6">
+      <div class="mt-auto pt-4">
         <div class="flex items-end justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-[11px] uppercase tracking-[0.08em] text-muted md:text-xs">
+            <p class="text-[10px] uppercase tracking-[0.08em] text-muted">
               Цена за сутки
             </p>
-            <p class="mt-1 text-base font-semibold leading-none text-highlighted md:text-[20px]">
+            <p class="mt-1 text-base font-semibold leading-none text-highlighted md:text-[17px]">
               {{ formatPrice(product.dailyPrice) }}
               <span class="text-xs font-medium text-muted md:text-sm">руб/сут</span>
             </p>
@@ -127,7 +127,7 @@ function toggleFavorite() {
 
       <NuxtLink
         :to="productHref"
-        class="mt-3 h-[40px] inline-flex items-center justify-center rounded-xl bg-primary px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 md:mt-4"
+        class="mt-3 h-[34px] inline-flex items-center justify-center rounded-xl bg-primary px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 md:mt-4"
       >
         Подробнее
       </NuxtLink>

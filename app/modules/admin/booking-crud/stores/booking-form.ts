@@ -286,7 +286,7 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
 
       return {
         itemsSubtotal: accumulator.itemsSubtotal + (item.dailyPrice * rentalDays * quantity),
-        deposit: accumulator.deposit + (item.deposit * rentalDays * quantity)
+        deposit: accumulator.deposit + (item.deposit * quantity)
       }
     }, {
       itemsSubtotal: 0,

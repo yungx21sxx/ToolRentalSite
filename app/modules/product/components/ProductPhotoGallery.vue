@@ -128,13 +128,13 @@ async function openFullscreen(index = currentIndex.value) {
       <template #default="{ item, index }">
         <button
           type="button"
-          class="block w-full cursor-zoom-in"
+          class="block h-full w-full cursor-zoom-in"
           @click="openFullscreen(index)"
         >
           <img
             :src="item.urlFull"
             :alt="productName"
-            class="aspect-[4/3] w-full object-cover"
+            class="block aspect-square w-full object-contain md:aspect-auto md:h-full"
             loading="lazy"
           >
         </button>

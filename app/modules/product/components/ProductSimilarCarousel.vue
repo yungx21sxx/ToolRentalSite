@@ -95,7 +95,7 @@ watch(
           <div
             v-for="item in items"
             :key="item.id"
-            class="min-w-0 flex-[0_0_78%] sm:flex-[0_0_calc(50%-0.5rem)] lg:flex-[0_0_calc(33.333%-0.75rem)] 2xl:flex-[0_0_calc(25%-0.75rem)]"
+            class="min-w-0 flex-[0_0_50%] sm:flex-[0_0_calc(50%-0.5rem)] lg:flex-[0_0_calc(33.333%-0.75rem)] 2xl:flex-[0_0_calc(20%-0.75rem)]"
           >
             <ProductCard
               :product="item"

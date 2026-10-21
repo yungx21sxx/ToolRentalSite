@@ -4,7 +4,6 @@ import { navigateTo, onBeforeRouteUpdate, useRoute } from '#app'
 import { seedCategories } from '#shared/config/seedCategories'
 
 import { DEFAULT_OG_IMAGE, SITE_URL, withSiteUrl } from '#shared/config/seo'
-import { useCategoriesStore } from '~/common/stores/categories'
 import { useRentalPointStore } from '~/common/stores/rental-point'
 import DesktopCatagoriesSidebar from '~/modules/catalog/components/DesktopCatagoriesSidebar.vue'
 import MobileCategoriesModal from '~/modules/catalog/components/MobileCategoriesModal.vue'
@@ -21,7 +20,6 @@ import CatalogHeader from './CatalogHeader.vue'
 
 const route = useRoute()
 const catalogStore = useCatalogStore()
-const categoriesStore = useCategoriesStore()
 const rentalPointStore = useRentalPointStore()
 const isMobileCategoriesOpen = ref(false)
 const isApplyingRouteState = ref(false)
@@ -62,16 +60,9 @@ const visibleSubcategories = computed(() => {
     return []
   }
 
-  const categoryWithCounts = categoriesStore.items.find(category => category.slug === matchedCategory.value?.slug)
-  const productCountBySlug = new Map(
-    (categoryWithCounts?.subCategories ?? []).map(subCategory => [subCategory.slug, subCategory.productCount])
-  )
+  const categoryWithCounts = catalogStore.categories.find(category => category.slug === matchedCategory.value?.slug)
 
-  return matchedCategory.value.subCategories
-    .map(subCategory => ({
-      ...subCategory,
-      productCount: productCountBySlug.get(subCategory.slug) ?? 0
-    }))
+  return [...(categoryWithCounts?.subCategories ?? [])]
     .sort((left, right) => {
       if (right.productCount !== left.productCount) {
         return right.productCount - left.productCount
@@ -196,7 +187,7 @@ function buildCatalogStateFromRoute(targetRoute: typeof route) {
   return {
     filters: routeFilters,
     page: 1,
-    rentalPointId: buildCatalogRentalPointIdFromRoute(targetRoute.query) ?? rentalPointStore.selectedRentalPointId
+    rentalPointId: buildCatalogRentalPointIdFromRoute(targetRoute.query)
   }
 }
 
@@ -222,6 +213,23 @@ function syncRouteToCatalogStore(targetRoute: typeof route) {
   isApplyingRouteState.value = false
 }
 
+await useAsyncData('catalog-initial-categories', async () => {
+  if (!isCatalogRoutePath(route.path)) {
+    return false
+  }
+
+  if (!catalogStore.isLoaded || !isSameRouteDrivenCatalogState(route)) {
+    syncRouteToCatalogStore(route)
+  }
+
+  await catalogStore.loadCategories()
+  return true
+}, {
+  getCachedData: (key, nuxtApp) => {
+    return nuxtApp.isHydrating ? nuxtApp.payload.data[key] : undefined
+  }
+})
+
 onMounted(async () => {
   if (!isCatalogRoutePath(route.path)) {
     return
@@ -234,10 +242,6 @@ onMounted(async () => {
   }
 
   isCatalogMounted.value = true
-
-  if (catalogStore.isCurrentStateLoaded) {
-    return
-  }
 
   await catalogStore.load()
 })
@@ -309,10 +313,6 @@ watch(
       })
     }
 
-    if (catalogStore.isCurrentStateLoaded) {
-      return
-    }
-
     await catalogStore.load()
   },
   {
@@ -349,7 +349,10 @@ watch(
                 <NuxtLink
                   v-for="sub in visibleSubcategories"
                   :key="sub.slug"
-                  :to="buildCatalogPath(matchedCategory.slug, sub.slug)"
+                  :to="{
+                    path: buildCatalogPath(matchedCategory.slug, sub.slug),
+                    query: buildCatalogRouteQueryFromFilters(catalogStore.filters, 1, catalogStore.rentalPointId)
+                  }"
                   class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-default bg-white px-4 py-2 text-sm text-highlighted transition-colors hover:border-primary/30 hover:text-primary"
                   @click.prevent="catalogStore.selectSubcategory(matchedCategory.slug, sub.slug)"
                 >

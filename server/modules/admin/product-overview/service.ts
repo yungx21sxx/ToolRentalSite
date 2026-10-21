@@ -199,6 +199,7 @@ function mapProductRow(product: {
   SKU: string
   photo: string | null
   dailyPrice: number
+  purchasePrice: number
   createdAt: Date
   subCategory: {
     name: string
@@ -239,6 +240,7 @@ function mapProductRow(product: {
     subcategoryName: product.subCategory.name,
     rentalPointLabels: product.availableIn.map(item => item.rentalPoint.address),
     dailyPrice: product.dailyPrice,
+    purchasePrice: product.purchasePrice,
     availableQuantity,
     bookingsCount: product.bookingItems.length,
     profit,
@@ -253,6 +255,7 @@ function buildProductDetailsSelect(rentPointUUID: string | null) {
     SKU: true,
     photo: true,
     dailyPrice: true,
+    purchasePrice: true,
     createdAt: true,
     subCategory: {
       select: {

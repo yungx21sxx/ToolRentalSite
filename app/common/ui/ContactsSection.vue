@@ -81,183 +81,176 @@ const branches = [
 </script>
 
 <template>
-  <section class="py-6 sm:py-8">
-    <UContainer class="space-y-6 sm:space-y-8">
-      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div class="space-y-3">
-          <div class="inline-flex items-center gap-2 rounded-full bg-primary/8 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-            <span class="size-1.5 rounded-full bg-primary" />
-            Контакты
-          </div>
-
-          <div class="space-y-2">
-            <h2 class="max-w-3xl text-2xl font-semibold tracking-[-0.03em] text-highlighted sm:text-[1.9rem]">
-              Свяжитесь с нами
-              <span class="text-primary">удобным способом</span>
-            </h2>
-
-            <p class="max-w-2xl text-sm leading-6 text-muted/90 sm:text-[15px]">
-              Подскажем по наличию, подберем оборудование под задачу и сориентируем по срокам аренды, залогу и выдаче.
-            </p>
-          </div>
+  <section class="contacts-section  my-10 sm:my-14 lg:my-16">
+    <UContainer>
+      <div class="grid gap-8 pb-9 sm:pb-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-16">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            Контакты Duck Прокат
+          </p>
+          <h2 class="mt-4 text-3xl font-semibold leading-[1.12] tracking-[-0.045em] text-highlighted lg:text-4xl">
+            Нужен инструмент?
+            <span class="mt-1 block text-primary">Давайте подберём.</span>
+          </h2>
+          <p class="mt-5 max-w-lg text-sm leading-7 text-muted sm:text-base">
+            Расскажите, что планируете сделать. Подскажем по наличию,
+            подберём оборудование и объясним условия аренды.
+          </p>
         </div>
 
-        <div class="hidden h-px flex-1 bg-linear-to-r from-primary/20 via-primary/5 to-transparent md:block" />
+        <div class="min-w-0 sm:pl-7 lg:pb-1">
+          <p class="text-xs font-medium uppercase tracking-[0.12em] text-muted">
+            Позвоните нам
+          </p>
+          <a
+            :href="primaryPhone.href"
+            class="mt-2 inline-block whitespace-nowrap text-3xl lg:text-4xl font-semibold leading-tight tracking-[-0.045em] text-highlighted tabular-nums transition-colors hover:text-primary"
+          >
+            {{ primaryPhone.value }}
+          </a>
+          <p class="mt-3 flex items-center gap-2 text-sm text-muted">
+            <UIcon name="i-lucide-clock-3" class="size-4 shrink-0" aria-hidden="true" />
+            Ежедневно, с 9:00 до 18:00
+          </p>
+
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
+            <a
+              v-for="messenger in messengers"
+              :key="messenger.title"
+              :href="messenger.href"
+              :aria-label="`Написать в ${messenger.title}`"
+              class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-highlighted transition-colors hover:text-primary"
+            >
+              <img
+                v-if="messenger.image"
+                :src="messenger.image"
+                alt=""
+                class="size-5 rounded-sm object-contain"
+              >
+              <UIcon v-else-if="messenger.icon" :name="messenger.icon" class="size-5" aria-hidden="true" />
+              <span>{{ messenger.title }}</span>
+            </a>
+          </div>
+        </div>
       </div>
 
-      <div class="space-y-4">
-        <div class="rounded-[28px] border border-default bg-white p-5 shadow-sm sm:p-6 lg:p-8">
-          <div class="grid gap-5 xl:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
-            <article>
-              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-                Основной контакт
-              </p>
+      <div class="grid gap-8 border-t border-default pt-8 sm:pt-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12">
+        <div class="min-w-0">
+          <h3 class="text-2xl font-semibold tracking-[-0.03em] text-highlighted">
+            Где забрать инструмент
+          </h3>
+          <p class="mt-2 text-sm leading-6 text-muted">
+            Выберите ближайший пункт выдачи.
+          </p>
 
-              <div class="mt-3 flex items-center gap-3">
-                <div class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-white text-primary ring-1 ring-inset ring-default">
-                  <UIcon name="i-lucide-phone" class="size-4.5" />
+          <div class="mt-3 divide-y divide-default">
+            <article
+              v-for="(branch, index) in branches"
+              :key="branch.location"
+              class="flex gap-4 py-6 sm:gap-5"
+            >
+              <span class="mt-0.5 shrink-0 text-sm font-semibold text-primary tabular-nums" aria-hidden="true">
+                {{ String(index + 1).padStart(2, '0') }}
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-medium uppercase tracking-[0.12em] text-muted">
+                  {{ branch.title }}
+                </p>
+                <h4 class="mt-2 text-lg font-semibold leading-7 tracking-[-0.02em] text-highlighted">
+                  {{ branch.location }}
+                </h4>
+
+                <div class="mt-4 space-y-2">
+                  <div v-for="detail in branch.details" :key="detail.label" class="flex items-center gap-2.5">
+                    <UIcon :name="detail.icon" class="size-4 shrink-0 text-muted" aria-hidden="true" />
+                    <span class="sr-only">{{ detail.label }}:</span>
+                    <a
+                      v-if="detail.href"
+                      :href="detail.href"
+                      class="text-base font-medium text-highlighted tabular-nums transition-colors hover:text-primary"
+                    >
+                      {{ detail.value }}
+                    </a>
+                    <p v-else class="text-sm leading-6 text-muted">
+                      {{ detail.value }}
+                    </p>
+                  </div>
                 </div>
 
-                <a :href="primaryPhone.href" class="block text-xl font-semibold leading-none tracking-[-0.03em] text-highlighted tabular-nums transition-colors hover:text-primary sm:text-2xl">
-                  {{ primaryPhone.value }}
+                <a
+                  :href="branch.routeHref"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  :aria-label="`Проложить маршрут: ${branch.location}`"
+                  class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary"
+                >
+                  Проложить маршрут
+                  <UIcon name="i-lucide-arrow-up-right" class="size-4 shrink-0" aria-hidden="true" />
                 </a>
               </div>
-
-              <p class="mt-4 max-w-sm text-[15px] leading-7 text-muted/90">
-                По этому номеру можно уточнить наличие, условия аренды и подобрать ближайший филиал.
-              </p>
-
-              <div class="mt-6 border-t border-default/80 pt-5">
-                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-                  Мессенджеры
-                </p>
-
-                <div class="mt-3 flex flex-wrap gap-2">
-                  <a
-                    v-for="messenger in messengers"
-                    :key="messenger.title"
-                    :href="messenger.href"
-                    class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-[13px] font-medium text-highlighted ring-1 ring-inset ring-default transition-colors hover:text-primary"
-                  >
-                    <img v-if="messenger.image" :src="messenger.image" :alt="messenger.title" class="size-4 rounded-sm object-contain">
-                    <UIcon v-else-if="messenger.icon" :name="messenger.icon" class="size-4" />
-
-                    <span>{{ messenger.title }}</span>
-                  </a>
-                </div>
-              </div>
             </article>
-
-            <div class="space-y-3">
-              <div>
-                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-                  Филиалы
-                </p>
-                <h3 class="mt-1 text-[1.35rem] font-semibold leading-tight tracking-[-0.025em] text-highlighted sm:text-[1.5rem]">
-                  Контакты по адресам
-                </h3>
-              </div>
-
-              <div class="grid gap-3 md:grid-cols-2">
-                <article
-                  v-for="branch in branches"
-                  :key="branch.location"
-                  class="rounded-3xl bg-neutral-50 p-5"
-                >
-                  <div>
-                    <p class="text-[13px] font-medium text-muted/80">
-                      Точка выдачи
-                    </p>
-                    <h4 class="mt-2 text-base font-semibold leading-6 tracking-[-0.02em] text-highlighted sm:text-[18px]">
-                      {{ branch.location }}
-                    </h4>
-                  </div>
-
-                  <a
-                    :href="branch.routeHref"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-[13px] font-medium text-highlighted ring-1 ring-inset ring-default transition-colors hover:text-primary"
-                  >
-                    <UIcon name="i-lucide-route" class="size-4 shrink-0 text-primary" />
-                    <span>Проложить маршрут</span>
-                  </a>
-
-                  <div class="mt-6 space-y-4">
-                    <div v-for="detail in branch.details" :key="detail.label" class="space-y-1.5">
-                      <div class="flex items-center gap-2 text-muted/80">
-                        <UIcon :name="detail.icon" class="size-3.5 shrink-0 text-primary" />
-                        <p class="text-[13px] font-medium">
-                          {{ detail.label }}
-                        </p>
-                      </div>
-
-                      <a v-if="detail.href" :href="detail.href" class="block text-base font-medium leading-6 tracking-[-0.01em] text-highlighted tabular-nums transition-colors hover:text-primary">
-                        {{ detail.value }}
-                      </a>
-
-                      <p v-else class="text-base font-medium leading-6 tracking-[-0.01em] text-highlighted">
-                        {{ detail.value }}
-                      </p>
-                    </div>
-                  </div>
-                </article>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-6">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div class="space-y-2">
-                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-                  Реквизиты
-                </p>
-                <h3 class="text-[1.35rem] font-semibold leading-tight tracking-[-0.025em] text-highlighted sm:text-[1.45rem]">
-                  Реквизиты ИП
-                </h3>
-              </div>
-
-              <div class="rounded-full bg-white px-3 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted ring-1 ring-inset ring-default">
-                Для договоров и закрывающих документов
-              </div>
-            </div>
-
-            <dl class="mt-5 grid gap-4 sm:grid-cols-2">
-              <div v-for="item in legalDetails" :key="item.label" class="rounded-2xl bg-white px-4 py-3 ring-1 ring-inset ring-default">
-                <dt class="text-[13px] font-medium text-muted/80">
-                  {{ item.label }}
-                </dt>
-                <dd class="mt-1 text-[15px] font-semibold leading-6 tracking-[-0.01em] text-highlighted sm:text-base">
-                  {{ item.value }}
-                </dd>
-              </div>
-            </dl>
           </div>
         </div>
 
-        <div class="mt-6">
-          <div class="mb-4 flex items-start justify-between gap-3 px-2 pt-2 sm:px-3">
-            <div class="space-y-3">
-              <div class="inline-flex items-center gap-2 rounded-full bg-primary/8 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-                <span class="size-1.5 rounded-full bg-primary" />
-                Как нас найти
-              </div>
-
-              <div class="space-y-2">
-                <h3 class="text-[1.35rem] font-semibold leading-tight tracking-[-0.025em] text-highlighted sm:text-[1.5rem]">
-                  Расположение <span class="text-primary">на карте</span>
-                </h3>
-              </div>
-            </div>
-
-            <div class="hidden rounded-full bg-neutral-50 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted ring-1 ring-inset ring-default sm:block">
-              Краснодар
-            </div>
-          </div>
-
-          <YMapsWidget />
+        <div class="min-w-0">
+          <YMapsWidget class="contacts-map" />
+          <p class="mt-3 flex items-center gap-2 text-xs leading-5 text-muted">
+            <UIcon name="i-lucide-map-pin" class="size-3.5 shrink-0" aria-hidden="true" />
+            Новотитаровская и Южный · Краснодарский край
+          </p>
         </div>
+      </div>
+
+      <div class="mt-8 grid gap-5 border-t border-default pt-7 sm:mt-10 lg:grid-cols-[minmax(0,0.35fr)_minmax(0,1fr)] lg:gap-12">
+        <div>
+          <h3 class="text-lg font-semibold tracking-[-0.02em] text-highlighted">
+            Реквизиты
+          </h3>
+          <p class="mt-2 max-w-xs text-sm leading-6 text-muted">
+            Для договоров и закрывающих документов.
+          </p>
+        </div>
+
+        <dl class="grid min-w-0 gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
+          <div
+            v-for="(item, index) in legalDetails"
+            :key="item.label"
+            class="min-w-0 border-b border-default/70 py-3 first:pt-0"
+            :class="index === 0 || item.label === 'Банк' ? 'sm:col-span-2 xl:col-span-3' : ''"
+          >
+            <dt class="text-xs leading-5 text-muted">
+              {{ item.label }}
+            </dt>
+            <dd class="mt-1 break-words text-sm font-medium leading-6 text-highlighted tabular-nums">
+              {{ item.value }}
+            </dd>
+          </div>
+        </dl>
       </div>
     </UContainer>
   </section>
 </template>
+
+<style scoped>
+.contacts-section :where(a):focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.contacts-map {
+  border-radius: 20px;
+  box-shadow: none;
+}
+
+.contacts-map :deep(> div) {
+  height: 340px;
+  aspect-ratio: auto;
+}
+
+@media (min-width: 1024px) {
+  .contacts-map :deep(> div) {
+    height: 480px;
+  }
+}
+</style>

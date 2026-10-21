@@ -7,7 +7,6 @@ import type {
 import { buildCustomerName, normalizeCheckoutPayload } from '#server/modules/checkout/normalize'
 import { sendTelegramBookingNotification } from '#server/modules/telegram/service'
 import { prisma } from '#server/shared/prisma'
-import { getConfirmedBookingsByProductIds } from '#server/utils/booking-availability'
 import { DEFAULT_RENTAL_POINT_ID } from '#shared/config/rental-points'
 
 async function resolveBookingClient(params: ResolveBookingClientParams) {
@@ -148,32 +147,16 @@ export async function createCheckoutBooking({
     })
   }
 
-  const confirmedBookingsByProductId = await getConfirmedBookingsByProductIds({
-    productIds,
-    rentalPointId: availabilityRentalPointId,
-    parsedStartDate: payload.parsedStartDate,
-    parsedEndDate: payload.parsedEndDate
-  })
-
   const unavailableProducts = payload.items.filter((item) => {
     const product = productMap.get(item.uuid)
 
-    if (!product) {
-      return true
-    }
-
-    const availableQuantity = product.availableIn.reduce((totalQuantity, point) => {
-      return totalQuantity + point.stockQuantity
-    }, 0)
-    const confirmedBookingsCount = confirmedBookingsByProductId.get(item.uuid) ?? 0
-
-    return availableQuantity < confirmedBookingsCount + item.amount
+    return !product || product.availableIn.length === 0
   })
 
   if (unavailableProducts.length) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Часть товаров уже недоступна на выбранные даты. Проверьте корзину перед оформлением.'
+      statusMessage: 'Часть товаров недоступна в выбранном пункте проката или для доставки. Проверьте корзину перед оформлением.'
     })
   }
 
@@ -193,7 +176,7 @@ export async function createCheckoutBooking({
 
   const totalDeposit = payload.items.reduce((total, item) => {
     const product = productMap.get(item.uuid)
-    return total + (product ? product.deposit * rentalDays * item.amount : 0)
+    return total + (product ? product.deposit * item.amount : 0)
   }, 0)
 
   const booking = await prisma.booking.create({

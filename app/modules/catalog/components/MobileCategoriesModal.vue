@@ -1,8 +1,7 @@
 <script lang="ts" setup>
 import { storeToRefs } from 'pinia'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
-import { useCategoriesStore } from '../../../common/stores/categories'
 import { useCatalogStore } from '../stores/catalog'
 import { buildCatalogPath, buildCatalogRouteQueryFromFilters } from '../utils/catalog-dto'
 
@@ -10,17 +9,34 @@ const isOpen = defineModel<boolean>('open', {
   default: false
 })
 
-const categoriesStore = useCategoriesStore()
 const catalogStore = useCatalogStore()
-const { items: categories, isLoaded } = storeToRefs(categoriesStore)
-const { filters, rentalPointId } = storeToRefs(catalogStore)
+const { categories, isCategoriesLoading, filters, rentalPointId } = storeToRefs(catalogStore)
 const openedCategoryValues = ref<string[]>([])
 const searchQuery = ref('')
+
+const orderedCategories = computed(() => {
+  const selectedSlug = filters.value.category
+  if (!selectedSlug) {
+    return categories.value
+  }
+
+  const selectedIndex = categories.value.findIndex(category => category.slug === selectedSlug)
+  const selected = categories.value[selectedIndex]
+  if (!selected || selectedIndex <= 0) {
+    return categories.value
+  }
+
+  return [
+    selected,
+    ...categories.value.slice(0, selectedIndex),
+    ...categories.value.slice(selectedIndex + 1)
+  ]
+})
 
 const accordionItems = computed(() => {
   const query = searchQuery.value.toLowerCase().trim()
 
-  return categories.value
+  return orderedCategories.value
     .map((category) => {
       // Ищем совпадения в названии категории или её подкатегориях
       const isCategoryMatch = category.name.toLowerCase().includes(query)
@@ -106,19 +122,12 @@ async function navigateToCategory(categorySlug: string) {
   catalogStore.selectCategory(categorySlug)
 }
 
-onMounted(async () => {
-  if (!isLoaded.value) {
-    await categoriesStore.load()
-  }
-
-  syncOpenedCategories()
-})
-
 watch(
-  () => [filters.value.category, filters.value.subcategory],
+  () => [categories.value, filters.value.category, filters.value.subcategory],
   () => {
     syncOpenedCategories()
-  }
+  },
+  { immediate: true }
 )
 
 watch(
@@ -185,8 +194,11 @@ watch(
         </div>
 
         <div class="min-h-0 flex-1 overflow-y-auto py-4">
+          <div v-if="isCategoriesLoading" class="flex justify-center py-12">
+            <UIcon name="i-lucide-loader-circle" class="size-6 animate-spin text-muted" aria-label="Загрузка категорий" />
+          </div>
           <div
-            v-if="accordionItems.length === 0"
+            v-else-if="accordionItems.length === 0"
             class="flex flex-col items-center justify-center py-12 text-center"
           >
             <UIcon
@@ -194,10 +206,10 @@ watch(
               class="size-12 text-muted/30"
             />
             <p class="mt-4 text-sm font-medium text-highlighted">
-              Ничего не найдено
+              {{ searchQuery ? 'Ничего не найдено' : 'Нет доступных категорий' }}
             </p>
             <p class="mt-1 text-sm text-muted">
-              Попробуйте изменить запрос
+              {{ searchQuery ? 'Попробуйте изменить запрос' : 'Выберите другой пункт проката или доставку' }}
             </p>
           </div>
 

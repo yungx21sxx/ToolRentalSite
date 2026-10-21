@@ -72,7 +72,7 @@ function handleUpdateAmount(value: number | null | undefined) {
               >
                 <span class="size-2 rounded-full bg-current" />
                 <span class="font-medium">
-                  {{ item.isAvailable ? 'В наличии' : 'Нет в наличии' }}
+                  {{ item.isAvailable ? 'Доступен для заявки' : 'Недоступен для заявки' }}
                 </span>
               </span>
 

@@ -6,7 +6,6 @@ import { computed, ref } from 'vue'
 
 import DatePickerModal from '~/common/ui/date-pickers/DatePickerModal.vue'
 import { formatDateRange } from '~/common/utils/dates'
-import { formatPrice } from '~/common/utils/prices'
 import { useProductStore } from '~/modules/product/stores/product'
 
 const props = defineProps<{
@@ -67,16 +66,6 @@ const rentalDaysLabel = computed(() => {
   }
 
   return `${days} суток`
-})
-
-const totalPriceLabel = computed(() => {
-  return hasCompleteDateRange.value ? `${formatPrice(props.product.totalPrice)} руб` : 'Выберите даты'
-})
-
-const totalPriceDescription = computed(() => {
-  return hasCompleteDateRange.value
-    ? `Расчет за ${rentalDaysLabel.value}`
-    : 'После выбора периода покажем итоговую стоимость аренды'
 })
 
 function clearSelectedDates() {
@@ -164,52 +153,6 @@ function clearSelectedDates() {
           >
             Сбросить даты
           </UButton>
-        </div>
-      </div>
-
-      <div class="overflow-hidden rounded-2xl border border-default/80 bg-neutral-50/70">
-        <div class="grid divide-default/80 sm:grid-cols-2 sm:divide-x xl:grid-cols-4">
-          <div class="p-4 sm:p-5">
-            <p class="text-xs font-medium uppercase tracking-wide text-muted">
-              Цена за сутки
-            </p>
-            <p class="mt-2 text-xl font-semibold text-highlighted">
-              {{ formatPrice(product.dailyPrice) }} руб
-            </p>
-          </div>
-
-          <div class="border-t border-default/80 p-4 sm:border-t-0 sm:p-5">
-            <p class="text-xs font-medium uppercase tracking-wide text-muted">
-              Залог
-            </p>
-            <p class="mt-2 text-xl font-semibold text-highlighted">
-              {{ formatPrice(product.deposit) }} руб
-            </p>
-          </div>
-
-          <div class="border-t border-default/80 p-4 sm:p-5 xl:border-t-0">
-            <p class="text-xs font-medium uppercase tracking-wide text-muted">
-              Срок аренды
-            </p>
-            <p class="mt-2 text-xl font-semibold text-highlighted">
-              {{ hasCompleteDateRange ? rentalDaysLabel : 'Не выбран' }}
-            </p>
-            <p class="mt-2 text-sm text-muted">
-              {{ hasCompleteDateRange ? 'Период уже учтен в расчете' : 'Станет доступен после выбора дат' }}
-            </p>
-          </div>
-
-          <div class="border-t border-default/80 bg-primary/5 p-4 sm:p-5 xl:border-t-0">
-            <p class="text-xs font-medium uppercase tracking-wide text-muted">
-              Итого
-            </p>
-            <p class="mt-2 text-xl font-semibold text-highlighted">
-              {{ totalPriceLabel }}
-            </p>
-            <p class="mt-2 text-sm text-muted">
-              {{ totalPriceDescription }}
-            </p>
-          </div>
         </div>
       </div>
     </div>

@@ -39,11 +39,12 @@ const state = reactive<OtpFormState>({
 })
 const remainingTime = ref(60)
 const isLoading = ref(false)
+const isResending = ref(false)
 const serverError = ref('')
 let resendInterval: ReturnType<typeof setInterval> | null = null
 
 const isResendDisabled = computed(() => {
-  return remainingTime.value > 0
+  return remainingTime.value > 0 || isResending.value || isLoading.value
 })
 
 const otpModel = computed({
@@ -95,6 +96,7 @@ async function sendNewCode() {
   }
 
   serverError.value = ''
+  isResending.value = true
 
   try {
     if (!currentEmail.value) {
@@ -114,6 +116,8 @@ async function sendNewCode() {
     serverError.value = error instanceof ApiError
       ? error.statusMessage
       : 'Произошла ошибка при повторной отправке кода'
+  } finally {
+    isResending.value = false
   }
 }
 
@@ -138,6 +142,10 @@ function validate(formState: OtpFormState): FormError[] {
 }
 
 async function submit(event: FormSubmitEvent<OtpFormState>) {
+  if (isLoading.value || isResending.value) {
+    return
+  }
+
   isLoading.value = true
   serverError.value = ''
 
@@ -223,20 +231,30 @@ onBeforeUnmount(() => {
       color="primary"
       size="xl"
       :loading="isLoading"
+      :disabled="isResending"
       class="w-full justify-center rounded-2xl sm:w-auto"
     >
       Подтвердить
     </UButton>
 
-    <div class="text-sm text-muted">
-      Не получили код?
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted" aria-live="polite">
+      <span>Не получили код?</span>
       <button
         type="button"
-        class="ml-1 font-medium text-primary transition hover:opacity-80 disabled:text-muted disabled:hover:opacity-100"
+        class="inline-flex cursor-pointer items-center gap-2 rounded-sm font-medium text-primary outline-none transition hover:opacity-80 focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-default disabled:text-muted disabled:hover:opacity-100"
         :disabled="isResendDisabled"
+        :aria-busy="isResending"
         @click="sendNewCode"
       >
-        {{ !isResendDisabled ? 'Отправить новый' : `Повторно отправить через ${remainingTime}с` }}
+        <UIcon
+          v-if="isResending"
+          name="i-lucide-loader-circle"
+          class="size-4 animate-spin"
+          aria-hidden="true"
+        />
+        <span v-if="isResending">Отправляем код…</span>
+        <span v-else-if="remainingTime > 0">Повторно отправить через {{ remainingTime }}с</span>
+        <span v-else>Отправить новый</span>
       </button>
     </div>
 

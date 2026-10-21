@@ -110,7 +110,7 @@ const selectedOrderTypeLabel = computed(() => {
 })
 
 const selectedRentalPointModel = computed({
-  get: () => rentalPointId.value ?? rentalPointOptions.value[0]?.value,
+  get: () => rentalPointId.value ?? undefined,
   set: (value: string | number | null) => {
     if (value === null) {
       catalogStore.updateRentalPoint(null)

@@ -1,14 +1,31 @@
 <script lang="ts" setup>
 import { storeToRefs } from 'pinia'
+import { computed } from 'vue'
 
-import { useCategoriesStore } from '../../../common/stores/categories'
 import { useCatalogStore } from '../stores/catalog'
 import { buildCatalogPath, buildCatalogRouteQueryFromFilters } from '../utils/catalog-dto'
 
-const categoriesStore = useCategoriesStore()
 const catalogStore = useCatalogStore()
-const { items: categories } = storeToRefs(categoriesStore)
-const { filters, rentalPointId } = storeToRefs(catalogStore)
+const { categories, isCategoriesLoading, filters, rentalPointId } = storeToRefs(catalogStore)
+
+const orderedCategories = computed(() => {
+  const selectedSlug = filters.value.category
+  if (!selectedSlug) {
+    return categories.value
+  }
+
+  const selectedIndex = categories.value.findIndex(category => category.slug === selectedSlug)
+  const selected = categories.value[selectedIndex]
+  if (!selected || selectedIndex <= 0) {
+    return categories.value
+  }
+
+  return [
+    selected,
+    ...categories.value.slice(0, selectedIndex),
+    ...categories.value.slice(selectedIndex + 1)
+  ]
+})
 
 function getCategoryHref(categorySlug: string) {
   return buildCatalogPath(categorySlug)
@@ -67,12 +84,19 @@ function isSubCategoryActive(categorySlug: string, subCategorySlug: string) {
         </h2>
       </div>
 
+      <div v-if="isCategoriesLoading" class="flex justify-center py-6">
+        <UIcon name="i-lucide-loader-circle" class="size-6 animate-spin text-muted" aria-label="Загрузка категорий" />
+      </div>
+      <p v-else-if="categories.length === 0" class="px-3 py-6 text-sm text-muted">
+        Нет доступных категорий
+      </p>
       <nav
+        v-else
         aria-label="Категории каталога"
         class="mt-3 flex flex-col gap-1"
       >
         <UPopover
-          v-for="category in categories"
+          v-for="category in orderedCategories"
           :key="category.id"
           :content="{
             align: 'start',
