@@ -72,7 +72,7 @@ export default defineEventHandler(async (event): Promise<SearchResponse> => {
     items: paginatedResults.map(({ item }) => ({
       id: item.id,
       name: item.name,
-      sku: item.SKU,
+      sku: item.SKU ?? '',
       categoryName: item.subCategory.category.name,
       photo: item.photo,
       dailyPrice: item.dailyPrice

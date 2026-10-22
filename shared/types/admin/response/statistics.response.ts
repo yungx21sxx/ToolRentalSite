@@ -28,10 +28,20 @@ export interface AdminStatisticsUserProfitItem {
   revenue: number
 }
 
-export interface AdminStatisticsCategoryRevenueItem {
+export interface AdminStatisticsSubCategoryRevenueItem {
   id: string
   label: string
+  bookings: number
   revenue: number
+}
+
+export interface AdminStatisticsCategoryRevenueItem {
+  id: string
+  slug: string
+  label: string
+  bookings: number
+  revenue: number
+  subCategories: AdminStatisticsSubCategoryRevenueItem[]
 }
 
 export interface AdminStatisticsOverview {

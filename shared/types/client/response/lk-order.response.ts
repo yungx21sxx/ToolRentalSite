@@ -1,4 +1,4 @@
-export type LkOrderStatus = 'Pending' | 'Confirmed' | 'Active' | 'Cancelled' | 'Completed' | 'Overdue'
+export type LkOrderStatus = 'SiteRequest' | 'InProgress' | 'Booked' | 'Cancelled' | 'Closed' | 'Overdue'
 export type LkOrderType = 'Delivery' | 'SelfPickup'
 
 export interface LkOrderItemResponse {

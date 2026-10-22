@@ -24,10 +24,11 @@ enum UserRole {
 }
 
 enum BookingStatus {
-  Pending
-  Active
+  SiteRequest
+  InProgress
+  Booked
   Cancelled
-  Completed
+  Closed
   Overdue
 }
 
@@ -207,7 +208,7 @@ model Booking {
   extraServices     ExtraService[]
 
   items           BookingItem[]
-  status          BookingStatus @default(Pending)
+  status          BookingStatus @default(SiteRequest)
   //самовывоз или доставка
   type            BookingType   @default(SelfPickup)
   deliveryAddress String?

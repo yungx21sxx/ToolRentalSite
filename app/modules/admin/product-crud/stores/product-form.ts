@@ -20,7 +20,7 @@ function createEmptyState(): AdminProductFormState {
   return {
     name: '',
     SKU: '',
-    InventoryNumber: 0,
+    InventoryNumber: '',
     categoryId: '',
     subCategoryId: '',
     descriptionHTML: '',
@@ -131,7 +131,7 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
     Object.assign(state, {
       name: response.product?.name ?? '',
       SKU: response.product?.SKU ?? '',
-      InventoryNumber: response.product?.InventoryNumber ?? 0,
+      InventoryNumber: response.product?.InventoryNumber ?? '',
       categoryId,
       subCategoryId,
       descriptionHTML: response.product?.descriptionHTML ?? '',
@@ -204,7 +204,7 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
     return {
       name: state.name,
       SKU: state.SKU,
-      InventoryNumber: Number(state.InventoryNumber) || 0,
+      InventoryNumber: state.InventoryNumber.trim(),
       subCategoryId: state.subCategoryId,
       descriptionHTML: state.descriptionHTML.trim() || null,
       deposit: Number(state.deposit) || 0,

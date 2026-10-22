@@ -75,20 +75,31 @@ const chartCategories = {
   }
 }
 
+const bookingsChartCategories = {
+  bookings: {
+    name: 'Брони',
+    color: '#3b82f6'
+  }
+}
+
 const statusStyleMap: Record<BookingStatus, { bar: string, badge: string }> = {
-  [BookingStatus.Pending]: {
+  [BookingStatus.SiteRequest]: {
     bar: 'bg-warning',
     badge: 'border-warning/30 bg-warning/10 text-warning'
   },
-  [BookingStatus.Active]: {
+  [BookingStatus.InProgress]: {
     bar: 'bg-primary',
     badge: 'border-primary/20 bg-primary/10 text-primary'
+  },
+  [BookingStatus.Booked]: {
+    bar: 'bg-info',
+    badge: 'border-info/30 bg-info/10 text-info'
   },
   [BookingStatus.Cancelled]: {
     bar: 'bg-neutral-400',
     badge: 'border-default bg-elevated text-muted'
   },
-  [BookingStatus.Completed]: {
+  [BookingStatus.Closed]: {
     bar: 'bg-success',
     badge: 'border-success/30 bg-success/10 text-success'
   },
@@ -198,44 +209,27 @@ const revenueChartTicks = computed(() => {
   return revenueChartData.value.map((_, index) => index)
 })
 
-const categoryRevenuePalette = [
-  {
-    color: 'primary',
-    icon: 'i-lucide-drill'
-  },
-  {
-    color: 'success',
-    icon: 'i-lucide-hammer'
-  },
-  {
-    color: 'warning',
-    icon: 'i-lucide-wrench'
-  },
-  {
-    color: 'error',
-    icon: 'i-lucide-scan-search'
-  },
-  {
-    color: 'secondary',
-    icon: 'i-lucide-package'
-  },
-  {
-    color: 'neutral',
-    icon: 'i-lucide-folder'
-  }
-] as const
+const profitChartColors = ['#f97316', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#eab308', '#14b8a6', '#64748b']
 
 const categoryRevenueItems = computed(() => {
-  return (statistics.value?.revenueByCategory ?? []).map((item, index) => ({
-    label: item.label,
-    value: item.revenue,
-    color: categoryRevenuePalette[index % categoryRevenuePalette.length]?.color ?? 'neutral',
-    icon: categoryRevenuePalette[index % categoryRevenuePalette.length]?.icon ?? 'i-lucide-folder'
+  return (statistics.value?.revenueByCategory ?? []).map(category => ({
+    value: category.id,
+    ...category
   }))
 })
 
-const totalCategoryRevenue = computed(() => {
-  return (statistics.value?.revenueByCategory ?? []).reduce((total, item) => total + item.revenue, 0)
+const categoryChartData = computed(() => {
+  return categoryRevenueItems.value.map(category => category.revenue)
+})
+
+const categoryChartCategories = computed(() => {
+  return Object.fromEntries(categoryRevenueItems.value.map((category, index) => [
+    category.label,
+    {
+      name: category.label,
+      color: profitChartColors[index % profitChartColors.length]
+    }
+  ]))
 })
 
 const pickupPoints = computed<AdminStatisticsPickupPointItem[]>(() => {
@@ -244,6 +238,20 @@ const pickupPoints = computed<AdminStatisticsPickupPointItem[]>(() => {
 
 const userProfits = computed<AdminStatisticsUserProfitItem[]>(() => {
   return statistics.value?.userProfits ?? []
+})
+
+const profitChartData = computed(() => {
+  return userProfits.value.map(user => user.revenue)
+})
+
+const profitChartCategories = computed(() => {
+  return Object.fromEntries(userProfits.value.map((user, index) => [
+    user.label,
+    {
+      name: user.label,
+      color: profitChartColors[index % profitChartColors.length]
+    }
+  ]))
 })
 
 const totalStatuses = computed(() => {
@@ -282,6 +290,14 @@ function getStatusWidth(item: AdminStatisticsStatusItem) {
   }
 
   return Math.max(6, Math.round((item.count / totalStatuses.value) * 100))
+}
+
+function formatBookingsAxisTick(value: number) {
+  if (typeof value !== 'number') {
+    return ''
+  }
+
+  return String(Math.round(value))
 }
 
 function formatYAxisTick(value: number) {
@@ -453,25 +469,88 @@ function formatXAxisTick(value: number | Date) {
             Выручка по категориям
           </h3>
           <p class="text-sm text-muted">
-            Короткая выжимка по категориям товаров через тот же прогресс-компонент.
+            Категории и подкатегории отсортированы по выручке.
           </p>
         </div>
 
-        <div
+        <ClientOnly v-if="categoryRevenueItems.length">
+          <div class="chart-tooltip mb-5 flex justify-center">
+            <DonutChart
+              :data="categoryChartData"
+              :categories="categoryChartCategories"
+              :radius="0"
+              :height="260"
+              :arc-width="28"
+              :pad-angle="0.02"
+            >
+              <template #tooltip="{ values }">
+                <div
+                  v-if="values"
+                  class="text-sm"
+                >
+                  <p class="font-medium text-highlighted">{{ values.label }}</p>
+                  <p class="mt-1 text-muted">{{ formatPrice(values[values.label]) }} ₽</p>
+                </div>
+              </template>
+            </DonutChart>
+          </div>
+
+          <template #fallback>
+            <USkeleton class="mx-auto mb-5 size-[220px] rounded-full" />
+          </template>
+        </ClientOnly>
+
+        <UAccordion
           v-if="categoryRevenueItems.length"
-          class="space-y-5"
+          type="multiple"
+          :items="categoryRevenueItems"
+          :unmount-on-hide="false"
+          class="grid gap-3 md:grid-cols-2"
+          :ui="{
+            item: 'rounded-2xl border border-default bg-default overflow-hidden',
+            header: 'm-0',
+            trigger: 'w-full px-4 py-3',
+            body: 'px-4 pb-4 pt-0'
+          }"
         >
-          <UProgressGroup
-            status
-            :max="Math.max(totalCategoryRevenue, 1)"
-            :items="categoryRevenueItems"
-            class="w-full"
-          >
-            <template #item-trailing="{ item }">
-              {{ formatPrice(item.value) }} ₽
-            </template>
-          </UProgressGroup>
-        </div>
+          <template #default="{ item }">
+            <div class="flex min-w-0 flex-1 items-center justify-between gap-3 text-left">
+              <div class="flex min-w-0 items-center gap-3">
+                <img
+                  :src="`/categories-icons/${item.slug}.svg`"
+                  :alt="item.label"
+                  class="size-6 shrink-0 object-contain"
+                  loading="lazy"
+                >
+                <p class="truncate text-sm font-semibold text-highlighted">
+                  {{ item.label }}
+                </p>
+              </div>
+              <div class="flex shrink-0 items-center gap-3 text-sm">
+                <span class="text-muted">{{ item.bookings }} броней</span>
+                <span class="font-medium text-highlighted">{{ formatPrice(item.revenue) }} ₽</span>
+              </div>
+            </div>
+          </template>
+
+          <template #body="{ item }">
+            <div class="divide-y divide-default border-t border-default">
+              <div
+                v-for="subCategory in item.subCategories"
+                :key="subCategory.id"
+                class="flex items-center justify-between gap-3 py-2.5 text-sm"
+              >
+                <p class="min-w-0 truncate text-highlighted">
+                  {{ subCategory.label }}
+                </p>
+                <div class="flex shrink-0 items-center gap-3">
+                  <span class="text-muted">{{ subCategory.bookings }} броней</span>
+                  <span class="font-medium text-highlighted">{{ formatPrice(subCategory.revenue) }} ₽</span>
+                </div>
+              </div>
+            </div>
+          </template>
+        </UAccordion>
 
         <div
           v-else
@@ -497,7 +576,7 @@ function formatXAxisTick(value: number | Date) {
             class="rounded-2xl border border-default/80 bg-neutral-50/60 p-3 sm:p-4"
           >
             <ClientOnly>
-              <LineChart
+              <AreaChart
                 :data="revenueChartData"
                 :categories="chartCategories"
                 :height="isMobile ? 280 : 360"
@@ -513,6 +592,40 @@ function formatXAxisTick(value: number | Date) {
 
               <template #fallback>
                 <USkeleton class="h-[280px] w-full rounded-2xl sm:h-[360px]" />
+              </template>
+            </ClientOnly>
+          </div>
+
+          <div class="mt-6 space-y-1">
+            <h3 class="text-lg font-semibold text-highlighted">
+              Количество броней
+            </h3>
+            <p class="text-sm text-muted">
+              Тот же период, отдельная шкала.
+            </p>
+          </div>
+
+          <div
+            v-if="revenueChartData.length"
+            class="mt-5 rounded-2xl border border-default/80 bg-neutral-50/60 p-3 sm:p-4"
+          >
+            <ClientOnly>
+              <AreaChart
+                :data="revenueChartData"
+                :categories="bookingsChartCategories"
+                :height="isMobile ? 220 : 280"
+                :x-explicit-ticks="revenueChartTicks"
+                :y-num-ticks="5"
+                :x-formatter="formatXAxisTick"
+                :y-formatter="formatBookingsAxisTick"
+                :line-width="3"
+                :hide-legend="true"
+                :x-grid-line="false"
+                :y-grid-line="true"
+              />
+
+              <template #fallback>
+                <USkeleton class="h-[220px] w-full rounded-2xl sm:h-[280px]" />
               </template>
             </ClientOnly>
           </div>
@@ -622,30 +735,57 @@ function formatXAxisTick(value: number | Date) {
 
         <div
           v-if="userProfits.length"
-          class="space-y-3"
+          class="grid items-center gap-6 lg:grid-cols-[280px_minmax(0,1fr)]"
         >
-          <div
-            v-for="user in userProfits"
-            :key="user.id"
-            class="rounded-2xl border border-default/80 bg-neutral-50/50 p-4"
-          >
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div class="space-y-1">
-                <p class="font-medium text-highlighted">
-                  {{ user.label }}
-                </p>
-                <p class="text-sm text-muted">
-                  Броней: {{ user.bookings }}
-                </p>
-              </div>
+          <ClientOnly class="chart-tooltip">
+            <DonutChart
+              :data="profitChartData"
+              :categories="profitChartCategories"
+              :radius="0"
+              :height="260"
+              :arc-width="28"
+              :pad-angle="0.02"
+            >
+              <template #tooltip="{ values }">
+                <div
+                  v-if="values"
+                  class="text-sm"
+                >
+                  <p class="font-medium text-highlighted">{{ values.label }}</p>
+                  <p class="mt-1 text-muted">{{ formatPrice(values[values.label]) }} ₽</p>
+                </div>
+              </template>
+            </DonutChart>
 
-              <div class="text-left sm:text-right">
-                <p class="text-sm text-muted">
-                  Выручка
-                </p>
-                <p class="text-lg font-semibold text-highlighted">
-                  {{ formatPrice(user.revenue) }} ₽
-                </p>
+            <template #fallback>
+              <USkeleton class="mx-auto size-[220px] rounded-full" />
+            </template>
+          </ClientOnly>
+
+          <div class="space-y-3">
+            <div
+              v-for="user in userProfits"
+              :key="user.id"
+              class="rounded-2xl border border-default/80 bg-neutral-50/50 p-4"
+            >
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="space-y-1">
+                  <p class="font-medium text-highlighted">
+                    {{ user.label }}
+                  </p>
+                  <p class="text-sm text-muted">
+                    Броней: {{ user.bookings }}
+                  </p>
+                </div>
+
+                <div class="text-left sm:text-right">
+                  <p class="text-sm text-muted">
+                    Выручка
+                  </p>
+                  <p class="text-lg font-semibold text-highlighted">
+                    {{ formatPrice(user.revenue) }} ₽
+                  </p>
+                </div>
               </div>
             </div>
           </div>

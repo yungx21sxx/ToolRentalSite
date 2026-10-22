@@ -32,28 +32,28 @@ const breadcrumbItems = [
 ]
 
 const statusMap: Record<LkOrderStatus, { label: string, className: string }> = {
-  Pending: {
-    label: 'Ожидает подтверждения',
+  SiteRequest: {
+    label: 'Заявка с сайта',
     className: 'border-warning/30 bg-warning/10 text-warning'
   },
-  Confirmed: {
-    label: 'Подтвержден',
+  InProgress: {
+    label: 'В процессе',
     className: 'border-primary/20 bg-primary/10 text-primary'
   },
-  Active: {
-    label: 'Активен',
-    className: 'border-primary/20 bg-primary/10 text-primary'
+  Booked: {
+    label: 'Забронирована',
+    className: 'border-info/30 bg-info/10 text-info'
   },
   Cancelled: {
-    label: 'Отменен',
+    label: 'Отменена',
     className: 'border-error/30 bg-error/10 text-error'
   },
-  Completed: {
-    label: 'Завершен',
+  Closed: {
+    label: 'Закрыта',
     className: 'border-success/30 bg-success/10 text-success'
   },
   Overdue: {
-    label: 'Просрочен',
+    label: 'Просрочена',
     className: 'border-error/30 bg-error/10 text-error'
   }
 }

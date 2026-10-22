@@ -5,10 +5,11 @@ import type {
 import type { UserRoles } from '#shared/types/client/response/auth-user.response'
 
 export type AdminUserCurrentBookingStatus
-  = | 'Pending'
-    | 'Active'
+  = | 'SiteRequest'
+    | 'InProgress'
+    | 'Booked'
     | 'Cancelled'
-    | 'Completed'
+    | 'Closed'
     | 'Overdue'
     | null
 

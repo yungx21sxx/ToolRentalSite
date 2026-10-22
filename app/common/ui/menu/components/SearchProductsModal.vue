@@ -5,9 +5,9 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { navigateTo } from '#app'
 
 import { UDrawer, UModal } from '#components'
-import { seedCategories } from '#shared/config/seedCategories'
 
 import { apiFetch } from '~/common/api/client'
+import { useCategoriesStore } from '~/common/stores/categories'
 import { buildCatalogPath } from '~/modules/catalog/utils/catalog-dto'
 
 defineProps<{
@@ -17,6 +17,8 @@ defineProps<{
 const isOpen = defineModel<boolean>('open', {
   default: false
 })
+
+const categoriesStore = useCategoriesStore()
 
 const searchQuery = ref('')
 const items = ref<SearchResponseItem[]>([])
@@ -49,7 +51,7 @@ const matchedCategories = computed(() => {
     return []
   }
 
-  return seedCategories.filter(category => category.name.toLowerCase().includes(query))
+  return categoriesStore.items.filter(category => category.name.toLowerCase().includes(query))
 })
 
 const matchedSubCategories = computed(() => {
@@ -59,7 +61,7 @@ const matchedSubCategories = computed(() => {
     return []
   }
 
-  return seedCategories.flatMap((category) => {
+  return categoriesStore.items.flatMap((category) => {
     return category.subCategories
       .filter(subCategory => subCategory.name.toLowerCase().includes(query))
       .map(subCategory => ({
@@ -277,6 +279,8 @@ watch(
       resetNavigationMatchesState()
       return
     }
+
+    await categoriesStore.load()
 
     if (normalizedQuery.value && !items.value.length) {
       await searchProducts()

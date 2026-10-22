@@ -132,7 +132,7 @@ export default defineEventHandler(async (event): Promise<CatalogResponse> => {
       return {
         id: product.id,
         name: product.name,
-        SKU: product.SKU,
+        SKU: product.SKU ?? '',
         photo: product.photo,
         dailyPrice: product.dailyPrice,
         totalPrice: product.dailyPrice * rentalDays,

@@ -115,7 +115,7 @@ export default defineEventHandler(async (event): Promise<CartResponse> => {
     return [{
       id: product.id,
       name: product.name,
-      SKU: product.SKU,
+      SKU: product.SKU ?? '',
       photo: product.photo,
       dailyPrice: product.dailyPrice,
       deposit: product.deposit,

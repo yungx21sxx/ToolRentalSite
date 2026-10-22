@@ -232,7 +232,7 @@ async function resolveAdministratedByIdForCreate(
   payload: NormalizedAdminBookingPayload,
   sessionUserId: string | null
 ) {
-  if (payload.status !== BookingStatus.Active) {
+  if (payload.status !== BookingStatus.InProgress) {
     return null
   }
 
@@ -250,7 +250,7 @@ async function resolveAdministratedByIdForUpdate(
   payload: NormalizedAdminEditBookingPayload,
   sessionUserId: string | null
 ) {
-  if (payload.status === BookingStatus.Active) {
+  if (payload.status === BookingStatus.InProgress) {
     if (!sessionUserId) {
       throw createError({
         statusCode: 401,
@@ -397,7 +397,7 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
       items: booking.items.map(item => ({
         productId: item.productId,
         productName: item.product.name,
-        productSKU: item.product.SKU,
+        productSKU: item.product.SKU ?? '',
         quantity: item.quantity,
         dailyPrice: item.product.dailyPrice,
         deposit: item.product.deposit

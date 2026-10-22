@@ -134,7 +134,7 @@ export default defineEventHandler(async (event): Promise<ProductResponse> => {
   return {
     id: product.id,
     name: product.name,
-    SKU: product.SKU,
+    SKU: product.SKU ?? '',
     photo: product.photo,
     photos: product.photos,
     dailyPrice: product.dailyPrice,

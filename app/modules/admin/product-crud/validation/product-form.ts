@@ -56,10 +56,10 @@ export function validateAdminProductForm(formState: AdminProductFormState): Admi
     'subCategoryId',
     'Выберите подкатегорию'
   )
-  const inventoryError = validateNonNegativeInteger(
+  const inventoryError = validateRequiredText(
     formState.InventoryNumber,
     'InventoryNumber',
-    'Инвентарный номер должен быть неотрицательным'
+    'Инвентарный номер обязателен для заполнения'
   )
   const dailyPriceError = validateNonNegativeInteger(
     formState.dailyPrice,

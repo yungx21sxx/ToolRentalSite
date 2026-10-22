@@ -185,7 +185,7 @@ export async function createCheckoutBooking({
       endDate: payload.parsedEndDate,
       clientId,
       pickupPointId: bookingPickupPointId,
-      status: 'Pending',
+      status: 'SiteRequest',
       type: payload.orderType === 'delivery' ? 'Delivery' : 'SelfPickup',
       deliveryAddress: payload.deliveryAddress,
       totalCost,

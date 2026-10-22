@@ -284,13 +284,11 @@ await initializeForm()
             label="Инвентарный номер"
             name="InventoryNumber"
           >
-            <UInputNumber
+            <UInput
               v-model="state.InventoryNumber"
-              :min="0"
-              :step="1"
-              size="lg"
+              placeholder="INV-0001"
+              size="xl"
               class="w-full"
-              orientation="vertical"
             />
           </UFormField>
 

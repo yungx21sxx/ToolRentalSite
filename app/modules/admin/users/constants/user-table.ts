@@ -91,20 +91,24 @@ export const bookingStatusMap: Record<
   Exclude<AdminUserCurrentBookingStatus, null>,
   { label: string, className: string }
 > = {
-  Pending: {
-    label: 'Ожидает',
+  SiteRequest: {
+    label: 'Заявка с сайта',
     className: 'border-warning/30 bg-warning/10 text-warning'
   },
-  Active: {
-    label: 'Активна',
+  InProgress: {
+    label: 'В процессе',
     className: 'border-primary/20 bg-primary/10 text-primary'
+  },
+  Booked: {
+    label: 'Забронирована',
+    className: 'border-info/30 bg-info/10 text-info'
   },
   Cancelled: {
     label: 'Отменена',
     className: 'border-default bg-elevated text-muted'
   },
-  Completed: {
-    label: 'Завершена',
+  Closed: {
+    label: 'Закрыта',
     className: 'border-success/30 bg-success/10 text-success'
   },
   Overdue: {

@@ -342,25 +342,28 @@ watch(
 
           <div class="min-w-0 flex-1 flex flex-col gap-4">
             <div
-              v-if="matchedCategory && !matchedSubcategory && visibleSubcategories.length > 0"
+              v-if="matchedCategory && visibleSubcategories.length > 0"
               class="pb-2"
             >
               <div class="-mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-hide sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-                <NuxtLink
+                <div
                   v-for="sub in visibleSubcategories"
                   :key="sub.slug"
-                  :to="{
-                    path: buildCatalogPath(matchedCategory.slug, sub.slug),
-                    query: buildCatalogRouteQueryFromFilters(catalogStore.filters, 1, catalogStore.rentalPointId)
-                  }"
-                  class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-default bg-white px-4 py-2 text-sm text-highlighted transition-colors hover:border-primary/30 hover:text-primary"
-                  @click.prevent="catalogStore.selectSubcategory(matchedCategory.slug, sub.slug)"
+                  class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-sm transition-colors"
+                  :class="matchedSubcategory?.slug === sub.slug
+                    ? 'border-primary bg-primary/8 text-primary'
+                    : 'border-default bg-white text-highlighted hover:border-primary/30 hover:text-primary'"
+                  :aria-current="matchedSubcategory?.slug === sub.slug ? 'page' : undefined"
+                  @click="catalogStore.selectSubcategory(matchedCategory.slug, sub.slug)"
                 >
                   <span>{{ sub.name }}</span>
-                  <span class="rounded-full bg-elevated px-2 py-0.5 text-xs text-muted">
+                  <span
+                    class="rounded-full px-2 py-0.5 text-xs"
+                    :class="matchedSubcategory?.slug === sub.slug ? 'bg-primary/12 text-primary' : 'bg-elevated text-muted'"
+                  >
                     {{ sub.productCount }}
                   </span>
-                </NuxtLink>
+                </div>
               </div>
             </div>
 

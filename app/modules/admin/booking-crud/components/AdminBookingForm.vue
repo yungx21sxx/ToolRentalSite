@@ -32,10 +32,11 @@ const bookingFormStore = useAdminBookingFormStore()
 const { state } = storeToRefs(bookingFormStore)
 
 const bookingStatusOptions = [
-  { label: 'Ожидает', value: BookingStatus.Pending },
-  { label: 'Активна', value: BookingStatus.Active },
+  { label: 'Заявка с сайта', value: BookingStatus.SiteRequest },
+  { label: 'В процессе', value: BookingStatus.InProgress },
+  { label: 'Забронирована', value: BookingStatus.Booked },
   { label: 'Отменена', value: BookingStatus.Cancelled },
-  { label: 'Завершена', value: BookingStatus.Completed },
+  { label: 'Закрыта', value: BookingStatus.Closed },
   { label: 'Просрочена', value: BookingStatus.Overdue }
 ]
 

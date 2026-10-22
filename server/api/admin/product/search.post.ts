@@ -51,7 +51,7 @@ function orderProductsByMatchedIds<T extends { id: string }>(products: T[], matc
 function mapProductItem(product: {
   id: string
   name: string
-  SKU: string
+  SKU: string | null
   dailyPrice: number
   deposit: number
   photo: string | null
@@ -71,7 +71,7 @@ function mapProductItem(product: {
   return {
     uuid: product.id,
     name: product.name,
-    SKU: product.SKU,
+    SKU: product.SKU ?? '',
     dailyPrice: product.dailyPrice,
     deposit: product.deposit,
     rentPointName,

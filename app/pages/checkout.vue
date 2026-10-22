@@ -313,7 +313,7 @@ watch(
 
             <div class="mt-3 flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
               <span class="text-muted">Статус</span>
-              <span class="font-medium text-highlighted">Ожидает подтверждения</span>
+              <span class="font-medium text-highlighted">Заявка с сайта</span>
             </div>
           </div>
 

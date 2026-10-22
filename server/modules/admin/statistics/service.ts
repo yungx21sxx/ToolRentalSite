@@ -16,23 +16,43 @@ interface AdminStatisticsFilters {
 }
 
 const revenueStatuses = new Set<BookingStatus>([
-  BookingStatus.Active,
-  BookingStatus.Completed,
+  BookingStatus.InProgress,
+  BookingStatus.Closed,
   BookingStatus.Overdue
 ])
 
 const activeStatuses = new Set<BookingStatus>([
-  BookingStatus.Pending,
-  BookingStatus.Active,
+  BookingStatus.SiteRequest,
+  BookingStatus.InProgress,
+  BookingStatus.Booked,
   BookingStatus.Overdue
 ])
 
 const bookingStatusLabels: Record<BookingStatus, string> = {
-  [BookingStatus.Pending]: 'Ожидает',
-  [BookingStatus.Active]: 'Активна',
+  [BookingStatus.SiteRequest]: 'Заявка с сайта',
+  [BookingStatus.InProgress]: 'В процессе',
+  [BookingStatus.Booked]: 'Забронирована',
   [BookingStatus.Cancelled]: 'Отменена',
-  [BookingStatus.Completed]: 'Завершена',
+  [BookingStatus.Closed]: 'Закрыта',
   [BookingStatus.Overdue]: 'Просрочена'
+}
+
+function sortByRevenue<T extends { revenue: number, bookings: number, label: string }>(left: T, right: T) {
+  return right.revenue - left.revenue
+    || right.bookings - left.bookings
+    || left.label.localeCompare(right.label, 'ru')
+}
+
+function countUniqueBooking(groups: Map<string, Set<string>>, key: string, bookingId: string, onCount: () => void) {
+  const counted = groups.get(key) ?? new Set<string>()
+
+  if (counted.has(bookingId)) {
+    return
+  }
+
+  counted.add(bookingId)
+  groups.set(key, counted)
+  onCount()
 }
 
 function sumBy<T>(items: T[], getValue: (item: T) => number) {
@@ -198,7 +218,14 @@ export async function getAdminStatistics(
                 subCategory: {
                   select: {
                     id: true,
-                    name: true
+                    name: true,
+                    category: {
+                      select: {
+                        id: true,
+                        name: true,
+                        slug: true
+                      }
+                    }
                   }
                 }
               }
@@ -348,28 +375,51 @@ export async function getAdminStatistics(
     })
 
   const categoryRevenueMap = new Map<string, AdminStatisticsCategoryRevenueItem>()
+  const countedBookings = new Map<string, Set<string>>()
 
   revenueBookings.forEach((booking) => {
     const rentalDays = getRentalDays(booking.startDate, booking.endDate)
 
     booking.items.forEach((item) => {
-      const category = item.product.subCategory
-      const current = categoryRevenueMap.get(category.id) ?? {
-        id: category.id,
-        label: category.name,
+      const subCategory = item.product.subCategory
+      const parent = subCategory.category
+      const category = categoryRevenueMap.get(parent.id) ?? {
+        id: parent.id,
+        slug: parent.slug,
+        label: parent.name,
+        bookings: 0,
+        revenue: 0,
+        subCategories: []
+      }
+      const currentSubCategory = category.subCategories.find(entry => entry.id === subCategory.id) ?? {
+        id: subCategory.id,
+        label: subCategory.name,
+        bookings: 0,
         revenue: 0
       }
 
-      current.revenue += item.product.dailyPrice * rentalDays * item.quantity
-      categoryRevenueMap.set(category.id, current)
+      if (!category.subCategories.includes(currentSubCategory)) {
+        category.subCategories.push(currentSubCategory)
+      }
+
+      currentSubCategory.revenue += item.product.dailyPrice * rentalDays * item.quantity
+      category.revenue += item.product.dailyPrice * rentalDays * item.quantity
+      countUniqueBooking(countedBookings, parent.id, booking.id, () => {
+        category.bookings += 1
+      })
+      countUniqueBooking(countedBookings, subCategory.id, booking.id, () => {
+        currentSubCategory.bookings += 1
+      })
+      categoryRevenueMap.set(parent.id, category)
     })
   })
 
   const revenueByCategory = Array.from(categoryRevenueMap.values())
-    .sort((left, right) => {
-      return right.revenue - left.revenue
-        || left.label.localeCompare(right.label, 'ru')
-    })
+    .map(category => ({
+      ...category,
+      subCategories: category.subCategories.sort(sortByRevenue)
+    }))
+    .sort(sortByRevenue)
 
   return {
     overview: {
@@ -382,8 +432,8 @@ export async function getAdminStatistics(
       totalDeposits,
       totalBookings: bookings.length,
       activeBookings: bookings.filter(booking => activeStatuses.has(booking.status as BookingStatus)).length,
-      pendingBookings: bookings.filter(booking => booking.status === BookingStatus.Pending).length,
-      completedBookings: bookings.filter(booking => booking.status === BookingStatus.Completed).length,
+      pendingBookings: bookings.filter(booking => booking.status === BookingStatus.SiteRequest).length,
+      completedBookings: bookings.filter(booking => booking.status === BookingStatus.Closed).length,
       overdueBookings: bookings.filter(booking => booking.status === BookingStatus.Overdue).length,
       cancelledBookings: bookings.filter(booking => booking.status === BookingStatus.Cancelled).length
     },

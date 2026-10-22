@@ -191,12 +191,16 @@ function resolveCurrentBookingStatus(
     return BookingStatus.Overdue
   }
 
-  if (statuses.includes(BookingStatus.Active)) {
-    return BookingStatus.Active
+  if (statuses.includes(BookingStatus.InProgress)) {
+    return BookingStatus.InProgress
   }
 
-  if (statuses.includes(BookingStatus.Pending)) {
-    return BookingStatus.Pending
+  if (statuses.includes(BookingStatus.Booked)) {
+    return BookingStatus.Booked
+  }
+
+  if (statuses.includes(BookingStatus.SiteRequest)) {
+    return BookingStatus.SiteRequest
   }
 
   return null
@@ -216,7 +220,7 @@ function mapTableRow(user: {
   role: 'Admin' | 'User'
   source: 'Submit' | 'Manual'
   bookings: Array<{
-    status: 'Pending' | 'Active' | 'Cancelled' | 'Completed' | 'Overdue'
+    status: 'SiteRequest' | 'InProgress' | 'Booked' | 'Cancelled' | 'Closed' | 'Overdue'
     totalCost: number
   }>
 }): AdminUserTableRowResponse {

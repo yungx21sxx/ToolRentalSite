@@ -27,7 +27,7 @@ export async function findOverdueBookings(): Promise<FindOverdueResult> {
   const checkedAt = new Date()
   const overdueBookings = await prisma.booking.findMany({
     where: {
-      status: BookingStatus.Active,
+      status: BookingStatus.InProgress,
       endDate: {
         lt: checkedAt
       }
@@ -50,7 +50,7 @@ export async function findOverdueBookings(): Promise<FindOverdueResult> {
 
   const { count } = await prisma.booking.updateMany({
     where: {
-      status: BookingStatus.Active,
+      status: BookingStatus.InProgress,
       endDate: {
         lt: checkedAt
       }

@@ -85,10 +85,11 @@ export const adminBookingsTableColumns: TableColumn<AdminBookingTableRowResponse
 
 export const bookingStatusOptions = [
   { label: 'Все статусы', value: 'all' },
-  { label: 'Ожидает', value: BookingStatus.Pending },
-  { label: 'Активна', value: BookingStatus.Active },
+  { label: 'Заявка с сайта', value: BookingStatus.SiteRequest },
+  { label: 'В процессе', value: BookingStatus.InProgress },
+  { label: 'Забронирована', value: BookingStatus.Booked },
   { label: 'Отменена', value: BookingStatus.Cancelled },
-  { label: 'Завершена', value: BookingStatus.Completed },
+  { label: 'Закрыта', value: BookingStatus.Closed },
   { label: 'Просрочена', value: BookingStatus.Overdue }
 ]
 
@@ -99,20 +100,24 @@ export const pageSizeOptions = [
 ]
 
 export const bookingStatusMap: Record<BookingStatus, { label: string, className: string }> = {
-  Pending: {
-    label: 'Ожидает',
+  SiteRequest: {
+    label: 'Заявка с сайта',
     className: 'border-warning/30 bg-warning/10 text-warning'
   },
-  Active: {
-    label: 'Активна',
+  InProgress: {
+    label: 'В процессе',
     className: 'border-primary/20 bg-primary/10 text-primary'
+  },
+  Booked: {
+    label: 'Забронирована',
+    className: 'border-info/30 bg-info/10 text-info'
   },
   Cancelled: {
     label: 'Отменена',
     className: 'border-default bg-elevated text-muted'
   },
-  Completed: {
-    label: 'Завершена',
+  Closed: {
+    label: 'Закрыта',
     className: 'border-success/30 bg-success/10 text-success'
   },
   Overdue: {

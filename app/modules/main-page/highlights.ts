@@ -10,7 +10,7 @@ export const mainPageHighlights: MainPageHighlight[] = [
     label: 'Бесплатная доставка',
     mobileLabel: 'Доставка 0₽',
     icon: 'i-lucide-truck',
-    description: 'Бесплатная доставка действует в радиусе 15 км от пунктов выдачи.'
+    description: 'Бесплатная доставка действует в радиусе 5 км от пунктов выдачи.'
   },
   {
     label: 'Скидки постоянным клиентам',

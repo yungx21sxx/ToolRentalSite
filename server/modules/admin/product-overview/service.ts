@@ -11,8 +11,8 @@ import { prisma } from '#server/shared/prisma'
 import { BookingStatus } from '#shared/enums/bookings'
 
 const revenueStatuses = new Set<BookingStatus>([
-  BookingStatus.Active,
-  BookingStatus.Completed,
+  BookingStatus.InProgress,
+  BookingStatus.Closed,
   BookingStatus.Overdue
 ])
 
@@ -121,7 +121,7 @@ function compareNumbers(left: number, right: number) {
   return left - right
 }
 
-function matchesProductSearch(product: { name: string, SKU: string }, search: string | null | undefined) {
+function matchesProductSearch(product: { name: string, SKU: string | null }, search: string | null | undefined) {
   const normalizedSearch = normalizeSearchText(search)
 
   if (!normalizedSearch) {
@@ -129,7 +129,7 @@ function matchesProductSearch(product: { name: string, SKU: string }, search: st
   }
 
   return normalizeSearchText(product.name).includes(normalizedSearch)
-    || normalizeSearchText(product.SKU).includes(normalizedSearch)
+    || normalizeSearchText(product.SKU ?? '').includes(normalizedSearch)
 }
 
 function chunkItems<T>(items: T[], size: number) {
@@ -196,7 +196,7 @@ function sortProductsInMemory(
 function mapProductRow(product: {
   id: string
   name: string
-  SKU: string
+  SKU: string | null
   photo: string | null
   dailyPrice: number
   purchasePrice: number
@@ -234,7 +234,7 @@ function mapProductRow(product: {
   return {
     id: product.id,
     name: product.name,
-    SKU: product.SKU,
+    SKU: product.SKU ?? '',
     photo: product.photo,
     categoryName: product.subCategory.category.name,
     subcategoryName: product.subCategory.name,

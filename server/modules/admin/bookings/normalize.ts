@@ -19,10 +19,11 @@ const DEFAULT_PAGE_SIZE = 20
 const MAX_PAGE_SIZE = 100
 
 const allowedStatuses = new Set<BookingStatus>([
-  BookingStatus.Pending,
-  BookingStatus.Active,
+  BookingStatus.SiteRequest,
+  BookingStatus.InProgress,
+  BookingStatus.Booked,
   BookingStatus.Cancelled,
-  BookingStatus.Completed,
+  BookingStatus.Closed,
   BookingStatus.Overdue
 ])
 const allowedTypes = new Set<BookingTypeFilter>(['Delivery', 'SelfPickup'])

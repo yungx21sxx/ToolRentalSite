@@ -22,7 +22,7 @@ export interface AdminProductRentalPointState {
 export interface AdminProductFormState {
   name: string
   SKU: string
-  InventoryNumber: number
+  InventoryNumber: string
   categoryId: string
   subCategoryId: string
   descriptionHTML: string

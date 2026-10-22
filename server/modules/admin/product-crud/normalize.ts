@@ -105,7 +105,7 @@ export function normalizeAdminCreateProductPayload(
   return {
     name: normalizeRequiredString(dto.name, 'Название товара'),
     SKU: normalizeRequiredString(dto.SKU, 'Артикул'),
-    InventoryNumber: normalizeNonNegativeInteger(dto.InventoryNumber, 'Инвентарный номер'),
+    InventoryNumber: normalizeRequiredString(dto.InventoryNumber, 'Инвентарный номер'),
     subCategoryId: normalizeRequiredString(dto.subCategoryId, 'Подкатегория'),
     descriptionHTML: normalizeNullableString(dto.descriptionHTML),
     deposit: normalizeNonNegativeInteger(dto.deposit, 'Залог'),

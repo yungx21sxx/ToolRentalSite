@@ -1,7 +1,8 @@
 export enum BookingStatus {
-  Pending = 'Pending',
-  Active = 'Active',
+  SiteRequest = 'SiteRequest',
+  InProgress = 'InProgress',
+  Booked = 'Booked',
   Cancelled = 'Cancelled',
-  Completed = 'Completed',
+  Closed = 'Closed',
   Overdue = 'Overdue'
 }

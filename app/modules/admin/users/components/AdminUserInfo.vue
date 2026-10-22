@@ -40,20 +40,24 @@ const clientTypeLabelMap = {
 } as const
 
 const bookingStatusMap: Record<BookingStatus, { label: string, className: string }> = {
-  Pending: {
-    label: 'Ожидает',
+  SiteRequest: {
+    label: 'Заявка с сайта',
     className: 'border-warning/30 bg-warning/10 text-warning'
   },
-  Active: {
-    label: 'Активна',
+  InProgress: {
+    label: 'В процессе',
     className: 'border-primary/20 bg-primary/10 text-primary'
+  },
+  Booked: {
+    label: 'Забронирована',
+    className: 'border-info/30 bg-info/10 text-info'
   },
   Cancelled: {
     label: 'Отменена',
     className: 'border-default bg-elevated text-muted'
   },
-  Completed: {
-    label: 'Завершена',
+  Closed: {
+    label: 'Закрыта',
     className: 'border-success/30 bg-success/10 text-success'
   },
   Overdue: {
@@ -71,8 +75,9 @@ const summary = computed(() => {
       .filter(booking => booking.status === BookingStatus.Overdue)
       .reduce((total, booking) => total + booking.totalCost, 0),
     activeBookingsCount: bookings.filter(booking => (
-      booking.status === BookingStatus.Active
-      || booking.status === BookingStatus.Pending
+      booking.status === BookingStatus.InProgress
+      || booking.status === BookingStatus.SiteRequest
+      || booking.status === BookingStatus.Booked
     )).length
   }
 })

@@ -13,7 +13,7 @@ export interface NormalizedAdminProductPhoto extends AdminProductPhotoValue {}
 export interface NormalizedAdminProductPayload extends AdminProductPayload {
   name: string
   SKU: string
-  InventoryNumber: number
+  InventoryNumber: string
   subCategoryId: string
   descriptionHTML: string | null
   deposit: number

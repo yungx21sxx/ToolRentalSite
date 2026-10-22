@@ -81,7 +81,7 @@ export default defineEventHandler(async (event): Promise<LkOrdersResponse> => {
       const items = booking.items.map(({ quantity, product }) => ({
         productId: product.id,
         name: product.name,
-        SKU: product.SKU,
+        SKU: product.SKU ?? '',
         photo: product.photo,
         quantity,
         dailyPrice: product.dailyPrice,

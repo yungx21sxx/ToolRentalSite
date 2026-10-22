@@ -13,10 +13,11 @@ import { BookingStatus } from '#shared/enums/bookings'
 import { calculateBookingSaleTotalCost } from '#shared/utils/booking-pricing'
 
 const allowedStatuses = new Set<BookingStatus>([
-  BookingStatus.Pending,
-  BookingStatus.Active,
+  BookingStatus.SiteRequest,
+  BookingStatus.InProgress,
+  BookingStatus.Booked,
   BookingStatus.Cancelled,
-  BookingStatus.Completed,
+  BookingStatus.Closed,
   BookingStatus.Overdue
 ])
 

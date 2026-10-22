@@ -154,7 +154,7 @@ export default defineNuxtConfig({
   },
   nuxtCharts: {
     global: false,
-    include: ['LineChart']
+    include: ['LineChart', 'AreaChart', 'DonutChart']
   },
   vite: {
     optimizeDeps: {

@@ -279,8 +279,8 @@ export async function getAdminProductFormData(productId?: string): Promise<Admin
     product: {
       id: product.id,
       name: product.name,
-      SKU: product.SKU,
-      InventoryNumber: product.InventoryNumber,
+      SKU: product.SKU ?? '',
+      InventoryNumber: product.InventoryNumber ?? '',
       subCategoryId: product.subCategoryId,
       descriptionHTML: product.descriptionHTML,
       deposit: product.deposit,

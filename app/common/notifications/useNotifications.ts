@@ -38,6 +38,10 @@ export function useNotificationStore() {
     const item = toast.add({
       title: normalizeTitle(input.title),
       ...(description ? { description } : {}),
+      orientation: description ? 'vertical' : 'horizontal',
+      close: {
+        size: 'xs'
+      },
       color: resolveToastColor(type),
       duration: input.timeout ?? (type === 'error' ? 5000 : 3200)
     })
