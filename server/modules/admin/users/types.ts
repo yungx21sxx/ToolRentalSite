@@ -3,6 +3,7 @@ import type {
   ClientStatus,
   SearchType,
   UserSource,
+  UsersTableSortingItemDto,
   UserTableFetchDTO
 } from '#shared/types/admin/dto/user-table-fetch.dto'
 
@@ -17,7 +18,8 @@ export interface NormalizedUserTableFilters {
   status: ClientStatus | null
 }
 
-export interface NormalizedUserTableFetchDto extends Omit<UserTableFetchDTO, 'search' | 'filters'> {
+export interface NormalizedUserTableFetchDto extends Omit<UserTableFetchDTO, 'search' | 'filters' | 'sorting'> {
   search?: NormalizedUserTableSearch
   filters: NormalizedUserTableFilters
+  sorting: UsersTableSortingItemDto[]
 }

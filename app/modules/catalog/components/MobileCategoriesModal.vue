@@ -1,37 +1,29 @@
 <script lang="ts" setup>
-import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
 
-import { useCatalogStore } from '../stores/catalog'
-import { buildCatalogPath, buildCatalogRouteQueryFromFilters } from '../utils/catalog-dto'
+import { useCatalogCategoryNav } from '../composables/useCatalogCategoryNav'
+import CatalogSubcategoryLink from './CatalogSubcategoryLink.vue'
 
 const isOpen = defineModel<boolean>('open', {
   default: false
 })
 
-const catalogStore = useCatalogStore()
-const { categories, isCategoriesLoading, filters, rentalPointId } = storeToRefs(catalogStore)
+const {
+  categories,
+  categoryIconSrc,
+  categoryRoute,
+  filters,
+  isCategoriesLoading,
+  isCategoryActive,
+  isCategoryOnlyActive,
+  isSubCategoryActive,
+  orderedCategories,
+  selectCategory,
+  selectSubcategory,
+  subcategoryRoute
+} = useCatalogCategoryNav()
 const openedCategoryValues = ref<string[]>([])
 const searchQuery = ref('')
-
-const orderedCategories = computed(() => {
-  const selectedSlug = filters.value.category
-  if (!selectedSlug) {
-    return categories.value
-  }
-
-  const selectedIndex = categories.value.findIndex(category => category.slug === selectedSlug)
-  const selected = categories.value[selectedIndex]
-  if (!selected || selectedIndex <= 0) {
-    return categories.value
-  }
-
-  return [
-    selected,
-    ...categories.value.slice(0, selectedIndex),
-    ...categories.value.slice(selectedIndex + 1)
-  ]
-})
 
 const accordionItems = computed(() => {
   const query = searchQuery.value.toLowerCase().trim()
@@ -51,7 +43,7 @@ const accordionItems = computed(() => {
         value: category.slug,
         label: category.name,
         productCount: category.productCount,
-        image: `/categories-icons/${category.slug}.svg`,
+        image: categoryIconSrc(category.slug),
         category: {
           ...category,
           // Если ищем по подкатегориям, показываем только совпавшие (если сама категория не совпала)
@@ -63,63 +55,19 @@ const accordionItems = computed(() => {
     .filter(item => item.isMatch)
 })
 
-function getSubCategoryHref(categorySlug: string, subCategorySlug: string) {
-  return buildCatalogPath(categorySlug, subCategorySlug)
-}
-
-function getCategoryHref(categorySlug: string) {
-  return buildCatalogPath(categorySlug)
-}
-
-function getCategoryRoute(categorySlug: string) {
-  return {
-    path: getCategoryHref(categorySlug),
-    query: buildCatalogRouteQueryFromFilters({
-      ...filters.value,
-      category: categorySlug,
-      subcategory: null
-    }, 1, rentalPointId.value)
-  }
-}
-
-function getSubCategoryRoute(categorySlug: string, subCategorySlug: string) {
-  return {
-    path: getSubCategoryHref(categorySlug, subCategorySlug),
-    query: buildCatalogRouteQueryFromFilters({
-      ...filters.value,
-      category: categorySlug,
-      subcategory: subCategorySlug
-    }, 1, rentalPointId.value)
-  }
-}
-
-function isCategoryActive(categorySlug: string) {
-  return filters.value.category === categorySlug
-}
-
-function isCategoryOnlyActive(categorySlug: string) {
-  return filters.value.category === categorySlug
-    && !filters.value.subcategory
-}
-
-function isSubCategoryActive(categorySlug: string, subCategorySlug: string) {
-  return filters.value.category === categorySlug
-    && filters.value.subcategory === subCategorySlug
-}
-
 function syncOpenedCategories() {
   const activeCategory = categories.value.find(category => isCategoryActive(category.slug))
   openedCategoryValues.value = activeCategory ? [activeCategory.slug] : []
 }
 
-async function navigateToSubCategory(categorySlug: string, subCategorySlug: string) {
+function navigateToSubCategory(categorySlug: string, subCategorySlug: string) {
   isOpen.value = false
-  catalogStore.selectSubcategory(categorySlug, subCategorySlug)
+  selectSubcategory(categorySlug, subCategorySlug)
 }
 
-async function navigateToCategory(categorySlug: string) {
+function navigateToCategory(categorySlug: string) {
   isOpen.value = false
-  catalogStore.selectCategory(categorySlug)
+  selectCategory(categorySlug)
 }
 
 watch(
@@ -256,51 +204,25 @@ watch(
 
             <template #body="{ item }">
               <div class="flex flex-col gap-2">
-                <NuxtLink
-                  :to="getCategoryRoute(item.category.slug)"
-                  class="flex items-center justify-between gap-3 rounded-2xl px-3 py-3 transition"
-                  :class="isCategoryOnlyActive(item.category.slug)
-                    ? 'bg-primary/8 text-primary'
-                    : 'bg-elevated/40 hover:bg-elevated/70'"
-                  @click.prevent="navigateToCategory(item.category.slug)"
-                >
-                  <span class="min-w-0 break-words text-sm font-medium text-highlighted">
-                    Смотреть все
-                  </span>
+                <CatalogSubcategoryLink
+                  :to="categoryRoute(item.category.slug)"
+                  :active="isCategoryOnlyActive(item.category.slug)"
+                  label="Смотреть все"
+                  :count="item.productCount"
+                  variant="drawer"
+                  @click="navigateToCategory(item.category.slug)"
+                />
 
-                  <UBadge
-                    color="neutral"
-                    variant="subtle"
-                    size="sm"
-                    class="shrink-0"
-                  >
-                    {{ item.productCount }}
-                  </UBadge>
-                </NuxtLink>
-
-                <NuxtLink
+                <CatalogSubcategoryLink
                   v-for="subCategory in item.category.subCategories"
                   :key="subCategory.id"
-                  :to="getSubCategoryRoute(item.category.slug, subCategory.slug)"
-                  class="flex items-center justify-between gap-3 rounded-2xl px-3 py-3 transition"
-                  :class="isSubCategoryActive(item.category.slug, subCategory.slug)
-                    ? 'bg-primary/8 text-primary'
-                    : 'bg-elevated/40 hover:bg-elevated/70'"
-                  @click.prevent="navigateToSubCategory(item.category.slug, subCategory.slug)"
-                >
-                  <span class="min-w-0 break-words text-sm font-medium text-highlighted">
-                    {{ subCategory.name }}
-                  </span>
-
-                  <UBadge
-                    color="neutral"
-                    variant="subtle"
-                    size="sm"
-                    class="shrink-0"
-                  >
-                    {{ subCategory.productCount }}
-                  </UBadge>
-                </NuxtLink>
+                  :to="subcategoryRoute(item.category.slug, subCategory.slug)"
+                  :active="isSubCategoryActive(item.category.slug, subCategory.slug)"
+                  :label="subCategory.name"
+                  :count="subCategory.productCount"
+                  variant="drawer"
+                  @click="navigateToSubCategory(item.category.slug, subCategory.slug)"
+                />
               </div>
             </template>
           </UAccordion>

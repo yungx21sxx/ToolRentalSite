@@ -1,10 +1,13 @@
+import type { TableColumn } from '@nuxt/ui'
 import type {
   ClientStatus,
   SearchType,
   UserSource
 } from '#shared/types/admin/dto/user-table-fetch.dto'
-import type { AdminUserCurrentBookingStatus } from '#shared/types/admin/response/user-table.response'
+import type { AdminUserCurrentBookingStatus, AdminUserTableRowResponse } from '#shared/types/admin/response/user-table.response'
 
+import { h } from 'vue'
+import { UButton } from '#components'
 import { SCOPES } from '#shared/auth/scopes'
 
 export const ADMIN_USERS_TABLE_KEY = 'admin-users-table'
@@ -12,36 +15,72 @@ export const DEFAULT_PAGE = 1
 export const DEFAULT_PAGE_SIZE = 20
 export const SEARCH_DEBOUNCE_MS = 350
 
-export const adminUsersTableColumns = [
+function createSortableHeader(label: string) {
+  return ({ column }: { column: { getIsSorted: () => false | 'asc' | 'desc', toggleSorting: (desc?: boolean) => void } }) => {
+    const isSorted = column.getIsSorted()
+
+    return h(UButton, {
+      color: 'neutral',
+      variant: 'ghost',
+      label,
+      icon: isSorted
+        ? isSorted === 'asc'
+          ? 'i-lucide-arrow-up-narrow-wide'
+          : 'i-lucide-arrow-down-wide-narrow'
+        : 'i-lucide-arrow-up-down',
+      class: '-mx-2.5',
+      onClick: () => column.toggleSorting(column.getIsSorted() === 'asc')
+    })
+  }
+}
+
+export const adminUsersTableColumns: TableColumn<AdminUserTableRowResponse>[] = [
   {
     accessorKey: 'createdAt',
-    header: 'Создан'
+    header: createSortableHeader('Создан'),
+    enableSorting: true
   },
   {
     accessorKey: 'fullName',
-    header: 'ФИО'
+    header: 'ФИО',
+    enableSorting: false
   },
   {
     accessorKey: 'debtAmount',
-    header: 'Долг'
+    header: createSortableHeader('Долг'),
+    enableSorting: true
+  },
+  {
+    accessorKey: 'bookingsCount',
+    header: createSortableHeader('Брони'),
+    enableSorting: true
+  },
+  {
+    accessorKey: 'revenue',
+    header: createSortableHeader('Выручка'),
+    enableSorting: true
   },
   {
     accessorKey: 'phone',
-    header: 'Телефон'
+    header: 'Телефон',
+    enableSorting: false
   },
   {
     accessorKey: 'currentBookingStatus',
-    header: 'Текущая аренда'
+    header: 'Текущая аренда',
+    enableSorting: false
   },
   {
     accessorKey: 'source',
-    header: 'Источник'
+    header: 'Источник',
+    enableSorting: false
   },
   {
     id: 'actions',
-    header: ''
+    header: '',
+    enableSorting: false
   }
-] as const
+]
 
 export const searchTypeOptions = [
   { label: 'ФИО', value: 'full-name' satisfies SearchType },

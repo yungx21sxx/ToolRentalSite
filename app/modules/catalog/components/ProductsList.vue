@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import ProductCard from '~/common/ui/product/ProductCard.vue'
 import { useCatalogStore } from '../stores/catalog'
+import { buildCatalogRouteQueryFromFilters } from '../utils/catalog-dto'
 
 const catalogStore = useCatalogStore()
 const { filters, items, isEmpty, isLoaded, isLoading, isLoadingMore, pagination, rentalPointId } = storeToRefs(catalogStore)
@@ -12,14 +13,9 @@ const isHydrated = ref(false)
 
 let intersectionObserver: IntersectionObserver | null = null
 
-const productQuery = computed(() => ({
-  orderType: filters.value.orderType ?? undefined,
-  startDate: filters.value.startDate ?? undefined,
-  endDate: filters.value.endDate ?? undefined,
-  rentalPointId: filters.value.orderType === 'self-pickup'
-    ? rentalPointId.value ?? undefined
-    : undefined
-}))
+const productQuery = computed(() => {
+  return buildCatalogRouteQueryFromFilters(filters.value, 1, rentalPointId.value)
+})
 
 const showSkeleton = computed(() => {
   return !isLoaded.value && (!isHydrated.value || isLoading.value)

@@ -3,9 +3,17 @@ import type {
   ClientStatus,
   SearchType,
   UserSource,
+  UsersTableSortDirection,
+  UsersTableSortField,
+  UsersTableSortingItemDto,
   UserTableFetchDTO
 } from '#shared/types/admin/dto/user-table-fetch.dto'
+
 import { SCOPES } from '#shared/auth/scopes'
+import {
+  DEFAULT_USERS_TABLE_SORTING,
+  USERS_TABLE_SORT_FIELDS
+} from '#shared/types/admin/dto/user-table-fetch.dto'
 
 const DEFAULT_PAGE = 1
 const DEFAULT_PAGE_SIZE = 20
@@ -15,6 +23,12 @@ const allowedRoles = new Set<SCOPES>([SCOPES.ADMIN, SCOPES.USER])
 const allowedSearchTypes = new Set<SearchType>(['full-name', 'phone'])
 const allowedSources = new Set<UserSource>(['submit', 'manual'])
 const allowedClientStatuses = new Set<ClientStatus>(['debtor', 'debt-free'])
+const allowedSortingFields = new Set<UsersTableSortField>(USERS_TABLE_SORT_FIELDS)
+const allowedSortingDirections = new Set<UsersTableSortDirection>(['asc', 'desc'])
+
+function cloneDefaultSorting(): UsersTableSortingItemDto[] {
+  return DEFAULT_USERS_TABLE_SORTING.map(item => ({ ...item }))
+}
 
 function normalizePositiveInteger(
   value: number | null | undefined,
@@ -74,6 +88,45 @@ function normalizeClientStatus(value: ClientStatus | null | undefined) {
   return value
 }
 
+function normalizeSorting(
+  sorting: UserTableFetchDTO['sorting'] | null | undefined
+): UsersTableSortingItemDto[] {
+  if (!Array.isArray(sorting) || !sorting.length) {
+    return cloneDefaultSorting()
+  }
+
+  const normalizedSorting: UsersTableSortingItemDto[] = []
+  const uniqueFields = new Set<UsersTableSortField>()
+
+  for (const item of sorting) {
+    if (!allowedSortingFields.has(item?.field)) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'Указано некорректное поле сортировки пользователей.'
+      })
+    }
+
+    if (!allowedSortingDirections.has(item?.direction)) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'Указано некорректное направление сортировки пользователей.'
+      })
+    }
+
+    if (uniqueFields.has(item.field)) {
+      continue
+    }
+
+    uniqueFields.add(item.field)
+    normalizedSorting.push({
+      field: item.field,
+      direction: item.direction
+    })
+  }
+
+  return normalizedSorting.length ? normalizedSorting : cloneDefaultSorting()
+}
+
 function normalizeSearch(
   search: UserTableFetchDTO['search']
 ): NormalizedUserTableFetchDto['search'] {
@@ -104,6 +157,7 @@ export function normalizeUserTableFetchDto(dto: UserTableFetchDTO): NormalizedUs
   return {
     page: normalizePositiveInteger(dto?.page, DEFAULT_PAGE),
     pageSize: normalizePositiveInteger(dto?.pageSize, DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE),
+    sorting: normalizeSorting(dto?.sorting),
     search: normalizeSearch(dto?.search),
     filters: {
       role: normalizeRole(dto?.filters?.role),

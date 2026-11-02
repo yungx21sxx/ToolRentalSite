@@ -7,9 +7,32 @@ export type UserSource = 'submit' | 'manual'
 // должник или нет
 export type ClientStatus = 'debtor' | 'debt-free'
 
+export const USERS_TABLE_SORT_FIELDS = [
+  'createdAt',
+  'debtAmount',
+  'bookingsCount',
+  'revenue'
+] as const
+
+export type UsersTableSortField = typeof USERS_TABLE_SORT_FIELDS[number]
+export type UsersTableSortDirection = 'asc' | 'desc'
+
+export interface UsersTableSortingItemDto {
+  field: UsersTableSortField
+  direction: UsersTableSortDirection
+}
+
+export const DEFAULT_USERS_TABLE_SORTING: UsersTableSortingItemDto[] = [
+  {
+    field: 'createdAt',
+    direction: 'desc'
+  }
+]
+
 export interface UserTableFetchDTO {
   page: number
   pageSize: number
+  sorting?: UsersTableSortingItemDto[]
   search?: {
     // параметр поиска
     type: SearchType

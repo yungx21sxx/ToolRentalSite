@@ -1,16 +1,15 @@
-import type { ComputedRef, Ref } from 'vue'
-import type { ProductResponse } from '#shared/types/client/response/product.response'
-
+import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
+import { useRoute } from '#app'
 
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, withSiteUrl } from '#shared/config/seo'
+import { useProductStore } from '../stores/product'
 
-interface UseProductSeoParams {
-  product: Ref<ProductResponse | null>
-  routePath: ComputedRef<string>
-}
+export function useProductSeo() {
+  const route = useRoute()
+  const productStore = useProductStore()
+  const { item: product } = storeToRefs(productStore)
 
-export function useProductSeo({ product, routePath }: UseProductSeoParams) {
   const breadcrumbItems = computed(() => {
     if (!product.value) {
       return [
@@ -50,15 +49,7 @@ export function useProductSeo({ product, routePath }: UseProductSeoParams) {
     ]
   })
 
-  const productCategorySlug = computed(() => {
-    return product.value?.subCategory.category.slug ?? ''
-  })
-
-  const productSubCategorySlug = computed(() => {
-    return product.value?.subCategory.slug ?? ''
-  })
-
-  const canonicalUrl = computed(() => withSiteUrl(routePath.value))
+  const canonicalUrl = computed(() => withSiteUrl(route.path))
 
   const productImages = computed(() => {
     if (!product.value) {
@@ -161,79 +152,74 @@ export function useProductSeo({ product, routePath }: UseProductSeoParams) {
     ]
   })
 
-  function applySeo() {
-    useSeoMeta({
-      title: () => productSeoTitle.value,
-      description: () => productSeoDescription.value,
-      ogTitle: () => productSeoTitle.value,
-      ogDescription: () => productSeoDescription.value,
-      ogImage: () => productImages.value[0] || DEFAULT_OG_IMAGE,
-      ogUrl: () => canonicalUrl.value,
-      twitterTitle: () => productSeoTitle.value,
-      twitterDescription: () => productSeoDescription.value,
-      twitterImage: () => productImages.value[0] || DEFAULT_OG_IMAGE,
-      twitterCard: 'summary_large_image'
-    })
+  useSeoMeta({
+    title: () => productSeoTitle.value,
+    description: () => productSeoDescription.value,
+    ogTitle: () => productSeoTitle.value,
+    ogDescription: () => productSeoDescription.value,
+    ogImage: () => productImages.value[0] || DEFAULT_OG_IMAGE,
+    ogUrl: () => canonicalUrl.value,
+    twitterTitle: () => productSeoTitle.value,
+    twitterDescription: () => productSeoDescription.value,
+    twitterImage: () => productImages.value[0] || DEFAULT_OG_IMAGE,
+    twitterCard: 'summary_large_image'
+  })
 
-    useHead({
-      link: [
-        {
-          rel: 'canonical',
-          href: () => canonicalUrl.value
-        }
-      ]
-    })
-
-    useSchemaOrg(() => {
-      const pageNode = defineWebPage({
-        '@id': `${canonicalUrl.value}#webpage`,
-        'url': canonicalUrl.value,
-        'name': productSeoTitle.value,
-        'description': productSeoDescription.value,
-        'isPartOf': {
-          '@id': `${SITE_URL}#website`
-        }
-      })
-
-      const breadcrumbNode = defineBreadcrumb({
-        '@id': `${canonicalUrl.value}#breadcrumb`,
-        'itemListElement': productSchemaBreadcrumbItems.value
-      })
-
-      if (!product.value) {
-        return [pageNode, breadcrumbNode]
+  useHead({
+    link: [
+      {
+        rel: 'canonical',
+        href: () => canonicalUrl.value
       }
+    ]
+  })
 
-      return [
-        pageNode,
-        breadcrumbNode,
-        defineProduct({
-          '@id': `${canonicalUrl.value}#product`,
-          'name': product.value.name,
-          'sku': product.value.SKU,
-          'description': productSeoDescription.value,
-          'image': productImages.value,
-          'category': `${product.value.subCategory.category.name} / ${product.value.subCategory.name}`,
-          'brand': defineOrganization({
-            name: SITE_NAME
-          }),
-          'offers': defineOffer({
-            url: canonicalUrl.value,
-            price: product.value.dailyPrice,
-            priceCurrency: 'RUB',
-            availability: product.value.isAvailable
-              ? 'https://schema.org/InStock'
-              : 'https://schema.org/OutOfStock'
-          })
-        })
-      ]
+  useSchemaOrg(computed(() => {
+    const pageNode = defineWebPage({
+      '@id': `${canonicalUrl.value}#webpage`,
+      'url': canonicalUrl.value,
+      'name': productSeoTitle.value,
+      'description': productSeoDescription.value,
+      'isPartOf': {
+        '@id': `${SITE_URL}#website`
+      }
     })
-  }
+
+    const breadcrumbNode = defineBreadcrumb({
+      '@id': `${canonicalUrl.value}#breadcrumb`,
+      'itemListElement': productSchemaBreadcrumbItems.value
+    })
+
+    if (!product.value) {
+      return [pageNode, breadcrumbNode]
+    }
+
+    return [
+      pageNode,
+      breadcrumbNode,
+      defineProduct({
+        '@id': `${canonicalUrl.value}#product`,
+        'name': product.value.name,
+        'sku': product.value.SKU,
+        'description': productSeoDescription.value,
+        'image': productImages.value,
+        'category': `${product.value.subCategory.category.name} / ${product.value.subCategory.name}`,
+        'brand': defineOrganization({
+          name: SITE_NAME
+        }),
+        'offers': defineOffer({
+          url: canonicalUrl.value,
+          price: product.value.dailyPrice,
+          priceCurrency: 'RUB',
+          availability: product.value.isAvailable
+            ? 'https://schema.org/InStock'
+            : 'https://schema.org/OutOfStock'
+        })
+      })
+    ]
+  }))
 
   return {
-    breadcrumbItems,
-    productCategorySlug,
-    productSubCategorySlug,
-    applySeo
+    breadcrumbItems
   }
 }

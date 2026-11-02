@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import type { ProductResponse } from '#shared/types/client/response/product.response'
-
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 
@@ -8,12 +6,8 @@ import DatePickerModal from '~/common/ui/date-pickers/DatePickerModal.vue'
 import { formatDateRange } from '~/common/utils/dates'
 import { useProductStore } from '~/modules/product/stores/product'
 
-const props = defineProps<{
-  product: ProductResponse
-}>()
-
 const productStore = useProductStore()
-const { bookingQuery } = storeToRefs(productStore)
+const { bookingQuery, item: product } = storeToRefs(productStore)
 const isDatePickerOpen = ref(false)
 
 const selectedDates = computed({
@@ -53,7 +47,7 @@ const orderTypeLabel = computed(() => {
 })
 
 const rentalDaysLabel = computed(() => {
-  const days = props.product.rentalDays
+  const days = product.value?.rentalDays ?? 0
   const remainder10 = days % 10
   const remainder100 = days % 100
 
@@ -77,7 +71,10 @@ function clearSelectedDates() {
 </script>
 
 <template>
-  <div class="rounded-3xl border border-default bg-default p-5 sm:p-6">
+  <div
+    v-if="product"
+    class="rounded-3xl border border-default bg-default p-5 sm:p-6"
+  >
     <div class="flex flex-col gap-2 border-b border-default pb-4">
       <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">
         {{ product.name }}

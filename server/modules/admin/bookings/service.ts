@@ -228,7 +228,7 @@ function mapTableRow(booking: {
   } | null
   pickupPoint: {
     id: string
-    address: string
+    label: string
   }
   items: Array<{
     product: {
@@ -261,7 +261,7 @@ function mapTableRow(booking: {
     type: booking.type,
     deliveryAddress: booking.deliveryAddress,
     pickupPointId: booking.pickupPoint.id,
-    pickupPointLabel: booking.pickupPoint.address,
+    pickupPointLabel: booking.pickupPoint.label,
     status: booking.status as SharedBookingStatus,
     saleAmount: booking.saleAmount,
     totalCost: booking.totalCost,
@@ -377,7 +377,7 @@ function buildBookingTableSelect() {
     pickupPoint: {
       select: {
         id: true,
-        address: true
+        label: true
       }
     }
   } satisfies Prisma.BookingSelect
@@ -420,7 +420,6 @@ export async function getAdminBookingsTable(
     }),
     getBookingFilterOptions()
   ])
-
   return {
     items: bookings.map(mapTableRow),
     meta: {

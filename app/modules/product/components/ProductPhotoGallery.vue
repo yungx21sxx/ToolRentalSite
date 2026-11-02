@@ -134,7 +134,7 @@ async function openFullscreen(index = currentIndex.value) {
           <img
             :src="item.urlFull"
             :alt="productName"
-            class="block aspect-square w-full object-contain md:aspect-auto md:h-full"
+            class="block w-full object-contain md:aspect-auto h-[300px]"
             loading="lazy"
           >
         </button>

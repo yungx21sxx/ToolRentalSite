@@ -4,67 +4,21 @@ import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 
-import { useCategoriesStore } from '~/common/stores/categories'
 import { useRentalPointStore } from '~/common/stores/rental-point'
 import DatePickerModal from '~/common/ui/date-pickers/DatePickerModal.vue'
 import { formatDateRange } from '~/common/utils/dates'
+import { useCatalogSelection } from '../composables/useCatalogSelection'
 import { useCatalogStore } from '../stores/catalog'
-import {
-  buildCatalogPath,
-  buildCatalogRouteQueryFromFilters
-} from '../utils/catalog-dto'
+import { buildCatalogRouteQueryFromFilters } from '../utils/catalog-dto'
+import { orderTypeOptions, sortOptions } from '../utils/catalog-options'
+import CatalogActiveFilterChip from './CatalogActiveFilterChip.vue'
 
-interface SortOptionItem {
-  label: string
-  value: NonNullable<ReturnType<typeof useCatalogStore>['filters']['sortBy']>
-}
-
-interface OrderTypeOptionItem {
-  label: string
-  value: OrderType
-}
-
-const categoriesStore = useCategoriesStore()
 const rentalPointStore = useRentalPointStore()
 const catalogStore = useCatalogStore()
 const { filters, pagination, rentalPointId } = storeToRefs(catalogStore)
-const { items: categories } = storeToRefs(categoriesStore)
 const { rentalPointOptions } = storeToRefs(rentalPointStore)
+const { breadcrumbTrail, pageTitle } = useCatalogSelection()
 const isDatePickerOpen = ref(false)
-
-const orderTypeOptions: OrderTypeOptionItem[] = [
-  {
-    label: 'Самовывоз',
-    value: 'self-pickup'
-  },
-  {
-    label: 'Доставка',
-    value: 'delivery'
-  }
-]
-
-const sortOptions: SortOptionItem[] = [
-  {
-    label: 'По умолчанию',
-    value: 'default'
-  },
-  {
-    label: 'Сначала дешевле',
-    value: 'price-asc'
-  },
-  {
-    label: 'Сначала дороже',
-    value: 'price-desc'
-  },
-  {
-    label: 'По алфавиту А-Я',
-    value: 'alphabet-asc'
-  },
-  {
-    label: 'По алфавиту Я-А',
-    value: 'alphabet-desc'
-  }
-]
 
 const selectedDates = computed({
   get() {
@@ -153,62 +107,28 @@ const hasActiveFilters = computed(() => {
   return hasCustomOrderType.value || hasSelectedDates.value || hasSelectedRentalPoint.value || hasCustomSort.value
 })
 
-const currentCategory = computed(() => {
-  return categories.value.find(category => category.slug === filters.value.category) ?? null
-})
-
-const currentSubCategory = computed(() => {
-  if (!currentCategory.value || !filters.value.subcategory) {
-    return null
-  }
-
-  return currentCategory.value.subCategories.find(subCategory => subCategory.slug === filters.value.subcategory) ?? null
-})
-
-const pageTitle = computed(() => {
-  return currentSubCategory.value?.name
-    ?? currentCategory.value?.name
-    ?? 'Каталог'
-})
-
 const breadcrumbItems = computed(() => {
   const currentQuery = buildCatalogRouteQueryFromFilters(filters.value, 1, rentalPointId.value)
-  const items = [
+  const [home, ...rest] = breadcrumbTrail.value
+
+  if (!home) {
+    return []
+  }
+
+  return [
     {
-      label: 'Главная',
-      to: '/',
+      label: home.label,
+      to: home.path,
       icon: 'i-lucide-house'
     },
-    {
-      label: 'Каталог',
+    ...rest.map(item => ({
+      label: item.label,
       to: {
-        path: '/catalog',
+        path: item.path,
         query: currentQuery
       }
-    }
+    }))
   ]
-
-  if (currentCategory.value) {
-    items.push({
-      label: currentCategory.value.name,
-      to: {
-        path: buildCatalogPath(currentCategory.value.slug),
-        query: currentQuery
-      }
-    })
-  }
-
-  if (currentSubCategory.value && currentCategory.value) {
-    items.push({
-      label: currentSubCategory.value.name,
-      to: {
-        path: buildCatalogPath(currentCategory.value.slug, currentSubCategory.value.slug),
-        query: currentQuery
-      }
-    })
-  }
-
-  return items
 })
 
 function resetAllFilters() {
@@ -220,8 +140,6 @@ function resetAllFilters() {
   })
   catalogStore.updateRentalPoint(null)
 }
-
-await categoriesStore.load()
 </script>
 
 <template>
@@ -395,73 +313,33 @@ await categoriesStore.load()
                 v-if="hasActiveFilters"
                 class="mt-3 flex flex-wrap items-center gap-2 border-t border-default pt-3"
               >
-                <button
+                <CatalogActiveFilterChip
                   v-if="hasCustomOrderType"
-                  type="button"
-                  class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-sm text-primary transition hover:bg-primary/10"
+                  icon="i-lucide-truck"
+                  :label="selectedOrderTypeLabel"
                   @click="catalogStore.updateFilters({ orderType: 'self-pickup' })"
-                >
-                  <UIcon
-                    name="i-lucide-truck"
-                    class="size-4"
-                  />
-                  <span class="max-w-[220px] truncate">{{ selectedOrderTypeLabel }}</span>
-                  <UIcon
-                    name="i-lucide-x"
-                    class="size-4"
-                  />
-                </button>
+                />
 
-                <button
+                <CatalogActiveFilterChip
                   v-if="hasSelectedDates"
-                  type="button"
-                  class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-sm text-primary transition hover:bg-primary/10"
+                  icon="i-lucide-calendar-days"
+                  :label="formattedDates"
                   @click="catalogStore.updateFilters({ startDate: null, endDate: null })"
-                >
-                  <UIcon
-                    name="i-lucide-calendar-days"
-                    class="size-4"
-                  />
-                  <span class="max-w-[220px] truncate">{{ formattedDates }}</span>
-                  <UIcon
-                    name="i-lucide-x"
-                    class="size-4"
-                  />
-                </button>
+                />
 
-                <button
+                <CatalogActiveFilterChip
                   v-if="hasSelectedRentalPoint"
-                  type="button"
-                  class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-sm text-primary transition hover:bg-primary/10"
+                  icon="i-lucide-map-pinned"
+                  :label="selectedRentalPointLabel"
                   @click="catalogStore.updateRentalPoint(null)"
-                >
-                  <UIcon
-                    name="i-lucide-map-pinned"
-                    class="size-4"
-                  />
-                  <span class="max-w-[220px] truncate">{{ selectedRentalPointLabel }}</span>
-                  <UIcon
-                    name="i-lucide-x"
-                    class="size-4"
-                  />
-                </button>
+                />
 
-                <button
+                <CatalogActiveFilterChip
                   v-if="hasCustomSort"
-                  type="button"
-                  class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-sm text-primary transition hover:bg-primary/10"
+                  icon="i-lucide-arrow-up-down"
+                  :label="selectedSortLabel"
                   @click="catalogStore.updateFilters({ sortBy: 'default' })"
-                >
-                  <UIcon
-                    name="i-lucide-arrow-up-down"
-                    class="size-4"
-                  />
-                  <span class="max-w-[220px] truncate">{{ selectedSortLabel }}</span>
-                  <UIcon
-                    name="i-lucide-x"
-                    class="size-4"
-                  />
-                </button>
+                />
 
                 <UButton
                   color="neutral"

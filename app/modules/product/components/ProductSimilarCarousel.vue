@@ -1,149 +1,39 @@
 <script lang="ts" setup>
-import type { CatalogProductResponseItem } from '#shared/types/client/response/catalog.response'
+import { storeToRefs } from 'pinia'
+import { computed } from 'vue'
 
-import type { ProductBookingQuery } from '~/modules/product/utils/product-query'
-import emblaCarouselVue from 'embla-carousel-vue'
-import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
+import { useProductStore } from '~/modules/product/stores/product'
+import ProductSimilarCarouselSlider from './ProductSimilarCarouselSlider.vue'
 
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import ProductCard from '~/common/ui/product/ProductCard.vue'
-import { buildCatalogPath } from '~/modules/catalog/utils/catalog-dto'
-import { buildProductRouteQueryFromBookingQuery } from '~/modules/product/utils/product-query'
+const productStore = useProductStore()
+const { similarProducts, isSimilarProductsLoading } = storeToRefs(productStore)
 
-const props = defineProps<{
-  items: CatalogProductResponseItem[]
-  totalCount: number
-  categorySlug: string
-  subcategorySlug: string
-  bookingQuery: ProductBookingQuery
-}>()
-
-const [emblaRef, emblaApi] = emblaCarouselVue(
-  {
-    align: 'start',
-    containScroll: 'trimSnaps',
-    dragFree: true
-  },
-  [WheelGesturesPlugin()]
-)
-
-const canScrollPrev = ref(false)
-const canScrollNext = ref(false)
-
-function scrollPrev() {
-  emblaApi.value?.scrollPrev()
-}
-
-function scrollNext() {
-  emblaApi.value?.scrollNext()
-}
-
-function onSelect() {
-  if (!emblaApi.value) {
-    return
-  }
-
-  canScrollPrev.value = emblaApi.value.canScrollPrev()
-  canScrollNext.value = emblaApi.value.canScrollNext()
-}
-
-onMounted(() => {
-  if (!emblaRef.value || !emblaApi.value) {
-    return
-  }
-
-  onSelect()
-  emblaApi.value.on('select', onSelect)
-  emblaApi.value.on('reInit', onSelect)
-})
-
-onBeforeUnmount(() => {
-  if (!emblaApi.value) {
-    return
-  }
-
-  emblaApi.value.off('select', onSelect)
-  emblaApi.value.off('reInit', onSelect)
-})
-
-watch(
-  () => props.items.length,
-  () => {
-    emblaApi.value?.reInit()
-    onSelect()
-  }
-)
+const hasSimilarProducts = computed(() => similarProducts.value.items.length > 0)
 </script>
 
 <template>
-  <section v-if="items.length">
-    <div class="mb-5 space-y-1">
-      <h2 class="text-xl font-semibold text-highlighted">
-        Похожие товары
-      </h2>
-      <p class="text-sm text-muted">
-        Еще инструменты из этой же категории.
-      </p>
+  <div v-if="isSimilarProductsLoading">
+    <div class="mb-5 space-y-2">
+      <div class="h-7 w-48 animate-pulse rounded-xl bg-elevated/60" />
+      <div class="h-4 w-64 animate-pulse rounded-xl bg-elevated/50" />
     </div>
 
-    <div class="overflow-hidden">
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <div
-        ref="emblaRef"
-        class="overflow-hidden"
+        v-for="index in 3"
+        :key="index"
+        class="overflow-hidden rounded-xl border border-default bg-default"
       >
-        <div class="flex gap-4">
-          <div
-            v-for="item in items"
-            :key="item.id"
-            class="min-w-0 flex-[0_0_50%] sm:flex-[0_0_calc(50%-0.5rem)] lg:flex-[0_0_calc(33.333%-0.75rem)] 2xl:flex-[0_0_calc(20%-0.75rem)]"
-          >
-            <ProductCard
-              :product="item"
-              :to="{
-                path: `/product/${item.id}`,
-                query: buildProductRouteQueryFromBookingQuery(bookingQuery)
-              }"
-            />
-          </div>
+        <div class="h-[150px] animate-pulse bg-elevated/60" />
+        <div class="space-y-3 p-4">
+          <div class="h-6 w-3/4 animate-pulse rounded-lg bg-elevated/50" />
+          <div class="h-4 w-1/2 animate-pulse rounded-lg bg-elevated/40" />
+          <div class="h-5 w-2/3 animate-pulse rounded-lg bg-elevated/50" />
         </div>
       </div>
     </div>
-
-    <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex items-center gap-3">
-        <UButton
-          color="neutral"
-          variant="outline"
-          icon="i-lucide-arrow-left"
-          aria-label="Прокрутить похожие товары назад"
-          :disabled="!canScrollPrev"
-          class="rounded-full"
-          @click="scrollPrev"
-        />
-
-        <UButton
-          color="neutral"
-          variant="outline"
-          icon="i-lucide-arrow-right"
-          aria-label="Прокрутить похожие товары вперед"
-          :disabled="!canScrollNext"
-          class="rounded-full"
-          @click="scrollNext"
-        />
-      </div>
-
-      <UButton
-        color="primary"
-        variant="soft"
-        trailing-icon="i-lucide-arrow-right"
-        :to="{
-          path: buildCatalogPath(categorySlug, subcategorySlug),
-          query: buildProductRouteQueryFromBookingQuery(bookingQuery)
-        }"
-        class="justify-center rounded-full"
-      >
-        Смотреть все {{ totalCount }} товаров
-      </UButton>
-    </div>
-  </section>
+  </div>
+  <ClientOnly v-else>
+    <ProductSimilarCarouselSlider v-if="hasSimilarProducts" />
+  </ClientOnly>
 </template>

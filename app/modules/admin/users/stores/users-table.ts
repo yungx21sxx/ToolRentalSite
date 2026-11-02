@@ -2,12 +2,18 @@ import type {
   ClientStatus,
   SearchType,
   UserSource,
+  UsersTableSortField,
+  UsersTableSortingItemDto,
   UserTableFetchDTO
 } from '#shared/types/admin/dto/user-table-fetch.dto'
 
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { SCOPES } from '#shared/auth/scopes'
+import {
+  DEFAULT_USERS_TABLE_SORTING,
+  USERS_TABLE_SORT_FIELDS
+} from '#shared/types/admin/dto/user-table-fetch.dto'
 
 import {
   DEFAULT_PAGE,
@@ -16,6 +22,36 @@ import {
 } from '../constants/user-table'
 
 type UserRoleFilter = UserTableFetchDTO['filters']['role']
+
+interface SortingStateItem {
+  id: UsersTableSortField
+  desc: boolean
+}
+
+type SortingState = SortingStateItem[]
+
+const sortableFields = new Set<UsersTableSortField>(USERS_TABLE_SORT_FIELDS)
+
+function cloneDefaultSorting(): UsersTableSortingItemDto[] {
+  return DEFAULT_USERS_TABLE_SORTING.map(item => ({ ...item }))
+}
+
+function normalizeSortingState(sortingState?: SortingState): UsersTableSortingItemDto[] {
+  const nextSorting = sortingState?.reduce<UsersTableSortingItemDto[]>((acc, item) => {
+    if (!sortableFields.has(item.id)) {
+      return acc
+    }
+
+    acc.push({
+      field: item.id,
+      direction: item.desc ? 'desc' : 'asc'
+    })
+
+    return acc
+  }, []) ?? []
+
+  return nextSorting.length ? nextSorting : cloneDefaultSorting()
+}
 
 export const useAdminUsersTableStore = defineStore('admin-users-table', () => {
   const page = ref(DEFAULT_PAGE)
@@ -26,6 +62,7 @@ export const useAdminUsersTableStore = defineStore('admin-users-table', () => {
   const roleFilter = ref<UserRoleFilter | null>(null)
   const sourceFilter = ref<UserSource | null>(null)
   const clientStatusFilter = ref<ClientStatus | null>(null)
+  const sorting = ref<UsersTableSortingItemDto[]>(cloneDefaultSorting())
 
   let searchTimeoutId: ReturnType<typeof setTimeout> | null = null
 
@@ -64,9 +101,21 @@ export const useAdminUsersTableStore = defineStore('admin-users-table', () => {
     }
   })
 
+  const sortingModel = computed<SortingState>({
+    get: () => sorting.value.map(item => ({
+      id: item.field,
+      desc: item.direction === 'desc'
+    })),
+    set: (value) => {
+      sorting.value = normalizeSortingState(value)
+      page.value = DEFAULT_PAGE
+    }
+  })
+
   const requestBody = computed<UserTableFetchDTO>(() => ({
     page: page.value,
     pageSize: pageSize.value,
+    sorting: sorting.value,
     ...(debouncedSearchQuery.value
       ? {
           search: {
@@ -154,6 +203,7 @@ export const useAdminUsersTableStore = defineStore('admin-users-table', () => {
     sourceModel,
     clientStatusModel,
     pageSizeModel,
+    sortingModel,
     requestBody,
     hasActiveFilters,
     applySearchQuery,

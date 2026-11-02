@@ -1,40 +1,25 @@
 <script lang="ts" setup>
-import type { RentalPointOption } from '#shared/config/rental-points'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
-import type { ProductRentalPointAvailabilityResponse } from '#shared/types/client/response/product.response'
-import type { ProductBookingQuery } from '../utils/product-query'
 
+import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 
+import { useCartStore } from '~/common/stores/cart'
 import { useFavoritesStore } from '~/common/stores/favorites'
+import { useRentalPointStore } from '~/common/stores/rental-point'
 import DatePickerModal from '~/common/ui/date-pickers/DatePickerModal.vue'
 import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'
 import { formatDateRange } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
+import { useProductStore } from '~/modules/product/stores/product'
 
-const props = defineProps<{
-  productId: string
-  bookingQuery: ProductBookingQuery
-  rentalPointOptions: RentalPointOption[]
-  rentalPoints: ProductRentalPointAvailabilityResponse[]
-  rentalDays: number
-  dailyPrice: number
-  deposit: number
-  totalPrice: number
-  isAvailable: boolean
-  isInCart: boolean
-  cartAmount: number
-  shouldConfirmDateChange: boolean
-}>()
-
-const emit = defineEmits<{
-  change: [Partial<ProductBookingQuery>]
-  addToCart: []
-  updateCartAmount: [number | null | undefined]
-  removeFromCart: []
-}>()
-
+const productStore = useProductStore()
+const cartStore = useCartStore()
 const favoritesStore = useFavoritesStore()
+const rentalPointStore = useRentalPointStore()
+const { bookingQuery, item: product } = storeToRefs(productStore)
+const { rentalPointOptions } = storeToRefs(rentalPointStore)
+
 const isDatePickerOpen = ref(false)
 const isConfirmOperationOpen = ref(false)
 
@@ -49,15 +34,41 @@ const orderTypeOptions: { label: string, value: OrderType }[] = [
   }
 ]
 
+const dailyPrice = computed(() => product.value?.dailyPrice ?? 0)
+const rentalDays = computed(() => product.value?.rentalDays ?? 0)
+const deposit = computed(() => product.value?.deposit ?? 0)
+const totalPrice = computed(() => product.value?.totalPrice ?? 0)
+const isAvailable = computed(() => product.value?.isAvailable ?? false)
+
+const cartItem = computed(() => {
+  if (!product.value) {
+    return null
+  }
+
+  return cartStore.items.find(item => item.uuid === product.value?.id) ?? null
+})
+
+const isInCart = computed(() => Boolean(cartItem.value))
+const cartAmount = computed(() => cartItem.value?.amount ?? bookingQuery.value.amount)
+
+const shouldConfirmDateChange = computed(() => {
+  if (cartStore.items.length === 0) {
+    return false
+  }
+
+  return cartStore.startDate !== bookingQuery.value.startDate
+    || cartStore.endDate !== bookingQuery.value.endDate
+})
+
 const selectedDates = computed({
   get() {
     return {
-      startDate: props.bookingQuery.startDate ? new Date(props.bookingQuery.startDate) : null,
-      endDate: props.bookingQuery.endDate ? new Date(props.bookingQuery.endDate) : null
+      startDate: bookingQuery.value.startDate ? new Date(bookingQuery.value.startDate) : null,
+      endDate: bookingQuery.value.endDate ? new Date(bookingQuery.value.endDate) : null
     }
   },
   set(value: { startDate: Date | null, endDate: Date | null }) {
-    emit('change', {
+    productStore.setBookingQuery({
       startDate: value.startDate ? value.startDate.toISOString() : null,
       endDate: value.endDate ? value.endDate.toISOString() : null
     })
@@ -72,17 +83,17 @@ const formattedDates = computed(() => {
 })
 
 const hasSelectedDates = computed(() => {
-  return Boolean(props.bookingQuery.startDate || props.bookingQuery.endDate)
+  return Boolean(bookingQuery.value.startDate || bookingQuery.value.endDate)
 })
 
 const hasCompleteDateRange = computed(() => {
-  return Boolean(props.bookingQuery.startDate && props.bookingQuery.endDate)
+  return Boolean(bookingQuery.value.startDate && bookingQuery.value.endDate)
 })
 
 const selectedOrderTypeModel = computed<OrderType>({
-  get: () => props.bookingQuery.orderType ?? 'self-pickup',
+  get: () => bookingQuery.value.orderType ?? 'self-pickup',
   set: (value) => {
-    emit('change', {
+    productStore.setBookingQuery({
       orderType: value
     })
   }
@@ -93,10 +104,10 @@ const isSelfPickup = computed(() => {
 })
 
 const selectedRentalPointModel = computed({
-  get: () => props.bookingQuery.rentalPointId ?? props.rentalPointOptions[0]?.value,
+  get: () => rentalPointOptions.value.find(rentalPoint => rentalPoint.value === bookingQuery.value.rentalPointId)?.value ?? rentalPointOptions.value[0]?.value,
   set: (value: string | number | null) => {
     if (value === null) {
-      emit('change', { rentalPointId: null })
+      productStore.setBookingQuery({ rentalPointId: null })
       return
     }
 
@@ -104,12 +115,12 @@ const selectedRentalPointModel = computed({
       return
     }
 
-    emit('change', { rentalPointId: value })
+    productStore.setBookingQuery({ rentalPointId: value })
   }
 })
 
 const hasSelectedRentalPoint = computed(() => {
-  return !isSelfPickup.value || Boolean(props.bookingQuery.rentalPointId)
+  return !isSelfPickup.value || Boolean(bookingQuery.value.rentalPointId)
 })
 
 const selectedRentalPointStatusLabel = computed(() => {
@@ -146,14 +157,56 @@ const bookingRequirementsAlert = computed(() => {
 })
 
 const canAddToCart = computed(() => {
-  return props.isAvailable
+  return isAvailable.value
     && hasCompleteDateRange.value
     && hasSelectedRentalPoint.value
 })
 
 const isFavorite = computed(() => {
-  return favoritesStore.has(props.productId)
+  if (!product.value) {
+    return false
+  }
+
+  return favoritesStore.has(product.value.id)
 })
+
+function addToCart() {
+  if (!product.value) {
+    return
+  }
+
+  cartStore.setDateRange({
+    startDate: bookingQuery.value.startDate,
+    endDate: bookingQuery.value.endDate
+  })
+  cartStore.setOrderType(bookingQuery.value.orderType)
+  cartStore.upsertItem({
+    uuid: product.value.id,
+    amount: bookingQuery.value.amount
+  })
+}
+
+function updateCartAmount(value: number | null | undefined) {
+  if (!product.value) {
+    return
+  }
+
+  const normalizedAmount = value && value > 0 ? Math.floor(value) : 1
+
+  cartStore.upsertItem({
+    uuid: product.value.id,
+    amount: normalizedAmount
+  })
+  productStore.setBookingQuery({ amount: normalizedAmount })
+}
+
+function removeFromCart() {
+  if (!product.value) {
+    return
+  }
+
+  cartStore.removeItem(product.value.id)
+}
 
 const confirmOperation = computed(() => ({
   title: 'Изменить даты всей брони?',
@@ -161,27 +214,31 @@ const confirmOperation = computed(() => ({
   confirmText: 'Изменить даты',
   cancelText: 'Отмена',
   async onConfirm() {
-    emit('addToCart')
+    addToCart()
   }
 }))
 
 function toggleFavorite() {
-  favoritesStore.toggle(props.productId)
+  if (!product.value) {
+    return
+  }
+
+  favoritesStore.toggle(product.value.id)
 }
 
 function handleAddToCart() {
-  if (props.shouldConfirmDateChange) {
+  if (shouldConfirmDateChange.value) {
     isConfirmOperationOpen.value = true
     return
   }
 
-  emit('addToCart')
+  addToCart()
 }
 
 function handleCartAmountUpdate(value: number | null | undefined) {
   const normalizedValue = value && value > 0 ? Math.floor(value) : 1
 
-  emit('updateCartAmount', normalizedValue)
+  updateCartAmount(normalizedValue)
 }
 </script>
 
@@ -262,7 +319,7 @@ function handleCartAmountUpdate(value: number | null | undefined) {
               icon="i-lucide-x"
               class="shrink-0 rounded-2xl"
               aria-label="Сбросить даты"
-              @click="emit('change', { startDate: null, endDate: null })"
+              @click="productStore.setBookingQuery({ startDate: null, endDate: null })"
             />
           </div>
         </div>
@@ -302,7 +359,7 @@ function handleCartAmountUpdate(value: number | null | undefined) {
               icon="i-lucide-x"
               class="shrink-0 rounded-2xl"
               aria-label="Сбросить пункт проката"
-              @click="emit('change', { rentalPointId: null })"
+              @click="productStore.setBookingQuery({ rentalPointId: null })"
             />
           </div>
         </div>
@@ -357,7 +414,7 @@ function handleCartAmountUpdate(value: number | null | undefined) {
       </div>
 
       <div
-        v-if="props.isInCart"
+        v-if="isInCart"
         class="space-y-3 rounded-2xl border border-primary/20 bg-primary/5 p-4"
       >
         <div class="flex items-start justify-between gap-3">
@@ -393,7 +450,7 @@ function handleCartAmountUpdate(value: number | null | undefined) {
 
           <div class="flex gap-2">
             <UInputNumber
-              :model-value="props.cartAmount"
+              :model-value="cartAmount"
               :min="1"
               :step="1"
               orientation="horizontal"
@@ -410,7 +467,7 @@ function handleCartAmountUpdate(value: number | null | undefined) {
               icon="i-lucide-trash-2"
               class="shrink-0 rounded-2xl"
               aria-label="Удалить из корзины"
-              @click="emit('removeFromCart')"
+              @click="removeFromCart"
             />
           </div>
         </div>

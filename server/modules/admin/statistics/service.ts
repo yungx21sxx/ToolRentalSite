@@ -206,7 +206,7 @@ export async function getAdminStatistics(
         pickupPointId: true,
         pickupPoint: {
           select: {
-            address: true
+            label: true
           }
         },
         items: {
@@ -317,7 +317,7 @@ export async function getAdminStatistics(
   bookings.forEach((booking) => {
     const current = pickupPointMap.get(booking.pickupPointId) ?? {
       id: booking.pickupPointId,
-      label: booking.pickupPoint.address,
+      label: booking.pickupPoint.label,
       bookings: 0,
       activeBookings: 0,
       revenue: 0

@@ -29,6 +29,7 @@ const {
   sourceModel,
   clientStatusModel,
   pageSizeModel,
+  sortingModel,
   requestBody,
   hasActiveFilters
 } = storeToRefs(usersTableStore)
@@ -93,7 +94,7 @@ function onSearchTypeChange(value: string | number) {
           Пользователи
         </h2>
         <p class="text-sm text-muted">
-          Таблица работает с серверной пагинацией, поиском и фильтрами по роли, источнику создания и статусу клиента.
+          Таблица работает с серверной пагинацией, поиском, сортировкой и фильтрами по роли, источнику создания и статусу клиента.
         </p>
       </div>
 
@@ -226,9 +227,11 @@ function onSearchTypeChange(value: string | number) {
       class="rounded-3xl border border-default bg-default shadow-sm"
     >
       <UTable
+        v-model:sorting="sortingModel"
         :data="rows"
         :columns="columns"
         :loading="pending"
+        :sorting-options="{ manualSorting: true }"
         empty="Пользователи не найдены"
         class="w-full"
       >
@@ -258,6 +261,18 @@ function onSearchTypeChange(value: string | number) {
             :class="row.original.debtAmount > 0 ? 'text-error' : 'text-highlighted'"
           >
             {{ formatPrice(row.original.debtAmount) }} ₽
+          </span>
+        </template>
+
+        <template #bookingsCount-cell="{ row }">
+          <span class="text-sm font-medium text-highlighted">
+            {{ row.original.bookingsCount }}
+          </span>
+        </template>
+
+        <template #revenue-cell="{ row }">
+          <span class="text-sm font-medium text-highlighted">
+            {{ formatPrice(row.original.revenue) }} ₽
           </span>
         </template>
 

@@ -18,6 +18,8 @@ export interface AdminUserTableRowResponse {
   createdAt: string
   fullName: string
   debtAmount: number
+  bookingsCount: number
+  revenue: number
   phone: string
   currentBookingStatus: AdminUserCurrentBookingStatus
   source: UserSource

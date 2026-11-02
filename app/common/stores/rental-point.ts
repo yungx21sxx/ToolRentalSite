@@ -1,7 +1,6 @@
 import type { RentalPoint, RentalPointOption } from '#shared/config/rental-points'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import { DEFAULT_RENTAL_POINT_ID, rentalPoints } from '#shared/config/rental-points'
 import { apiFetch } from '../api/client'
 
 function mapRentalPointOptions(points: RentalPoint[]) {
@@ -14,7 +13,7 @@ function mapRentalPointOptions(points: RentalPoint[]) {
 export const useRentalPointStore = defineStore(
   'rentalPoint',
   () => {
-    const availableRentalPoints = ref<RentalPoint[]>([...rentalPoints])
+    const availableRentalPoints = ref<RentalPoint[]>([])
     const selectedRentalPointId = ref<string | null>(null)
     const rentalPointOptions = ref<RentalPointOption[]>(mapRentalPointOptions(availableRentalPoints.value))
 

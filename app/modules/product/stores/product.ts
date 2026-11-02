@@ -1,15 +1,21 @@
-import type { LocationQuery } from 'vue-router'
+import type { SimilarProductsResponse } from '#shared/types/client/response/catalog.response'
 import type { ProductResponse } from '#shared/types/client/response/product.response'
 
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { apiFetch } from '~/common/api/client'
 import {
-  buildProductBookingQueryFromRoute,
   buildProductRouteQueryFromBookingQuery,
   createDefaultProductBookingQuery,
   normalizeProductBookingQuery
 } from '../utils/product-query'
+
+function createEmptySimilarProducts(): SimilarProductsResponse {
+  return {
+    items: [],
+    totalCount: 0
+  }
+}
 
 export const useProductStore = defineStore('product', () => {
   const item = ref<ProductResponse | null>(null)
@@ -17,14 +23,12 @@ export const useProductStore = defineStore('product', () => {
   const currentId = ref<string | null>(null)
   const isLoading = ref(false)
   const isLoaded = ref(false)
+  const similarProducts = ref<SimilarProductsResponse>(createEmptySimilarProducts())
+  const isSimilarProductsLoading = ref(false)
 
   const isEmpty = computed(() => {
     return isLoaded.value && !item.value
   })
-
-  function initBookingQueryFromRoute(query: LocationQuery) {
-    bookingQuery.value = buildProductBookingQueryFromRoute(query)
-  }
 
   function setBookingQuery(nextQuery: Partial<typeof bookingQuery.value>) {
     bookingQuery.value = normalizeProductBookingQuery({
@@ -51,12 +55,42 @@ export const useProductStore = defineStore('product', () => {
     }
   }
 
+  async function loadSimilar() {
+    if (!item.value) {
+      similarProducts.value = createEmptySimilarProducts()
+      return
+    }
+
+    isSimilarProductsLoading.value = true
+    similarProducts.value = createEmptySimilarProducts()
+
+    try {
+      similarProducts.value = await apiFetch<SimilarProductsResponse>('/api/product/similar', {
+        query: {
+          productId: item.value.id,
+          orderType: bookingQuery.value.orderType ?? undefined,
+          startDate: bookingQuery.value.startDate ?? undefined,
+          endDate: bookingQuery.value.endDate ?? undefined,
+          rentalPointId: bookingQuery.value.orderType === 'self-pickup'
+            ? bookingQuery.value.rentalPointId ?? undefined
+            : undefined
+        }
+      })
+    } catch {
+      similarProducts.value = createEmptySimilarProducts()
+    } finally {
+      isSimilarProductsLoading.value = false
+    }
+  }
+
   function clear() {
     item.value = null
     bookingQuery.value = createDefaultProductBookingQuery()
     currentId.value = null
     isLoading.value = false
     isLoaded.value = false
+    similarProducts.value = createEmptySimilarProducts()
+    isSimilarProductsLoading.value = false
   }
 
   return {
@@ -66,9 +100,11 @@ export const useProductStore = defineStore('product', () => {
     isLoading,
     isLoaded,
     isEmpty,
-    initBookingQueryFromRoute,
+    similarProducts,
+    isSimilarProductsLoading,
     setBookingQuery,
     load,
+    loadSimilar,
     clear
   }
 })

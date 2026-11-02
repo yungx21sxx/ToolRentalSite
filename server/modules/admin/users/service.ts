@@ -1,7 +1,9 @@
 import type { NormalizedUserTableFetchDto } from '#server/modules/admin/users/types'
 import type {
   ClientStatus,
-  UserSource
+  UserSource,
+  UsersTableSortField,
+  UsersTableSortingItemDto
 } from '#shared/types/admin/dto/user-table-fetch.dto'
 import type {
   AdminUserInfoResponse,
@@ -16,6 +18,12 @@ import type { Prisma } from '../../../../prisma/generated/client'
 
 import { prisma } from '#server/shared/prisma'
 import { BookingStatus } from '#shared/enums/bookings'
+
+const revenueStatuses = new Set<BookingStatus>([
+  BookingStatus.InProgress,
+  BookingStatus.Closed,
+  BookingStatus.Overdue
+])
 
 function mapSourceFromDatabase(value: 'Submit' | 'Manual'): UserSource {
   return value === 'Manual' ? 'manual' : 'submit'
@@ -210,6 +218,17 @@ function mapClientStatus(debtAmount: number): ClientStatus {
   return debtAmount > 0 ? 'debtor' : 'debt-free'
 }
 
+function getBookingRevenue(booking: {
+  status: string
+  saleTotalCost: number
+}) {
+  if (!revenueStatuses.has(booking.status as BookingStatus)) {
+    return 0
+  }
+
+  return booking.saleTotalCost
+}
+
 function mapTableRow(user: {
   id: string
   createdAt: Date
@@ -222,17 +241,21 @@ function mapTableRow(user: {
   bookings: Array<{
     status: 'SiteRequest' | 'InProgress' | 'Booked' | 'Cancelled' | 'Closed' | 'Overdue'
     totalCost: number
+    saleTotalCost: number
   }>
 }): AdminUserTableRowResponse {
   const debtAmount = user.bookings
     .filter(booking => booking.status === BookingStatus.Overdue)
     .reduce((total, booking) => total + booking.totalCost, 0)
+  const revenue = user.bookings.reduce((total, booking) => total + getBookingRevenue(booking), 0)
 
   return {
     id: user.id,
     createdAt: user.createdAt.toISOString(),
     fullName: buildFullName(user.name, user.surname, user.patronymic),
     debtAmount,
+    bookingsCount: user.bookings.length,
+    revenue,
     phone: user.phone,
     currentBookingStatus: resolveCurrentBookingStatus(
       user.bookings.map(booking => booking.status)
@@ -241,6 +264,47 @@ function mapTableRow(user: {
     role: user.role,
     clientStatus: mapClientStatus(debtAmount)
   }
+}
+
+function compareSortField(
+  left: AdminUserTableRowResponse,
+  right: AdminUserTableRowResponse,
+  field: UsersTableSortField
+) {
+  switch (field) {
+    case 'createdAt':
+      return left.createdAt.localeCompare(right.createdAt)
+    case 'debtAmount':
+      return left.debtAmount - right.debtAmount
+    case 'bookingsCount':
+      return left.bookingsCount - right.bookingsCount
+    case 'revenue':
+      return left.revenue - right.revenue
+  }
+}
+
+function compareTableRows(
+  left: AdminUserTableRowResponse,
+  right: AdminUserTableRowResponse,
+  sorting: UsersTableSortingItemDto[]
+) {
+  for (const item of sorting) {
+    const result = compareSortField(left, right, item.field)
+
+    if (result !== 0) {
+      return item.direction === 'desc' ? -result : result
+    }
+  }
+
+  return left.fullName.localeCompare(right.fullName, 'ru')
+    || left.id.localeCompare(right.id)
+}
+
+function shouldSortInMemory(dto: NormalizedUserTableFetchDto) {
+  const usesFullNameSearch = dto.search?.type === 'full-name' && Boolean(dto.search.query)
+  const sortsByComputedField = dto.sorting.some(item => item.field !== 'createdAt')
+
+  return usesFullNameSearch || sortsByComputedField
 }
 
 export async function getAdminUsersTable(
@@ -261,7 +325,8 @@ export async function getAdminUsersTable(
     bookings: {
       select: {
         status: true,
-        totalCost: true
+        totalCost: true,
+        saleTotalCost: true
       },
       orderBy: [
         {
@@ -274,25 +339,22 @@ export async function getAdminUsersTable(
     }
   } satisfies Prisma.UserSelect
 
-  if (shouldUseInMemoryFullNameSearch) {
+  if (shouldSortInMemory(dto)) {
     const users = await prisma.user.findMany({
       where: baseWhere,
-      orderBy: [
-        {
-          createdAt: 'desc'
-        },
-        {
-          name: 'asc'
-        }
-      ],
       select: userSelect
     })
 
-    const filteredUsers = users.filter(user => matchesSearch(user, dto.search))
-    const paginatedUsers = filteredUsers.slice(skip, skip + dto.pageSize)
+    const filteredUsers = shouldUseInMemoryFullNameSearch
+      ? users.filter(user => matchesSearch(user, dto.search))
+      : users
+    const sortedUsers = filteredUsers
+      .map(mapTableRow)
+      .sort((left, right) => compareTableRows(left, right, dto.sorting))
+    const paginatedUsers = sortedUsers.slice(skip, skip + dto.pageSize)
 
     return {
-      items: paginatedUsers.map(mapTableRow),
+      items: paginatedUsers,
       meta: {
         page: dto.page,
         pageSize: dto.pageSize,
@@ -302,6 +364,8 @@ export async function getAdminUsersTable(
     }
   }
 
+  const createdAtDirection = dto.sorting.find(item => item.field === 'createdAt')?.direction ?? 'desc'
+
   const [total, users] = await prisma.$transaction([
     prisma.user.count({
       where: baseWhere
@@ -310,7 +374,7 @@ export async function getAdminUsersTable(
       where: baseWhere,
       orderBy: [
         {
-          createdAt: 'desc'
+          createdAt: createdAtDirection
         },
         {
           name: 'asc'
