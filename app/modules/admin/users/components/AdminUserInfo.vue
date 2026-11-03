@@ -26,6 +26,7 @@ const user = ref<AdminUserInfoResponse['user'] | null>(null)
 
 const roleLabelMap = {
   Admin: 'Администратор',
+  Employee: 'Сотрудник',
   User: 'Пользователь'
 } as const
 

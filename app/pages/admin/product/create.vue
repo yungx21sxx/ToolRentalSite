@@ -5,7 +5,7 @@ import AdminProductForm from '~/modules/admin/product-crud/components/AdminProdu
 definePageMeta({
   layout: 'admin',
   title: 'Создать товар',
-  requiredScopes: [SCOPES.ADMIN]
+  requiredScopes: [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 })
 </script>
 

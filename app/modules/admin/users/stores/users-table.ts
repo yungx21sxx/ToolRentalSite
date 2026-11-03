@@ -70,7 +70,7 @@ export const useAdminUsersTableStore = defineStore('admin-users-table', () => {
     get: () => roleFilter.value ?? 'all',
     set: (value: string | number | null) => {
       roleFilter.value
-        = value === SCOPES.ADMIN || value === SCOPES.USER
+        = value === SCOPES.ADMIN || value === SCOPES.USER || value === SCOPES.EMPLOYEE
           ? value
           : null
       page.value = DEFAULT_PAGE

@@ -5,7 +5,7 @@ import AdminUsersTable from '~/modules/admin/users/components/AdminUsersTable.vu
 definePageMeta({
   layout: 'admin',
   title: 'Пользователи',
-  requiredScopes: [SCOPES.ADMIN]
+  requiredScopes: [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 })
 </script>
 

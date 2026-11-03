@@ -5,6 +5,7 @@ import type {
   UserSource
 } from '#shared/types/admin/dto/user-table-fetch.dto'
 import type { AdminUserCurrentBookingStatus, AdminUserTableRowResponse } from '#shared/types/admin/response/user-table.response'
+import type { UserRoles } from '#shared/types/client/response/auth-user.response'
 
 import { h } from 'vue'
 import { UButton } from '#components'
@@ -90,6 +91,7 @@ export const searchTypeOptions = [
 export const roleOptions = [
   { label: 'Все роли', value: 'all' },
   { label: 'Администраторы', value: SCOPES.ADMIN },
+  { label: 'Сотрудники', value: SCOPES.EMPLOYEE },
   { label: 'Пользователи', value: SCOPES.USER }
 ]
 
@@ -121,8 +123,9 @@ export const clientStatusLabelMap: Record<ClientStatus, string> = {
   'debtor': 'Должник'
 }
 
-export const roleLabelMap: Record<'Admin' | 'User', string> = {
+export const roleLabelMap: Record<UserRoles, string> = {
   Admin: 'Администратор',
+  Employee: 'Сотрудник',
   User: 'Пользователь'
 }
 

@@ -12,6 +12,10 @@ export const adminUserRoleOptions = [
   {
     label: 'Администратор',
     value: 'Admin' satisfies UserRoles
+  },
+  {
+    label: 'Сотрудник',
+    value: 'Employee' satisfies UserRoles
   }
 ]
 

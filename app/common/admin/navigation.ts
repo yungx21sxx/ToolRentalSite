@@ -41,5 +41,11 @@ export const adminNavigationItems: AdminNavigationItem[] = [
     description: 'Управление бронированиями.',
     to: '/admin/bookings',
     icon: 'i-lucide-credit-card'
+  },
+  {
+    label: 'График',
+    description: 'Занятость сотрудников по пунктам проката.',
+    to: '/admin/schedule',
+    icon: 'i-lucide-calendar-days'
   }
 ]

@@ -5,7 +5,7 @@ import AdminExpensesDashboard from '~/modules/admin/expenses/components/AdminExp
 definePageMeta({
   layout: 'admin',
   title: 'Расходы',
-  requiredScopes: [SCOPES.ADMIN]
+  requiredScopes: [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 })
 </script>
 

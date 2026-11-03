@@ -1,7 +1,8 @@
 export enum SCOPES {
   AUTH = 'Auth',
   ADMIN = 'Admin',
-  USER = 'User'
+  USER = 'User',
+  EMPLOYEE = 'Employee'
 }
 
 interface ScopedActor {

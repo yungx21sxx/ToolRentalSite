@@ -8,7 +8,7 @@ import AdminUserForm from '~/modules/admin/users/components/AdminUserForm.vue'
 definePageMeta({
   layout: 'admin',
   title: 'Редактировать пользователя',
-  requiredScopes: [SCOPES.ADMIN]
+  requiredScopes: [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 })
 
 const route = useRoute()

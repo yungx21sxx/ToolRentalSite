@@ -12,7 +12,7 @@ interface ScopePermissions {
 const scopeProtectedPaths: ScopePermissions = {
   '/api/auth/profile': [SCOPES.AUTH],
   '/api/lk/orders': [SCOPES.AUTH],
-  '/api/admin/*': [SCOPES.ADMIN]
+  '/api/admin/*': [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 }
 
 function toPathRegExp(pattern: string) {

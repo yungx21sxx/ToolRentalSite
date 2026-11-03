@@ -5,7 +5,7 @@ import AdminStatisticsDashboard from '~/modules/admin/statistics/components/Admi
 definePageMeta({
   layout: 'admin',
   title: 'Статистика',
-  requiredScopes: [SCOPES.ADMIN]
+  requiredScopes: [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 })
 </script>
 

@@ -5,7 +5,7 @@ import AdminUserForm from '~/modules/admin/users/components/AdminUserForm.vue'
 definePageMeta({
   layout: 'admin',
   title: 'Создать пользователя',
-  requiredScopes: [SCOPES.ADMIN]
+  requiredScopes: [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 })
 </script>
 

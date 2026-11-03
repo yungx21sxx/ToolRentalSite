@@ -8,7 +8,7 @@ import AdminUserInfo from '~/modules/admin/users/components/AdminUserInfo.vue'
 definePageMeta({
   layout: 'admin',
   title: 'Пользователь',
-  requiredScopes: [SCOPES.ADMIN]
+  requiredScopes: [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 })
 
 const route = useRoute()

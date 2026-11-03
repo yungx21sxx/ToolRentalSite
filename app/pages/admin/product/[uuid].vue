@@ -8,7 +8,7 @@ import AdminProductForm from '~/modules/admin/product-crud/components/AdminProdu
 definePageMeta({
   layout: 'admin',
   title: 'Редактировать товар',
-  requiredScopes: [SCOPES.ADMIN]
+  requiredScopes: [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 })
 
 const route = useRoute()

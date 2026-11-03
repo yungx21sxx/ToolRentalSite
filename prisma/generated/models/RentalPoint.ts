@@ -219,6 +219,8 @@ export type RentalPointWhereInput = {
   inventory?: Prisma.ProductRentalPointListRelationFilter
   bookings?: Prisma.BookingListRelationFilter
   expenses?: Prisma.ExpenseListRelationFilter
+  employees?: Prisma.EmployeeRentalPointListRelationFilter
+  shifts?: Prisma.ShiftListRelationFilter
 }
 
 export type RentalPointOrderByWithRelationInput = {
@@ -230,6 +232,8 @@ export type RentalPointOrderByWithRelationInput = {
   inventory?: Prisma.ProductRentalPointOrderByRelationAggregateInput
   bookings?: Prisma.BookingOrderByRelationAggregateInput
   expenses?: Prisma.ExpenseOrderByRelationAggregateInput
+  employees?: Prisma.EmployeeRentalPointOrderByRelationAggregateInput
+  shifts?: Prisma.ShiftOrderByRelationAggregateInput
 }
 
 export type RentalPointWhereUniqueInput = Prisma.AtLeast<{
@@ -244,6 +248,8 @@ export type RentalPointWhereUniqueInput = Prisma.AtLeast<{
   inventory?: Prisma.ProductRentalPointListRelationFilter
   bookings?: Prisma.BookingListRelationFilter
   expenses?: Prisma.ExpenseListRelationFilter
+  employees?: Prisma.EmployeeRentalPointListRelationFilter
+  shifts?: Prisma.ShiftListRelationFilter
 }, "id" | "externalId">
 
 export type RentalPointOrderByWithAggregationInput = {
@@ -279,6 +285,8 @@ export type RentalPointCreateInput = {
   inventory?: Prisma.ProductRentalPointCreateNestedManyWithoutRentalPointInput
   bookings?: Prisma.BookingCreateNestedManyWithoutPickupPointInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutRentalPointInput
+  employees?: Prisma.EmployeeRentalPointCreateNestedManyWithoutRentalPointInput
+  shifts?: Prisma.ShiftCreateNestedManyWithoutRentalPointInput
 }
 
 export type RentalPointUncheckedCreateInput = {
@@ -290,6 +298,8 @@ export type RentalPointUncheckedCreateInput = {
   inventory?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutRentalPointInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutPickupPointInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutRentalPointInput
+  employees?: Prisma.EmployeeRentalPointUncheckedCreateNestedManyWithoutRentalPointInput
+  shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutRentalPointInput
 }
 
 export type RentalPointUpdateInput = {
@@ -301,6 +311,8 @@ export type RentalPointUpdateInput = {
   inventory?: Prisma.ProductRentalPointUpdateManyWithoutRentalPointNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutPickupPointNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutRentalPointNestedInput
+  employees?: Prisma.EmployeeRentalPointUpdateManyWithoutRentalPointNestedInput
+  shifts?: Prisma.ShiftUpdateManyWithoutRentalPointNestedInput
 }
 
 export type RentalPointUncheckedUpdateInput = {
@@ -312,6 +324,8 @@ export type RentalPointUncheckedUpdateInput = {
   inventory?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutRentalPointNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutPickupPointNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutRentalPointNestedInput
+  employees?: Prisma.EmployeeRentalPointUncheckedUpdateManyWithoutRentalPointNestedInput
+  shifts?: Prisma.ShiftUncheckedUpdateManyWithoutRentalPointNestedInput
 }
 
 export type RentalPointCreateManyInput = {
@@ -440,6 +454,34 @@ export type RentalPointUpdateOneWithoutExpensesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.RentalPointUpdateToOneWithWhereWithoutExpensesInput, Prisma.RentalPointUpdateWithoutExpensesInput>, Prisma.RentalPointUncheckedUpdateWithoutExpensesInput>
 }
 
+export type RentalPointCreateNestedOneWithoutEmployeesInput = {
+  create?: Prisma.XOR<Prisma.RentalPointCreateWithoutEmployeesInput, Prisma.RentalPointUncheckedCreateWithoutEmployeesInput>
+  connectOrCreate?: Prisma.RentalPointCreateOrConnectWithoutEmployeesInput
+  connect?: Prisma.RentalPointWhereUniqueInput
+}
+
+export type RentalPointUpdateOneRequiredWithoutEmployeesNestedInput = {
+  create?: Prisma.XOR<Prisma.RentalPointCreateWithoutEmployeesInput, Prisma.RentalPointUncheckedCreateWithoutEmployeesInput>
+  connectOrCreate?: Prisma.RentalPointCreateOrConnectWithoutEmployeesInput
+  upsert?: Prisma.RentalPointUpsertWithoutEmployeesInput
+  connect?: Prisma.RentalPointWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RentalPointUpdateToOneWithWhereWithoutEmployeesInput, Prisma.RentalPointUpdateWithoutEmployeesInput>, Prisma.RentalPointUncheckedUpdateWithoutEmployeesInput>
+}
+
+export type RentalPointCreateNestedOneWithoutShiftsInput = {
+  create?: Prisma.XOR<Prisma.RentalPointCreateWithoutShiftsInput, Prisma.RentalPointUncheckedCreateWithoutShiftsInput>
+  connectOrCreate?: Prisma.RentalPointCreateOrConnectWithoutShiftsInput
+  connect?: Prisma.RentalPointWhereUniqueInput
+}
+
+export type RentalPointUpdateOneRequiredWithoutShiftsNestedInput = {
+  create?: Prisma.XOR<Prisma.RentalPointCreateWithoutShiftsInput, Prisma.RentalPointUncheckedCreateWithoutShiftsInput>
+  connectOrCreate?: Prisma.RentalPointCreateOrConnectWithoutShiftsInput
+  upsert?: Prisma.RentalPointUpsertWithoutShiftsInput
+  connect?: Prisma.RentalPointWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RentalPointUpdateToOneWithWhereWithoutShiftsInput, Prisma.RentalPointUpdateWithoutShiftsInput>, Prisma.RentalPointUncheckedUpdateWithoutShiftsInput>
+}
+
 export type RentalPointCreateWithoutInventoryInput = {
   id?: string
   address: string
@@ -448,6 +490,8 @@ export type RentalPointCreateWithoutInventoryInput = {
   externalId?: number | null
   bookings?: Prisma.BookingCreateNestedManyWithoutPickupPointInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutRentalPointInput
+  employees?: Prisma.EmployeeRentalPointCreateNestedManyWithoutRentalPointInput
+  shifts?: Prisma.ShiftCreateNestedManyWithoutRentalPointInput
 }
 
 export type RentalPointUncheckedCreateWithoutInventoryInput = {
@@ -458,6 +502,8 @@ export type RentalPointUncheckedCreateWithoutInventoryInput = {
   externalId?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutPickupPointInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutRentalPointInput
+  employees?: Prisma.EmployeeRentalPointUncheckedCreateNestedManyWithoutRentalPointInput
+  shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutRentalPointInput
 }
 
 export type RentalPointCreateOrConnectWithoutInventoryInput = {
@@ -484,6 +530,8 @@ export type RentalPointUpdateWithoutInventoryInput = {
   externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUpdateManyWithoutPickupPointNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutRentalPointNestedInput
+  employees?: Prisma.EmployeeRentalPointUpdateManyWithoutRentalPointNestedInput
+  shifts?: Prisma.ShiftUpdateManyWithoutRentalPointNestedInput
 }
 
 export type RentalPointUncheckedUpdateWithoutInventoryInput = {
@@ -494,6 +542,8 @@ export type RentalPointUncheckedUpdateWithoutInventoryInput = {
   externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutPickupPointNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutRentalPointNestedInput
+  employees?: Prisma.EmployeeRentalPointUncheckedUpdateManyWithoutRentalPointNestedInput
+  shifts?: Prisma.ShiftUncheckedUpdateManyWithoutRentalPointNestedInput
 }
 
 export type RentalPointCreateWithoutBookingsInput = {
@@ -504,6 +554,8 @@ export type RentalPointCreateWithoutBookingsInput = {
   externalId?: number | null
   inventory?: Prisma.ProductRentalPointCreateNestedManyWithoutRentalPointInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutRentalPointInput
+  employees?: Prisma.EmployeeRentalPointCreateNestedManyWithoutRentalPointInput
+  shifts?: Prisma.ShiftCreateNestedManyWithoutRentalPointInput
 }
 
 export type RentalPointUncheckedCreateWithoutBookingsInput = {
@@ -514,6 +566,8 @@ export type RentalPointUncheckedCreateWithoutBookingsInput = {
   externalId?: number | null
   inventory?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutRentalPointInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutRentalPointInput
+  employees?: Prisma.EmployeeRentalPointUncheckedCreateNestedManyWithoutRentalPointInput
+  shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutRentalPointInput
 }
 
 export type RentalPointCreateOrConnectWithoutBookingsInput = {
@@ -540,6 +594,8 @@ export type RentalPointUpdateWithoutBookingsInput = {
   externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventory?: Prisma.ProductRentalPointUpdateManyWithoutRentalPointNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutRentalPointNestedInput
+  employees?: Prisma.EmployeeRentalPointUpdateManyWithoutRentalPointNestedInput
+  shifts?: Prisma.ShiftUpdateManyWithoutRentalPointNestedInput
 }
 
 export type RentalPointUncheckedUpdateWithoutBookingsInput = {
@@ -550,6 +606,8 @@ export type RentalPointUncheckedUpdateWithoutBookingsInput = {
   externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventory?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutRentalPointNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutRentalPointNestedInput
+  employees?: Prisma.EmployeeRentalPointUncheckedUpdateManyWithoutRentalPointNestedInput
+  shifts?: Prisma.ShiftUncheckedUpdateManyWithoutRentalPointNestedInput
 }
 
 export type RentalPointCreateWithoutExpensesInput = {
@@ -560,6 +618,8 @@ export type RentalPointCreateWithoutExpensesInput = {
   externalId?: number | null
   inventory?: Prisma.ProductRentalPointCreateNestedManyWithoutRentalPointInput
   bookings?: Prisma.BookingCreateNestedManyWithoutPickupPointInput
+  employees?: Prisma.EmployeeRentalPointCreateNestedManyWithoutRentalPointInput
+  shifts?: Prisma.ShiftCreateNestedManyWithoutRentalPointInput
 }
 
 export type RentalPointUncheckedCreateWithoutExpensesInput = {
@@ -570,6 +630,8 @@ export type RentalPointUncheckedCreateWithoutExpensesInput = {
   externalId?: number | null
   inventory?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutRentalPointInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutPickupPointInput
+  employees?: Prisma.EmployeeRentalPointUncheckedCreateNestedManyWithoutRentalPointInput
+  shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutRentalPointInput
 }
 
 export type RentalPointCreateOrConnectWithoutExpensesInput = {
@@ -596,6 +658,8 @@ export type RentalPointUpdateWithoutExpensesInput = {
   externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventory?: Prisma.ProductRentalPointUpdateManyWithoutRentalPointNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutPickupPointNestedInput
+  employees?: Prisma.EmployeeRentalPointUpdateManyWithoutRentalPointNestedInput
+  shifts?: Prisma.ShiftUpdateManyWithoutRentalPointNestedInput
 }
 
 export type RentalPointUncheckedUpdateWithoutExpensesInput = {
@@ -606,6 +670,136 @@ export type RentalPointUncheckedUpdateWithoutExpensesInput = {
   externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventory?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutRentalPointNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutPickupPointNestedInput
+  employees?: Prisma.EmployeeRentalPointUncheckedUpdateManyWithoutRentalPointNestedInput
+  shifts?: Prisma.ShiftUncheckedUpdateManyWithoutRentalPointNestedInput
+}
+
+export type RentalPointCreateWithoutEmployeesInput = {
+  id?: string
+  address: string
+  label: string
+  phone?: string | null
+  externalId?: number | null
+  inventory?: Prisma.ProductRentalPointCreateNestedManyWithoutRentalPointInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutPickupPointInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutRentalPointInput
+  shifts?: Prisma.ShiftCreateNestedManyWithoutRentalPointInput
+}
+
+export type RentalPointUncheckedCreateWithoutEmployeesInput = {
+  id?: string
+  address: string
+  label: string
+  phone?: string | null
+  externalId?: number | null
+  inventory?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutRentalPointInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutPickupPointInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutRentalPointInput
+  shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutRentalPointInput
+}
+
+export type RentalPointCreateOrConnectWithoutEmployeesInput = {
+  where: Prisma.RentalPointWhereUniqueInput
+  create: Prisma.XOR<Prisma.RentalPointCreateWithoutEmployeesInput, Prisma.RentalPointUncheckedCreateWithoutEmployeesInput>
+}
+
+export type RentalPointUpsertWithoutEmployeesInput = {
+  update: Prisma.XOR<Prisma.RentalPointUpdateWithoutEmployeesInput, Prisma.RentalPointUncheckedUpdateWithoutEmployeesInput>
+  create: Prisma.XOR<Prisma.RentalPointCreateWithoutEmployeesInput, Prisma.RentalPointUncheckedCreateWithoutEmployeesInput>
+  where?: Prisma.RentalPointWhereInput
+}
+
+export type RentalPointUpdateToOneWithWhereWithoutEmployeesInput = {
+  where?: Prisma.RentalPointWhereInput
+  data: Prisma.XOR<Prisma.RentalPointUpdateWithoutEmployeesInput, Prisma.RentalPointUncheckedUpdateWithoutEmployeesInput>
+}
+
+export type RentalPointUpdateWithoutEmployeesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  inventory?: Prisma.ProductRentalPointUpdateManyWithoutRentalPointNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutPickupPointNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutRentalPointNestedInput
+  shifts?: Prisma.ShiftUpdateManyWithoutRentalPointNestedInput
+}
+
+export type RentalPointUncheckedUpdateWithoutEmployeesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  inventory?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutRentalPointNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutPickupPointNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutRentalPointNestedInput
+  shifts?: Prisma.ShiftUncheckedUpdateManyWithoutRentalPointNestedInput
+}
+
+export type RentalPointCreateWithoutShiftsInput = {
+  id?: string
+  address: string
+  label: string
+  phone?: string | null
+  externalId?: number | null
+  inventory?: Prisma.ProductRentalPointCreateNestedManyWithoutRentalPointInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutPickupPointInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutRentalPointInput
+  employees?: Prisma.EmployeeRentalPointCreateNestedManyWithoutRentalPointInput
+}
+
+export type RentalPointUncheckedCreateWithoutShiftsInput = {
+  id?: string
+  address: string
+  label: string
+  phone?: string | null
+  externalId?: number | null
+  inventory?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutRentalPointInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutPickupPointInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutRentalPointInput
+  employees?: Prisma.EmployeeRentalPointUncheckedCreateNestedManyWithoutRentalPointInput
+}
+
+export type RentalPointCreateOrConnectWithoutShiftsInput = {
+  where: Prisma.RentalPointWhereUniqueInput
+  create: Prisma.XOR<Prisma.RentalPointCreateWithoutShiftsInput, Prisma.RentalPointUncheckedCreateWithoutShiftsInput>
+}
+
+export type RentalPointUpsertWithoutShiftsInput = {
+  update: Prisma.XOR<Prisma.RentalPointUpdateWithoutShiftsInput, Prisma.RentalPointUncheckedUpdateWithoutShiftsInput>
+  create: Prisma.XOR<Prisma.RentalPointCreateWithoutShiftsInput, Prisma.RentalPointUncheckedCreateWithoutShiftsInput>
+  where?: Prisma.RentalPointWhereInput
+}
+
+export type RentalPointUpdateToOneWithWhereWithoutShiftsInput = {
+  where?: Prisma.RentalPointWhereInput
+  data: Prisma.XOR<Prisma.RentalPointUpdateWithoutShiftsInput, Prisma.RentalPointUncheckedUpdateWithoutShiftsInput>
+}
+
+export type RentalPointUpdateWithoutShiftsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  inventory?: Prisma.ProductRentalPointUpdateManyWithoutRentalPointNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutPickupPointNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutRentalPointNestedInput
+  employees?: Prisma.EmployeeRentalPointUpdateManyWithoutRentalPointNestedInput
+}
+
+export type RentalPointUncheckedUpdateWithoutShiftsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  inventory?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutRentalPointNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutPickupPointNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutRentalPointNestedInput
+  employees?: Prisma.EmployeeRentalPointUncheckedUpdateManyWithoutRentalPointNestedInput
 }
 
 
@@ -617,12 +811,16 @@ export type RentalPointCountOutputType = {
   inventory: number
   bookings: number
   expenses: number
+  employees: number
+  shifts: number
 }
 
 export type RentalPointCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   inventory?: boolean | RentalPointCountOutputTypeCountInventoryArgs
   bookings?: boolean | RentalPointCountOutputTypeCountBookingsArgs
   expenses?: boolean | RentalPointCountOutputTypeCountExpensesArgs
+  employees?: boolean | RentalPointCountOutputTypeCountEmployeesArgs
+  shifts?: boolean | RentalPointCountOutputTypeCountShiftsArgs
 }
 
 /**
@@ -656,6 +854,20 @@ export type RentalPointCountOutputTypeCountExpensesArgs<ExtArgs extends runtime.
   where?: Prisma.ExpenseWhereInput
 }
 
+/**
+ * RentalPointCountOutputType without action
+ */
+export type RentalPointCountOutputTypeCountEmployeesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmployeeRentalPointWhereInput
+}
+
+/**
+ * RentalPointCountOutputType without action
+ */
+export type RentalPointCountOutputTypeCountShiftsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ShiftWhereInput
+}
+
 
 export type RentalPointSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -666,6 +878,8 @@ export type RentalPointSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   inventory?: boolean | Prisma.RentalPoint$inventoryArgs<ExtArgs>
   bookings?: boolean | Prisma.RentalPoint$bookingsArgs<ExtArgs>
   expenses?: boolean | Prisma.RentalPoint$expensesArgs<ExtArgs>
+  employees?: boolean | Prisma.RentalPoint$employeesArgs<ExtArgs>
+  shifts?: boolean | Prisma.RentalPoint$shiftsArgs<ExtArgs>
   _count?: boolean | Prisma.RentalPointCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["rentalPoint"]>
 
@@ -698,6 +912,8 @@ export type RentalPointInclude<ExtArgs extends runtime.Types.Extensions.Internal
   inventory?: boolean | Prisma.RentalPoint$inventoryArgs<ExtArgs>
   bookings?: boolean | Prisma.RentalPoint$bookingsArgs<ExtArgs>
   expenses?: boolean | Prisma.RentalPoint$expensesArgs<ExtArgs>
+  employees?: boolean | Prisma.RentalPoint$employeesArgs<ExtArgs>
+  shifts?: boolean | Prisma.RentalPoint$shiftsArgs<ExtArgs>
   _count?: boolean | Prisma.RentalPointCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RentalPointIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -709,6 +925,8 @@ export type $RentalPointPayload<ExtArgs extends runtime.Types.Extensions.Interna
     inventory: Prisma.$ProductRentalPointPayload<ExtArgs>[]
     bookings: Prisma.$BookingPayload<ExtArgs>[]
     expenses: Prisma.$ExpensePayload<ExtArgs>[]
+    employees: Prisma.$EmployeeRentalPointPayload<ExtArgs>[]
+    shifts: Prisma.$ShiftPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1113,6 +1331,8 @@ export interface Prisma__RentalPointClient<T, Null = never, ExtArgs extends runt
   inventory<T extends Prisma.RentalPoint$inventoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RentalPoint$inventoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductRentalPointPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bookings<T extends Prisma.RentalPoint$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RentalPoint$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   expenses<T extends Prisma.RentalPoint$expensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RentalPoint$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  employees<T extends Prisma.RentalPoint$employeesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RentalPoint$employeesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeRentalPointPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  shifts<T extends Prisma.RentalPoint$shiftsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RentalPoint$shiftsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1607,6 +1827,54 @@ export type RentalPoint$expensesArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.ExpenseScalarFieldEnum | Prisma.ExpenseScalarFieldEnum[]
+}
+
+/**
+ * RentalPoint.employees
+ */
+export type RentalPoint$employeesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmployeeRentalPoint
+   */
+  select?: Prisma.EmployeeRentalPointSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmployeeRentalPoint
+   */
+  omit?: Prisma.EmployeeRentalPointOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmployeeRentalPointInclude<ExtArgs> | null
+  where?: Prisma.EmployeeRentalPointWhereInput
+  orderBy?: Prisma.EmployeeRentalPointOrderByWithRelationInput | Prisma.EmployeeRentalPointOrderByWithRelationInput[]
+  cursor?: Prisma.EmployeeRentalPointWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmployeeRentalPointScalarFieldEnum | Prisma.EmployeeRentalPointScalarFieldEnum[]
+}
+
+/**
+ * RentalPoint.shifts
+ */
+export type RentalPoint$shiftsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Shift
+   */
+  select?: Prisma.ShiftSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Shift
+   */
+  omit?: Prisma.ShiftOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShiftInclude<ExtArgs> | null
+  where?: Prisma.ShiftWhereInput
+  orderBy?: Prisma.ShiftOrderByWithRelationInput | Prisma.ShiftOrderByWithRelationInput[]
+  cursor?: Prisma.ShiftWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ShiftScalarFieldEnum | Prisma.ShiftScalarFieldEnum[]
 }
 
 /**

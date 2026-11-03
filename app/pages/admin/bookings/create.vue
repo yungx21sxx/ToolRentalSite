@@ -5,7 +5,7 @@ import AdminBookingForm from '~/modules/admin/booking-crud/components/AdminBooki
 definePageMeta({
   layout: 'admin',
   title: 'Создать бронь',
-  requiredScopes: [SCOPES.ADMIN]
+  requiredScopes: [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 })
 </script>
 

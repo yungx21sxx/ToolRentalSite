@@ -14,6 +14,7 @@ import type {
   AdminUserTableResponse,
   AdminUserTableRowResponse
 } from '#shared/types/admin/response/user-table.response'
+import type { UserRoles } from '#shared/types/client/response/auth-user.response'
 import type { Prisma } from '../../../../prisma/generated/client'
 
 import { prisma } from '#server/shared/prisma'
@@ -56,7 +57,7 @@ function normalizeSearchText(value: string | null | undefined) {
 function normalizePhoneSearch(value: string | null | undefined) {
   const digits = value?.replace(/\D/g, '') ?? ''
 
-  if (digits.length === 11 && /^(7|8)/.test(digits)) {
+  if (digits.length === 11 && /^[78]/.test(digits)) {
     return digits.slice(1)
   }
 
@@ -236,7 +237,7 @@ function mapTableRow(user: {
   surname: string | null
   patronymic: string | null
   phone: string
-  role: 'Admin' | 'User'
+  role: UserRoles
   source: 'Submit' | 'Manual'
   bookings: Array<{
     status: 'SiteRequest' | 'InProgress' | 'Booked' | 'Cancelled' | 'Closed' | 'Overdue'

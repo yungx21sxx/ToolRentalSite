@@ -19,7 +19,8 @@ export type ClientType = (typeof ClientType)[keyof typeof ClientType]
 
 export const UserRole = {
   User: 'User',
-  Admin: 'Admin'
+  Admin: 'Admin',
+  Employee: 'Employee'
 } as const
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole]

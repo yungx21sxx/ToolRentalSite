@@ -63,7 +63,10 @@ export const ModelName = {
   Booking: 'Booking',
   BookingItem: 'BookingItem',
   ExpenseCategory: 'ExpenseCategory',
-  Expense: 'Expense'
+  Expense: 'Expense',
+  Employee: 'Employee',
+  EmployeeRentalPoint: 'EmployeeRentalPoint',
+  Shift: 'Shift'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -264,6 +267,36 @@ export const ExpenseScalarFieldEnum = {
 } as const
 
 export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum]
+
+
+export const EmployeeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeeScalarFieldEnum = (typeof EmployeeScalarFieldEnum)[keyof typeof EmployeeScalarFieldEnum]
+
+
+export const EmployeeRentalPointScalarFieldEnum = {
+  employeeId: 'employeeId',
+  rentalPointId: 'rentalPointId'
+} as const
+
+export type EmployeeRentalPointScalarFieldEnum = (typeof EmployeeRentalPointScalarFieldEnum)[keyof typeof EmployeeRentalPointScalarFieldEnum]
+
+
+export const ShiftScalarFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  rentalPointId: 'rentalPointId',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt'
+} as const
+
+export type ShiftScalarFieldEnum = (typeof ShiftScalarFieldEnum)[keyof typeof ShiftScalarFieldEnum]
 
 
 export const SortOrder = {

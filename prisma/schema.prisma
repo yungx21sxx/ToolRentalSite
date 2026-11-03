@@ -21,6 +21,7 @@ enum ClientType {
 enum UserRole {
   User
   Admin
+  Employee
 }
 
 enum BookingStatus {
@@ -53,6 +54,8 @@ model RentalPoint {
   inventory ProductRentalPoint[]
   bookings  Booking[]
   expenses  Expense[]
+  employees EmployeeRentalPoint[]
+  shifts    Shift[]
   externalId Int? @unique
 }
 
@@ -168,6 +171,7 @@ model User {
   emailVerificationCodes EmailVerificationCode[]
   administratedBookings  Booking[]               @relation("AdministratedBookings")
   createdExpenses        Expense[]               @relation("CreatedExpenses")
+  scheduleProfile        Employee?
 
   externalId Int? @unique
 }
@@ -270,4 +274,41 @@ model Expense {
   @@index([expenseDate])
   @@index([categoryId])
   @@index([rentalPointId, expenseDate])
+}
+
+model Employee {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  points EmployeeRentalPoint[]
+  shifts Shift[]
+}
+
+model EmployeeRentalPoint {
+  employeeId    String
+  rentalPointId String
+
+  employee    Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  rentalPoint RentalPoint @relation(fields: [rentalPointId], references: [id], onDelete: Cascade)
+
+  @@id([employeeId, rentalPointId])
+  @@index([rentalPointId])
+}
+
+model Shift {
+  id            String   @id @default(uuid())
+  employeeId    String
+  rentalPointId String
+  startsAt      DateTime
+  endsAt        DateTime
+
+  employee    Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  rentalPoint RentalPoint @relation(fields: [rentalPointId], references: [id], onDelete: Restrict)
+
+  @@index([employeeId, startsAt])
+  @@index([rentalPointId, startsAt])
 }

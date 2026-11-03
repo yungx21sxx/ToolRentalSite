@@ -6,7 +6,11 @@ import { prisma } from '#server/shared/prisma'
 import { generateToken } from '#server/utils/auth.utils'
 
 function normalizeRole(role: string): UserRoles {
-  return role.toUpperCase() as UserRoles
+  if (role === 'Admin' || role === 'User' || role === 'Employee') {
+    return role
+  }
+
+  return 'User'
 }
 
 export default defineEventHandler(async (event): Promise<AuthUserResponse> => {

@@ -82,3 +82,18 @@ export type ExpenseCategory = Prisma.ExpenseCategoryModel
  * 
  */
 export type Expense = Prisma.ExpenseModel
+/**
+ * Model Employee
+ * 
+ */
+export type Employee = Prisma.EmployeeModel
+/**
+ * Model EmployeeRentalPoint
+ * 
+ */
+export type EmployeeRentalPoint = Prisma.EmployeeRentalPointModel
+/**
+ * Model Shift
+ * 
+ */
+export type Shift = Prisma.ShiftModel

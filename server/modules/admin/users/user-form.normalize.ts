@@ -57,7 +57,7 @@ function normalizeRole(value: UserRoles | null | undefined): UserRoles {
     return 'User'
   }
 
-  if (value !== 'Admin' && value !== 'User') {
+  if (value !== 'Admin' && value !== 'User' && value !== 'Employee') {
     throw createError({
       statusCode: 400,
       statusMessage: 'Указана некорректная роль пользователя.'

@@ -5,7 +5,7 @@ import AdminProductsTable from '~/modules/admin/product-overview/components/Admi
 definePageMeta({
   layout: 'admin',
   title: 'Инвентарь',
-  requiredScopes: [SCOPES.ADMIN]
+  requiredScopes: [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 })
 </script>
 

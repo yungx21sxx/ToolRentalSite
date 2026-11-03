@@ -5,7 +5,7 @@ import AdminBookingsTable from '~/modules/admin/bookings/components/AdminBooking
 definePageMeta({
   layout: 'admin',
   title: 'Брони',
-  requiredScopes: [SCOPES.ADMIN]
+  requiredScopes: [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 })
 </script>
 

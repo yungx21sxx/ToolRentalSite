@@ -6,7 +6,7 @@ import { adminNavigationItems } from '~/common/admin/navigation'
 definePageMeta({
   layout: 'admin',
   title: 'Админка',
-  requiredScopes: [SCOPES.ADMIN]
+  requiredScopes: [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 })
 </script>
 

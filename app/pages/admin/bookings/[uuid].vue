@@ -7,7 +7,7 @@ import AdminBookingForm from '~/modules/admin/booking-crud/components/AdminBooki
 definePageMeta({
   layout: 'admin',
   title: 'Редактировать бронь',
-  requiredScopes: [SCOPES.ADMIN]
+  requiredScopes: [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 })
 
 const route = useRoute()
