@@ -4,4 +4,5 @@ export interface ProductSearchDto {
   searchType: SearchType
   query: string
   rentalPointId?: string | null
+  forSale?: boolean
 }

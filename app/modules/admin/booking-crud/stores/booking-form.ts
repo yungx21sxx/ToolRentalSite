@@ -229,6 +229,11 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
   function clearSelectedUser() {
     state.clientId = ''
     state.clientFullName = ''
+    state.customerFirstName = ''
+    state.customerSurname = ''
+    state.customerPatronymic = ''
+    state.customerPhone = ''
+    state.customerEmail = ''
   }
 
   function addProduct(product: {

@@ -6,12 +6,22 @@ import { formatPrice } from '~/common/utils/prices'
 import { fetchAdminProductsTable } from '../api/products.api'
 import {
   ADMIN_PRODUCTS_TABLE_KEY,
+  adminProductColumnOptions,
   adminProductsTableColumns,
   pageSizeOptions
 } from '../constants/product-table'
-import { useAdminProductsTableStore } from '../stores/products-table'
+import { useAdminProductsTableStore, useAdminSaleProductsTableStore } from '../stores/products-table'
 
-const productsTableStore = useAdminProductsTableStore()
+const props = withDefaults(defineProps<{
+  saleOnly?: boolean
+}>(), {
+  saleOnly: false
+})
+
+const inventoryStore = useAdminProductsTableStore()
+const saleStore = useAdminSaleProductsTableStore()
+const productsTableStore = props.saleOnly ? saleStore : inventoryStore
+const pageTitle = computed(() => props.saleOnly ? 'Товары' : 'Инвентарь')
 
 const {
   page,
@@ -21,9 +31,13 @@ const {
   categoryOptions,
   subcategoryOptions,
   rentalPointOptions,
+  rentPointUUIDs,
+  forRent,
+  forSale,
+  isFiltersOpen,
+  visibleColumnIds,
   categoryModel,
   subcategoryModel,
-  rentalPointModel,
   sortingModel,
   pageSizeModel
 } = storeToRefs(productsTableStore)
@@ -34,14 +48,19 @@ const {
   error,
   refresh
 } = await useAsyncData(
-  ADMIN_PRODUCTS_TABLE_KEY,
+  props.saleOnly ? 'admin-sale-products-table' : ADMIN_PRODUCTS_TABLE_KEY,
   () => fetchAdminProductsTable(requestBody.value),
   {
     watch: [requestBody]
   }
 )
 
-const columns = computed(() => [...adminProductsTableColumns])
+const columns = computed(() => {
+  return adminProductsTableColumns.filter((column) => {
+    const key = 'accessorKey' in column ? String(column.accessorKey) : ''
+    return key === 'actions' || visibleColumnIds.value.includes(key)
+  })
+})
 const rows = computed(() => data.value?.items ?? [])
 const meta = computed(() => {
   return data.value?.meta ?? {
@@ -87,120 +106,58 @@ function onSearchInput(value: string | number) {
 </script>
 
 <template>
-  <section class="space-y-6">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-      <div class="space-y-2">
+  <section class="space-y-5">
+    <div class="flex items-center justify-between gap-3">
+      <div class="min-w-0">
         <h2 class="text-2xl font-semibold text-highlighted sm:text-3xl">
-          Инвентарь
+          {{ pageTitle }}
         </h2>
-        <p class="text-sm text-muted">
-          Таблица показывает все товары каталога с серверной пагинацией, поиском по названию и артикулу, а также фильтрами по категории, подкатегории и пункту проката.
+        <p class="mt-1 text-sm text-muted">
+          Найдено: <span class="font-medium text-highlighted">{{ meta.total }}</span>
         </p>
       </div>
 
       <UButton
         to="/admin/product/create"
         icon="i-lucide-plus"
-        class="justify-center rounded-2xl"
+        class="shrink-0 rounded-xl"
+        aria-label="Создать товар"
       >
-        Создать товар
+        <span class="hidden sm:inline">Создать товар</span>
       </UButton>
     </div>
 
-    <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <UFormField
-          label="Поиск"
-          class="min-w-0 2xl:col-auto"
-        >
-          <UInput
-            :model-value="rawSearchQuery"
-            placeholder="Название или артикул"
-            icon="i-lucide-search"
-            class="w-full"
-            @update:model-value="onSearchInput"
-          />
-        </UFormField>
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div class="flex min-w-0 flex-1 items-center gap-2">
+        <UInput
+          :model-value="rawSearchQuery"
+          placeholder="Название или артикул"
+          icon="i-lucide-search"
+          size="lg"
+          class="min-w-0 flex-1"
+          @update:model-value="onSearchInput"
+        />
 
-        <UFormField
-          label="Категория"
-          class="min-w-0"
-        >
-          <USelect
-            v-model="categoryModel"
-            :items="categoryOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField
-          label="Подкатегория"
-          class="min-w-0"
-        >
-          <USelect
-            v-model="subcategoryModel"
-            :items="subcategoryOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-            :disabled="subcategoryOptions.length <= 1"
-          />
-        </UFormField>
-
-        <UFormField
-          label="Пункт проката"
-          class="min-w-0"
-        >
-          <USelect
-            v-model="rentalPointModel"
-            :items="rentalPointOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField
-          label="На странице"
-          class="min-w-0"
-        >
-          <USelect
-            v-model="pageSizeModel"
-            :items="pageSizeOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
+        <UButton
+          color="neutral"
+          variant="ghost"
+          icon="i-lucide-refresh-cw"
+          size="lg"
+          class="shrink-0 rounded-xl"
+          aria-label="Обновить"
+          :loading="pending"
+          @click="refresh()"
+        />
       </div>
 
-      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-muted">
-          Найдено: <span class="font-medium text-highlighted">{{ meta.total }}</span>
-        </p>
-
-        <div class="flex flex-wrap gap-2">
-          <UButton
-            color="neutral"
-            variant="outline"
-            :disabled="pending"
-            @click="refresh()"
-          >
-            Обновить
-          </UButton>
-
-          <UButton
-            color="neutral"
-            variant="ghost"
-            :disabled="!hasActiveFilters"
-            @click="productsTableStore.resetFilters"
-          >
-            Сбросить
-          </UButton>
-        </div>
-      </div>
+      <UButton
+        icon="i-lucide-sliders-horizontal"
+        size="lg"
+        class="w-full justify-center rounded-xl sm:w-auto sm:shrink-0"
+        @click="isFiltersOpen = true"
+      >
+        Фильтры
+      </UButton>
     </div>
 
     <div
@@ -227,10 +184,7 @@ function onSearchInput(value: string | number) {
       </div>
     </div>
 
-    <div
-      v-else
-      class="rounded-3xl border border-default bg-default shadow-sm"
-    >
+    <div v-else>
       <UTable
         v-model:sorting="sortingModel"
         :data="rows"
@@ -311,6 +265,30 @@ function onSearchInput(value: string | number) {
           </div>
         </template>
 
+        <template #forRent-cell="{ row }">
+          <span class="text-sm text-highlighted">
+            {{ row.original.forRent ? 'Да' : 'Нет' }}
+          </span>
+        </template>
+
+        <template #forSale-cell="{ row }">
+          <span class="text-sm text-highlighted">
+            {{ row.original.forSale ? 'Да' : 'Нет' }}
+          </span>
+        </template>
+
+        <template #salePrice-cell="{ row }">
+          <div class="min-w-[130px] text-sm font-medium text-highlighted">
+            {{ formatPrice(row.original.salePrice) }} ₽
+          </div>
+        </template>
+
+        <template #saleStock-cell="{ row }">
+          <div class="min-w-[120px] text-sm text-highlighted">
+            {{ row.original.saleStock }}
+          </div>
+        </template>
+
         <template #dailyPrice-cell="{ row }">
           <div class="min-w-[120px] text-sm font-medium text-highlighted">
             {{ formatPrice(row.original.dailyPrice) }} ₽/сут
@@ -355,7 +333,7 @@ function onSearchInput(value: string | number) {
         </template>
       </UTable>
 
-      <div class="flex flex-col gap-3 border-t border-default px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-sm text-muted">
           Страница {{ meta.page }} из {{ meta.pageCount }}
         </p>
@@ -368,5 +346,116 @@ function onSearchInput(value: string | number) {
         />
       </div>
     </div>
+
+    <USlideover
+      v-model:open="isFiltersOpen"
+      side="right"
+      title="Фильтры"
+      :ui="{ content: 'max-w-md' }"
+    >
+      <template #body>
+        <div class="space-y-6">
+          <div
+            v-if="!saleOnly"
+            class="space-y-3"
+          >
+            <p class="text-sm font-medium text-highlighted">Доступность</p>
+            <label class="flex items-center gap-3 text-sm">
+              <UCheckbox
+                :model-value="forRent"
+                @update:model-value="productsTableStore.setForRent(Boolean($event))"
+              />
+              Для аренды
+            </label>
+            <label class="flex items-center gap-3 text-sm">
+              <UCheckbox
+                :model-value="forSale"
+                @update:model-value="productsTableStore.setForSale(Boolean($event))"
+              />
+              Для продажи
+            </label>
+          </div>
+
+          <UFormField label="Категория">
+            <USelect
+              v-model="categoryModel"
+              :items="categoryOptions"
+              value-key="value"
+              label-key="label"
+              class="w-full"
+            />
+          </UFormField>
+
+          <UFormField label="Подкатегория">
+            <USelect
+              v-model="subcategoryModel"
+              :items="subcategoryOptions"
+              value-key="value"
+              label-key="label"
+              class="w-full"
+              :disabled="subcategoryOptions.length <= 1"
+            />
+          </UFormField>
+
+          <div class="space-y-3">
+            <p class="text-sm font-medium text-highlighted">Пункты проката</p>
+            <label
+              v-for="point in rentalPointOptions"
+              :key="point.value"
+              class="flex items-center gap-3 text-sm"
+            >
+              <UCheckbox
+                :model-value="rentPointUUIDs.includes(point.value)"
+                @update:model-value="productsTableStore.toggleRentalPoint(point.value)"
+              />
+              {{ point.label }}
+            </label>
+          </div>
+
+          <div class="space-y-3">
+            <p class="text-sm font-medium text-highlighted">Колонки таблицы</p>
+            <label
+              v-for="column in adminProductColumnOptions"
+              :key="column.id"
+              class="flex items-center gap-3 text-sm"
+            >
+              <UCheckbox
+                :model-value="visibleColumnIds.includes(column.id)"
+                @update:model-value="productsTableStore.toggleColumn(column.id)"
+              />
+              {{ column.label }}
+            </label>
+          </div>
+
+          <UFormField label="На странице">
+            <USelect
+              v-model="pageSizeModel"
+              :items="pageSizeOptions"
+              value-key="value"
+              label-key="label"
+              class="w-full"
+            />
+          </UFormField>
+
+          <div class="flex gap-2">
+            <UButton
+              class="flex-1 justify-center"
+              @click="isFiltersOpen = false"
+            >
+              Применить
+            </UButton>
+            <UButton
+              color="neutral"
+              variant="outline"
+              class="flex-1 justify-center"
+              :disabled="!hasActiveFilters"
+              @click="productsTableStore.resetFilters"
+            >
+              Сбросить
+            </UButton>
+          </div>
+        </div>
+      </template>
+    </USlideover>
   </section>
 </template>

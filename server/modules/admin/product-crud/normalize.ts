@@ -68,6 +68,57 @@ function normalizeRentalPoints(
   })
 }
 
+const TRANSLIT: Record<string, string> = {
+  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y',
+  к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f',
+  х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya'
+}
+
+function slugify(value: string) {
+  const slug = value
+    .trim()
+    .toLowerCase()
+    .split('')
+    .map(char => TRANSLIT[char] ?? char)
+    .join('')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+  return slug || 'tovar'
+}
+
+function normalizeSaleFields(dto: AdminCreateProductDto) {
+  const forRent = dto.forRent !== false
+  const forSale = Boolean(dto.forSale)
+  const salePrice = normalizeNonNegativeInteger(dto.salePrice ?? 0, 'Цена продажи')
+  const saleStock = normalizeNonNegativeInteger(dto.saleStock ?? 0, 'Остаток продажи')
+  const requestedSlug = dto.slug?.trim().toLowerCase() || ''
+  const slug = forSale ? (requestedSlug || slugify(dto.name ?? '')) : (requestedSlug || null)
+
+  if (!forRent && !forSale) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Товар должен быть доступен для аренды или продажи.'
+    })
+  }
+
+  if (forSale && salePrice <= 0) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Укажите цену продажи.'
+    })
+  }
+
+  if (slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Адрес карточки продажи может содержать только латиницу, цифры и дефис.'
+    })
+  }
+
+  return { forRent, forSale, salePrice, saleStock, slug }
+}
+
 function normalizePhotos(
   photos: AdminCreateProductDto['photos'] | AdminEditProductDto['photos']
 ) {
@@ -104,13 +155,14 @@ export function normalizeAdminCreateProductPayload(
 ): NormalizedAdminProductPayload {
   return {
     name: normalizeRequiredString(dto.name, 'Название товара'),
-    SKU: normalizeRequiredString(dto.SKU, 'Артикул'),
-    InventoryNumber: normalizeRequiredString(dto.InventoryNumber, 'Инвентарный номер'),
+    SKU: normalizeNullableString(dto.SKU),
+    InventoryNumber: normalizeNullableString(dto.InventoryNumber),
     subCategoryId: normalizeRequiredString(dto.subCategoryId, 'Подкатегория'),
     descriptionHTML: normalizeNullableString(dto.descriptionHTML),
     deposit: normalizeNonNegativeInteger(dto.deposit, 'Залог'),
     dailyPrice: normalizeNonNegativeInteger(dto.dailyPrice, 'Стоимость аренды за сутки'),
     purchasePrice: normalizeNonNegativeInteger(dto.purchasePrice, 'Закупочная цена'),
+    ...normalizeSaleFields(dto),
     rentalPoints: normalizeRentalPoints(dto.rentalPoints),
     photos: normalizePhotos(dto.photos)
   }

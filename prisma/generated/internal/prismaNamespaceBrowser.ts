@@ -61,6 +61,8 @@ export const ModelName = {
   EmailVerificationCode: 'EmailVerificationCode',
   ExtraService: 'ExtraService',
   Booking: 'Booking',
+  SaleOrder: 'SaleOrder',
+  SaleOrderItem: 'SaleOrderItem',
   BookingItem: 'BookingItem',
   ExpenseCategory: 'ExpenseCategory',
   Expense: 'Expense',
@@ -87,6 +89,8 @@ export const RentalPointScalarFieldEnum = {
   address: 'address',
   label: 'label',
   phone: 'phone',
+  lat: 'lat',
+  lng: 'lng',
   externalId: 'externalId'
 } as const
 
@@ -125,6 +129,11 @@ export const ProductScalarFieldEnum = {
   deposit: 'deposit',
   dailyPrice: 'dailyPrice',
   purchasePrice: 'purchasePrice',
+  forRent: 'forRent',
+  forSale: 'forSale',
+  salePrice: 'salePrice',
+  saleStock: 'saleStock',
+  slug: 'slug',
   photo: 'photo',
   mock: 'mock',
   externalId: 'externalId'
@@ -201,8 +210,7 @@ export type EmailVerificationCodeScalarFieldEnum = (typeof EmailVerificationCode
 export const ExtraServiceScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  price: 'price',
-  bookingId: 'bookingId'
+  price: 'price'
 } as const
 
 export type ExtraServiceScalarFieldEnum = (typeof ExtraServiceScalarFieldEnum)[keyof typeof ExtraServiceScalarFieldEnum]
@@ -222,6 +230,7 @@ export const BookingScalarFieldEnum = {
   deliveryAddress: 'deliveryAddress',
   totalCost: 'totalCost',
   deposit: 'deposit',
+  deliveryCost: 'deliveryCost',
   saleTotalCost: 'saleTotalCost',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -233,6 +242,38 @@ export const BookingScalarFieldEnum = {
 } as const
 
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const SaleOrderScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  pickupPointId: 'pickupPointId',
+  type: 'type',
+  deliveryAddress: 'deliveryAddress',
+  deliveryCost: 'deliveryCost',
+  totalCost: 'totalCost',
+  saleAmount: 'saleAmount',
+  saleTotalCost: 'saleTotalCost',
+  status: 'status',
+  customerName: 'customerName',
+  customerPhone: 'customerPhone',
+  customerEmail: 'customerEmail',
+  comment: 'comment',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SaleOrderScalarFieldEnum = (typeof SaleOrderScalarFieldEnum)[keyof typeof SaleOrderScalarFieldEnum]
+
+
+export const SaleOrderItemScalarFieldEnum = {
+  saleOrderId: 'saleOrderId',
+  productId: 'productId',
+  quantity: 'quantity',
+  price: 'price'
+} as const
+
+export type SaleOrderItemScalarFieldEnum = (typeof SaleOrderItemScalarFieldEnum)[keyof typeof SaleOrderItemScalarFieldEnum]
 
 
 export const BookingItemScalarFieldEnum = {

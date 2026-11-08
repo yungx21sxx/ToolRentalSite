@@ -27,12 +27,14 @@ export type ApiOptions = NuxtFetchOptions & ApiAlertOptions
 export class ApiError extends Error {
   statusCode: number
   statusMessage: string
+  data?: unknown
 
   constructor(payload: ApiErrorPayload) {
     super(payload.statusMessage)
     this.name = 'ApiError'
     this.statusCode = payload.statusCode
     this.statusMessage = payload.statusMessage
+    this.data = payload.data
   }
 }
 

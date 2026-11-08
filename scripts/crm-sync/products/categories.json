@@ -1,0 +1,678 @@
+[
+  {
+    "id": "aebbe42c-48fd-472b-94a7-236c25d02899",
+    "name": "Генераторы",
+    "slug": "generatory",
+    "subCategories": [
+      {
+        "id": "f95e2908-f5e8-4926-8475-b269481f519f",
+        "name": "Бензиновые генераторы",
+        "slug": "benzinovye_generatory"
+      },
+      {
+        "id": "9a19c399-a7f5-4d96-9fe4-e39494d8b75e",
+        "name": "Дизельные генераторы",
+        "slug": "dizelnye_generatory"
+      }
+    ]
+  },
+  {
+    "id": "9aee4167-2c38-4a1e-b2bd-26658970b430",
+    "name": "Дорожно-строительная техника",
+    "slug": "dorozhno_stroitelnaya_tekhnika",
+    "subCategories": [
+      {
+        "id": "4b3131ba-9e71-4916-9685-11cfb7d2cd20",
+        "name": "Бензорезы",
+        "slug": "benzorezy"
+      },
+      {
+        "id": "8662b209-8b72-4a15-9dbb-5b4d54bdc523",
+        "name": "Виброплиты",
+        "slug": "vibroplity"
+      },
+      {
+        "id": "3c3a9b3b-9252-4b64-b8a5-916d8a39bba3",
+        "name": "Вибротрамбовки",
+        "slug": "vibrotrambovki"
+      },
+      {
+        "id": "a014e121-9c89-4918-bd3b-a273f7a383cf",
+        "name": "Воздуходувки",
+        "slug": "vozdukhoduvki"
+      },
+      {
+        "id": "b8aff0c9-8d3c-4252-a726-eb1c7dfc3c27",
+        "name": "Осветительные мачты",
+        "slug": "osvetitelnye_machty"
+      }
+    ]
+  },
+  {
+    "id": "78670874-168d-472d-94bc-59f6a204b0f0",
+    "name": "Измерительные инструменты",
+    "slug": "izmeritelnye_instrumenty",
+    "subCategories": [
+      {
+        "id": "891edd14-cfab-42a9-8c49-3ccf8da252af",
+        "name": "Дальномер",
+        "slug": "dalnomer"
+      },
+      {
+        "id": "41b8c885-453a-4407-b69f-e1a26becbf3d",
+        "name": "Детектор проводки",
+        "slug": "detektor_provodki"
+      },
+      {
+        "id": "a0c88eb9-2c82-4d04-8eab-0eb452732463",
+        "name": "Лазерный нивелир",
+        "slug": "lazernyy_nivelir"
+      },
+      {
+        "id": "6dcad378-459f-4ab0-a37c-ff046c0d4b24",
+        "name": "Мультиметр",
+        "slug": "multimetr"
+      },
+      {
+        "id": "b34990e2-6574-48b9-ad4f-7ea6c60238ad",
+        "name": "Оптический нивелир",
+        "slug": "opticheskiy_nivelir"
+      },
+      {
+        "id": "7fbc42a5-85c9-4250-9fdd-aebe598ef4ef",
+        "name": "Пирометр",
+        "slug": "pirometr"
+      },
+      {
+        "id": "9b4444d0-d370-4791-99f6-054f948575f3",
+        "name": "Склерометр",
+        "slug": "sklerometr"
+      },
+      {
+        "id": "052dbba8-e92d-47bf-9bbe-31352e38e6d8",
+        "name": "Тепловизор",
+        "slug": "teplovizor"
+      },
+      {
+        "id": "24bc38b0-c926-42ad-baa0-b3b03f0de8bd",
+        "name": "Толщиномер лако-красочного покрытия",
+        "slug": "tolshchinomer_lako_krasochnogo_pokrytiya"
+      }
+    ]
+  },
+  {
+    "id": "0d9e3784-2587-4885-be40-ddedb97135f1",
+    "name": "Компрессоры и насосы",
+    "slug": "kompressory_i_nasosy",
+    "subCategories": [
+      {
+        "id": "4698c821-e202-4686-aec0-9606bad30862",
+        "name": "Мотопомпы",
+        "slug": "motopompy"
+      },
+      {
+        "id": "fdbcec27-4090-4f3d-afc6-b558181e51f7",
+        "name": "Погружные насосы",
+        "slug": "pogruzhnye_nasosy"
+      },
+      {
+        "id": "c2f9fa08-f68b-4622-b573-570932acfd61",
+        "name": "Электрические компрессоры",
+        "slug": "elektricheskie_kompressory"
+      }
+    ]
+  },
+  {
+    "id": "f66b117f-90a5-40ba-9034-df37a34c163c",
+    "name": "Леса и лестницы",
+    "slug": "lesa_i_lestnitsy",
+    "subCategories": [
+      {
+        "id": "346fa79b-0633-4087-a74f-43902e5a0a45",
+        "name": "Вышки тура",
+        "slug": "vyshki_tura"
+      },
+      {
+        "id": "83830a10-4337-4bdc-bc03-8d833fdf4073",
+        "name": "Лестницы и стремянки",
+        "slug": "lestnitsy_i_stremyanki"
+      }
+    ]
+  },
+  {
+    "id": "4797848e-8388-47b1-aef3-66e12c55edb8",
+    "name": "Мойка и уборка",
+    "slug": "moyka_i_uborka",
+    "subCategories": [
+      {
+        "id": "b128c570-4765-458b-99c2-4c497b90add0",
+        "name": "Минимойка",
+        "slug": "minimoyka"
+      },
+      {
+        "id": "964989f2-1a12-409e-8e41-72594334486a",
+        "name": "Пароочистители",
+        "slug": "paroochistiteli"
+      },
+      {
+        "id": "5674c388-aecb-4de7-a84c-535e3425f512",
+        "name": "Поломоечная машина",
+        "slug": "polomoechnaya_mashina"
+      },
+      {
+        "id": "07a565c0-e61a-4849-9251-ba8366bf3818",
+        "name": "Промышленный пылесос",
+        "slug": "promyshlennyy_pylesos"
+      }
+    ]
+  },
+  {
+    "id": "71a63b7e-be2b-4b70-bd40-167de8dc0b06",
+    "name": "Обогрев, осушение и вентиляция",
+    "slug": "obogrev_osushenie_i_ventilyatsiya",
+    "subCategories": [
+      {
+        "id": "91a3d384-b536-4473-bd1d-f1e1a2027a29",
+        "name": "Газовые тепловые пушки",
+        "slug": "gazovye_teplovye_pushki"
+      },
+      {
+        "id": "edb8ae43-2555-45bd-ba43-5a8e462bce5f",
+        "name": "Дизельные тепловые пушки",
+        "slug": "dizelnye_teplovye_pushki"
+      },
+      {
+        "id": "b070aa18-5efe-4ed6-a4af-78c3c07df1d7",
+        "name": "Осушители воздуха",
+        "slug": "osushiteli_vozdukha"
+      },
+      {
+        "id": "78075fde-b0a5-4e97-8c96-dcb0d5f938a9",
+        "name": "Промышленные вентиляторы",
+        "slug": "promyshlennye_ventilyatory"
+      },
+      {
+        "id": "78c99f7a-6e4b-4073-9830-e8e5cf5200ca",
+        "name": "Теплогенераторы",
+        "slug": "teplogeneratory"
+      },
+      {
+        "id": "e7d7f886-9ec5-45b9-b122-2731ff7ade9f",
+        "name": "Электрические тепловые пушки",
+        "slug": "elektricheskie_teplovye_pushki"
+      }
+    ]
+  },
+  {
+    "id": "51f62280-79c2-47e2-8d8b-b911f1190cfa",
+    "name": "Оборудование для бетона",
+    "slug": "oborudovanie_dlya_betona",
+    "subCategories": [
+      {
+        "id": "78ef08a9-0cb9-4f0b-91e3-e0c67339b4b2",
+        "name": "Бетономешалка",
+        "slug": "betonomeshalka"
+      },
+      {
+        "id": "0871f827-bb4f-4925-bff8-292597635d59",
+        "name": "Виброрейка",
+        "slug": "vibroreyka"
+      },
+      {
+        "id": "a7326236-6d15-4798-9263-403c0007d9d2",
+        "name": "Гладилки для бетона",
+        "slug": "gladilki_dlya_betona"
+      },
+      {
+        "id": "1da53df8-37a0-481c-ae03-d902864a04e4",
+        "name": "Глубинный вибратор",
+        "slug": "glubinnyy_vibrator"
+      },
+      {
+        "id": "6952d017-5849-4afe-b3e4-d69954a7d622",
+        "name": "Затирочные машины (вертолеты)",
+        "slug": "zatirochnye_mashiny_vertolety"
+      },
+      {
+        "id": "b3524135-d749-4fed-8e80-dd1a93af08d4",
+        "name": "Миксер",
+        "slug": "mikser"
+      },
+      {
+        "id": "7ebf24b7-5ae6-476b-bde3-49dd4ade41d9",
+        "name": "Резчики швов",
+        "slug": "rezchiki_shvov"
+      }
+    ]
+  },
+  {
+    "id": "3996f4f1-c9f0-4641-8dfb-120a7c8f6818",
+    "name": "Подъёмное оборудование",
+    "slug": "podyemnoe_oborudovanie",
+    "subCategories": [
+      {
+        "id": "211153ff-369f-4eb1-b15c-b5691c1d5071",
+        "name": "Домкраты",
+        "slug": "domkraty"
+      },
+      {
+        "id": "0be74923-992b-4f21-96c4-cbb558cf72f9",
+        "name": "Тележки гидравлические",
+        "slug": "telezhki_gidravlicheskie"
+      }
+    ]
+  },
+  {
+    "id": "e934bea5-0959-427d-a17a-4ebdb69f72e5",
+    "name": "Прочее",
+    "slug": "prochee",
+    "subCategories": [
+      {
+        "id": "c7982c0f-35d6-4423-8cc9-c889fd197d96",
+        "name": "Для буров",
+        "slug": "dlya_burov"
+      },
+      {
+        "id": "fbaa91c4-28b2-40d4-9579-8eaaa4ef11b2",
+        "name": "Зарядные устройства",
+        "slug": "zaryadnye_ustroystva"
+      },
+      {
+        "id": "29ab0478-2579-4866-8f95-4ed41f045bc6",
+        "name": "Канистры",
+        "slug": "kanistry"
+      },
+      {
+        "id": "1d18581b-5c79-4c4a-9974-5d0835f9b84c",
+        "name": "Монтажный пистолет",
+        "slug": "montazhnyy_pistolet"
+      },
+      {
+        "id": "0a5a6fdb-7e13-4b9b-8aa2-0fa4ccc1a186",
+        "name": "Стеклодомкраты",
+        "slug": "steklodomkraty"
+      },
+      {
+        "id": "7ed51b75-7857-4522-97e7-1efdd2629b4f",
+        "name": "Удлинители",
+        "slug": "udliniteli"
+      }
+    ]
+  },
+  {
+    "id": "48e3ffae-0816-49a0-99d8-f4feea01d5e1",
+    "name": "Ручной инструмент",
+    "slug": "ruchnoy_instrument",
+    "subCategories": [
+      {
+        "id": "a7fa441a-44ea-4958-9804-d5a5d9257f81",
+        "name": "Арматурогибы (армогибы)",
+        "slug": "armaturogiby"
+      },
+      {
+        "id": "ab35254d-d04b-4a2b-9402-7209d59223d0",
+        "name": "Клещи",
+        "slug": "kleshchi"
+      },
+      {
+        "id": "e9327682-8090-467a-a37c-1da50d0fa6e9",
+        "name": "Ключи",
+        "slug": "klyuchi"
+      },
+      {
+        "id": "6b3e9f3d-2f8e-409b-8356-48a915b65573",
+        "name": "Кувалды",
+        "slug": "kuvaldy"
+      },
+      {
+        "id": "f21b9aea-20f2-4180-9df8-aa62a5a1dcc9",
+        "name": "Молотки",
+        "slug": "molotki"
+      },
+      {
+        "id": "95ade192-ba9a-4dab-840b-8f13aa7b3f6e",
+        "name": "Трубогибы",
+        "slug": "trubogiby"
+      }
+    ]
+  },
+  {
+    "id": "422855a5-1a30-4a89-afe6-540685b5f0fe",
+    "name": "Садовая техника",
+    "slug": "sadovaya_tekhnika",
+    "subCategories": [
+      {
+        "id": "d2031e32-9fff-4647-b890-b8796ddea925",
+        "name": "Аэратор",
+        "slug": "aerator"
+      },
+      {
+        "id": "a17d612c-aa7c-425d-bf40-b0a32e33c58e",
+        "name": "Бензобуры",
+        "slug": "benzobury"
+      },
+      {
+        "id": "4f9c4c85-002f-4079-a0fc-0f159458ddc9",
+        "name": "Бензопилы",
+        "slug": "benzopily"
+      },
+      {
+        "id": "4c086d22-e350-4769-ad03-f159247986b0",
+        "name": "Газонокосилки",
+        "slug": "gazonokosilki"
+      },
+      {
+        "id": "f982bc04-5265-4c20-82c7-f1b9c4ba313b",
+        "name": "Измельчитель веток",
+        "slug": "izmelchitel_vetok"
+      },
+      {
+        "id": "77a32a13-0388-4607-bd2c-6019fe893d91",
+        "name": "Каток садовый",
+        "slug": "katok_sadovyy"
+      },
+      {
+        "id": "284b4ad0-c703-432d-a203-11404e7b09bd",
+        "name": "Культиваторы и мотоблоки",
+        "slug": "kultivatory_i_motobloki"
+      },
+      {
+        "id": "af28f5da-4394-4a90-851c-edc817bfa480",
+        "name": "Кусторезы",
+        "slug": "kustorezy"
+      },
+      {
+        "id": "cf56d261-5afa-4dc0-987d-07911ccfa053",
+        "name": "Садовая тележка",
+        "slug": "sadovaya_telezhka"
+      },
+      {
+        "id": "6abb111d-b23f-4f88-bdc0-6054c3cd19d8",
+        "name": "Секаторы",
+        "slug": "sekatory"
+      },
+      {
+        "id": "0674d361-4914-4302-a252-fa05086fb3a2",
+        "name": "Топоры",
+        "slug": "topory"
+      },
+      {
+        "id": "ae0023d8-af98-478a-9455-3e1d5ac9a748",
+        "name": "Триммеры",
+        "slug": "trimmery"
+      }
+    ]
+  },
+  {
+    "id": "4d577a0b-4e02-409b-9b9e-1ef6ad17daf8",
+    "name": "Сварка и пайка",
+    "slug": "svarka_i_payka",
+    "subCategories": [
+      {
+        "id": "04b83338-94e5-4eab-a7a7-a7e422d463ed",
+        "name": "Паяльник для ПВХ-мембран",
+        "slug": "payalnik_dlya_pvkh_membran"
+      },
+      {
+        "id": "76f8e05e-4777-4d6b-b6d2-ea73655c337d",
+        "name": "Паяльник для полипропиленовых труб",
+        "slug": "payalnik_dlya_polipropilenovykh_trub"
+      },
+      {
+        "id": "01e869aa-b47f-419c-ae11-d8c1423b5573",
+        "name": "Сварочный аппарат",
+        "slug": "svarochnyy_apparat"
+      }
+    ]
+  },
+  {
+    "id": "d1655beb-3428-4166-aaab-37e6b13a887e",
+    "name": "Специализированное оборудование",
+    "slug": "spetsializirovannoe_oborudovanie",
+    "subCategories": [
+      {
+        "id": "f114d2ce-0c22-402b-ae0f-70edaa1ef68d",
+        "name": "Кровельное оборудование",
+        "slug": "krovelnoe_oborudovanie"
+      },
+      {
+        "id": "ba97771d-db40-4acc-b3d7-4acdcf293119",
+        "name": "Окрасочный аппарат",
+        "slug": "okrasochnyy_apparat"
+      },
+      {
+        "id": "206054ac-87b1-4513-ad2c-e0c49ddc34f5",
+        "name": "Растворные станции",
+        "slug": "rastvornye_stantsii"
+      },
+      {
+        "id": "d3f0d6cf-bf4b-4235-806a-885195f0f59c",
+        "name": "Резьбонарезной инструмент",
+        "slug": "rezbonareznoy_instrument"
+      },
+      {
+        "id": "17bc6679-e008-45fe-b109-7e08ce3ea509",
+        "name": "Сантехническое оборудование",
+        "slug": "santekhnicheskoe_oborudovanie"
+      },
+      {
+        "id": "d8c5e480-87ad-4fd1-9f56-4f8b0553b014",
+        "name": "Стрипперы",
+        "slug": "strippery"
+      },
+      {
+        "id": "a317a356-e2a0-47d8-9090-8442e82c7807",
+        "name": "Установка алмазного бурения",
+        "slug": "ustanovka_almaznogo_bureniya"
+      },
+      {
+        "id": "4382c3ed-5445-4baa-a445-39e3e36e5e0a",
+        "name": "Электромонтажный инструмент",
+        "slug": "elektromontazhnyy_instrument"
+      }
+    ]
+  },
+  {
+    "id": "066770a4-e4e8-4626-bd9c-f21f80290fc5",
+    "name": "Станки",
+    "slug": "stanki",
+    "subCategories": [
+      {
+        "id": "17ad24bf-3ebd-4062-85cb-fbe1505614eb",
+        "name": "Дрель на магнитной подошве",
+        "slug": "drel_na_magnitnoy_podoshve"
+      },
+      {
+        "id": "0f548f98-348a-4299-88dd-ad7e24d4f45f",
+        "name": "Камнерезные станки",
+        "slug": "kamnereznye_stanki"
+      },
+      {
+        "id": "e890e6fa-9193-4662-a7ad-10ab138b531f",
+        "name": "Отрезной станок",
+        "slug": "otreznoy_stanok"
+      },
+      {
+        "id": "5ee39381-ba9e-4db1-915f-e88bd4abbef8",
+        "name": "Плиткорезы",
+        "slug": "plitkorezy"
+      },
+      {
+        "id": "66cca7de-78d8-4eed-bdd7-db75cbf7a026",
+        "name": "Рейсмусовый станок",
+        "slug": "reysmusovyy_stanok"
+      },
+      {
+        "id": "0714ceee-710f-4d40-9517-5d3e136f7b54",
+        "name": "Фрезер",
+        "slug": "frezer"
+      }
+    ]
+  },
+  {
+    "id": "483c1189-abee-4f51-9160-720c76e81a1c",
+    "name": "Туристический инвентарь",
+    "slug": "turisticheskiy_inventar",
+    "subCategories": [
+      {
+        "id": "21bbbc6d-da55-4913-85ec-0831f84be2d3",
+        "name": "Байдарки",
+        "slug": "baydarki"
+      },
+      {
+        "id": "bb96724e-34d2-4e81-889d-422f21a66524",
+        "name": "Карематы",
+        "slug": "karematy"
+      },
+      {
+        "id": "0f436f25-c892-4ab0-9657-eccb6a39f7c8",
+        "name": "Палатки",
+        "slug": "palatki"
+      },
+      {
+        "id": "394e88f4-af17-42bf-9b76-d728fefe388f",
+        "name": "Портативные аккумуляторы (пауэрбанки)",
+        "slug": "portativnye_akkumulyatory"
+      },
+      {
+        "id": "1e32d985-1fde-4ffa-9809-7e5af768e463",
+        "name": "Портативные генераторы",
+        "slug": "portativnye_generatory"
+      },
+      {
+        "id": "fa19caa4-1a7b-42ed-9e40-e7a69557b1fe",
+        "name": "Походные вентиляторы",
+        "slug": "pokhodnye_ventilyatory"
+      },
+      {
+        "id": "fa97a7f1-a5c1-4fda-8460-55553bf84f9d",
+        "name": "Походные печки",
+        "slug": "pokhodnye_pechki"
+      },
+      {
+        "id": "3edc60c2-c61c-4655-8e09-891d0911b3ea",
+        "name": "Походные холодильники",
+        "slug": "pokhodnye_kholodilniki"
+      },
+      {
+        "id": "75d5e0d3-62f0-4470-be70-0d5ac1368698",
+        "name": "Сапборды",
+        "slug": "sapbordy"
+      },
+      {
+        "id": "9fed8dcd-32a5-4070-a972-3688da992bda",
+        "name": "Спальные мешки",
+        "slug": "spalnye_meshki"
+      },
+      {
+        "id": "cbb38255-fc7b-41a3-9ce6-6cc5f122abc9",
+        "name": "Фонари",
+        "slug": "fonari"
+      }
+    ]
+  },
+  {
+    "id": "7500013f-8cbe-4224-8f05-152ab30f9674",
+    "name": "Шлифовальное оборудование",
+    "slug": "shlifovalnoe_oborudovanie",
+    "subCategories": [
+      {
+        "id": "43946001-577b-46da-9eec-57fd18cbbdf7",
+        "name": "Ленточно-шлифовальные машины",
+        "slug": "lentochno_shlifovalnye_mashiny"
+      },
+      {
+        "id": "b60dfcc1-3fe3-463c-8cee-d5c71771dec1",
+        "name": "Мозаично-шлифовальные машины",
+        "slug": "mozaichno_shlifovalnye_mashiny"
+      },
+      {
+        "id": "1fdd0aba-f4a1-406d-a8d0-b2d2687aef29",
+        "name": "Паркето-шлифовальные машины",
+        "slug": "parketo_shlifovalnye_mashiny"
+      },
+      {
+        "id": "0a67c66c-e27c-425f-b135-2440d6df7e3f",
+        "name": "Строгальные машины",
+        "slug": "strogalnye_mashiny"
+      },
+      {
+        "id": "4b00d740-b3b5-4514-ba86-b082ebb876f7",
+        "name": "Фрезеровальные машины по бетону",
+        "slug": "frezerovalnye_mashiny_po_betonu"
+      },
+      {
+        "id": "aebd1d43-0045-4771-bc46-587bca05051d",
+        "name": "Шлифовальные машины для стен",
+        "slug": "shlifovalnye_mashiny_dlya_sten"
+      },
+      {
+        "id": "14452575-418d-404e-aade-6023f646d8a2",
+        "name": "Эксцентриковые шлифовальные машины",
+        "slug": "ekstsentrikovye_shlifovalnye_mashiny"
+      }
+    ]
+  },
+  {
+    "id": "c76f96af-46cd-4d94-85ab-6794e2ce2e82",
+    "name": "Электроинструменты",
+    "slug": "elektroinstrumenty_",
+    "subCategories": [
+      {
+        "id": "55d9fecf-96b3-4465-8a7e-bffc83419909",
+        "name": "Гайковерты",
+        "slug": "gaykoverty"
+      },
+      {
+        "id": "74860030-ea55-407d-bfc2-e2a682995632",
+        "name": "Граверы",
+        "slug": "gravery"
+      },
+      {
+        "id": "22041cb4-1a29-4728-897f-6c8943ce7986",
+        "name": "Дрели электрические",
+        "slug": "dreli_elektricheskie"
+      },
+      {
+        "id": "4e98ed16-da8d-44e6-9b73-ef92acd006dc",
+        "name": "Заклепочники",
+        "slug": "zaklepochniki"
+      },
+      {
+        "id": "367d9780-02d1-4953-9020-1cf5405caafe",
+        "name": "Краскопульты",
+        "slug": "kraskopulty_"
+      },
+      {
+        "id": "adf879f5-38af-4a2b-83d7-9d2050c8a392",
+        "name": "Отбойные молотки",
+        "slug": "otboynye_molotki"
+      },
+      {
+        "id": "eef4da6f-ed20-4c6b-ab8c-3b4453c91f49",
+        "name": "Перфораторы",
+        "slug": "perforatory"
+      },
+      {
+        "id": "1e04e66f-f546-435b-9b40-a5f851f667c7",
+        "name": "Сабельные Пилы",
+        "slug": "sabelnye_pily"
+      },
+      {
+        "id": "ce6a6af4-3203-4681-b7be-b6dd26085bcb",
+        "name": "Строительные фены",
+        "slug": "stroitelnye_feny"
+      },
+      {
+        "id": "7df33139-a9f2-4977-ad59-2baf6068fb81",
+        "name": "Торцовочные пилы",
+        "slug": "tortsovochnye_pily"
+      },
+      {
+        "id": "868528fc-5054-4dc1-a7e6-b2bf54c61aa9",
+        "name": "Шуруповерты",
+        "slug": "shurupoverty"
+      }
+    ]
+  }
+]

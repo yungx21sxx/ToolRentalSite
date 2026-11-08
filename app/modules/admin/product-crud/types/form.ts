@@ -29,6 +29,11 @@ export interface AdminProductFormState {
   deposit: number
   dailyPrice: number
   purchasePrice: number
+  forRent: boolean
+  forSale: boolean
+  salePrice: number
+  saleStock: number
+  slug: string
   rentalPoints: AdminProductRentalPointState[]
   photos: AdminProductPhotoValue[]
 }

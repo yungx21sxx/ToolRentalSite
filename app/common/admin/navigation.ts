@@ -1,8 +1,15 @@
+export interface AdminNavigationChild {
+  label: string
+  to: string
+  icon: string
+}
+
 export interface AdminNavigationItem {
   label: string
   description: string
   to: string
   icon: string
+  children?: AdminNavigationChild[]
 }
 
 export const adminNavigationItems: AdminNavigationItem[] = [
@@ -47,5 +54,23 @@ export const adminNavigationItems: AdminNavigationItem[] = [
     description: 'Занятость сотрудников по пунктам проката.',
     to: '/admin/schedule',
     icon: 'i-lucide-calendar-days'
+  },
+  {
+    label: 'Продажи',
+    description: 'Товары, выставленные на продажу, и заказы магазина.',
+    to: '/admin/sales/products',
+    icon: 'i-lucide-shopping-bag',
+    children: [
+      {
+        label: 'Товары',
+        to: '/admin/sales/products',
+        icon: 'i-lucide-package'
+      },
+      {
+        label: 'Продажи',
+        to: '/admin/sales/orders',
+        icon: 'i-lucide-receipt'
+      }
+    ]
   }
 ]

@@ -20,6 +20,7 @@ export interface AdminUserTableRowResponse {
   debtAmount: number
   bookingsCount: number
   revenue: number
+  purchasesAmount: number
   phone: string
   currentBookingStatus: AdminUserCurrentBookingStatus
   source: UserSource

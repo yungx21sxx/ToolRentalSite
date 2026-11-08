@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "seed": "prisma db seed",
+    "crm-sync": "tsx scripts/crm-sync/products/index.ts",
     "analyze": "nuxt analyze"
   },
   "dependencies": {

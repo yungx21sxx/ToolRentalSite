@@ -9,6 +9,12 @@ export type AdminProductsSortBy
     | 'bookings-desc'
     | 'profit-asc'
     | 'profit-desc'
+    | 'sale-price-asc'
+    | 'sale-price-desc'
+    | 'sale-stock-asc'
+    | 'sale-stock-desc'
+    | 'purchase-price-asc'
+    | 'purchase-price-desc'
 
 export interface ProductTableFetchDto {
   page: number
@@ -17,7 +23,9 @@ export interface ProductTableFetchDto {
   filters: {
     categoryUUID: string | null
     subcategoryUUID: string | null
-    rentPointUUID: string | null
+    rentPointUUIDs: string[]
+    forRent: boolean
+    forSale: boolean
     sortBy: AdminProductsSortBy
   }
 }

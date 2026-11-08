@@ -7,6 +7,13 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'
 import { formatPrice } from '~/common/utils/prices'
+import {
+  calculateBookingSaleDiscountValue,
+  calculateBookingSaleTotalCost,
+  normalizeBookingMoney,
+  payableFromDiscountAmount,
+  salePercentFromDiscountAmount
+} from '#shared/utils/booking-pricing'
 import { deleteAdminBookingRequest } from '../api/booking-crud.api'
 import { useBookingForm } from '../composables/useBookingForm'
 import { useAdminBookingFormStore } from '../stores/booking-form'
@@ -54,10 +61,66 @@ const submitDeleteBookingOptions = {
 }
 
 const deleteConfirmModal = ref(false)
-const isDiscountEnabled = ref(false)
+const discountMode = ref<'percent' | 'amount'>('percent')
+const discountAmount = ref(0)
 
-function syncDiscountToggle() {
-  isDiscountEnabled.value = state.value.saleAmount > 0
+function syncDiscountFromSavedTotals() {
+  const total = normalizeBookingMoney(state.value.totalCost)
+  const payable = normalizeBookingMoney(state.value.saleTotalCost)
+  const discount = Math.max(0, total - payable)
+  const percentDiscount = calculateBookingSaleDiscountValue(total, state.value.saleAmount)
+
+  discountAmount.value = discount
+  discountMode.value = discount > 0 && discount !== percentDiscount ? 'amount' : 'percent'
+}
+
+function applyDiscount(totalCost: number) {
+  const total = normalizeBookingMoney(totalCost)
+
+  if (discountMode.value === 'percent') {
+    const percent = Math.min(100, normalizeBookingMoney(state.value.saleAmount))
+    state.value.saleAmount = percent
+    state.value.saleTotalCost = calculateBookingSaleTotalCost(total, percent)
+    discountAmount.value = calculateBookingSaleDiscountValue(total, percent)
+    return
+  }
+
+  const discount = Math.min(total, normalizeBookingMoney(discountAmount.value))
+  discountAmount.value = discount
+  state.value.saleTotalCost = payableFromDiscountAmount(total, discount)
+  state.value.saleAmount = salePercentFromDiscountAmount(total, discount)
+}
+
+function setDiscountMode(mode: 'percent' | 'amount') {
+  if (discountMode.value === mode) {
+    return
+  }
+
+  const total = normalizeBookingMoney(state.value.totalCost)
+
+  if (mode === 'amount') {
+    discountAmount.value = calculateBookingSaleDiscountValue(total, state.value.saleAmount)
+  } else {
+    state.value.saleAmount = salePercentFromDiscountAmount(total, discountAmount.value)
+  }
+
+  discountMode.value = mode
+  applyDiscount(total)
+}
+
+function onTotalCostChange(value: number) {
+  state.value.totalCost = normalizeBookingMoney(value)
+  applyDiscount(state.value.totalCost)
+}
+
+function onDiscountPercentChange(value: number) {
+  state.value.saleAmount = Math.min(100, normalizeBookingMoney(value))
+  applyDiscount(state.value.totalCost)
+}
+
+function onDiscountAmountChange(value: number) {
+  discountAmount.value = normalizeBookingMoney(value)
+  applyDiscount(state.value.totalCost)
 }
 
 const isEditMode = computed(() => props.mode === 'edit')
@@ -79,7 +142,7 @@ const pageTitle = computed(() => {
 const pageDescription = computed(() => {
   return isEditMode.value
     ? 'Обновите даты, состав брони, суммы и данные клиента.'
-    : 'Заполните данные брони, при необходимости привяжите пользователя и добавьте товары через модалки поиска.'
+    : 'Найдите клиента или создайте нового и добавьте товары через поиск.'
 })
 const submitLabel = computed(() => {
   return isEditMode.value ? 'Сохранить изменения' : 'Создать бронь'
@@ -90,11 +153,8 @@ const totalItemsCount = computed(() => {
 const suggestedPricing = computed(() => {
   return bookingFormStore.calculateSuggestedPricing()
 })
-const itemsSubtotal = computed(() => {
-  return suggestedPricing.value.itemsSubtotal
-})
 const saleDiscountValue = computed(() => {
-  return suggestedPricing.value.saleDiscountValue
+  return Math.max(0, normalizeBookingMoney(state.value.totalCost) - normalizeBookingMoney(state.value.saleTotalCost))
 })
 
 function padDatePart(value: number) {
@@ -149,17 +209,9 @@ watch(
     }
 
     await initializeForm()
-    syncDiscountToggle()
+    syncDiscountFromSavedTotals()
   }
 )
-
-watch(isDiscountEnabled, (enabled) => {
-  if (enabled) {
-    return
-  }
-
-  state.value.saleAmount = 0
-})
 
 watch(
   suggestedPricing,
@@ -169,8 +221,8 @@ watch(
     }
 
     state.value.totalCost = pricing.totalCost
-    state.value.saleTotalCost = pricing.saleTotalCost
     state.value.deposit = pricing.deposit
+    applyDiscount(pricing.totalCost)
   },
   {
     deep: true
@@ -189,7 +241,7 @@ onBeforeUnmount(() => {
 })
 
 await initializeForm()
-syncDiscountToggle()
+syncDiscountFromSavedTotals()
 </script>
 
 <template>
@@ -302,25 +354,20 @@ syncDiscountToggle()
 
           <div class="rounded-2xl border border-default bg-elevated/40 p-4">
             <p class="text-sm text-muted">
-              Стоимость со скидкой
+              Итого
             </p>
             <p class="mt-2 text-xl font-semibold text-highlighted">
               {{ formatPrice(state.saleTotalCost) }} ₽
             </p>
             <p class="mt-1 text-sm text-muted">
-              Стоимость без скидки: {{ formatPrice(itemsSubtotal) }} ₽
+              Сумма: {{ formatPrice(state.totalCost) }} ₽
             </p>
             <p
-              v-if="isDiscountEnabled"
+              v-if="saleDiscountValue > 0"
               class="mt-1 text-sm text-muted"
             >
-              Скидка: {{ state.saleAmount }}% ({{ formatPrice(saleDiscountValue) }} ₽)
-            </p>
-            <p
-              v-else
-              class="mt-1 text-sm text-muted"
-            >
-              Скидка не применяется
+              Скидка: {{ formatPrice(saleDiscountValue) }} ₽
+              <span v-if="state.saleAmount > 0">({{ state.saleAmount }}%)</span>
             </p>
             <p class="mt-1 text-sm text-muted">
               Залог: {{ formatPrice(state.deposit) }} ₽
@@ -329,67 +376,84 @@ syncDiscountToggle()
         </div>
 
         <p class="mt-4 text-sm text-muted">
-          После изменения дат, количества, состава товаров или процента скидки суммы пересчитываются автоматически. Если изменить значения вручную, форма проверит их соответствие расчету.
+          Сумма подставляется по товарам. Ниже можно указать скидку процентом или суммой. Итог пересчитается сам. Залог от скидки не зависит.
         </p>
-        <div class="mt-6 rounded-2xl border border-default bg-elevated/30 p-4">
-          <div class="flex items-center justify-between gap-4">
-            <div class="space-y-1">
-              <p class="text-sm font-medium text-highlighted">
-                Применить скидку
-              </p>
-              <p class="text-sm text-muted">
-                Включите, если для этой брони нужна процентная скидка.
-              </p>
-            </div>
 
-            <USwitch v-model="isDiscountEnabled" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-6">
+        <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
           <UFormField
-            v-if="isDiscountEnabled"
-            label="Скидка, %"
-            class="flex-1"
-            name="saleAmount"
-            description="Процентная скидка на всю бронь. Применяется к стоимости до скидки и не влияет на залог."
-          >
-            <UInputNumber
-              v-model="state.saleAmount"
-              :min="0"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField
-            label="Стоимость до скидки"
-            class="flex-1"
+            label="Сумма"
             name="totalCost"
-            description="Подставляется автоматически по датам, количеству и цене выбранных товаров. От этой суммы рассчитывается процентная скидка."
+            description="Стоимость брони до скидки."
           >
             <UInputNumber
-              v-model="state.totalCost"
+              :model-value="state.totalCost"
               :min="0"
               size="lg"
               class="w-full"
+              @update:model-value="onTotalCostChange"
             />
           </UFormField>
 
-          <UFormField
-            v-if="isDiscountEnabled"
-            label="Стоимость со скидкой"
-            class="flex-1"
-            name="saleTotalCost"
-            description="Рассчитывается автоматически по стоимости до скидки и проценту скидки."
-          >
-            <UInputNumber
-              v-model="state.saleTotalCost"
-              :min="0"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
+          <div class="space-y-3">
+            <p class="text-sm font-medium text-highlighted">
+              Скидка
+            </p>
+            <div
+              class="grid grid-cols-2 gap-1 rounded-2xl bg-elevated p-1"
+              role="group"
+              aria-label="Как указать скидку"
+            >
+              <UButton
+                type="button"
+                color="neutral"
+                :variant="discountMode === 'percent' ? 'solid' : 'ghost'"
+                class="justify-center"
+                @click="setDiscountMode('percent')"
+              >
+                Процент
+              </UButton>
+              <UButton
+                type="button"
+                color="neutral"
+                :variant="discountMode === 'amount' ? 'solid' : 'ghost'"
+                class="justify-center"
+                @click="setDiscountMode('amount')"
+              >
+                Сумма
+              </UButton>
+            </div>
+            <UFormField
+              v-if="discountMode === 'percent'"
+              label="Процент скидки"
+              name="saleAmount"
+            >
+              <UInputNumber
+                :model-value="state.saleAmount"
+                :min="0"
+                :max="100"
+                size="lg"
+                class="w-full"
+                @update:model-value="onDiscountPercentChange"
+              />
+            </UFormField>
+            <UFormField
+              v-else
+              label="Сумма скидки, ₽"
+              name="saleTotalCost"
+            >
+              <UInputNumber
+                :model-value="discountAmount"
+                :min="0"
+                :max="state.totalCost"
+                size="lg"
+                class="w-full"
+                @update:model-value="onDiscountAmountChange"
+              />
+            </UFormField>
+            <p class="text-sm text-muted">
+              Итого: {{ formatPrice(state.saleTotalCost) }} ₽
+            </p>
+          </div>
 
           <UFormField
             label="Залог"

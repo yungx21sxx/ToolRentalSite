@@ -10,19 +10,46 @@ const route = useRoute()
 const { isMobile } = useDevice()
 const open = ref(!isMobile)
 
+function matchesPath(to: string) {
+  return route.path === to || route.path.startsWith(`${to}/`)
+}
+
 const items = computed<NavigationMenuItem[]>(() => {
-  return adminNavigationItems.map(item => ({
-    label: item.label,
-    icon: item.icon,
-    to: item.to,
-    active: route.path === item.to || route.path.startsWith(`${item.to}/`)
-  }))
+  return adminNavigationItems.map((item) => {
+    const children = item.children?.map(child => ({
+      label: child.label,
+      icon: child.icon,
+      to: child.to,
+      active: matchesPath(child.to)
+    }))
+    const childActive = children?.some(child => child.active) ?? false
+
+    return {
+      label: item.label,
+      icon: item.icon,
+      to: children?.length ? undefined : item.to,
+      type: children?.length ? 'trigger' as const : undefined,
+      defaultOpen: childActive || Boolean(children?.length),
+      active: childActive || matchesPath(item.to),
+      children
+    }
+  })
 })
 
 const currentSection = computed(() => {
-  return adminNavigationItems.find((item) => {
-    return route.path === item.to || route.path.startsWith(`${item.to}/`)
-  })
+  for (const item of adminNavigationItems) {
+    const child = item.children?.find(child => matchesPath(child.to))
+
+    if (child) {
+      return child
+    }
+
+    if (matchesPath(item.to)) {
+      return item
+    }
+  }
+
+  return undefined
 })
 
 const pageTitle = computed(() => currentSection.value?.label ?? 'Панель управления')

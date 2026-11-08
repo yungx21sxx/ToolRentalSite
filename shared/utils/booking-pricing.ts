@@ -33,3 +33,21 @@ export function calculateBookingSaleTotalCost(
 
   return Math.max(0, normalizedTotalCost - discountValue)
 }
+
+export function payableFromDiscountAmount(totalCost: number, discountAmount: number) {
+  const total = normalizeBookingMoney(totalCost)
+  const discount = Math.min(normalizeBookingMoney(discountAmount), total)
+
+  return total - discount
+}
+
+export function salePercentFromDiscountAmount(totalCost: number, discountAmount: number) {
+  const total = normalizeBookingMoney(totalCost)
+  const discount = Math.min(normalizeBookingMoney(discountAmount), total)
+
+  if (total <= 0) {
+    return 0
+  }
+
+  return Math.min(100, Math.round((discount / total) * 100))
+}

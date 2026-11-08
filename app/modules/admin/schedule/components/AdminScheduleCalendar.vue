@@ -330,173 +330,97 @@ watch([anchor, rentalPointId], () => {
         </p>
       </div>
 
-      <UButton
-        icon="i-lucide-users"
-        color="neutral"
-        variant="outline"
-        class="justify-center rounded-2xl"
-        @click="isEmployeesOpen = true"
-      >
+      <UButton icon="i-lucide-users" class="justify-center rounded-2xl" @click="isEmployeesOpen = true">
         Сотрудники
       </UButton>
     </div>
 
     <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
       <div class="flex flex-wrap items-center gap-2">
-        <UButton
-          icon="i-lucide-chevron-left"
-          color="neutral"
-          variant="outline"
-          square
-          aria-label="Предыдущая неделя"
-          @click="moveWeek(-7)"
-        />
-        <UButton
-          color="neutral"
-          variant="outline"
-          @click="goToday"
-        >
+        <UButton icon="i-lucide-chevron-left" color="neutral" variant="outline" square aria-label="Предыдущая неделя"
+          @click="moveWeek(-7)" />
+        <UButton color="neutral" variant="outline" @click="goToday">
           Сегодня
         </UButton>
-        <UButton
-          icon="i-lucide-chevron-right"
-          color="neutral"
-          variant="outline"
-          square
-          aria-label="Следующая неделя"
-          @click="moveWeek(7)"
-        />
+        <UButton icon="i-lucide-chevron-right" color="neutral" variant="outline" square aria-label="Следующая неделя"
+          @click="moveWeek(7)" />
         <p class="min-w-40 text-sm font-medium text-highlighted">
           {{ weekTitle }}
         </p>
       </div>
 
-      <USelect
-        v-model="pointModel"
-        :items="pointOptions"
-        value-key="value"
-        label-key="label"
-        size="lg"
-        class="w-full xl:max-w-sm"
-        aria-label="Пункт проката"
-      />
+      <USelect v-model="pointModel" :items="pointOptions" value-key="value" label-key="label" size="lg"
+        class="w-full xl:max-w-sm" aria-label="Пункт проката" />
     </div>
 
-    <div
-      v-if="loadError"
-      class="flex flex-col gap-3 rounded-3xl border border-error/30 bg-error/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
-    >
+    <div v-if="loadError"
+      class="flex flex-col gap-3 rounded-3xl border border-error/30 bg-error/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <p class="text-sm text-error">
         {{ loadError }}
       </p>
-      <UButton
-        color="neutral"
-        variant="outline"
-        @click="loadWeek"
-      >
+      <UButton color="neutral" variant="outline" @click="loadWeek">
         Повторить
       </UButton>
     </div>
 
-    <div
-      v-if="isLoading && !week"
-      class="h-96 animate-pulse rounded-3xl border border-default bg-elevated/40"
-    />
+    <div v-if="isLoading && !week" class="h-96 animate-pulse rounded-3xl border border-default bg-elevated/40" />
 
-    <div
-      v-else-if="week && !week.employees.length"
-      class="rounded-3xl border border-dashed border-default px-6 py-16 text-center"
-    >
+    <div v-else-if="week && !week.employees.length"
+      class="rounded-3xl border border-dashed border-default px-6 py-16 text-center">
       <p class="text-base font-medium text-highlighted">
         Нет сотрудников для этой недели
       </p>
       <p class="mt-2 text-sm text-muted">
         Добавьте в график администратора или сотрудника и укажите пункт проката.
       </p>
-      <UButton
-        class="mt-5 rounded-2xl"
-        icon="i-lucide-plus"
-        @click="isEmployeesOpen = true"
-      >
+      <UButton class="mt-5 rounded-2xl" icon="i-lucide-plus" @click="isEmployeesOpen = true">
         Добавить сотрудника
       </UButton>
     </div>
 
-    <div
-      v-else-if="week"
-      class="overflow-x-auto rounded-3xl border border-default bg-default"
-      :class="isLoading ? 'opacity-60' : ''"
-    >
+    <div v-else-if="week" class="overflow-x-auto rounded-3xl border border-default bg-default"
+      :class="isLoading ? 'opacity-60' : ''">
       <table class="min-w-[960px] w-full border-collapse text-left">
         <thead>
           <tr class="border-b border-default">
-            <th class="sticky left-0 z-10 bg-default px-3 py-3 text-xs font-medium uppercase tracking-wide text-muted">
+            <th class=" bg-default px-3 py-3 text-xs font-medium uppercase tracking-wide text-muted">
               Сотрудник
             </th>
-            <th
-              v-for="day in weekDays"
-              :key="day.key"
-              class="min-w-36 px-2 py-3 text-xs font-medium uppercase tracking-wide"
-              :class="dayHeaderClass(day)"
-            >
+            <th v-for="day in weekDays" :key="day.key"
+              class="min-w-36 px-2 py-3 text-xs font-medium uppercase tracking-wide" :class="dayHeaderClass(day)">
               <span class="block">{{ day.weekday }}</span>
               <span class="mt-1 block text-sm normal-case tracking-normal">{{ day.label }}</span>
             </th>
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="employee in week.employees"
-            :key="employee.id"
-          >
-            <th
-              class="sticky left-0 z-10 border-b border-default bg-default px-3 py-3 text-left align-top"
-              :class="employee.isActive ? '' : 'opacity-60'"
-            >
+          <tr v-for="employee in week.employees" :key="employee.id">
+            <th class="border-b border-default bg-default px-3 py-3 text-left align-top"
+              :class="employee.isActive ? '' : 'opacity-60'">
               <span class="block max-w-44 truncate text-sm font-medium text-highlighted">
                 {{ employee.name }}
               </span>
               <span class="mt-1 block max-w-44 truncate text-xs font-normal text-muted">
                 {{ employee.phone }}
               </span>
-              <span
-                v-if="!employee.isActive"
-                class="mt-1 block text-xs font-normal text-muted"
-              >
+              <span v-if="!employee.isActive" class="mt-1 block text-xs font-normal text-muted">
                 Неактивен
               </span>
             </th>
-            <td
-              v-for="day in weekDays"
-              :key="day.key"
-              class="relative h-28 border-b border-s border-default p-1 align-top"
-              :class="[
+            <td v-for="day in weekDays" :key="day.key"
+              class="relative h-28 border-b border-s border-default p-1 align-top" :class="[
                 day.isToday ? 'bg-primary/5' : '',
                 dropTargetKey === `${employee.id}:${day.key}` ? 'bg-primary/10 ring-2 ring-inset ring-primary' : ''
-              ]"
-              @dragover="onCellDragOver(employee, day.key, $event)"
+              ]" @dragover="onCellDragOver(employee, day.key, $event)"
               @dragleave="dropTargetKey = dropTargetKey === `${employee.id}:${day.key}` ? null : dropTargetKey"
-              @drop.prevent="onCellDrop(employee, day.key)"
-            >
-              <button
-                v-if="employee.isActive"
-                type="button"
-                class="absolute inset-0 hover:bg-elevated/70"
-                :aria-label="`Добавить смену, ${employee.name}, ${day.label}`"
-                @click="openCreate(employee, day.key)"
-              />
+              @drop.prevent="onCellDrop(employee, day.key)">
+              <button v-if="employee.isActive" type="button" class="absolute inset-0 hover:bg-elevated/70"
+                :aria-label="`Добавить смену, ${employee.name}, ${day.label}`" @click="openCreate(employee, day.key)" />
               <div class="relative z-10 flex flex-col gap-1">
-                <button
-                  v-for="shift in cellShifts(employee.id, day.key)"
-                  :key="shift.id"
-                  type="button"
-                  draggable="true"
+                <button v-for="shift in cellShifts(employee.id, day.key)" :key="shift.id" type="button" draggable="true"
                   class="cursor-grab rounded-xl bg-primary/10 px-2 py-1 text-left ring-1 ring-primary/20 hover:bg-primary/15 active:cursor-grabbing"
-                  :class="draggingShiftId === shift.id ? 'opacity-50' : ''"
-                  @dragstart="onShiftDragStart(shift, $event)"
-                  @dragend="onShiftDragEnd"
-                  @click="openEdit(employee, shift)"
-                >
+                  :class="draggingShiftId === shift.id ? 'opacity-50' : ''" @dragstart="onShiftDragStart(shift, $event)"
+                  @dragend="onShiftDragEnd" @click="openEdit(employee, shift)">
                   <span class="block text-xs font-medium text-primary">
                     {{ shiftTimeLabel(shift, day.key) }}
                   </span>
@@ -511,45 +435,25 @@ watch([anchor, rentalPointId], () => {
       </table>
     </div>
 
-    <UModal
-      v-model:open="isEmployeesOpen"
-      title="Сотрудники"
-      description="Выберите пользователя с ролью «Сотрудник» или «Администратор» и укажите пункты проката."
-      :ui="{
+    <UModal v-model:open="isEmployeesOpen" title="Сотрудники"
+      description="Выберите пользователя с ролью «Сотрудник» или «Администратор» и укажите пункты проката." :ui="{
         content: 'sm:max-w-4xl',
         body: 'p-5 sm:p-6'
-      }"
-    >
+      }">
       <template #body>
-        <AdminEmployeesManager
-          v-if="isEmployeesOpen"
-          @saved="handleEmployeesSaved"
-        />
+        <AdminEmployeesManager v-if="isEmployeesOpen" @saved="handleEmployeesSaved" />
       </template>
     </UModal>
 
-    <UModal
-      v-model:open="shiftModalOpen"
-      :title="shiftModalTitle"
-      :description="shiftModalDescription"
-      :ui="{
-        content: 'sm:max-w-xl',
-        body: 'p-5 sm:p-6'
-      }"
-    >
+    <UModal v-model:open="shiftModalOpen" :title="shiftModalTitle" :description="shiftModalDescription" :ui="{
+      content: 'sm:max-w-xl',
+      body: 'p-5 sm:p-6'
+    }">
       <template #body>
-        <AdminScheduleShiftForm
-          v-if="shiftDraft && week"
-          :key="shiftDraft.key"
-          :employee-id="shiftDraft.employee.id"
-          :date="shiftDraft.date"
-          :rental-points="week.rentalPoints"
-          :allowed-point-ids="shiftDraft.employee.rentalPointIds"
-          :default-rental-point-id="rentalPointId"
-          :shift="shiftDraft.shift"
-          @saved="handleShiftSaved"
-          @cancel="shiftDraft = null"
-        />
+        <AdminScheduleShiftForm v-if="shiftDraft && week" :key="shiftDraft.key" :employee-id="shiftDraft.employee.id"
+          :date="shiftDraft.date" :rental-points="week.rentalPoints"
+          :allowed-point-ids="shiftDraft.employee.rentalPointIds" :default-rental-point-id="rentalPointId"
+          :shift="shiftDraft.shift" @saved="handleShiftSaved" @cancel="shiftDraft = null" />
       </template>
     </UModal>
   </section>

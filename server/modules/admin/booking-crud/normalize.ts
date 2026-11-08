@@ -232,17 +232,10 @@ function normalizeAdminBookingPayload(dto: AdminCreateBookingDto): NormalizedAdm
   const customerName = normalizeNullableString(dto.customerName)
   const customerPhone = normalizePhone(dto.customerPhone)
 
-  if (!clientId && !customerName) {
+  if (!clientId) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Укажите пользователя или заполните имя клиента вручную.'
-    })
-  }
-
-  if (!clientId && !customerPhone) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Укажите пользователя или заполните телефон клиента вручную.'
+      statusMessage: 'Создайте клиента, чтобы оформить бронь.'
     })
   }
 

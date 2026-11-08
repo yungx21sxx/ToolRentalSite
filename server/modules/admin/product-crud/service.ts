@@ -161,6 +161,23 @@ async function validateAdminProductPayload(
     })
   }
 
+  if (payload.slug) {
+    const existingSlug = await prisma.product.findFirst({
+      where: {
+        slug: payload.slug,
+        ...(currentProductId ? { id: { not: currentProductId } } : {})
+      },
+      select: { id: true }
+    })
+
+    if (existingSlug) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'Такой адрес карточки продажи уже занят.'
+      })
+    }
+  }
+
   if (!currentProductId) {
     const hasBoundPhotos = photos.some(photo => photo.productId !== null)
 
@@ -241,6 +258,11 @@ export async function getAdminProductFormData(productId?: string): Promise<Admin
       deposit: true,
       dailyPrice: true,
       purchasePrice: true,
+      forRent: true,
+      forSale: true,
+      salePrice: true,
+      saleStock: true,
+      slug: true,
       photos: {
         select: {
           id: true,
@@ -286,6 +308,11 @@ export async function getAdminProductFormData(productId?: string): Promise<Admin
       deposit: product.deposit,
       dailyPrice: product.dailyPrice,
       purchasePrice: product.purchasePrice,
+      forRent: product.forRent,
+      forSale: product.forSale,
+      salePrice: product.salePrice,
+      saleStock: product.saleStock,
+      slug: product.slug,
       photos: product.photos,
       rentalPoints: product.availableIn
     },
@@ -312,6 +339,11 @@ export async function createAdminProduct(
         deposit: payload.deposit,
         dailyPrice: payload.dailyPrice,
         purchasePrice: payload.purchasePrice,
+        forRent: payload.forRent,
+        forSale: payload.forSale,
+        salePrice: payload.salePrice,
+        saleStock: payload.saleStock,
+        slug: payload.slug,
         photo: coverPhoto?.urlMin ?? null,
         availableIn: {
           createMany: {
@@ -403,6 +435,11 @@ export async function updateAdminProduct(
         deposit: payload.deposit,
         dailyPrice: payload.dailyPrice,
         purchasePrice: payload.purchasePrice,
+        forRent: payload.forRent,
+        forSale: payload.forSale,
+        salePrice: payload.salePrice,
+        saleStock: payload.saleStock,
+        slug: payload.slug,
         photo: coverPhoto?.urlMin ?? null,
         availableIn: {
           deleteMany: {},

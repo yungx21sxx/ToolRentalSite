@@ -58,4 +58,20 @@ export interface AdminUserFormResponse {
 
 export interface AdminUserUpsertResponse {
   id: string
+  name?: string
+  surname?: string | null
+  patronymic?: string | null
+  phone?: string
+  email?: string | null
+  linkedExisting?: boolean
+}
+
+export interface AdminCreatedUser {
+  id: string
+  name: string
+  surname: string | null
+  patronymic: string | null
+  fullName: string
+  phone: string
+  email: string | null
 }

@@ -54,7 +54,7 @@ async function submit() {
 </script>
 
 <template>
-  <div class="rounded-2xl border border-dashed border-default p-4">
+  <div class="rounded-2xl bg-elevated/40 p-4">
     <div class="space-y-2">
       <h4 class="font-medium text-highlighted">
         Добавить пункт проката

@@ -11,7 +11,8 @@ export const USERS_TABLE_SORT_FIELDS = [
   'createdAt',
   'debtAmount',
   'bookingsCount',
-  'revenue'
+  'revenue',
+  'purchasesAmount'
 ] as const
 
 export type UsersTableSortField = typeof USERS_TABLE_SORT_FIELDS[number]

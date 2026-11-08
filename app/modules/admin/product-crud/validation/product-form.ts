@@ -41,11 +41,6 @@ export function validateAdminProductForm(formState: AdminProductFormState): Admi
     'name',
     'Название товара обязательно для заполнения'
   )
-  const skuError = validateRequiredText(
-    formState.SKU,
-    'SKU',
-    'Артикул обязателен для заполнения'
-  )
   const categoryError = validateRequiredText(
     formState.categoryId,
     'categoryId',
@@ -55,11 +50,6 @@ export function validateAdminProductForm(formState: AdminProductFormState): Admi
     formState.subCategoryId,
     'subCategoryId',
     'Выберите подкатегорию'
-  )
-  const inventoryError = validateRequiredText(
-    formState.InventoryNumber,
-    'InventoryNumber',
-    'Инвентарный номер обязателен для заполнения'
   )
   const dailyPriceError = validateNonNegativeInteger(
     formState.dailyPrice,
@@ -79,10 +69,8 @@ export function validateAdminProductForm(formState: AdminProductFormState): Admi
 
   for (const error of [
     nameError,
-    skuError,
     categoryError,
     subCategoryError,
-    inventoryError,
     dailyPriceError,
     depositError,
     purchasePriceError
@@ -90,6 +78,20 @@ export function validateAdminProductForm(formState: AdminProductFormState): Admi
     if (error) {
       errors.push(error)
     }
+  }
+
+  if (!formState.forRent && !formState.forSale) {
+    errors.push({
+      name: 'forSale',
+      message: 'Включите аренду или продажу'
+    })
+  }
+
+  if (formState.forSale && (!Number.isFinite(formState.salePrice) || formState.salePrice <= 0)) {
+    errors.push({
+      name: 'salePrice',
+      message: 'Укажите цену продажи'
+    })
   }
 
   if (!formState.rentalPoints.length) {

@@ -27,6 +27,11 @@ function createEmptyState(): AdminProductFormState {
     deposit: 0,
     dailyPrice: 0,
     purchasePrice: 0,
+    forRent: true,
+    forSale: false,
+    salePrice: 0,
+    saleStock: 0,
+    slug: '',
     rentalPoints: [],
     photos: []
   }
@@ -138,6 +143,11 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
       deposit: response.product?.deposit ?? 0,
       dailyPrice: response.product?.dailyPrice ?? 0,
       purchasePrice: response.product?.purchasePrice ?? 0,
+      forRent: response.product?.forRent ?? true,
+      forSale: response.product?.forSale ?? false,
+      salePrice: response.product?.salePrice ?? 0,
+      saleStock: response.product?.saleStock ?? 0,
+      slug: response.product?.slug ?? '',
       rentalPoints: createRentalPointState(response),
       photos: response.product?.photos ?? []
     } satisfies AdminProductFormState)
@@ -210,6 +220,11 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
       deposit: Number(state.deposit) || 0,
       dailyPrice: Number(state.dailyPrice) || 0,
       purchasePrice: Number(state.purchasePrice) || 0,
+      forRent: state.forRent,
+      forSale: state.forSale,
+      salePrice: Number(state.salePrice) || 0,
+      saleStock: Number(state.saleStock) || 0,
+      slug: state.slug.trim() || null,
       rentalPoints,
       photos: state.photos.map((photo, index) => ({
         id: photo.id,

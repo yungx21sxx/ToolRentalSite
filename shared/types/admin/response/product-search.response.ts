@@ -4,6 +4,8 @@ export interface AdminProductSearchItemResponse {
   SKU: string
   dailyPrice: number
   deposit: number
+  salePrice: number
+  saleStock: number
   rentPointName: string
   subcategoryName: string | null
   photoURL: string | null

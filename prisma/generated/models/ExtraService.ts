@@ -38,21 +38,18 @@ export type ExtraServiceMinAggregateOutputType = {
   id: string | null
   name: string | null
   price: number | null
-  bookingId: string | null
 }
 
 export type ExtraServiceMaxAggregateOutputType = {
   id: string | null
   name: string | null
   price: number | null
-  bookingId: string | null
 }
 
 export type ExtraServiceCountAggregateOutputType = {
   id: number
   name: number
   price: number
-  bookingId: number
   _all: number
 }
 
@@ -69,21 +66,18 @@ export type ExtraServiceMinAggregateInputType = {
   id?: true
   name?: true
   price?: true
-  bookingId?: true
 }
 
 export type ExtraServiceMaxAggregateInputType = {
   id?: true
   name?: true
   price?: true
-  bookingId?: true
 }
 
 export type ExtraServiceCountAggregateInputType = {
   id?: true
   name?: true
   price?: true
-  bookingId?: true
   _all?: true
 }
 
@@ -177,7 +171,6 @@ export type ExtraServiceGroupByOutputType = {
   id: string
   name: string
   price: number
-  bookingId: string
   _count: ExtraServiceCountAggregateOutputType | null
   _avg: ExtraServiceAvgAggregateOutputType | null
   _sum: ExtraServiceSumAggregateOutputType | null
@@ -207,34 +200,33 @@ export type ExtraServiceWhereInput = {
   id?: Prisma.StringFilter<"ExtraService"> | string
   name?: Prisma.StringFilter<"ExtraService"> | string
   price?: Prisma.IntFilter<"ExtraService"> | number
-  bookingId?: Prisma.StringFilter<"ExtraService"> | string
-  booking?: Prisma.XOR<Prisma.BookingScalarRelationFilter, Prisma.BookingWhereInput>
+  bookings?: Prisma.BookingListRelationFilter
+  saleOrders?: Prisma.SaleOrderListRelationFilter
 }
 
 export type ExtraServiceOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
-  bookingId?: Prisma.SortOrder
-  booking?: Prisma.BookingOrderByWithRelationInput
+  bookings?: Prisma.BookingOrderByRelationAggregateInput
+  saleOrders?: Prisma.SaleOrderOrderByRelationAggregateInput
 }
 
 export type ExtraServiceWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  name?: string
   AND?: Prisma.ExtraServiceWhereInput | Prisma.ExtraServiceWhereInput[]
   OR?: Prisma.ExtraServiceWhereInput[]
   NOT?: Prisma.ExtraServiceWhereInput | Prisma.ExtraServiceWhereInput[]
-  name?: Prisma.StringFilter<"ExtraService"> | string
   price?: Prisma.IntFilter<"ExtraService"> | number
-  bookingId?: Prisma.StringFilter<"ExtraService"> | string
-  booking?: Prisma.XOR<Prisma.BookingScalarRelationFilter, Prisma.BookingWhereInput>
-}, "id">
+  bookings?: Prisma.BookingListRelationFilter
+  saleOrders?: Prisma.SaleOrderListRelationFilter
+}, "id" | "name">
 
 export type ExtraServiceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
-  bookingId?: Prisma.SortOrder
   _count?: Prisma.ExtraServiceCountOrderByAggregateInput
   _avg?: Prisma.ExtraServiceAvgOrderByAggregateInput
   _max?: Prisma.ExtraServiceMaxOrderByAggregateInput
@@ -249,42 +241,44 @@ export type ExtraServiceScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"ExtraService"> | string
   name?: Prisma.StringWithAggregatesFilter<"ExtraService"> | string
   price?: Prisma.IntWithAggregatesFilter<"ExtraService"> | number
-  bookingId?: Prisma.StringWithAggregatesFilter<"ExtraService"> | string
 }
 
 export type ExtraServiceCreateInput = {
   id?: string
   name: string
   price: number
-  booking: Prisma.BookingCreateNestedOneWithoutExtraServicesInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutExtraServicesInput
+  saleOrders?: Prisma.SaleOrderCreateNestedManyWithoutExtraServicesInput
 }
 
 export type ExtraServiceUncheckedCreateInput = {
   id?: string
   name: string
   price: number
-  bookingId: string
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutExtraServicesInput
+  saleOrders?: Prisma.SaleOrderUncheckedCreateNestedManyWithoutExtraServicesInput
 }
 
 export type ExtraServiceUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.IntFieldUpdateOperationsInput | number
-  booking?: Prisma.BookingUpdateOneRequiredWithoutExtraServicesNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutExtraServicesNestedInput
+  saleOrders?: Prisma.SaleOrderUpdateManyWithoutExtraServicesNestedInput
 }
 
 export type ExtraServiceUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.IntFieldUpdateOperationsInput | number
-  bookingId?: Prisma.StringFieldUpdateOperationsInput | string
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutExtraServicesNestedInput
+  saleOrders?: Prisma.SaleOrderUncheckedUpdateManyWithoutExtraServicesNestedInput
 }
 
 export type ExtraServiceCreateManyInput = {
   id?: string
   name: string
   price: number
-  bookingId: string
 }
 
 export type ExtraServiceUpdateManyMutationInput = {
@@ -297,14 +291,12 @@ export type ExtraServiceUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.IntFieldUpdateOperationsInput | number
-  bookingId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ExtraServiceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
-  bookingId?: Prisma.SortOrder
 }
 
 export type ExtraServiceAvgOrderByAggregateInput = {
@@ -315,14 +307,12 @@ export type ExtraServiceMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
-  bookingId?: Prisma.SortOrder
 }
 
 export type ExtraServiceMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
-  bookingId?: Prisma.SortOrder
 }
 
 export type ExtraServiceSumOrderByAggregateInput = {
@@ -339,83 +329,115 @@ export type ExtraServiceOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type ExtraServiceCreateNestedManyWithoutBookingInput = {
-  create?: Prisma.XOR<Prisma.ExtraServiceCreateWithoutBookingInput, Prisma.ExtraServiceUncheckedCreateWithoutBookingInput> | Prisma.ExtraServiceCreateWithoutBookingInput[] | Prisma.ExtraServiceUncheckedCreateWithoutBookingInput[]
-  connectOrCreate?: Prisma.ExtraServiceCreateOrConnectWithoutBookingInput | Prisma.ExtraServiceCreateOrConnectWithoutBookingInput[]
-  createMany?: Prisma.ExtraServiceCreateManyBookingInputEnvelope
+export type ExtraServiceCreateNestedManyWithoutBookingsInput = {
+  create?: Prisma.XOR<Prisma.ExtraServiceCreateWithoutBookingsInput, Prisma.ExtraServiceUncheckedCreateWithoutBookingsInput> | Prisma.ExtraServiceCreateWithoutBookingsInput[] | Prisma.ExtraServiceUncheckedCreateWithoutBookingsInput[]
+  connectOrCreate?: Prisma.ExtraServiceCreateOrConnectWithoutBookingsInput | Prisma.ExtraServiceCreateOrConnectWithoutBookingsInput[]
   connect?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
 }
 
-export type ExtraServiceUncheckedCreateNestedManyWithoutBookingInput = {
-  create?: Prisma.XOR<Prisma.ExtraServiceCreateWithoutBookingInput, Prisma.ExtraServiceUncheckedCreateWithoutBookingInput> | Prisma.ExtraServiceCreateWithoutBookingInput[] | Prisma.ExtraServiceUncheckedCreateWithoutBookingInput[]
-  connectOrCreate?: Prisma.ExtraServiceCreateOrConnectWithoutBookingInput | Prisma.ExtraServiceCreateOrConnectWithoutBookingInput[]
-  createMany?: Prisma.ExtraServiceCreateManyBookingInputEnvelope
+export type ExtraServiceUncheckedCreateNestedManyWithoutBookingsInput = {
+  create?: Prisma.XOR<Prisma.ExtraServiceCreateWithoutBookingsInput, Prisma.ExtraServiceUncheckedCreateWithoutBookingsInput> | Prisma.ExtraServiceCreateWithoutBookingsInput[] | Prisma.ExtraServiceUncheckedCreateWithoutBookingsInput[]
+  connectOrCreate?: Prisma.ExtraServiceCreateOrConnectWithoutBookingsInput | Prisma.ExtraServiceCreateOrConnectWithoutBookingsInput[]
   connect?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
 }
 
-export type ExtraServiceUpdateManyWithoutBookingNestedInput = {
-  create?: Prisma.XOR<Prisma.ExtraServiceCreateWithoutBookingInput, Prisma.ExtraServiceUncheckedCreateWithoutBookingInput> | Prisma.ExtraServiceCreateWithoutBookingInput[] | Prisma.ExtraServiceUncheckedCreateWithoutBookingInput[]
-  connectOrCreate?: Prisma.ExtraServiceCreateOrConnectWithoutBookingInput | Prisma.ExtraServiceCreateOrConnectWithoutBookingInput[]
-  upsert?: Prisma.ExtraServiceUpsertWithWhereUniqueWithoutBookingInput | Prisma.ExtraServiceUpsertWithWhereUniqueWithoutBookingInput[]
-  createMany?: Prisma.ExtraServiceCreateManyBookingInputEnvelope
+export type ExtraServiceUpdateManyWithoutBookingsNestedInput = {
+  create?: Prisma.XOR<Prisma.ExtraServiceCreateWithoutBookingsInput, Prisma.ExtraServiceUncheckedCreateWithoutBookingsInput> | Prisma.ExtraServiceCreateWithoutBookingsInput[] | Prisma.ExtraServiceUncheckedCreateWithoutBookingsInput[]
+  connectOrCreate?: Prisma.ExtraServiceCreateOrConnectWithoutBookingsInput | Prisma.ExtraServiceCreateOrConnectWithoutBookingsInput[]
+  upsert?: Prisma.ExtraServiceUpsertWithWhereUniqueWithoutBookingsInput | Prisma.ExtraServiceUpsertWithWhereUniqueWithoutBookingsInput[]
   set?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
   disconnect?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
   delete?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
   connect?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
-  update?: Prisma.ExtraServiceUpdateWithWhereUniqueWithoutBookingInput | Prisma.ExtraServiceUpdateWithWhereUniqueWithoutBookingInput[]
-  updateMany?: Prisma.ExtraServiceUpdateManyWithWhereWithoutBookingInput | Prisma.ExtraServiceUpdateManyWithWhereWithoutBookingInput[]
+  update?: Prisma.ExtraServiceUpdateWithWhereUniqueWithoutBookingsInput | Prisma.ExtraServiceUpdateWithWhereUniqueWithoutBookingsInput[]
+  updateMany?: Prisma.ExtraServiceUpdateManyWithWhereWithoutBookingsInput | Prisma.ExtraServiceUpdateManyWithWhereWithoutBookingsInput[]
   deleteMany?: Prisma.ExtraServiceScalarWhereInput | Prisma.ExtraServiceScalarWhereInput[]
 }
 
-export type ExtraServiceUncheckedUpdateManyWithoutBookingNestedInput = {
-  create?: Prisma.XOR<Prisma.ExtraServiceCreateWithoutBookingInput, Prisma.ExtraServiceUncheckedCreateWithoutBookingInput> | Prisma.ExtraServiceCreateWithoutBookingInput[] | Prisma.ExtraServiceUncheckedCreateWithoutBookingInput[]
-  connectOrCreate?: Prisma.ExtraServiceCreateOrConnectWithoutBookingInput | Prisma.ExtraServiceCreateOrConnectWithoutBookingInput[]
-  upsert?: Prisma.ExtraServiceUpsertWithWhereUniqueWithoutBookingInput | Prisma.ExtraServiceUpsertWithWhereUniqueWithoutBookingInput[]
-  createMany?: Prisma.ExtraServiceCreateManyBookingInputEnvelope
+export type ExtraServiceUncheckedUpdateManyWithoutBookingsNestedInput = {
+  create?: Prisma.XOR<Prisma.ExtraServiceCreateWithoutBookingsInput, Prisma.ExtraServiceUncheckedCreateWithoutBookingsInput> | Prisma.ExtraServiceCreateWithoutBookingsInput[] | Prisma.ExtraServiceUncheckedCreateWithoutBookingsInput[]
+  connectOrCreate?: Prisma.ExtraServiceCreateOrConnectWithoutBookingsInput | Prisma.ExtraServiceCreateOrConnectWithoutBookingsInput[]
+  upsert?: Prisma.ExtraServiceUpsertWithWhereUniqueWithoutBookingsInput | Prisma.ExtraServiceUpsertWithWhereUniqueWithoutBookingsInput[]
   set?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
   disconnect?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
   delete?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
   connect?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
-  update?: Prisma.ExtraServiceUpdateWithWhereUniqueWithoutBookingInput | Prisma.ExtraServiceUpdateWithWhereUniqueWithoutBookingInput[]
-  updateMany?: Prisma.ExtraServiceUpdateManyWithWhereWithoutBookingInput | Prisma.ExtraServiceUpdateManyWithWhereWithoutBookingInput[]
+  update?: Prisma.ExtraServiceUpdateWithWhereUniqueWithoutBookingsInput | Prisma.ExtraServiceUpdateWithWhereUniqueWithoutBookingsInput[]
+  updateMany?: Prisma.ExtraServiceUpdateManyWithWhereWithoutBookingsInput | Prisma.ExtraServiceUpdateManyWithWhereWithoutBookingsInput[]
   deleteMany?: Prisma.ExtraServiceScalarWhereInput | Prisma.ExtraServiceScalarWhereInput[]
 }
 
-export type ExtraServiceCreateWithoutBookingInput = {
+export type ExtraServiceCreateNestedManyWithoutSaleOrdersInput = {
+  create?: Prisma.XOR<Prisma.ExtraServiceCreateWithoutSaleOrdersInput, Prisma.ExtraServiceUncheckedCreateWithoutSaleOrdersInput> | Prisma.ExtraServiceCreateWithoutSaleOrdersInput[] | Prisma.ExtraServiceUncheckedCreateWithoutSaleOrdersInput[]
+  connectOrCreate?: Prisma.ExtraServiceCreateOrConnectWithoutSaleOrdersInput | Prisma.ExtraServiceCreateOrConnectWithoutSaleOrdersInput[]
+  connect?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
+}
+
+export type ExtraServiceUncheckedCreateNestedManyWithoutSaleOrdersInput = {
+  create?: Prisma.XOR<Prisma.ExtraServiceCreateWithoutSaleOrdersInput, Prisma.ExtraServiceUncheckedCreateWithoutSaleOrdersInput> | Prisma.ExtraServiceCreateWithoutSaleOrdersInput[] | Prisma.ExtraServiceUncheckedCreateWithoutSaleOrdersInput[]
+  connectOrCreate?: Prisma.ExtraServiceCreateOrConnectWithoutSaleOrdersInput | Prisma.ExtraServiceCreateOrConnectWithoutSaleOrdersInput[]
+  connect?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
+}
+
+export type ExtraServiceUpdateManyWithoutSaleOrdersNestedInput = {
+  create?: Prisma.XOR<Prisma.ExtraServiceCreateWithoutSaleOrdersInput, Prisma.ExtraServiceUncheckedCreateWithoutSaleOrdersInput> | Prisma.ExtraServiceCreateWithoutSaleOrdersInput[] | Prisma.ExtraServiceUncheckedCreateWithoutSaleOrdersInput[]
+  connectOrCreate?: Prisma.ExtraServiceCreateOrConnectWithoutSaleOrdersInput | Prisma.ExtraServiceCreateOrConnectWithoutSaleOrdersInput[]
+  upsert?: Prisma.ExtraServiceUpsertWithWhereUniqueWithoutSaleOrdersInput | Prisma.ExtraServiceUpsertWithWhereUniqueWithoutSaleOrdersInput[]
+  set?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
+  disconnect?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
+  delete?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
+  connect?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
+  update?: Prisma.ExtraServiceUpdateWithWhereUniqueWithoutSaleOrdersInput | Prisma.ExtraServiceUpdateWithWhereUniqueWithoutSaleOrdersInput[]
+  updateMany?: Prisma.ExtraServiceUpdateManyWithWhereWithoutSaleOrdersInput | Prisma.ExtraServiceUpdateManyWithWhereWithoutSaleOrdersInput[]
+  deleteMany?: Prisma.ExtraServiceScalarWhereInput | Prisma.ExtraServiceScalarWhereInput[]
+}
+
+export type ExtraServiceUncheckedUpdateManyWithoutSaleOrdersNestedInput = {
+  create?: Prisma.XOR<Prisma.ExtraServiceCreateWithoutSaleOrdersInput, Prisma.ExtraServiceUncheckedCreateWithoutSaleOrdersInput> | Prisma.ExtraServiceCreateWithoutSaleOrdersInput[] | Prisma.ExtraServiceUncheckedCreateWithoutSaleOrdersInput[]
+  connectOrCreate?: Prisma.ExtraServiceCreateOrConnectWithoutSaleOrdersInput | Prisma.ExtraServiceCreateOrConnectWithoutSaleOrdersInput[]
+  upsert?: Prisma.ExtraServiceUpsertWithWhereUniqueWithoutSaleOrdersInput | Prisma.ExtraServiceUpsertWithWhereUniqueWithoutSaleOrdersInput[]
+  set?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
+  disconnect?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
+  delete?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
+  connect?: Prisma.ExtraServiceWhereUniqueInput | Prisma.ExtraServiceWhereUniqueInput[]
+  update?: Prisma.ExtraServiceUpdateWithWhereUniqueWithoutSaleOrdersInput | Prisma.ExtraServiceUpdateWithWhereUniqueWithoutSaleOrdersInput[]
+  updateMany?: Prisma.ExtraServiceUpdateManyWithWhereWithoutSaleOrdersInput | Prisma.ExtraServiceUpdateManyWithWhereWithoutSaleOrdersInput[]
+  deleteMany?: Prisma.ExtraServiceScalarWhereInput | Prisma.ExtraServiceScalarWhereInput[]
+}
+
+export type ExtraServiceCreateWithoutBookingsInput = {
   id?: string
   name: string
   price: number
+  saleOrders?: Prisma.SaleOrderCreateNestedManyWithoutExtraServicesInput
 }
 
-export type ExtraServiceUncheckedCreateWithoutBookingInput = {
+export type ExtraServiceUncheckedCreateWithoutBookingsInput = {
   id?: string
   name: string
   price: number
+  saleOrders?: Prisma.SaleOrderUncheckedCreateNestedManyWithoutExtraServicesInput
 }
 
-export type ExtraServiceCreateOrConnectWithoutBookingInput = {
+export type ExtraServiceCreateOrConnectWithoutBookingsInput = {
   where: Prisma.ExtraServiceWhereUniqueInput
-  create: Prisma.XOR<Prisma.ExtraServiceCreateWithoutBookingInput, Prisma.ExtraServiceUncheckedCreateWithoutBookingInput>
+  create: Prisma.XOR<Prisma.ExtraServiceCreateWithoutBookingsInput, Prisma.ExtraServiceUncheckedCreateWithoutBookingsInput>
 }
 
-export type ExtraServiceCreateManyBookingInputEnvelope = {
-  data: Prisma.ExtraServiceCreateManyBookingInput | Prisma.ExtraServiceCreateManyBookingInput[]
-}
-
-export type ExtraServiceUpsertWithWhereUniqueWithoutBookingInput = {
+export type ExtraServiceUpsertWithWhereUniqueWithoutBookingsInput = {
   where: Prisma.ExtraServiceWhereUniqueInput
-  update: Prisma.XOR<Prisma.ExtraServiceUpdateWithoutBookingInput, Prisma.ExtraServiceUncheckedUpdateWithoutBookingInput>
-  create: Prisma.XOR<Prisma.ExtraServiceCreateWithoutBookingInput, Prisma.ExtraServiceUncheckedCreateWithoutBookingInput>
+  update: Prisma.XOR<Prisma.ExtraServiceUpdateWithoutBookingsInput, Prisma.ExtraServiceUncheckedUpdateWithoutBookingsInput>
+  create: Prisma.XOR<Prisma.ExtraServiceCreateWithoutBookingsInput, Prisma.ExtraServiceUncheckedCreateWithoutBookingsInput>
 }
 
-export type ExtraServiceUpdateWithWhereUniqueWithoutBookingInput = {
+export type ExtraServiceUpdateWithWhereUniqueWithoutBookingsInput = {
   where: Prisma.ExtraServiceWhereUniqueInput
-  data: Prisma.XOR<Prisma.ExtraServiceUpdateWithoutBookingInput, Prisma.ExtraServiceUncheckedUpdateWithoutBookingInput>
+  data: Prisma.XOR<Prisma.ExtraServiceUpdateWithoutBookingsInput, Prisma.ExtraServiceUncheckedUpdateWithoutBookingsInput>
 }
 
-export type ExtraServiceUpdateManyWithWhereWithoutBookingInput = {
+export type ExtraServiceUpdateManyWithWhereWithoutBookingsInput = {
   where: Prisma.ExtraServiceScalarWhereInput
-  data: Prisma.XOR<Prisma.ExtraServiceUpdateManyMutationInput, Prisma.ExtraServiceUncheckedUpdateManyWithoutBookingInput>
+  data: Prisma.XOR<Prisma.ExtraServiceUpdateManyMutationInput, Prisma.ExtraServiceUncheckedUpdateManyWithoutBookingsInput>
 }
 
 export type ExtraServiceScalarWhereInput = {
@@ -425,87 +447,169 @@ export type ExtraServiceScalarWhereInput = {
   id?: Prisma.StringFilter<"ExtraService"> | string
   name?: Prisma.StringFilter<"ExtraService"> | string
   price?: Prisma.IntFilter<"ExtraService"> | number
-  bookingId?: Prisma.StringFilter<"ExtraService"> | string
 }
 
-export type ExtraServiceCreateManyBookingInput = {
+export type ExtraServiceCreateWithoutSaleOrdersInput = {
   id?: string
   name: string
   price: number
+  bookings?: Prisma.BookingCreateNestedManyWithoutExtraServicesInput
 }
 
-export type ExtraServiceUpdateWithoutBookingInput = {
+export type ExtraServiceUncheckedCreateWithoutSaleOrdersInput = {
+  id?: string
+  name: string
+  price: number
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutExtraServicesInput
+}
+
+export type ExtraServiceCreateOrConnectWithoutSaleOrdersInput = {
+  where: Prisma.ExtraServiceWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExtraServiceCreateWithoutSaleOrdersInput, Prisma.ExtraServiceUncheckedCreateWithoutSaleOrdersInput>
+}
+
+export type ExtraServiceUpsertWithWhereUniqueWithoutSaleOrdersInput = {
+  where: Prisma.ExtraServiceWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExtraServiceUpdateWithoutSaleOrdersInput, Prisma.ExtraServiceUncheckedUpdateWithoutSaleOrdersInput>
+  create: Prisma.XOR<Prisma.ExtraServiceCreateWithoutSaleOrdersInput, Prisma.ExtraServiceUncheckedCreateWithoutSaleOrdersInput>
+}
+
+export type ExtraServiceUpdateWithWhereUniqueWithoutSaleOrdersInput = {
+  where: Prisma.ExtraServiceWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExtraServiceUpdateWithoutSaleOrdersInput, Prisma.ExtraServiceUncheckedUpdateWithoutSaleOrdersInput>
+}
+
+export type ExtraServiceUpdateManyWithWhereWithoutSaleOrdersInput = {
+  where: Prisma.ExtraServiceScalarWhereInput
+  data: Prisma.XOR<Prisma.ExtraServiceUpdateManyMutationInput, Prisma.ExtraServiceUncheckedUpdateManyWithoutSaleOrdersInput>
+}
+
+export type ExtraServiceUpdateWithoutBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  saleOrders?: Prisma.SaleOrderUpdateManyWithoutExtraServicesNestedInput
+}
+
+export type ExtraServiceUncheckedUpdateWithoutBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  saleOrders?: Prisma.SaleOrderUncheckedUpdateManyWithoutExtraServicesNestedInput
+}
+
+export type ExtraServiceUncheckedUpdateManyWithoutBookingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
-export type ExtraServiceUncheckedUpdateWithoutBookingInput = {
+export type ExtraServiceUpdateWithoutSaleOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  bookings?: Prisma.BookingUpdateManyWithoutExtraServicesNestedInput
+}
+
+export type ExtraServiceUncheckedUpdateWithoutSaleOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutExtraServicesNestedInput
+}
+
+export type ExtraServiceUncheckedUpdateManyWithoutSaleOrdersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
-export type ExtraServiceUncheckedUpdateManyWithoutBookingInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  price?: Prisma.IntFieldUpdateOperationsInput | number
+
+/**
+ * Count Type ExtraServiceCountOutputType
+ */
+
+export type ExtraServiceCountOutputType = {
+  bookings: number
+  saleOrders: number
 }
 
+export type ExtraServiceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  bookings?: boolean | ExtraServiceCountOutputTypeCountBookingsArgs
+  saleOrders?: boolean | ExtraServiceCountOutputTypeCountSaleOrdersArgs
+}
+
+/**
+ * ExtraServiceCountOutputType without action
+ */
+export type ExtraServiceCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExtraServiceCountOutputType
+   */
+  select?: Prisma.ExtraServiceCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ExtraServiceCountOutputType without action
+ */
+export type ExtraServiceCountOutputTypeCountBookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookingWhereInput
+}
+
+/**
+ * ExtraServiceCountOutputType without action
+ */
+export type ExtraServiceCountOutputTypeCountSaleOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SaleOrderWhereInput
+}
 
 
 export type ExtraServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   price?: boolean
-  bookingId?: boolean
-  booking?: boolean | Prisma.BookingDefaultArgs<ExtArgs>
+  bookings?: boolean | Prisma.ExtraService$bookingsArgs<ExtArgs>
+  saleOrders?: boolean | Prisma.ExtraService$saleOrdersArgs<ExtArgs>
+  _count?: boolean | Prisma.ExtraServiceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["extraService"]>
 
 export type ExtraServiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   price?: boolean
-  bookingId?: boolean
-  booking?: boolean | Prisma.BookingDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["extraService"]>
 
 export type ExtraServiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   price?: boolean
-  bookingId?: boolean
-  booking?: boolean | Prisma.BookingDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["extraService"]>
 
 export type ExtraServiceSelectScalar = {
   id?: boolean
   name?: boolean
   price?: boolean
-  bookingId?: boolean
 }
 
-export type ExtraServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "price" | "bookingId", ExtArgs["result"]["extraService"]>
+export type ExtraServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "price", ExtArgs["result"]["extraService"]>
 export type ExtraServiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  booking?: boolean | Prisma.BookingDefaultArgs<ExtArgs>
+  bookings?: boolean | Prisma.ExtraService$bookingsArgs<ExtArgs>
+  saleOrders?: boolean | Prisma.ExtraService$saleOrdersArgs<ExtArgs>
+  _count?: boolean | Prisma.ExtraServiceCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type ExtraServiceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  booking?: boolean | Prisma.BookingDefaultArgs<ExtArgs>
-}
-export type ExtraServiceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  booking?: boolean | Prisma.BookingDefaultArgs<ExtArgs>
-}
+export type ExtraServiceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type ExtraServiceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $ExtraServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ExtraService"
   objects: {
-    booking: Prisma.$BookingPayload<ExtArgs>
+    bookings: Prisma.$BookingPayload<ExtArgs>[]
+    saleOrders: Prisma.$SaleOrderPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
     price: number
-    bookingId: string
   }, ExtArgs["result"]["extraService"]>
   composites: {}
 }
@@ -900,7 +1004,8 @@ readonly fields: ExtraServiceFieldRefs;
  */
 export interface Prisma__ExtraServiceClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  booking<T extends Prisma.BookingDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BookingDefaultArgs<ExtArgs>>): Prisma.Prisma__BookingClient<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  bookings<T extends Prisma.ExtraService$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExtraService$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  saleOrders<T extends Prisma.ExtraService$saleOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExtraService$saleOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SaleOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -933,7 +1038,6 @@ export interface ExtraServiceFieldRefs {
   readonly id: Prisma.FieldRef<"ExtraService", 'String'>
   readonly name: Prisma.FieldRef<"ExtraService", 'String'>
   readonly price: Prisma.FieldRef<"ExtraService", 'Int'>
-  readonly bookingId: Prisma.FieldRef<"ExtraService", 'String'>
 }
     
 
@@ -1186,10 +1290,6 @@ export type ExtraServiceCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * The data used to create many ExtraServices.
    */
   data: Prisma.ExtraServiceCreateManyInput | Prisma.ExtraServiceCreateManyInput[]
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ExtraServiceIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1260,10 +1360,6 @@ export type ExtraServiceUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many ExtraServices to update.
    */
   limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ExtraServiceIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1330,6 +1426,54 @@ export type ExtraServiceDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many ExtraServices to delete.
    */
   limit?: number
+}
+
+/**
+ * ExtraService.bookings
+ */
+export type ExtraService$bookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Booking
+   */
+  select?: Prisma.BookingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Booking
+   */
+  omit?: Prisma.BookingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingInclude<ExtArgs> | null
+  where?: Prisma.BookingWhereInput
+  orderBy?: Prisma.BookingOrderByWithRelationInput | Prisma.BookingOrderByWithRelationInput[]
+  cursor?: Prisma.BookingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookingScalarFieldEnum | Prisma.BookingScalarFieldEnum[]
+}
+
+/**
+ * ExtraService.saleOrders
+ */
+export type ExtraService$saleOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SaleOrder
+   */
+  select?: Prisma.SaleOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SaleOrder
+   */
+  omit?: Prisma.SaleOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SaleOrderInclude<ExtArgs> | null
+  where?: Prisma.SaleOrderWhereInput
+  orderBy?: Prisma.SaleOrderOrderByWithRelationInput | Prisma.SaleOrderOrderByWithRelationInput[]
+  cursor?: Prisma.SaleOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SaleOrderScalarFieldEnum | Prisma.SaleOrderScalarFieldEnum[]
 }
 
 /**

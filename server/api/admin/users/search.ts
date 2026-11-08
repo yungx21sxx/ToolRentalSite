@@ -2,6 +2,7 @@ import type { UserSearchDto } from '#shared/types/admin/dto/user-search-dto'
 import type { AdminUserSearchResponse } from '#shared/types/admin/response/user-search-response'
 import type { Prisma } from '../../../../prisma/generated/client'
 
+import Fuse from 'fuse.js'
 import { prisma } from '#server/shared/prisma'
 
 const MAX_RESULTS = 20
@@ -74,28 +75,63 @@ function buildPhoneWhere(query: string): Prisma.UserWhereInput {
   }
 }
 
-function matchesFullNameSearch(user: {
+function searchUsersByFullName<T extends {
+  id: string
   name: string
   surname: string | null
   patronymic: string | null
-}, query: string) {
+}>(users: T[], query: string) {
+  const documents = users.map(user => ({
+    id: user.id,
+    name: normalizeSearchText(user.name),
+    surname: normalizeSearchText(user.surname),
+    patronymic: normalizeSearchText(user.patronymic)
+  }))
+  const fuse = new Fuse(documents, {
+    keys: ['name', 'surname', 'patronymic'],
+    includeScore: true,
+    threshold: 0.35,
+    ignoreLocation: true,
+    minMatchCharLength: 2
+  })
   const terms = normalizeSearchText(query)
     .split(/\s+/)
-    .filter(Boolean)
+    .filter(term => term.length >= 2)
+  const usersById = new Map(users.map(user => [user.id, user]))
 
   if (!terms.length) {
-    return true
+    const needle = normalizeSearchText(query)
+
+    return users.filter(user => {
+      return [user.name, user.surname, user.patronymic]
+        .some(part => normalizeSearchText(part).includes(needle))
+    })
   }
 
-  const searchableParts = [
-    normalizeSearchText(user.name),
-    normalizeSearchText(user.surname),
-    normalizeSearchText(user.patronymic),
-    normalizeSearchText(buildFullName(user.name, user.surname, user.patronymic)),
-    normalizeSearchText([user.surname, user.name, user.patronymic].filter(Boolean).join(' '))
-  ].filter(Boolean)
+  const scores = new Map<string, number>()
+  let matchedIds: Set<string> | null = null
 
-  return terms.every(term => searchableParts.some(part => part.includes(term)))
+  for (const term of terms) {
+    const hits = fuse.search(term)
+    const hitIds = new Set<string>()
+
+    for (const hit of hits) {
+      hitIds.add(hit.item.id)
+      scores.set(hit.item.id, (scores.get(hit.item.id) ?? 0) + (hit.score ?? 1))
+    }
+
+    matchedIds = matchedIds
+      ? new Set([...matchedIds].filter(id => hitIds.has(id)))
+      : hitIds
+  }
+
+  return [...(matchedIds ?? [])]
+    .sort((leftId, rightId) => (scores.get(leftId) ?? 1) - (scores.get(rightId) ?? 1))
+    .flatMap((id) => {
+      const user = usersById.get(id)
+
+      return user ? [user] : []
+    })
 }
 
 export default defineEventHandler(async (event): Promise<AdminUserSearchResponse> => {
@@ -107,7 +143,7 @@ export default defineEventHandler(async (event): Promise<AdminUserSearchResponse
 
   const users = await prisma.user.findMany({
     where,
-    take: MAX_RESULTS,
+    ...(shouldUseInMemoryFullNameSearch ? {} : { take: MAX_RESULTS }),
     orderBy: [
       {
         surname: 'asc'
@@ -129,9 +165,9 @@ export default defineEventHandler(async (event): Promise<AdminUserSearchResponse
     }
   })
 
-  const filteredUsers = shouldUseInMemoryFullNameSearch
-    ? users.filter(user => matchesFullNameSearch(user, dto.query))
-    : users
+  const filteredUsers = (shouldUseInMemoryFullNameSearch
+    ? searchUsersByFullName(users, dto.query)
+    : users).slice(0, MAX_RESULTS)
 
   return {
     items: filteredUsers.map(user => ({

@@ -9,6 +9,10 @@ export interface AdminProductTableRowResponse {
   rentalPointLabels: string[]
   dailyPrice: number
   purchasePrice: number
+  forRent: boolean
+  forSale: boolean
+  salePrice: number
+  saleStock: number
   availableQuantity: number
   bookingsCount: number
   profit: number

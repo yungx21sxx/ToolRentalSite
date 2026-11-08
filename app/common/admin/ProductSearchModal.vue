@@ -11,6 +11,7 @@ import { ApiError, apiFetch } from '~/common/api/client'
 
 const props = defineProps<{
   rentalPointId?: string | null
+  forSale?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -20,6 +21,8 @@ const emit = defineEmits<{
     uuid: string
     dailyPrice: number
     deposit: number
+    salePrice: number
+    saleStock: number
   }]
 }>()
 
@@ -76,7 +79,8 @@ async function searchProducts() {
       body: {
         searchType: searchType.value,
         query,
-        rentalPointId: props.rentalPointId ?? null
+        rentalPointId: props.rentalPointId ?? null,
+        forSale: props.forSale || undefined
       } satisfies ProductSearchDto,
       debounce: {
         ms: 300,
@@ -118,7 +122,9 @@ function handleSelect(item: AdminProductSearchItemResponse) {
     SKU: item.SKU,
     uuid: item.uuid,
     dailyPrice: item.dailyPrice,
-    deposit: item.deposit
+    deposit: item.deposit,
+    salePrice: item.salePrice,
+    saleStock: item.saleStock
   })
 
   isOpen.value = false

@@ -276,6 +276,12 @@ function onSearchTypeChange(value: string | number) {
           </span>
         </template>
 
+        <template #purchasesAmount-cell="{ row }">
+          <span class="text-sm font-medium text-highlighted">
+            {{ formatPrice(row.original.purchasesAmount) }} ₽
+          </span>
+        </template>
+
         <template #phone-cell="{ row }">
           <span class="text-sm text-highlighted">
             {{ row.original.phone }}

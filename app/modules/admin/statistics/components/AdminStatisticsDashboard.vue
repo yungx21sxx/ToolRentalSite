@@ -70,8 +70,12 @@ const statistics = computed<AdminStatisticsResponse | null>(() => data.value ?? 
 
 const chartCategories = {
   revenue: {
-    name: 'Выручка',
+    name: 'Аренда',
     color: '#f97316'
+  },
+  salesRevenue: {
+    name: 'Продажи',
+    color: '#22c55e'
   }
 }
 
@@ -79,6 +83,10 @@ const bookingsChartCategories = {
   bookings: {
     name: 'Брони',
     color: '#3b82f6'
+  },
+  sales: {
+    name: 'Продажи',
+    color: '#22c55e'
   }
 }
 
@@ -136,7 +144,7 @@ const primaryMetrics = computed(() => {
     return []
   }
 
-  const netProfit = overview.totalRevenue - overview.totalExpenses
+  const netProfit = overview.totalRevenue + overview.totalSalesRevenue - overview.totalExpenses
   const growth = overview.revenueGrowth
 
   return [
@@ -167,7 +175,7 @@ const primaryMetrics = computed(() => {
     {
       label: hasSelectedDates.value ? 'Прибыль за период' : 'Прибыль',
       value: money(netProfit),
-      hint: 'Выручка минус расходы',
+      hint: 'Аренда и продажи минус расходы',
       icon: 'i-lucide-scale',
       accent: netProfit < 0 ? 'bg-error/10 text-error' : 'bg-success/10 text-success',
       badge: null,
@@ -220,6 +228,41 @@ const operationMetrics = computed(() => {
   ]
 })
 
+const salesMetrics = computed(() => {
+  const overview = statistics.value?.overview
+
+  if (!overview) {
+    return []
+  }
+
+  return [
+    {
+      label: 'Продажи',
+      value: String(overview.totalSales),
+      hint: hasSelectedDates.value ? 'В выбранном периоде' : 'За всё время',
+      valueClass: 'text-highlighted'
+    },
+    {
+      label: 'Продано',
+      value: String(overview.soldSales),
+      hint: `${overview.pendingSales} заявок с сайта`,
+      valueClass: 'text-highlighted'
+    },
+    {
+      label: 'Выручка продаж',
+      value: money(overview.totalSalesRevenue),
+      hint: 'Сумма проданных заказов',
+      valueClass: 'text-highlighted'
+    },
+    {
+      label: 'Средний чек продажи',
+      value: money(overview.averageSaleCheck),
+      hint: 'По статусу «Продано»',
+      valueClass: 'text-highlighted'
+    }
+  ]
+})
+
 const revenueChartData = computed(() => {
   const revenueDynamics = statistics.value?.revenueDynamics ?? []
   const groupedRevenueDynamics = groupSequentialItemsByLimit(revenueDynamics, maxChartPoints.value)
@@ -231,7 +274,9 @@ const revenueChartData = computed(() => {
     return {
       label: buildGroupedChartLabel(firstItem.label, lastItem.label),
       revenue: items.reduce((total, item) => total + item.revenue, 0),
-      bookings: items.reduce((total, item) => total + item.bookings, 0)
+      salesRevenue: items.reduce((total, item) => total + item.salesRevenue, 0),
+      bookings: items.reduce((total, item) => total + item.bookings, 0),
+      sales: items.reduce((total, item) => total + item.sales, 0)
     }
   })
 })
@@ -356,7 +401,7 @@ const revenueChartTitle = computed(() => {
 const revenueChartDescription = computed(() => {
   return hasSelectedDates.value
     ? `Интервалы внутри периода ${formattedSelectedDates.value}`
-    : 'Последние 12 месяцев по подтверждённым и отработанным броням'
+    : 'Последние 12 месяцев: аренда и проданные заказы'
 })
 
 function clearDateRange() {
@@ -597,6 +642,32 @@ function formatXAxisTick(value: number | Date) {
         </div>
       </div>
 
+      <div class="grid grid-cols-2 overflow-hidden rounded-3xl border border-default bg-default shadow-sm lg:grid-cols-4">
+        <div
+          v-for="(metric, index) in salesMetrics"
+          :key="metric.label"
+          class="p-4 sm:p-5"
+          :class="[
+            index < 2 ? 'border-b border-default lg:border-b-0' : '',
+            index === 0 || index === 2 ? 'border-r border-default' : '',
+            index === 1 ? 'lg:border-r lg:border-default' : ''
+          ]"
+        >
+          <p class="text-xs font-medium uppercase tracking-wide text-muted">
+            {{ metric.label }}
+          </p>
+          <p
+            class="mt-2 text-2xl font-semibold tracking-tight tabular-nums"
+            :class="metric.valueClass"
+          >
+            {{ metric.value }}
+          </p>
+          <p class="mt-1 text-sm text-muted">
+            {{ metric.hint }}
+          </p>
+        </div>
+      </div>
+
       <div class="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.85fr)]">
         <article class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
           <div class="mb-4 space-y-1">
@@ -622,7 +693,7 @@ function formatXAxisTick(value: number | Date) {
                 :x-formatter="formatXAxisTick"
                 :y-formatter="formatYAxisTick"
                 :line-width="2.5"
-                :hide-legend="true"
+                :hide-legend="false"
                 :x-grid-line="false"
                 :y-grid-line="true"
               />
@@ -643,10 +714,10 @@ function formatXAxisTick(value: number | Date) {
           <div class="mt-6 mb-4 flex items-end justify-between gap-3">
             <div class="space-y-1">
               <h3 class="text-base font-semibold text-highlighted">
-                Количество броней
+                Количество заказов
               </h3>
               <p class="text-sm text-muted">
-                Тот же период, отдельная шкала.
+                Брони и продажи за тот же период.
               </p>
             </div>
           </div>
@@ -665,7 +736,7 @@ function formatXAxisTick(value: number | Date) {
                 :x-formatter="formatXAxisTick"
                 :y-formatter="formatBookingsAxisTick"
                 :line-width="2.5"
-                :hide-legend="true"
+                :hide-legend="false"
                 :x-grid-line="false"
                 :y-grid-line="true"
               />

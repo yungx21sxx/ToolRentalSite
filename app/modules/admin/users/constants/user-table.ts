@@ -62,6 +62,11 @@ export const adminUsersTableColumns: TableColumn<AdminUserTableRowResponse>[] = 
     enableSorting: true
   },
   {
+    accessorKey: 'purchasesAmount',
+    header: createSortableHeader('Покупки'),
+    enableSorting: true
+  },
+  {
     accessorKey: 'phone',
     header: 'Телефон',
     enableSorting: false

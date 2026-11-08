@@ -2,13 +2,6 @@ import type {
   AdminBookingFormError,
   AdminBookingFormState
 } from '../types/form'
-import {
-  calculateBookingSaleDiscountValue,
-  calculateBookingSaleTotalCost
-} from '#shared/utils/booking-pricing'
-
-const ONE_DAY_IN_MS = 1000 * 60 * 60 * 24
-
 function validateRequiredText(
   value: string,
   name: keyof AdminBookingFormState,
@@ -54,38 +47,10 @@ function validateNonNegativeNumber(
   } satisfies AdminBookingFormError
 }
 
-function getRentalDays(startDate: string, endDate: string) {
-  const parsedStartDate = new Date(startDate)
-  const parsedEndDate = new Date(endDate)
-
-  if (Number.isNaN(parsedStartDate.getTime()) || Number.isNaN(parsedEndDate.getTime())) {
-    return 1
-  }
-
-  return Math.max(
-    1,
-    Math.ceil((parsedEndDate.getTime() - parsedStartDate.getTime()) / ONE_DAY_IN_MS)
-  )
-}
-
 export function validateAdminBookingForm(formState: AdminBookingFormState): AdminBookingFormError[] {
   const errors: AdminBookingFormError[] = []
   const seenProductIds = new Set<string>()
   const isSelfPickup = formState.orderType === 'self-pickup'
-  const rentalDays = getRentalDays(formState.startDate, formState.endDate)
-  const itemsSubtotal = formState.items.reduce((total, item) => {
-    const quantity = Number(item.quantity) || 0
-
-    return total + (item.dailyPrice * rentalDays * quantity)
-  }, 0)
-  const extraServicesTotal = formState.extraServices.reduce((total, service) => {
-    return total + (Number(service.price) || 0)
-  }, 0)
-  const expectedSaleTotalCost = calculateBookingSaleTotalCost(
-    formState.totalCost,
-    formState.saleAmount
-  )
-
   const startDateError = validateRequiredText(
     formState.startDate,
     'startDate',
@@ -154,52 +119,20 @@ export function validateAdminBookingForm(formState: AdminBookingFormState): Admi
   }
 
   if (
-    Number.isFinite(formState.totalCost)
-    && formState.totalCost !== (itemsSubtotal + extraServicesTotal)
-  ) {
-    errors.push({
-      name: 'totalCost',
-      message: `Стоимость до скидки должна быть ${itemsSubtotal + extraServicesTotal} ₽ по выбранным товарам и доп. услугам`
-    })
-  }
-
-  if (
     Number.isFinite(formState.saleTotalCost)
-    && formState.saleTotalCost !== expectedSaleTotalCost
+    && formState.saleTotalCost > formState.totalCost
   ) {
-    const discountValue = calculateBookingSaleDiscountValue(
-      formState.totalCost,
-      formState.saleAmount
-    )
-
     errors.push({
       name: 'saleTotalCost',
-      message: `Стоимость со скидкой должна быть ${expectedSaleTotalCost} ₽ при скидке ${formState.saleAmount}% (${discountValue} ₽)`
+      message: 'Скидка не может быть больше суммы'
     })
   }
 
   if (!formState.clientId.trim()) {
-    const customerFirstNameError = validateRequiredText(
-      formState.customerFirstName,
-      'customerFirstName',
-      'Укажите имя клиента или выберите пользователя'
-    )
-    const customerSurnameError = validateRequiredText(
-      formState.customerSurname,
-      'customerSurname',
-      'Укажите фамилию клиента или выберите пользователя'
-    )
-    const customerPhoneError = validateRequiredText(
-      formState.customerPhone,
-      'customerPhone',
-      'Укажите телефон клиента или выберите пользователя'
-    )
-
-    for (const error of [customerFirstNameError, customerSurnameError, customerPhoneError]) {
-      if (error) {
-        errors.push(error)
-      }
-    }
+    errors.push({
+      name: 'clientId',
+      message: 'Создайте клиента, чтобы оформить бронь'
+    })
   }
 
   if (formState.startDate && formState.endDate) {

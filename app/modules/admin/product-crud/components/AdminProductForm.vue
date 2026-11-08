@@ -3,7 +3,7 @@ import type { AdminRentalPointResponse } from '#shared/types/admin/rental-point-
 import type { AdminProductFormState, AdminProductFormSubmitEvent } from '../types/form'
 
 import { storeToRefs } from 'pinia'
-import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { createError, navigateTo } from '#app'
 
 import { ApiError } from '~/common/api/client'
@@ -45,6 +45,9 @@ const deletingRentalPointIds = ref<string[]>([])
 const submitError = ref('')
 const isDeleteModalOpen = ref(false)
 const isCategoryModalOpen = ref(false)
+const isRentalPointDeleteOpen = ref(false)
+const rentalPointToDelete = ref<{ id: string, label: string } | null>(null)
+const errorSummaryRef = ref<HTMLElement | null>(null)
 const AdminProductDescriptionEditor = defineAsyncComponent(() => import('../components/AdminProductDescriptionEditor.vue'))
 
 const {
@@ -60,9 +63,36 @@ const pageTitle = computed(() => {
 })
 const pageDescription = computed(() => {
   return isEditMode.value
-    ? 'Обновите карточку товара, остатки по пунктам проката и базовые коммерческие параметры.'
-    : 'Заполните основные данные товара и сразу задайте наличие по каждому пункту проката.'
+    ? 'Карточка и медиа слева. Цены и каналы — в колонке справа, сохранение закреплено внизу.'
+    : 'Заполните карточку слева и включите аренду или продажу в блоке каналов.'
 })
+const channelSummary = computed(() => {
+  const channels = [
+    state.value.forRent ? 'аренда' : '',
+    state.value.forSale ? 'продажа' : ''
+  ].filter(Boolean)
+
+  if (!channels.length) {
+    return 'Канал не выбран'
+  }
+
+  return `Каналы: ${channels.join(' и ')}`
+})
+const rentalPointDeleteOperation = computed(() => ({
+  title: 'Удалить пункт проката?',
+  subtitle: rentalPointToDelete.value
+    ? `«${rentalPointToDelete.value.label}» удалится из системы, не только из этой карточки.`
+    : 'Пункт проката будет удалён.',
+  confirmText: 'Удалить точку',
+  cancelText: 'Отмена',
+  async onConfirm() {
+    if (!rentalPointToDelete.value) {
+      return
+    }
+
+    await deleteRentalPoint(rentalPointToDelete.value.id)
+  }
+}))
 const uploaderDisabled = computed(() => {
   return isSubmitting.value
 })
@@ -110,6 +140,71 @@ function isDeletingRentalPoint(rentalPointId: string) {
 async function handleRentalPointCreated(rentalPoint: AdminRentalPointResponse) {
   productFormStore.addRentalPoint(rentalPoint)
   await rentalPointStore.loadRentalPoints()
+}
+
+function askDeleteRentalPoint(rentalPointId: string, rentalPointLabel: string) {
+  rentalPointToDelete.value = {
+    id: rentalPointId,
+    label: rentalPointLabel
+  }
+  isRentalPointDeleteOpen.value = true
+}
+
+function sectionIdForField(name?: string) {
+  if (name === 'descriptionHTML') {
+    return 'product-description'
+  }
+
+  if (name?.startsWith('rentalPoints')) {
+    return 'product-stock'
+  }
+
+  if (
+    name === 'dailyPrice'
+    || name === 'deposit'
+    || name === 'purchasePrice'
+    || name === 'forSale'
+    || name === 'salePrice'
+    || name === 'saleStock'
+  ) {
+    return 'product-channels'
+  }
+
+  return 'product-main'
+}
+
+function focusField(error: { id?: string, name?: string }) {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const behavior = reduceMotion ? 'auto' : 'smooth'
+  const target = error.id ? document.getElementById(error.id) : null
+  const visible = Boolean(target && target.getClientRects().length > 0)
+  const node = visible
+    ? target
+    : document.getElementById(sectionIdForField(error.name))
+
+  node?.scrollIntoView({ behavior, block: 'center' })
+
+  if (visible && target instanceof HTMLElement) {
+    target.focus()
+  }
+}
+
+function onFormError() {
+  nextTick(() => {
+    const node = errorSummaryRef.value
+
+    if (!node) {
+      return
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    node.focus({ preventScroll: true })
+    node.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      block: 'start'
+    })
+  })
 }
 
 async function deleteRentalPoint(rentalPointId: string) {
@@ -215,17 +310,20 @@ await initializeForm()
 
 <template>
   <UForm
+    id="admin-product-form"
+    v-slot="{ errors }"
     :state="state"
     :validate="validateAdminProductForm"
-    class="space-y-6"
+    class="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-6"
+    @error="onFormError"
     @submit="submit"
   >
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-      <div class="space-y-2">
-        <h2 class="text-2xl font-semibold text-highlighted sm:text-3xl">
+      <div class="space-y-1">
+        <h2 class="text-2xl font-semibold text-highlighted">
           {{ pageTitle }}
         </h2>
-        <p class="text-sm text-muted">
+        <p class="max-w-2xl text-sm text-muted">
           {{ pageDescription }}
         </p>
       </div>
@@ -234,9 +332,9 @@ await initializeForm()
         v-if="isEditMode"
         type="button"
         color="error"
-        variant="soft"
+        variant="ghost"
         icon="i-lucide-trash-2"
-        class="justify-center rounded-2xl"
+        class="justify-center"
         :disabled="isSubmitting"
         @click="isDeleteModalOpen = true"
       >
@@ -245,309 +343,416 @@ await initializeForm()
     </div>
 
     <div
+      v-if="errors.length"
+      ref="errorSummaryRef"
+      role="alert"
+      tabindex="-1"
+      class="scroll-mb-24 rounded-2xl bg-error/10 p-4 outline-none ring ring-error/30"
+      aria-labelledby="product-form-errors-title"
+    >
+      <h3
+        id="product-form-errors-title"
+        class="text-sm font-semibold text-highlighted"
+      >
+        Проверьте поля
+      </h3>
+      <ul class="mt-2 space-y-1">
+        <li
+          v-for="(error, index) in errors"
+          :key="`${error.name ?? 'form'}-${index}`"
+        >
+          <button
+            type="button"
+            class="text-left text-sm text-highlighted underline decoration-error/40 underline-offset-2"
+            @click="focusField(error)"
+          >
+            {{ error.message }}
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <UAlert
+      v-if="submitError"
+      color="error"
+      variant="soft"
+      icon="i-lucide-circle-alert"
+      role="alert"
+      :description="submitError"
+    />
+
+    <div
       v-if="isLoading && !isInitialized"
       class="space-y-4"
     >
-      <div class="h-32 animate-pulse rounded-3xl border border-default bg-elevated/40" />
-      <div class="h-80 animate-pulse rounded-3xl border border-default bg-elevated/40" />
-      <div class="h-72 animate-pulse rounded-3xl border border-default bg-elevated/40" />
+      <div class="h-32 animate-pulse rounded-2xl bg-elevated/40" />
+      <div class="h-80 animate-pulse rounded-2xl bg-elevated/40" />
+      <div class="h-72 animate-pulse rounded-2xl bg-elevated/40" />
     </div>
 
     <template v-else-if="isInitialized">
-      <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-        <div class="grid gap-4 lg:grid-cols-2">
-          <UFormField
-            label="Название"
-            name="name"
+      <div class="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div class="min-w-0 space-y-6">
+          <section
+            id="product-main"
+            class="min-w-0 scroll-mb-24 space-y-4 rounded-2xl bg-elevated/40 p-4 sm:p-5"
           >
-            <UInput
-              v-model="state.name"
-              placeholder="Например, Перфоратор Makita HR2470"
-              size="xl"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField
-            label="Артикул"
-            name="SKU"
-          >
-            <UInput
-              v-model="state.SKU"
-              placeholder="MAKITA-HR2470"
-              size="xl"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField
-            label="Инвентарный номер"
-            name="InventoryNumber"
-          >
-            <UInput
-              v-model="state.InventoryNumber"
-              placeholder="INV-0001"
-              size="xl"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField
-            label="Подкатегория"
-            description="Сначала выберите категорию, затем конкретную подкатегорию."
-            class="lg:col-span-2"
-          >
-            <div class="space-y-4">
-              <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div class="space-y-1">
-                  <p class="text-sm font-medium text-highlighted">
-                    Категория и подкатегория
-                  </p>
-                  <p class="text-xs text-muted">
-                    Категории можно создавать и удалять в модалке. Подкатегория по-прежнему выбирается в форме товара.
-                  </p>
-                </div>
-
-                <UButton
-                  type="button"
-                  color="neutral"
-                  variant="outline"
-                  icon="i-lucide-folder-cog"
-                  class="justify-center rounded-2xl"
-                  :disabled="isSubmitting"
-                  @click="isCategoryModalOpen = true"
-                >
-                  Управление категориями
-                </UButton>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div class="space-y-1">
+                <h3 class="text-base font-semibold text-highlighted">
+                  Карточка
+                </h3>
+                <p class="text-sm text-muted">
+                  Название, артикул и категория на сайте.
+                </p>
               </div>
-
-              <div class="grid gap-4 lg:grid-cols-2">
-                <UFormField
-                  label="Категория"
-                  name="categoryId"
-                >
-                  <USelect
-                    v-model="categoryModel"
-                    :items="categories"
-                    value-key="value"
-                    label-key="label"
-                    placeholder="Выберите категорию"
-                    size="lg"
-                    class="w-full"
-                  />
-                </UFormField>
-
-                <UFormField
-                  label="Подкатегория"
-                  name="subCategoryId"
-                >
-                  <USelect
-                    v-model="subCategoryModel"
-                    :items="subCategoryOptions"
-                    value-key="value"
-                    label-key="label"
-                    :disabled="!state.categoryId"
-                    placeholder="Выберите подкатегорию"
-                    size="lg"
-                    class="w-full"
-                  />
-                </UFormField>
-              </div>
-            </div>
-          </UFormField>
-
-          <UFormField
-            label="Цена за сутки"
-            name="dailyPrice"
-          >
-            <UInputNumber
-              v-model="state.dailyPrice"
-              orientation="vertical"
-              :min="0"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField
-            label="Закупочная цена"
-            name="purchasePrice"
-            description="Необязательно. Если не указывать, останется 0."
-          >
-            <UInputNumber
-              v-model="state.purchasePrice"
-              orientation="vertical"
-              :min="0"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField
-            label="Залог"
-            name="deposit"
-          >
-            <UInputNumber
-              v-model="state.deposit"
-              orientation="vertical"
-              :min="0"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
-        </div>
-      </div>
-
-      <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-        <div class="space-y-2">
-          <h3 class="text-lg font-semibold text-highlighted">
-            Описание
-          </h3>
-        </div>
-
-        <UFormField
-          name="descriptionHTML"
-          class="mt-4"
-        >
-          <ClientOnly>
-            <AdminProductDescriptionEditor
-              v-model="state.descriptionHTML"
-            />
-
-            <template #fallback>
-              <UTextarea
-                :model-value="state.descriptionHTML"
-                autoresize
-                :rows="8"
-                class="w-full"
-                placeholder="Загрузка редактора..."
-                disabled
-              />
-            </template>
-          </ClientOnly>
-        </UFormField>
-      </div>
-
-      <FileUploader
-        v-model="state.photos"
-        :product-id="props.productId"
-        :disabled="uploaderDisabled"
-        :disabled-reason="uploaderDisabledReason"
-      />
-
-      <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-        <div class="space-y-2">
-          <h3 class="text-lg font-semibold text-highlighted">
-            Наличие по пунктам проката
-          </h3>
-          <p class="text-sm text-muted">
-            Для каждой точки отдельно управляем активностью карточки и остатками.
-          </p>
-        </div>
-
-        <AdminRentalPointCreateForm
-          class="mt-5"
-          @created="handleRentalPointCreated"
-        />
-
-        <UFormField
-          name="rentalPoints"
-          class="mt-5"
-        >
-          <div class="grid gap-4 xl:grid-cols-2">
-            <div
-              v-for="rentalPoint in state.rentalPoints"
-              :key="rentalPoint.rentalPointId"
-              class="rounded-2xl border border-default bg-neutral-50 p-4 transition"
-            >
-              <div class="flex items-start justify-between gap-4">
-                <div class="space-y-1">
-                  <p class="font-medium text-highlighted">
-                    {{ rentalPoint.rentalPointLabel }}
-                  </p>
-                  <p class="text-sm text-muted">
-                    {{ rentalPoint.rentalPointAddress }}
-                  </p>
-                  <p class="text-xs text-muted">
-                    ID: {{ rentalPoint.rentalPointId }}
-                  </p>
-                </div>
-
-                <div class="flex flex-col items-end gap-3">
-                  <UButton
-                    type="button"
-                    color="error"
-                    variant="soft"
-                    icon="i-lucide-trash-2"
-                    class="rounded-2xl"
-                    :loading="isDeletingRentalPoint(rentalPoint.rentalPointId)"
-                    :disabled="isSubmitting"
-                    @click="deleteRentalPoint(rentalPoint.rentalPointId)"
-                  >
-                    Удалить точку
-                  </UButton>
-
-                  <div class="flex items-center gap-2">
-                    <span class="text-sm text-muted">
-                      Активен
-                    </span>
-                    <USwitch v-model="rentalPoint.isActive" />
-                  </div>
-                </div>
-              </div>
-
-              <UFormField
-                label="Остаток"
-                :name="`rentalPoints.${rentalPoint.rentalPointId}.stockQuantity`"
-                class="mt-4"
+              <UButton
+                type="button"
+                color="neutral"
+                variant="ghost"
+                icon="i-lucide-folder-cog"
+                class="justify-center"
+                :disabled="isSubmitting"
+                @click="isCategoryModalOpen = true"
               >
-                <UInputNumber
-                  v-model="rentalPoint.stockQuantity"
-                  :min="0"
-                  :step="1"
+                Категории
+              </UButton>
+            </div>
+
+            <div class="grid gap-4 lg:grid-cols-2">
+              <UFormField
+                label="Название"
+                name="name"
+                class="lg:col-span-2"
+              >
+                <UInput
+                  v-model="state.name"
+                  placeholder="Например, Перфоратор Makita HR2470"
+                  size="lg"
+                  class="w-full"
+                />
+              </UFormField>
+              <UFormField
+                label="Артикул"
+                name="SKU"
+              >
+                <UInput
+                  v-model="state.SKU"
+                  placeholder="MAKITA-HR2470"
+                  size="lg"
+                  class="w-full"
+                />
+              </UFormField>
+              <UFormField
+                label="Инвентарный номер"
+                name="InventoryNumber"
+              >
+                <UInput
+                  v-model="state.InventoryNumber"
+                  placeholder="INV-0001"
+                  size="lg"
+                  class="w-full"
+                />
+              </UFormField>
+              <UFormField
+                label="Категория"
+                name="categoryId"
+              >
+                <USelect
+                  v-model="categoryModel"
+                  :items="categories"
+                  value-key="value"
+                  label-key="label"
+                  placeholder="Выберите категорию"
+                  size="lg"
+                  class="w-full"
+                />
+              </UFormField>
+              <UFormField
+                label="Подкатегория"
+                name="subCategoryId"
+              >
+                <USelect
+                  v-model="subCategoryModel"
+                  :items="subCategoryOptions"
+                  value-key="value"
+                  label-key="label"
+                  :disabled="!state.categoryId"
+                  placeholder="Выберите подкатегорию"
                   size="lg"
                   class="w-full"
                 />
               </UFormField>
             </div>
-          </div>
-        </UFormField>
+          </section>
+
+          <section
+            id="product-description"
+            class="min-w-0 scroll-mb-24 space-y-4 rounded-2xl bg-elevated/40 p-4 sm:p-5"
+          >
+            <div class="space-y-1">
+              <h3 class="text-base font-semibold text-highlighted">
+                Описание
+              </h3>
+              <p class="text-sm text-muted">
+                Текст карточки на сайте.
+              </p>
+            </div>
+
+            <UFormField name="descriptionHTML">
+              <ClientOnly>
+                <AdminProductDescriptionEditor
+                  v-model="state.descriptionHTML"
+                />
+
+                <template #fallback>
+                  <UTextarea
+                    :model-value="state.descriptionHTML"
+                    autoresize
+                    :rows="8"
+                    class="w-full"
+                    placeholder="Загрузка редактора..."
+                    disabled
+                  />
+                </template>
+              </ClientOnly>
+            </UFormField>
+          </section>
+
+          <section
+            id="product-photos"
+            class="min-w-0 scroll-mb-24 rounded-2xl bg-elevated/40 p-4 sm:p-5"
+          >
+            <FileUploader
+              v-model="state.photos"
+              :product-id="props.productId"
+              :disabled="uploaderDisabled"
+              :disabled-reason="uploaderDisabledReason"
+            />
+          </section>
+
+          <section
+            id="product-stock"
+            class="min-w-0 scroll-mb-24 space-y-4 rounded-2xl bg-elevated/40 p-4 sm:p-5"
+          >
+            <div class="space-y-1">
+              <h3 class="text-base font-semibold text-highlighted">
+                Пункты проката
+              </h3>
+              <p class="text-sm text-muted">
+                Остаток и активность карточки на каждой точке.
+              </p>
+            </div>
+
+            <AdminRentalPointCreateForm @created="handleRentalPointCreated" />
+
+            <UFormField name="rentalPoints">
+              <div class="grid gap-3">
+                <div
+                  v-for="rentalPoint in state.rentalPoints"
+                  :key="rentalPoint.rentalPointId"
+                  class="rounded-xl bg-default p-4"
+                >
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0 space-y-1">
+                      <p class="font-medium text-highlighted">
+                        {{ rentalPoint.rentalPointLabel }}
+                      </p>
+                      <p class="text-sm break-words text-muted">
+                        {{ rentalPoint.rentalPointAddress }}
+                      </p>
+                    </div>
+
+                    <UButton
+                      type="button"
+                      color="neutral"
+                      variant="ghost"
+                      icon="i-lucide-trash-2"
+                      size="lg"
+                      square
+                      aria-label="Удалить пункт проката"
+                      :loading="isDeletingRentalPoint(rentalPoint.rentalPointId)"
+                      :disabled="isSubmitting"
+                      @click="askDeleteRentalPoint(rentalPoint.rentalPointId, rentalPoint.rentalPointLabel)"
+                    />
+                  </div>
+
+                  <div class="mt-4 grid gap-4 sm:grid-cols-[minmax(0,12rem)_auto] sm:items-end">
+                    <UFormField
+                      label="Остаток"
+                      :name="`rentalPoints.${rentalPoint.rentalPointId}.stockQuantity`"
+                    >
+                      <UInputNumber
+                        v-model="rentalPoint.stockQuantity"
+                        :min="0"
+                        :step="1"
+                        size="lg"
+                        class="w-full"
+                      />
+                    </UFormField>
+
+                    <label class="flex items-center justify-between gap-3 sm:mb-2">
+                      <span class="text-sm text-highlighted">
+                        Активен на точке
+                      </span>
+                      <USwitch v-model="rentalPoint.isActive" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </UFormField>
+          </section>
+        </div>
+
+        <aside class="min-w-0 xl:sticky xl:top-0">
+          <section
+            id="product-channels"
+            class="min-w-0 scroll-mb-24 space-y-4 rounded-2xl bg-elevated/40 p-4 sm:p-5"
+          >
+            <div class="space-y-1">
+              <h3 class="text-base font-semibold text-highlighted">
+                Каналы
+              </h3>
+              <p class="text-sm text-muted">
+                Аренда, продажа или оба. Себестоимость на сайт не попадает.
+              </p>
+            </div>
+
+            <div class="space-y-3 rounded-xl bg-default p-3">
+              <label class="flex items-center justify-between gap-3">
+                <span>
+                  <span class="block text-sm font-medium text-highlighted">Аренда</span>
+                  <span class="block text-xs text-muted">Каталог проката</span>
+                </span>
+                <USwitch v-model="state.forRent" />
+              </label>
+
+              <div
+                v-show="state.forRent"
+                class="grid gap-3"
+              >
+                <UFormField
+                  label="Цена за сутки"
+                  name="dailyPrice"
+                >
+                  <UInputNumber
+                    v-model="state.dailyPrice"
+                    :min="0"
+                    size="lg"
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField
+                  label="Залог"
+                  name="deposit"
+                >
+                  <UInputNumber
+                    v-model="state.deposit"
+                    :min="0"
+                    size="lg"
+                    class="w-full"
+                  />
+                </UFormField>
+              </div>
+            </div>
+
+            <UFormField
+              name="forSale"
+              label="Продажа"
+              description="Каталог магазина"
+            >
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-sm text-highlighted">Показывать в магазине</span>
+                <USwitch v-model="state.forSale" />
+              </div>
+
+              <div
+                v-show="state.forSale"
+                class="mt-3 grid gap-3"
+              >
+                <UFormField
+                  label="Цена продажи"
+                  name="salePrice"
+                >
+                  <UInputNumber
+                    v-model="state.salePrice"
+                    :min="0"
+                    size="lg"
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField
+                  label="Остаток продажи"
+                  name="saleStock"
+                >
+                  <UInputNumber
+                    v-model="state.saleStock"
+                    :min="0"
+                    size="lg"
+                    class="w-full"
+                  />
+                </UFormField>
+              </div>
+            </UFormField>
+
+            <UFormField
+              label="Себестоимость"
+              name="purchasePrice"
+              description="Не показывается на сайте."
+            >
+              <UInputNumber
+                v-model="state.purchasePrice"
+                :min="0"
+                size="lg"
+                class="w-full"
+              />
+            </UFormField>
+          </section>
+        </aside>
       </div>
 
-      <UAlert
-        v-if="submitError"
-        color="error"
-        variant="soft"
-        icon="i-lucide-circle-alert"
-        :description="submitError"
-      />
+      <div class="sticky bottom-0 z-10 border-t border-default bg-default/95 py-3 backdrop-blur">
+        <div class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p
+            class="min-w-0 text-sm"
+            :class="errors.length || submitError ? 'text-error' : 'text-muted'"
+          >
+            {{ errors.length ? 'Есть поля с ошибками' : submitError ? 'Не удалось сохранить' : channelSummary }}
+          </p>
 
-      <div class="flex flex-wrap gap-3">
-        <UButton
-          type="submit"
-          color="primary"
-          size="lg"
-          class="rounded-2xl"
-          :loading="isSubmitting"
-        >
-          {{ submitLabel }}
-        </UButton>
+          <div class="grid min-w-0 grid-cols-1 gap-2 sm:flex">
+            <UButton
+              type="submit"
+              color="primary"
+              size="lg"
+              class="justify-center rounded-2xl"
+              :loading="isSubmitting"
+            >
+              {{ submitLabel }}
+            </UButton>
 
-        <UButton
-          to="/admin"
-          color="neutral"
-          variant="outline"
-          size="lg"
-          class="rounded-2xl"
-        >
-          Вернуться в админку
-        </UButton>
+            <UButton
+              to="/admin"
+              color="neutral"
+              variant="outline"
+              size="lg"
+              class="justify-center rounded-2xl"
+            >
+              В админку
+            </UButton>
+          </div>
+        </div>
       </div>
     </template>
 
     <ConfirmOperationModal
       v-model:open="isDeleteModalOpen"
       :operation="deleteOperation"
+    />
+
+    <ConfirmOperationModal
+      v-model:open="isRentalPointDeleteOpen"
+      :operation="rentalPointDeleteOperation"
     />
 
     <AdminCategoryManagerModal

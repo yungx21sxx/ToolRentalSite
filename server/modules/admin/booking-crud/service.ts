@@ -221,11 +221,41 @@ function buildBookingItems(payload: NormalizedAdminBookingPayload) {
   }))
 }
 
-function buildExtraServices(payload: NormalizedAdminBookingPayload) {
-  return payload.extraServices.map(service => ({
-    name: service.name,
-    price: service.price
-  }))
+async function resolveExtraServiceIds(
+  services: Array<{ name: string, price: number }>
+) {
+  const ids: string[] = []
+  const seenNames = new Set<string>()
+
+  for (const service of services) {
+    const name = service.name.trim()
+
+    if (!name || seenNames.has(name)) {
+      continue
+    }
+
+    seenNames.add(name)
+
+    const saved = await prisma.extraService.upsert({
+      where: {
+        name
+      },
+      update: {
+        price: service.price
+      },
+      create: {
+        name,
+        price: service.price
+      },
+      select: {
+        id: true
+      }
+    })
+
+    ids.push(saved.id)
+  }
+
+  return ids.map(id => ({ id }))
 }
 
 async function resolveAdministratedByIdForCreate(
@@ -422,6 +452,7 @@ export async function createAdminBooking(
 
   await validateBookingTarget(bookingPickupPointId)
 
+  const extraServices = await resolveExtraServiceIds(payload.extraServices)
   const [clientData, , administratedById] = await Promise.all([
     resolveBookingClientData(payload),
     resolveProductsForBooking(payload),
@@ -448,7 +479,7 @@ export async function createAdminBooking(
       saleTotalCost: payload.saleTotalCost,
       deposit: payload.deposit,
       extraServices: {
-        create: buildExtraServices(payload)
+        connect: extraServices
       },
       items: {
         create: buildBookingItems(payload)
@@ -479,6 +510,7 @@ export async function updateAdminBooking(
 
   await validateBookingTarget(bookingPickupPointId, payload.id)
 
+  const extraServices = await resolveExtraServiceIds(payload.extraServices)
   const [clientData, , administratedById] = await Promise.all([
     resolveBookingClientData(payload),
     resolveProductsForBooking(payload),
@@ -508,8 +540,7 @@ export async function updateAdminBooking(
       saleTotalCost: payload.saleTotalCost,
       deposit: payload.deposit,
       extraServices: {
-        deleteMany: {},
-        create: buildExtraServices(payload)
+        set: extraServices
       },
       items: {
         deleteMany: {},

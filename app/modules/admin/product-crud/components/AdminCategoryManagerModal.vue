@@ -54,13 +54,18 @@ const categoryOptions = computed(() => {
   }))
 })
 
-const categoryAccordionItems = computed(() => {
-  return availableCategories.value.map(category => ({
-    label: category.name,
-    value: category.id,
-    category
-  }))
-})
+function isCategoryOpen(categoryId: string) {
+  return openedCategoryValues.value.includes(categoryId)
+}
+
+function toggleCategory(categoryId: string) {
+  if (isCategoryOpen(categoryId)) {
+    openedCategoryValues.value = openedCategoryValues.value.filter(id => id !== categoryId)
+    return
+  }
+
+  openedCategoryValues.value = [...openedCategoryValues.value, categoryId]
+}
 
 function isDeletingCategory(categoryId: string) {
   return deletingCategoryIds.value.includes(categoryId)
@@ -240,98 +245,77 @@ watch(
     title="Управление категориями"
     :fullscreen="isMobile"
     :ui="{
-      content: 'sm:max-w-3xl',
-      body: 'p-5 sm:p-6'
+      content: 'sm:max-w-xl',
+      body: 'p-4 sm:p-5'
     }"
   >
     <template #body>
-      <div class="space-y-5">
-        <UAlert
-          color="neutral"
-          variant="outline"
-          icon="i-lucide-info"
-          title="Важно"
-          description="После любого действия форма обновит доступные опции автоматически. Категории здесь не редактируются, редактирование доступно только для подкатегорий."
-        />
+      <div class="min-w-0 space-y-6">
+        <p class="text-sm text-muted">
+          Подкатегорию можно переименовать и перенести. Удаление доступно, только если товаров нет.
+        </p>
 
-        <div class="grid gap-4 xl:grid-cols-2">
-          <div class="rounded-2xl border border-default bg-neutral-50 p-4">
-            <div class="space-y-2">
-              <p class="text-sm font-medium text-highlighted">
-                Новая категория
-              </p>
-              <p class="text-xs text-muted">
-                Категория появится в списке сразу после сохранения.
-              </p>
-            </div>
-
-            <div class="mt-4 flex flex-col gap-3 sm:flex-row">
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <p class="text-sm font-medium text-highlighted">
+              Новая категория
+            </p>
+            <div class="flex min-w-0 flex-col gap-2 sm:flex-row">
               <UInput
                 v-model="newCategoryName"
                 placeholder="Например, Сварочное оборудование"
                 size="lg"
-                class="w-full"
+                class="min-w-0 w-full sm:flex-1"
                 @keydown.enter.prevent="createCategory"
               />
-
               <UButton
                 type="button"
                 color="primary"
                 size="lg"
                 icon="i-lucide-plus"
-                class="justify-center rounded-2xl"
+                class="shrink-0 justify-center"
                 :loading="isCreatingCategory"
                 :disabled="!newCategoryName.trim()"
                 @click="createCategory"
               >
-                Сохранить
+                Добавить
               </UButton>
             </div>
           </div>
 
-          <div class="rounded-2xl border border-default bg-neutral-50 p-4">
-            <div class="space-y-2">
-              <p class="text-sm font-medium text-highlighted">
-                Новая подкатегория
-              </p>
-              <p class="text-xs text-muted">
-                Сначала выбери категорию, затем создай в ней новую подкатегорию.
-              </p>
-            </div>
-
-            <div class="mt-4 space-y-3">
-              <USelect
-                v-model="newSubCategoryCategoryId"
-                :items="categoryOptions"
-                value-key="value"
-                label-key="label"
-                placeholder="Выберите категорию"
+          <div class="space-y-2">
+            <p class="text-sm font-medium text-highlighted">
+              Новая подкатегория
+            </p>
+            <USelect
+              v-model="newSubCategoryCategoryId"
+              :items="categoryOptions"
+              value-key="value"
+              label-key="label"
+              placeholder="Выберите категорию"
+              size="lg"
+              class="w-full"
+            />
+            <div class="flex min-w-0 flex-col gap-2 sm:flex-row">
+              <UInput
+                v-model="newSubCategoryName"
+                placeholder="Например, Инверторные сварочники"
                 size="lg"
-                class="w-full"
+                class="min-w-0 w-full sm:flex-1"
+                @keydown.enter.prevent="createSubCategory"
               />
-
-              <div class="flex flex-col gap-3 sm:flex-row">
-                <UInput
-                  v-model="newSubCategoryName"
-                  placeholder="Например, Инверторные сварочники"
-                  size="lg"
-                  class="w-full"
-                  @keydown.enter.prevent="createSubCategory"
-                />
-
-                <UButton
-                  type="button"
-                  color="primary"
-                  size="lg"
-                  icon="i-lucide-plus"
-                  class="justify-center rounded-2xl"
-                  :loading="isCreatingSubCategory"
-                  :disabled="!newSubCategoryName.trim() || !newSubCategoryCategoryId"
-                  @click="createSubCategory"
-                >
-                  Сохранить
-                </UButton>
-              </div>
+              <UButton
+                type="button"
+                color="primary"
+                size="lg"
+                icon="i-lucide-plus"
+                class="shrink-0 justify-center"
+                :loading="isCreatingSubCategory"
+                :disabled="!newSubCategoryName.trim() || !newSubCategoryCategoryId"
+                @click="createSubCategory"
+              >
+                Добавить
+              </UButton>
             </div>
           </div>
         </div>
@@ -344,210 +328,168 @@ watch(
           :description="loadError"
         />
 
-        <div class="space-y-3">
-          <div class="space-y-1">
-            <p class="text-sm font-medium text-highlighted">
-              Категории и подкатегории
-            </p>
-            <p class="text-xs text-muted">
-              Категории показаны как секции. Редактировать можно только подкатегории внутри них.
-            </p>
-          </div>
+        <div class="min-w-0 border-t border-default pt-4">
+          <p class="text-sm font-medium text-highlighted">
+            Список
+          </p>
 
           <div
             v-if="isLoading"
-            class="space-y-2"
+            class="mt-3 space-y-2"
           >
-            <USkeleton class="h-20 w-full rounded-2xl" />
-            <USkeleton class="h-20 w-full rounded-2xl" />
-            <USkeleton class="h-20 w-full rounded-2xl" />
+            <USkeleton class="h-10 w-full" />
+            <USkeleton class="h-10 w-full" />
+            <USkeleton class="h-10 w-full" />
           </div>
 
           <div
             v-else-if="availableCategories.length"
-            class="space-y-2"
+            class="mt-1 divide-y divide-default"
           >
-            <UAccordion
-              v-model="openedCategoryValues"
-              type="multiple"
-              :items="categoryAccordionItems"
-              :unmount-on-hide="false"
-              :ui="{
-                item: 'rounded-2xl mb-2 border border-default bg-default overflow-hidden',
-                header: 'm-0',
-                trigger: 'w-full px-4 py-4',
-                body: 'px-4 pb-4 pt-1'
-              }"
+            <div
+              v-for="category in availableCategories"
+              :key="category.id"
+              class="min-w-0 py-2"
             >
-              <template #default="{ item }">
-                <div class="flex min-w-0 items-start justify-between gap-3 text-left">
-                  <div class="min-w-0 space-y-1">
-                    <p class="truncate text-sm font-semibold text-highlighted">
-                      {{ item.category.name }}
-                    </p>
-                    <p class="truncate text-xs text-muted">
-                      slug: {{ item.category.slug }}
-                    </p>
-                  </div>
+              <div class="flex min-w-0 items-center gap-1">
+                <button
+                  type="button"
+                  class="flex min-w-0 flex-1 items-center gap-2 py-2 text-left"
+                  :aria-expanded="isCategoryOpen(category.id)"
+                  @click="toggleCategory(category.id)"
+                >
+                  <UIcon
+                    :name="isCategoryOpen(category.id) ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'"
+                    class="size-4 shrink-0 text-muted"
+                  />
+                  <span class="min-w-0 flex-1 truncate text-sm font-medium text-highlighted">
+                    {{ category.name }}
+                  </span>
+                  <span class="shrink-0 text-xs text-muted">
+                    {{ category.subCategories.length }}
+                  </span>
+                </button>
 
-                  <div class="shrink-0 text-right">
-                    <p class="text-xs text-muted">
-                      Товаров: {{ item.category.productCount }}
-                    </p>
-                    <p class="text-xs text-muted">
-                      Подкатегорий: {{ item.category.subCategories.length }}
-                    </p>
-                  </div>
-                </div>
-              </template>
+                <UButton
+                  type="button"
+                  color="neutral"
+                  variant="ghost"
+                  icon="i-lucide-trash-2"
+                  size="md"
+                  square
+                  aria-label="Удалить категорию"
+                  :loading="isDeletingCategory(category.id)"
+                  :disabled="category.productCount > 0 || isCreatingCategory || isCreatingSubCategory"
+                  @click="deleteCategory(category.id)"
+                />
+              </div>
 
-              <template #body="{ item }">
-                <div class="space-y-3">
-                  <div class="flex flex-col gap-3 rounded-2xl bg-elevated/40 p-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="space-y-1">
-                      <p class="text-sm font-medium text-highlighted">
-                        {{ item.category.name }}
-                      </p>
-                      <p class="text-xs text-muted">
-                        Удаление доступно только если в категории нет товаров.
-                      </p>
-                    </div>
+              <div
+                v-if="isCategoryOpen(category.id)"
+                class="min-w-0 pb-2 pl-6"
+              >
+                <p
+                  v-if="!category.subCategories.length"
+                  class="py-2 text-sm text-muted"
+                >
+                  Подкатегорий нет
+                </p>
 
-                    <UButton
-                      type="button"
-                      color="error"
-                      variant="soft"
-                      icon="i-lucide-trash-2"
-                      class="justify-center rounded-2xl"
-                      :loading="isDeletingCategory(item.category.id)"
-                      :disabled="item.category.productCount > 0 || isCreatingCategory || isCreatingSubCategory"
-                      @click="deleteCategory(item.category.id)"
-                    >
-                      Удалить категорию
-                    </UButton>
-                  </div>
-
+                <div
+                  v-for="subCategory in category.subCategories"
+                  :key="subCategory.id"
+                  class="min-w-0 border-t border-default py-2 first:border-t-0"
+                >
                   <div
-                    v-if="item.category.subCategories.length"
-                    class="space-y-2"
+                    v-if="editingSubCategoryId === subCategory.id"
+                    class="grid min-w-0 gap-2"
                   >
-                    <div
-                      v-for="subCategory in item.category.subCategories"
-                      :key="subCategory.id"
-                      class="rounded-2xl border border-default bg-default p-3"
-                    >
-                      <div
-                        v-if="editingSubCategoryId === subCategory.id"
-                        class="space-y-3"
+                    <UInput
+                      v-model="editingSubCategoryName"
+                      placeholder="Название подкатегории"
+                      size="md"
+                      class="min-w-0 w-full"
+                      @keydown.enter.prevent="saveSubCategoryEdit"
+                    />
+                    <USelect
+                      v-model="editingSubCategoryCategoryId"
+                      :items="categoryOptions"
+                      value-key="value"
+                      label-key="label"
+                      placeholder="Категория"
+                      size="md"
+                      class="w-full"
+                    />
+                    <div class="flex gap-2">
+                      <UButton
+                        type="button"
+                        color="primary"
+                        size="sm"
+                        icon="i-lucide-check"
+                        class="justify-center"
+                        :loading="savingSubCategoryId === subCategory.id"
+                        :disabled="!editingSubCategoryName.trim() || !editingSubCategoryCategoryId"
+                        @click="saveSubCategoryEdit"
                       >
-                        <USelect
-                          v-model="editingSubCategoryCategoryId"
-                          :items="categoryOptions"
-                          value-key="value"
-                          label-key="label"
-                          placeholder="Выберите категорию"
-                          size="lg"
-                          class="w-full"
-                        />
-
-                        <UInput
-                          v-model="editingSubCategoryName"
-                          placeholder="Название подкатегории"
-                          size="lg"
-                          class="w-full"
-                          @keydown.enter.prevent="saveSubCategoryEdit"
-                        />
-
-                        <div class="flex flex-wrap gap-2">
-                          <UButton
-                            type="button"
-                            color="primary"
-                            icon="i-lucide-save"
-                            class="rounded-2xl"
-                            :loading="savingSubCategoryId === subCategory.id"
-                            :disabled="!editingSubCategoryName.trim() || !editingSubCategoryCategoryId"
-                            @click="saveSubCategoryEdit"
-                          >
-                            Сохранить
-                          </UButton>
-
-                          <UButton
-                            type="button"
-                            color="neutral"
-                            variant="outline"
-                            class="rounded-2xl"
-                            :disabled="savingSubCategoryId === subCategory.id"
-                            @click="cancelSubCategoryEdit"
-                          >
-                            Отмена
-                          </UButton>
-                        </div>
-                      </div>
-
-                      <div
-                        v-else
-                        class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                        Сохранить
+                      </UButton>
+                      <UButton
+                        type="button"
+                        color="neutral"
+                        variant="ghost"
+                        size="sm"
+                        :disabled="savingSubCategoryId === subCategory.id"
+                        @click="cancelSubCategoryEdit"
                       >
-                        <div class="min-w-0 space-y-1">
-                          <p class="truncate font-medium text-highlighted">
-                            {{ subCategory.name }}
-                          </p>
-                          <p class="truncate text-xs text-muted">
-                            slug: {{ subCategory.slug }}
-                          </p>
-                          <p class="text-xs text-muted">
-                            Товаров: {{ subCategory.productCount }}
-                          </p>
-                        </div>
-
-                        <div class="flex flex-wrap gap-2">
-                          <UButton
-                            type="button"
-                            color="neutral"
-                            size="md"
-                            variant="outline"
-                            icon="i-lucide-pencil"
-                            class="rounded-2xl"
-                            @click="startSubCategoryEdit(item.category.id, subCategory.id, subCategory.name)"
-                          >
-                            Редактировать
-                          </UButton>
-
-                          <UButton
-                            type="button"
-                            color="error"
-                            variant="soft"
-                            size="md"
-                            icon="i-lucide-trash-2"
-                            class="rounded-2xl"
-                            :loading="isDeletingSubCategory(subCategory.id)"
-                            :disabled="subCategory.productCount > 0"
-                            @click="deleteSubCategory(subCategory.id)"
-                          >
-                            Удалить
-                          </UButton>
-                        </div>
-                      </div>
+                        Отмена
+                      </UButton>
                     </div>
                   </div>
 
                   <div
                     v-else
-                    class="rounded-2xl border border-dashed border-default p-4 text-sm text-muted"
+                    class="flex min-w-0 items-center gap-1"
                   >
-                    В этой категории пока нет подкатегорий.
+                    <p class="min-w-0 flex-1 truncate text-sm text-highlighted">
+                      {{ subCategory.name }}
+                    </p>
+                    <span class="shrink-0 text-xs text-muted">
+                      {{ subCategory.productCount }}
+                    </span>
+                    <UButton
+                      type="button"
+                      color="neutral"
+                      variant="ghost"
+                      icon="i-lucide-pencil"
+                      size="md"
+                      square
+                      aria-label="Редактировать подкатегорию"
+                      @click="startSubCategoryEdit(category.id, subCategory.id, subCategory.name)"
+                    />
+                    <UButton
+                      type="button"
+                      color="neutral"
+                      variant="ghost"
+                      icon="i-lucide-trash-2"
+                      size="md"
+                      square
+                      aria-label="Удалить подкатегорию"
+                      :loading="isDeletingSubCategory(subCategory.id)"
+                      :disabled="subCategory.productCount > 0"
+                      @click="deleteSubCategory(subCategory.id)"
+                    />
                   </div>
                 </div>
-              </template>
-            </UAccordion>
+              </div>
+            </div>
           </div>
 
-          <div
+          <p
             v-else
-            class="rounded-2xl border border-dashed border-default p-4 text-sm text-muted"
+            class="py-6 text-sm text-muted"
           >
-            Категории пока не созданы.
-          </div>
+            Категорий пока нет
+          </p>
         </div>
       </div>
     </template>

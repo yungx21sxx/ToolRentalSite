@@ -138,10 +138,91 @@ export async function getAdminUserFormData(userId?: string): Promise<AdminUserFo
   }
 }
 
+const userIdentitySelect = {
+  id: true,
+  name: true,
+  surname: true,
+  patronymic: true,
+  phone: true,
+  email: true
+} as const
+
+function phoneLookupValues(phone: string) {
+  const digits = phone.replace(/\D/g, '')
+  const national = digits.length === 11 ? digits.slice(1) : digits
+
+  return [...new Set([
+    phone,
+    digits,
+    national,
+    `+7${national}`,
+    `7${national}`,
+    `8${national}`
+  ].filter(Boolean))]
+}
+
+function toUserResponse(
+  user: {
+    id: string
+    name: string
+    surname: string | null
+    patronymic: string | null
+    phone: string
+    email: string | null
+  },
+  linkedExisting: boolean
+): AdminUserUpsertResponse {
+  return {
+    id: user.id,
+    name: user.name,
+    surname: user.surname,
+    patronymic: user.patronymic,
+    phone: user.phone,
+    email: user.email,
+    linkedExisting
+  }
+}
+
 export async function createAdminUser(
   payload: NormalizedAdminUserPayload
 ): Promise<AdminUserUpsertResponse> {
-  await validateAdminUserPayload(payload)
+  const [userByEmail, userByPhone] = await Promise.all([
+    payload.email
+      ? prisma.user.findFirst({
+          where: {
+            email: payload.email
+          },
+          select: userIdentitySelect
+        })
+      : Promise.resolve(null),
+    prisma.user.findFirst({
+      where: {
+        phone: {
+          in: phoneLookupValues(payload.phone)
+        }
+      },
+      select: userIdentitySelect
+    })
+  ])
+
+  if (userByEmail && userByPhone && userByEmail.id !== userByPhone.id) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'Телефон и почта принадлежат разным пользователям.'
+    })
+  }
+
+  const existingUser = userByPhone ?? userByEmail
+
+  if (existingUser) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'Пользователь с таким телефоном или почтой уже существует.',
+      data: {
+        user: toUserResponse(existingUser, true)
+      }
+    })
+  }
 
   const user = await prisma.user.create({
     data: {
@@ -150,7 +231,7 @@ export async function createAdminUser(
       name: payload.name,
       surname: payload.surname,
       patronymic: payload.patronymic,
-      source: payload.source,
+      source: 'Manual',
       email: payload.email,
       phone: payload.phone,
       address: payload.address,
@@ -164,14 +245,10 @@ export async function createAdminUser(
       passportIssuedAt: payload.passportIssuedAt,
       birthPlace: payload.birthPlace
     },
-    select: {
-      id: true
-    }
+    select: userIdentitySelect
   })
 
-  return {
-    id: user.id
-  }
+  return toUserResponse(user, false)
 }
 
 export async function updateAdminUser(

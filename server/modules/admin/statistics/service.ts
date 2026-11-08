@@ -9,6 +9,7 @@ import type {
 
 import { prisma } from '#server/shared/prisma'
 import { BookingStatus } from '#shared/enums/bookings'
+import { SaleOrderStatus } from '#shared/enums/sale-orders'
 
 interface AdminStatisticsFilters {
   startDate?: string | null
@@ -75,6 +76,10 @@ function addDays(date: Date, days: number) {
   const next = new Date(date)
   next.setDate(next.getDate() + days)
   return next
+}
+
+function saleOrderRevenue(order: { saleAmount: number, saleTotalCost: number, totalCost: number }) {
+  return order.saleAmount > 0 ? order.saleTotalCost : order.totalCost
 }
 
 function getRentalDays(startDate: Date, endDate: Date) {
@@ -167,25 +172,19 @@ export async function getAdminStatistics(
   const startDate = parseDate(filters.startDate)
   const endDate = parseDate(filters.endDate)
   const endDateExclusive = endDate ? addDays(endDate, 1) : null
-  const [bookings, expensesAggregation] = await Promise.all([
+  const createdAtFilter = {
+    ...(startDate || endDateExclusive
+      ? {
+          createdAt: {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDateExclusive ? { lt: endDateExclusive } : {})
+          }
+        }
+      : {})
+  }
+  const [bookings, saleOrders, expensesAggregation] = await Promise.all([
     prisma.booking.findMany({
-      where: {
-        ...(startDate
-          ? {
-              createdAt: {
-                gte: startDate
-              }
-            }
-          : {}),
-        ...(endDateExclusive
-          ? {
-              createdAt: {
-                ...(startDate ? { gte: startDate } : {}),
-                lt: endDateExclusive
-              }
-            }
-          : {})
-      },
+      where: createdAtFilter,
       select: {
         id: true,
         createdAt: true,
@@ -234,6 +233,17 @@ export async function getAdminStatistics(
         }
       }
     }),
+    prisma.saleOrder.findMany({
+      where: createdAtFilter,
+      select: {
+        id: true,
+        createdAt: true,
+        status: true,
+        totalCost: true,
+        saleAmount: true,
+        saleTotalCost: true
+      }
+    }),
     prisma.expense.aggregate({
       _sum: {
         amount: true
@@ -259,6 +269,8 @@ export async function getAdminStatistics(
   ])
 
   const revenueBookings = bookings.filter(booking => revenueStatuses.has(booking.status as BookingStatus))
+  const soldOrders = saleOrders.filter(order => order.status === SaleOrderStatus.Sold)
+  const totalSalesRevenue = sumBy(soldOrders, saleOrderRevenue)
   const totalRevenue = sumBy(revenueBookings, booking => booking.totalCost)
   const totalExpenses = expensesAggregation._sum.amount ?? 0
   const totalDeposits = sumBy(revenueBookings, booking => booking.deposit)
@@ -266,7 +278,7 @@ export async function getAdminStatistics(
     ? Math.round(totalRevenue / revenueBookings.length)
     : 0
 
-  const revenueRange = createRevenueRangeForFilters(bookings, {
+  const revenueRange = createRevenueRangeForFilters([...bookings, ...saleOrders], {
     startDate,
     endDateExclusive
   })
@@ -298,11 +310,18 @@ export async function getAdminStatistics(
       && booking.createdAt < month.end
     ))
 
+    const monthSales = soldOrders.filter(order => (
+      order.createdAt >= month.start
+      && order.createdAt < month.end
+    ))
+
     return {
       key: month.key,
       label: month.label,
       revenue: sumBy(monthBookings, booking => booking.totalCost),
-      bookings: monthBookings.length
+      bookings: monthBookings.length,
+      salesRevenue: sumBy(monthSales, saleOrderRevenue),
+      sales: monthSales.length
     }
   })
 
@@ -431,6 +450,13 @@ export async function getAdminStatistics(
       averageCheck,
       totalDeposits,
       totalBookings: bookings.length,
+      totalSalesRevenue,
+      totalSales: saleOrders.length,
+      soldSales: soldOrders.length,
+      pendingSales: saleOrders.filter(order => order.status === SaleOrderStatus.SiteRequest).length,
+      averageSaleCheck: soldOrders.length
+        ? Math.round(totalSalesRevenue / soldOrders.length)
+        : 0,
       activeBookings: bookings.filter(booking => activeStatuses.has(booking.status as BookingStatus)).length,
       pendingBookings: bookings.filter(booking => booking.status === BookingStatus.SiteRequest).length,
       completedBookings: bookings.filter(booking => booking.status === BookingStatus.Closed).length,

@@ -114,10 +114,10 @@ async function deletePhoto(photoId: string) {
 </script>
 
 <template>
-  <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-    <div class="space-y-2">
-      <h3 class="text-lg font-semibold text-highlighted">
-        Фотографии товара
+  <div class="min-w-0 space-y-4">
+    <div class="space-y-1">
+      <h3 class="text-base font-semibold text-highlighted">
+        Фотографии
       </h3>
       <p class="text-sm text-muted">
         Загружайте изображения, меняйте их порядок перетаскиванием и поворачивайте при необходимости.
@@ -181,12 +181,12 @@ async function deletePhoto(photoId: string) {
 
         <VueDraggableNext
           v-model="photos"
-          class="mt-4 grid gap-3 grid-cols-2 xl:grid-cols-4"
+          class="mt-4 grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4"
         >
           <div
             v-for="photo in photos"
             :key="photo.id"
-            class="overflow-hidden rounded-2xl border border-default bg-neutral-50"
+            class="min-w-0 overflow-hidden rounded-2xl bg-neutral-50"
           >
             <div
               class="h-44 bg-cover bg-center"

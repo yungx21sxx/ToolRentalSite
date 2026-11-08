@@ -68,6 +68,16 @@ export type ExtraService = Prisma.ExtraServiceModel
  */
 export type Booking = Prisma.BookingModel
 /**
+ * Model SaleOrder
+ * 
+ */
+export type SaleOrder = Prisma.SaleOrderModel
+/**
+ * Model SaleOrderItem
+ * 
+ */
+export type SaleOrderItem = Prisma.SaleOrderItemModel
+/**
  * Model BookingItem
  * 
  */

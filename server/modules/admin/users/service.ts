@@ -19,6 +19,7 @@ import type { Prisma } from '../../../../prisma/generated/client'
 
 import { prisma } from '#server/shared/prisma'
 import { BookingStatus } from '#shared/enums/bookings'
+import { SaleOrderStatus } from '#shared/enums/sale-orders'
 
 const revenueStatuses = new Set<BookingStatus>([
   BookingStatus.InProgress,
@@ -219,6 +220,19 @@ function mapClientStatus(debtAmount: number): ClientStatus {
   return debtAmount > 0 ? 'debtor' : 'debt-free'
 }
 
+function getSaleOrderAmount(order: {
+  status: string
+  saleAmount: number
+  saleTotalCost: number
+  totalCost: number
+}) {
+  if (order.status !== SaleOrderStatus.Sold) {
+    return 0
+  }
+
+  return order.saleAmount > 0 ? order.saleTotalCost : order.totalCost
+}
+
 function getBookingRevenue(booking: {
   status: string
   saleTotalCost: number
@@ -244,11 +258,18 @@ function mapTableRow(user: {
     totalCost: number
     saleTotalCost: number
   }>
+  saleOrders: Array<{
+    status: string
+    saleAmount: number
+    saleTotalCost: number
+    totalCost: number
+  }>
 }): AdminUserTableRowResponse {
   const debtAmount = user.bookings
     .filter(booking => booking.status === BookingStatus.Overdue)
     .reduce((total, booking) => total + booking.totalCost, 0)
   const revenue = user.bookings.reduce((total, booking) => total + getBookingRevenue(booking), 0)
+  const purchasesAmount = user.saleOrders.reduce((total, order) => total + getSaleOrderAmount(order), 0)
 
   return {
     id: user.id,
@@ -257,6 +278,7 @@ function mapTableRow(user: {
     debtAmount,
     bookingsCount: user.bookings.length,
     revenue,
+    purchasesAmount,
     phone: user.phone,
     currentBookingStatus: resolveCurrentBookingStatus(
       user.bookings.map(booking => booking.status)
@@ -281,6 +303,8 @@ function compareSortField(
       return left.bookingsCount - right.bookingsCount
     case 'revenue':
       return left.revenue - right.revenue
+    case 'purchasesAmount':
+      return left.purchasesAmount - right.purchasesAmount
   }
 }
 
@@ -323,6 +347,14 @@ export async function getAdminUsersTable(
     phone: true,
     role: true,
     source: true,
+    saleOrders: {
+      select: {
+        status: true,
+        totalCost: true,
+        saleAmount: true,
+        saleTotalCost: true
+      }
+    },
     bookings: {
       select: {
         status: true,

@@ -1,29 +1,38 @@
 <script lang="ts" setup>
+import type { AdminCreatedUser, AdminUserUpsertResponse } from '#shared/types/admin/user-crud'
 import type {
   AdminUserFormState,
   AdminUserFormSubmitEvent
-} from '../types/form'
+} from '~/modules/admin/users/types/form'
 
 import { storeToRefs } from 'pinia'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { createError, navigateTo } from '#app'
+import { createError } from '#app'
 
 import { ApiError } from '~/common/api/client'
 import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
-import { fetchAdminUserForm } from '../api/user-crud.api'
-import { useCreateUser } from '../composables/useCreateUser'
-import { useUpdateUser } from '../composables/useUpdateUser'
+import { fetchAdminUserForm } from '~/modules/admin/users/api/user-crud.api'
+import { useCreateUser } from '~/modules/admin/users/composables/useCreateUser'
+import { useUpdateUser } from '~/modules/admin/users/composables/useUpdateUser'
 import {
   adminUserClientTypeOptions,
-  adminUserRoleOptions,
-  adminUserSourceOptions
-} from '../constants/user-form'
-import { useAdminUserFormStore } from '../stores/user-form'
-import { validateAdminUserForm } from '../validation/user-form'
+  adminUserRoleOptions
+} from '~/modules/admin/users/constants/user-form'
+import { useAdminUserFormStore } from '~/modules/admin/users/stores/user-form'
+import { validateAdminUserForm } from '~/modules/admin/users/validation/user-form'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   mode: 'create' | 'edit'
   userId?: string
+  embedded?: boolean
+  linkExistingLabel?: string
+}>(), {
+  embedded: false,
+  linkExistingLabel: ''
+})
+
+const emit = defineEmits<{
+  success: [user: AdminCreatedUser]
 }>()
 
 if (props.mode === 'edit' && !props.userId) {
@@ -40,6 +49,7 @@ const updateUser = useUpdateUser()
 const isLoading = ref(false)
 const isInitialized = ref(false)
 const submitError = ref('')
+const existingUser = ref<AdminCreatedUser | null>(null)
 
 const { state } = storeToRefs(userFormStore)
 
@@ -85,8 +95,43 @@ async function initializeForm() {
   }
 }
 
+function readExistingUser(data: unknown): AdminCreatedUser | null {
+  if (!data || typeof data !== 'object' || !('user' in data)) {
+    return null
+  }
+
+  const user = (data as { user?: AdminUserUpsertResponse }).user
+
+  if (!user?.id || !user.name || !user.phone) {
+    return null
+  }
+
+  const fullName = [user.surname, user.name, user.patronymic]
+    .filter(Boolean)
+    .join(' ')
+
+  return {
+    id: user.id,
+    name: user.name,
+    surname: user.surname ?? null,
+    patronymic: user.patronymic ?? null,
+    fullName,
+    phone: user.phone,
+    email: user.email ?? null
+  }
+}
+
+function linkExistingUser() {
+  if (!existingUser.value) {
+    return
+  }
+
+  emit('success', existingUser.value)
+}
+
 async function submit(event: AdminUserFormSubmitEvent<AdminUserFormState>) {
   submitError.value = ''
+  existingUser.value = null
 
   try {
     if (isEditMode.value && props.userId) {
@@ -99,10 +144,27 @@ async function submit(event: AdminUserFormSubmitEvent<AdminUserFormState>) {
     const payload = userFormStore.buildCreatePayload()
     const response = await createUser.execute(payload)
 
-    if (response?.id) {
-      await navigateTo(`/admin/users/${response.id}`)
+    if (!response?.id || !response.name || !response.phone) {
+      return
     }
+
+    const fullName = [response.surname, response.name, response.patronymic]
+      .filter(Boolean)
+      .join(' ')
+
+    emit('success', {
+      id: response.id,
+      name: response.name,
+      surname: response.surname ?? null,
+      patronymic: response.patronymic ?? null,
+      fullName,
+      phone: response.phone,
+      email: response.email ?? null
+    })
   } catch (error) {
+    existingUser.value = error instanceof ApiError
+      ? readExistingUser(error.data)
+      : null
     submitError.value = error instanceof ApiError
       ? error.statusMessage
       : 'Не удалось сохранить пользователя'
@@ -136,7 +198,10 @@ await initializeForm()
     class="space-y-6"
     @submit="submit"
   >
-    <div class="space-y-2">
+    <div
+      v-if="!embedded"
+      class="space-y-2"
+    >
       <UButton to="/admin/users" icon="i-lucide-arrow-left" variant="ghost">
         Назад
       </UButton>
@@ -166,20 +231,6 @@ await initializeForm()
             <USelect
               v-model="state.role"
               :items="adminUserRoleOptions"
-              value-key="value"
-              label-key="label"
-              class="w-full"
-              size="lg"
-            />
-          </UFormField>
-
-          <UFormField
-            label="Источник"
-            name="source"
-          >
-            <USelect
-              v-model="state.source"
-              :items="adminUserSourceOptions"
               value-key="value"
               label-key="label"
               class="w-full"
@@ -393,8 +444,32 @@ await initializeForm()
         :description="submitError"
       />
 
+      <div
+        v-if="existingUser"
+        class="flex flex-col gap-3 rounded-2xl border border-default bg-elevated/30 p-4 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div class="min-w-0">
+          <p class="font-medium text-highlighted">
+            {{ existingUser.fullName }}
+          </p>
+          <p class="text-sm text-muted">
+            {{ existingUser.phone }}
+            <span v-if="existingUser.email"> · {{ existingUser.email }}</span>
+          </p>
+        </div>
+        <UButton
+          type="button"
+          color="primary"
+          class="shrink-0 justify-center"
+          @click="linkExistingUser"
+        >
+          {{ linkExistingLabel || (embedded ? 'Привязать к брони' : 'Открыть карточку') }}
+        </UButton>
+      </div>
+
       <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
         <UButton
+          v-if="!embedded"
           to="/admin/users"
           color="neutral"
           variant="outline"

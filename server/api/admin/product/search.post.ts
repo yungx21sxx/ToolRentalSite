@@ -31,7 +31,8 @@ function normalizeSearchDto(dto: ProductSearchDto) {
   return {
     searchType,
     query,
-    rentalPointId: dto?.rentalPointId?.trim() || null
+    rentalPointId: dto?.rentalPointId?.trim() || null,
+    forSale: dto?.forSale === true
   }
 }
 
@@ -54,6 +55,8 @@ function mapProductItem(product: {
   SKU: string | null
   dailyPrice: number
   deposit: number
+  salePrice: number
+  saleStock: number
   photo: string | null
   subCategory: {
     name: string
@@ -74,6 +77,8 @@ function mapProductItem(product: {
     SKU: product.SKU ?? '',
     dailyPrice: product.dailyPrice,
     deposit: product.deposit,
+    salePrice: product.salePrice,
+    saleStock: product.saleStock,
     rentPointName,
     subcategoryName: product.subCategory.name,
     photoURL: product.photo
@@ -82,16 +87,19 @@ function mapProductItem(product: {
 
 export default defineEventHandler(async (event): Promise<AdminProductSearchResponse> => {
   const dto = normalizeSearchDto(await readBody<ProductSearchDto>(event))
-  const where: Prisma.ProductWhereInput = dto.rentalPointId
-    ? {
-        availableIn: {
-          some: {
-            rentalPointId: dto.rentalPointId,
-            isActive: true
+  const where: Prisma.ProductWhereInput = {
+    ...(dto.forSale ? { forSale: true } : {}),
+    ...(dto.rentalPointId
+      ? {
+          availableIn: {
+            some: {
+              rentalPointId: dto.rentalPointId,
+              isActive: true
+            }
           }
         }
-      }
-    : {}
+      : {})
+  }
 
   const searchableProducts = await prisma.product.findMany({
     where,
@@ -143,6 +151,8 @@ export default defineEventHandler(async (event): Promise<AdminProductSearchRespo
       SKU: true,
       dailyPrice: true,
       deposit: true,
+      salePrice: true,
+      saleStock: true,
       photo: true,
       subCategory: {
         select: {

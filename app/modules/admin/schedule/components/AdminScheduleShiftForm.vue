@@ -1,3 +1,10 @@
+<script lang="ts">
+const lastCreatedShiftTimes = {
+  startTime: '09:00',
+  endTime: '18:00'
+}
+</script>
+
 <script lang="ts" setup>
 import type { ScheduleRentalPoint, ScheduleShift } from '#shared/types/admin/response/schedule.response'
 
@@ -67,8 +74,8 @@ function initialPointId() {
 function initialTimes() {
   if (!props.shift) {
     return {
-      startTime: '09:00',
-      endTime: '18:00'
+      startTime: lastCreatedShiftTimes.startTime,
+      endTime: lastCreatedShiftTimes.endTime
     }
   }
 
@@ -84,7 +91,6 @@ const state = reactive<ShiftFormState>({
 })
 const isSubmitting = ref(false)
 const isDeleting = ref(false)
-const confirmDelete = ref(false)
 const submitError = ref('')
 
 const dateLabel = computed(() => {
@@ -162,6 +168,11 @@ async function submit() {
       : await createAdminShiftRequest(payload)
 
     if (response) {
+      if (!props.shift) {
+        lastCreatedShiftTimes.startTime = state.startTime
+        lastCreatedShiftTimes.endTime = state.endTime
+      }
+
       emit('saved')
     }
   } catch (error) {
@@ -173,11 +184,6 @@ async function submit() {
 
 async function removeShift() {
   if (!props.shift) {
-    return
-  }
-
-  if (!confirmDelete.value) {
-    confirmDelete.value = true
     return
   }
 
@@ -286,17 +292,7 @@ async function removeShift() {
           :disabled="isSubmitting"
           @click="removeShift"
         >
-          {{ confirmDelete ? 'Подтвердить удаление' : 'Удалить' }}
-        </UButton>
-        <UButton
-          v-if="shift && confirmDelete"
-          type="button"
-          color="neutral"
-          variant="ghost"
-          :disabled="isDeleting"
-          @click="confirmDelete = false"
-        >
-          Не удалять
+          Удалить
         </UButton>
       </div>
 

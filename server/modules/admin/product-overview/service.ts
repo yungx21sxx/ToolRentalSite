@@ -35,6 +35,12 @@ function normalizeSortBy(value: ProductTableFetchDto['filters']['sortBy']) {
     case 'bookings-desc':
     case 'profit-asc':
     case 'profit-desc':
+    case 'sale-price-asc':
+    case 'sale-price-desc':
+    case 'sale-stock-asc':
+    case 'sale-stock-desc':
+    case 'purchase-price-asc':
+    case 'purchase-price-desc':
       return value
     case 'default':
     default:
@@ -57,7 +63,9 @@ function buildProductsWhere(dto: ProductTableFetchDto, includeSearch = true): Pr
   const search = dto.search?.trim() || null
   const categoryUUID = dto.filters.categoryUUID?.trim() || null
   const subcategoryUUID = dto.filters.subcategoryUUID?.trim() || null
-  const rentPointUUID = dto.filters.rentPointUUID?.trim() || null
+  const rentPointUUIDs = (dto.filters.rentPointUUIDs ?? [])
+    .map(id => id.trim())
+    .filter(Boolean)
   const filters: Prisma.ProductWhereInput[] = []
 
   if (subcategoryUUID) {
@@ -72,15 +80,30 @@ function buildProductsWhere(dto: ProductTableFetchDto, includeSearch = true): Pr
     })
   }
 
-  if (rentPointUUID) {
+  if (rentPointUUIDs.length) {
     filters.push({
       availableIn: {
         some: {
           isActive: true,
-          rentalPointId: rentPointUUID
+          rentalPointId: {
+            in: rentPointUUIDs
+          }
         }
       }
     })
+  }
+
+  if (dto.filters.forRent && dto.filters.forSale) {
+    filters.push({
+      OR: [
+        { forRent: true },
+        { forSale: true }
+      ]
+    })
+  } else if (dto.filters.forRent) {
+    filters.push({ forRent: true })
+  } else if (dto.filters.forSale) {
+    filters.push({ forSale: true })
   }
 
   if (includeSearch && search) {
@@ -150,6 +173,18 @@ function getOrderBy(sortBy: ProductTableFetchDto['filters']['sortBy']): Prisma.P
       return [{ dailyPrice: 'asc' }, { name: 'asc' }]
     case 'price-desc':
       return [{ dailyPrice: 'desc' }, { name: 'asc' }]
+    case 'sale-price-asc':
+      return [{ salePrice: 'asc' }, { name: 'asc' }]
+    case 'sale-price-desc':
+      return [{ salePrice: 'desc' }, { name: 'asc' }]
+    case 'sale-stock-asc':
+      return [{ saleStock: 'asc' }, { name: 'asc' }]
+    case 'sale-stock-desc':
+      return [{ saleStock: 'desc' }, { name: 'asc' }]
+    case 'purchase-price-asc':
+      return [{ purchasePrice: 'asc' }, { name: 'asc' }]
+    case 'purchase-price-desc':
+      return [{ purchasePrice: 'desc' }, { name: 'asc' }]
     case 'alphabet-asc':
       return [{ name: 'asc' }]
     case 'alphabet-desc':
@@ -167,7 +202,7 @@ function getOrderBy(sortBy: ProductTableFetchDto['filters']['sortBy']): Prisma.P
 }
 
 function sortProductsInMemory(
-  products: Array<{ id: string, name: string, dailyPrice: number, createdAt: Date }>,
+  products: Array<{ id: string, name: string, dailyPrice: number, salePrice: number, saleStock: number, purchasePrice: number, createdAt: Date }>,
   sortBy: ProductTableFetchDto['filters']['sortBy']
 ) {
   return [...products].sort((left, right) => {
@@ -180,6 +215,24 @@ function sortProductsInMemory(
           || compareStrings(left.name, right.name)
       case 'price-desc':
         return compareNumbers(right.dailyPrice, left.dailyPrice)
+          || compareStrings(left.name, right.name)
+      case 'sale-price-asc':
+        return compareNumbers(left.salePrice, right.salePrice)
+          || compareStrings(left.name, right.name)
+      case 'sale-price-desc':
+        return compareNumbers(right.salePrice, left.salePrice)
+          || compareStrings(left.name, right.name)
+      case 'sale-stock-asc':
+        return compareNumbers(left.saleStock, right.saleStock)
+          || compareStrings(left.name, right.name)
+      case 'sale-stock-desc':
+        return compareNumbers(right.saleStock, left.saleStock)
+          || compareStrings(left.name, right.name)
+      case 'purchase-price-asc':
+        return compareNumbers(left.purchasePrice, right.purchasePrice)
+          || compareStrings(left.name, right.name)
+      case 'purchase-price-desc':
+        return compareNumbers(right.purchasePrice, left.purchasePrice)
           || compareStrings(left.name, right.name)
       case 'alphabet-asc':
         return compareStrings(left.name, right.name)
@@ -200,6 +253,10 @@ function mapProductRow(product: {
   photo: string | null
   dailyPrice: number
   purchasePrice: number
+  forRent: boolean
+  forSale: boolean
+  salePrice: number
+  saleStock: number
   createdAt: Date
   subCategory: {
     name: string
@@ -210,7 +267,7 @@ function mapProductRow(product: {
   availableIn: Array<{
     stockQuantity: number
     rentalPoint: {
-      address: string
+      label: string
     }
   }>
   bookingItems: Array<{
@@ -238,9 +295,13 @@ function mapProductRow(product: {
     photo: product.photo,
     categoryName: product.subCategory.category.name,
     subcategoryName: product.subCategory.name,
-    rentalPointLabels: product.availableIn.map(item => item.rentalPoint.address),
+    rentalPointLabels: product.availableIn.map(item => item.rentalPoint.label),
     dailyPrice: product.dailyPrice,
     purchasePrice: product.purchasePrice,
+    forRent: product.forRent,
+    forSale: product.forSale,
+    salePrice: product.salePrice,
+    saleStock: product.saleStock,
     availableQuantity,
     bookingsCount: product.bookingItems.length,
     profit,
@@ -248,7 +309,7 @@ function mapProductRow(product: {
   }
 }
 
-function buildProductDetailsSelect(rentPointUUID: string | null) {
+function buildProductDetailsSelect() {
   return {
     id: true,
     name: true,
@@ -256,6 +317,10 @@ function buildProductDetailsSelect(rentPointUUID: string | null) {
     photo: true,
     dailyPrice: true,
     purchasePrice: true,
+    forRent: true,
+    forSale: true,
+    salePrice: true,
+    saleStock: true,
     createdAt: true,
     subCategory: {
       select: {
@@ -269,23 +334,18 @@ function buildProductDetailsSelect(rentPointUUID: string | null) {
     },
     availableIn: {
       where: {
-        isActive: true,
-        ...(rentPointUUID
-          ? {
-              rentalPointId: rentPointUUID
-            }
-          : {})
+        isActive: true
       },
       orderBy: {
         rentalPoint: {
-          address: 'asc'
+          label: 'asc'
         }
       },
       select: {
         stockQuantity: true,
         rentalPoint: {
           select: {
-            address: true
+            label: true
           }
         }
       }
@@ -305,7 +365,7 @@ function buildProductDetailsSelect(rentPointUUID: string | null) {
   } satisfies Prisma.ProductSelect
 }
 
-async function fetchDetailedRowsByIds(productIds: string[], rentPointUUID: string | null) {
+async function fetchDetailedRowsByIds(productIds: string[]) {
   if (!productIds.length) {
     return []
   }
@@ -316,7 +376,7 @@ async function fetchDetailedRowsByIds(productIds: string[], rentPointUUID: strin
         in: productIds
       }
     },
-    select: buildProductDetailsSelect(rentPointUUID)
+    select: buildProductDetailsSelect()
   })
 
   const orderMap = new Map(productIds.map((id, index) => [id, index]))
@@ -430,7 +490,6 @@ export async function getAdminProductsTable(dto: ProductTableFetchDto): Promise<
   const pageSize = normalizePositiveInteger(dto.pageSize, 20)
   const hasSearch = Boolean(dto.search?.trim())
   const where = buildProductsWhere(dto, !hasSearch)
-  const rentPointUUID = dto.filters.rentPointUUID?.trim() || null
   const sortBy = normalizeSortBy(dto.filters.sortBy)
 
   const filters = await getProductFilterOptions()
@@ -448,6 +507,9 @@ export async function getAdminProductsTable(dto: ProductTableFetchDto): Promise<
         name: true,
         SKU: true,
         dailyPrice: true,
+        salePrice: true,
+        saleStock: true,
+        purchasePrice: true,
         createdAt: true
       }
     })
@@ -500,7 +562,7 @@ export async function getAdminProductsTable(dto: ProductTableFetchDto): Promise<
     }
 
     const pageProductIds = sortedProductIds.slice((safePage - 1) * pageSize, safePage * pageSize)
-    paginatedRows = await fetchDetailedRowsByIds(pageProductIds, rentPointUUID)
+    paginatedRows = await fetchDetailedRowsByIds(pageProductIds)
   } else if (sortBy === 'profit-asc' || sortBy === 'profit-desc') {
     const products = await prisma.product.findMany({
       where,
@@ -508,6 +570,9 @@ export async function getAdminProductsTable(dto: ProductTableFetchDto): Promise<
         id: true,
         name: true,
         dailyPrice: true,
+        salePrice: true,
+        saleStock: true,
+        purchasePrice: true,
         createdAt: true
       }
     })
@@ -538,7 +603,7 @@ export async function getAdminProductsTable(dto: ProductTableFetchDto): Promise<
       .map(product => product.id)
 
     const pageProductIds = sortedProductIds.slice((safePage - 1) * pageSize, safePage * pageSize)
-    paginatedRows = await fetchDetailedRowsByIds(pageProductIds, rentPointUUID)
+    paginatedRows = await fetchDetailedRowsByIds(pageProductIds)
   } else {
     total = await prisma.product.count({
       where
@@ -551,7 +616,7 @@ export async function getAdminProductsTable(dto: ProductTableFetchDto): Promise<
       orderBy: getOrderBy(sortBy),
       skip: (safePage - 1) * pageSize,
       take: pageSize,
-      select: buildProductDetailsSelect(rentPointUUID)
+      select: buildProductDetailsSelect()
     })
 
     paginatedRows = orderedProducts

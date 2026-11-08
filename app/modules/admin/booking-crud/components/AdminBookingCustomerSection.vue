@@ -1,44 +1,83 @@
 <script lang="ts" setup>
+import type { AdminCreatedUser } from '#shared/types/admin/user-crud'
 import type { AdminUserSearchItemResponse } from '#shared/types/admin/response/user-search-response'
 
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 
+import AdminUserCreateModal from '~/common/admin/AdminUserCreateModal.vue'
 import UserSearchModal from '~/common/admin/UserSearchModal.vue'
-import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
 import { useAdminBookingFormStore } from '../stores/booking-form'
 
 const bookingFormStore = useAdminBookingFormStore()
 const { state } = storeToRefs(bookingFormStore)
 
 const isUserSearchOpen = ref(false)
+const isCreateUserOpen = ref(false)
 
 const hasLinkedUser = computed(() => Boolean(state.value.clientId.trim()))
-const isDelivery = computed(() => state.value.orderType === 'delivery')
 
 function handleUserSelect(payload: AdminUserSearchItemResponse) {
   bookingFormStore.selectUser(payload)
+}
+
+function handleUserCreated(user: AdminCreatedUser) {
+  bookingFormStore.selectUser({
+    uuid: user.id,
+    name: user.name,
+    surname: user.surname,
+    patronymic: user.patronymic,
+    fullName: user.fullName,
+    phone: user.phone,
+    email: user.email
+  })
 }
 </script>
 
 <template>
   <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-    <div class="space-y-2">
-      <h3 class="text-lg font-semibold text-highlighted">
-        Клиент
-      </h3>
-      <p class="text-sm text-muted">
-        Можно привязать существующего пользователя или заполнить данные вручную. Привязка пользователя необязательна.
-      </p>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-2">
+        <h3 class="text-lg font-semibold text-highlighted">
+          Клиент
+        </h3>
+        <p class="text-sm text-muted">
+          Найдите клиента или создайте нового. Если телефон или почта уже есть, к брони привяжется этот пользователь.
+        </p>
+      </div>
+
+      <div class="flex shrink-0 flex-wrap gap-2">
+        <UButton
+          type="button"
+          color="neutral"
+          variant="outline"
+          icon="i-lucide-search"
+          class="justify-center"
+          @click="isUserSearchOpen = true"
+        >
+          Выбрать пользователя
+        </UButton>
+
+        <UButton
+          type="button"
+          color="primary"
+          variant="soft"
+          icon="i-lucide-user-plus"
+          class="justify-center"
+          @click="isCreateUserOpen = true"
+        >
+          Создать клиента
+        </UButton>
+      </div>
     </div>
 
-    <div class="mt-5 space-y-4">
+    <UFormField
+      name="clientId"
+      class="mt-5"
+    >
       <div class="rounded-2xl border border-dashed border-default p-4">
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div class="space-y-1">
-            <p class="text-sm text-muted">
-              Выбранный пользователь
-            </p>
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="min-w-0 space-y-1">
             <p
               v-if="hasLinkedUser"
               class="font-medium text-highlighted"
@@ -56,124 +95,47 @@ function handleUserSelect(payload: AdminUserSearchItemResponse) {
               v-else
               class="text-sm text-muted"
             >
-              Пользователь не выбран
+              Клиент не выбран
             </p>
           </div>
 
-          <div class="flex flex-wrap gap-2">
-            <UButton
-              type="button"
-              color="neutral"
-              variant="outline"
-              icon="i-lucide-search"
-              @click="isUserSearchOpen = true"
-            >
-              Выбрать пользователя
-            </UButton>
-
-            <UButton
-              v-if="hasLinkedUser"
-              type="button"
-              color="neutral"
-              variant="ghost"
-              icon="i-lucide-x"
-              @click="bookingFormStore.clearSelectedUser()"
-            >
-              Отвязать
-            </UButton>
-          </div>
+          <UButton
+            v-if="hasLinkedUser"
+            type="button"
+            color="neutral"
+            variant="ghost"
+            icon="i-lucide-x"
+            class="shrink-0"
+            @click="bookingFormStore.clearSelectedUser()"
+          >
+            Отвязать
+          </UButton>
         </div>
       </div>
+    </UFormField>
 
-      <UAlert
-        v-if="hasLinkedUser"
-        color="primary"
-        variant="soft"
-        icon="i-lucide-info"
-        description="При выборе пользователя имя, фамилия, отчество, телефон и почта автоматически подставляются в форму. При необходимости их можно отредактировать вручную."
+    <UFormField
+      label="Комментарий"
+      name="comment"
+      class="mt-5"
+    >
+      <UTextarea
+        v-model="state.comment"
+        :rows="4"
+        autoresize
+        placeholder="Внутренний комментарий по броне"
+        class="w-full"
       />
-
-      <div class="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        <UFormField
-          label="Имя"
-          name="customerFirstName"
-          :required="!hasLinkedUser"
-        >
-          <UInput
-            v-model="state.customerFirstName"
-            placeholder="Иван"
-            size="lg"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField
-          label="Фамилия"
-          name="customerSurname"
-          :required="!hasLinkedUser"
-        >
-          <UInput
-            v-model="state.customerSurname"
-            placeholder="Иванов"
-            size="lg"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField
-          label="Отчество"
-          name="customerPatronymic"
-        >
-          <UInput
-            v-model="state.customerPatronymic"
-            placeholder="Иванович"
-            size="lg"
-            class="w-full"
-          />
-        </UFormField>
-
-        <PhoneInput
-          v-model="state.customerPhone"
-          name="customerPhone"
-          label="Телефон клиента"
-          size="lg"
-          autocomplete="tel"
-          :required="!hasLinkedUser"
-        />
-
-        <UFormField
-          label="Почта клиента"
-          name="customerEmail"
-          class="xl:col-span-2"
-        >
-          <UInput
-            v-model="state.customerEmail"
-            type="email"
-            placeholder="user@example.com"
-            size="lg"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField
-          label="Комментарий"
-          name="comment"
-          class="lg:col-span-2"
-        >
-          <UTextarea
-            v-model="state.comment"
-            :rows="4"
-            autoresize
-            placeholder="Внутренний комментарий по броне"
-            class="w-full"
-          />
-        </UFormField>
-      </div>
-    </div>
+    </UFormField>
 
     <UserSearchModal
       v-model:open="isUserSearchOpen"
       @select="handleUserSelect"
+    />
+
+    <AdminUserCreateModal
+      v-model:open="isCreateUserOpen"
+      @success="handleUserCreated"
     />
   </div>
 </template>

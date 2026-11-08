@@ -407,6 +407,8 @@ export const ModelName = {
   EmailVerificationCode: 'EmailVerificationCode',
   ExtraService: 'ExtraService',
   Booking: 'Booking',
+  SaleOrder: 'SaleOrder',
+  SaleOrderItem: 'SaleOrderItem',
   BookingItem: 'BookingItem',
   ExpenseCategory: 'ExpenseCategory',
   Expense: 'Expense',
@@ -428,7 +430,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "rentalPoint" | "category" | "subCategory" | "product" | "photo" | "productRentalPoint" | "user" | "emailVerificationCode" | "extraService" | "booking" | "bookingItem" | "expenseCategory" | "expense" | "employee" | "employeeRentalPoint" | "shift"
+    modelProps: "rentalPoint" | "category" | "subCategory" | "product" | "photo" | "productRentalPoint" | "user" | "emailVerificationCode" | "extraService" | "booking" | "saleOrder" | "saleOrderItem" | "bookingItem" | "expenseCategory" | "expense" | "employee" | "employeeRentalPoint" | "shift"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1172,6 +1174,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SaleOrder: {
+      payload: Prisma.$SaleOrderPayload<ExtArgs>
+      fields: Prisma.SaleOrderFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SaleOrderFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SaleOrderFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderPayload>
+        }
+        findFirst: {
+          args: Prisma.SaleOrderFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SaleOrderFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderPayload>
+        }
+        findMany: {
+          args: Prisma.SaleOrderFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderPayload>[]
+        }
+        create: {
+          args: Prisma.SaleOrderCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderPayload>
+        }
+        createMany: {
+          args: Prisma.SaleOrderCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SaleOrderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderPayload>[]
+        }
+        delete: {
+          args: Prisma.SaleOrderDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderPayload>
+        }
+        update: {
+          args: Prisma.SaleOrderUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderPayload>
+        }
+        deleteMany: {
+          args: Prisma.SaleOrderDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SaleOrderUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SaleOrderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderPayload>[]
+        }
+        upsert: {
+          args: Prisma.SaleOrderUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderPayload>
+        }
+        aggregate: {
+          args: Prisma.SaleOrderAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSaleOrder>
+        }
+        groupBy: {
+          args: Prisma.SaleOrderGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SaleOrderGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SaleOrderCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SaleOrderCountAggregateOutputType> | number
+        }
+      }
+    }
+    SaleOrderItem: {
+      payload: Prisma.$SaleOrderItemPayload<ExtArgs>
+      fields: Prisma.SaleOrderItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SaleOrderItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SaleOrderItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderItemPayload>
+        }
+        findFirst: {
+          args: Prisma.SaleOrderItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SaleOrderItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderItemPayload>
+        }
+        findMany: {
+          args: Prisma.SaleOrderItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderItemPayload>[]
+        }
+        create: {
+          args: Prisma.SaleOrderItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderItemPayload>
+        }
+        createMany: {
+          args: Prisma.SaleOrderItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SaleOrderItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderItemPayload>[]
+        }
+        delete: {
+          args: Prisma.SaleOrderItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderItemPayload>
+        }
+        update: {
+          args: Prisma.SaleOrderItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.SaleOrderItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SaleOrderItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SaleOrderItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.SaleOrderItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SaleOrderItemPayload>
+        }
+        aggregate: {
+          args: Prisma.SaleOrderItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSaleOrderItem>
+        }
+        groupBy: {
+          args: Prisma.SaleOrderItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SaleOrderItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SaleOrderItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SaleOrderItemCountAggregateOutputType> | number
+        }
+      }
+    }
     BookingItem: {
       payload: Prisma.$BookingItemPayload<ExtArgs>
       fields: Prisma.BookingItemFieldRefs
@@ -1657,6 +1807,8 @@ export const RentalPointScalarFieldEnum = {
   address: 'address',
   label: 'label',
   phone: 'phone',
+  lat: 'lat',
+  lng: 'lng',
   externalId: 'externalId'
 } as const
 
@@ -1695,6 +1847,11 @@ export const ProductScalarFieldEnum = {
   deposit: 'deposit',
   dailyPrice: 'dailyPrice',
   purchasePrice: 'purchasePrice',
+  forRent: 'forRent',
+  forSale: 'forSale',
+  salePrice: 'salePrice',
+  saleStock: 'saleStock',
+  slug: 'slug',
   photo: 'photo',
   mock: 'mock',
   externalId: 'externalId'
@@ -1771,8 +1928,7 @@ export type EmailVerificationCodeScalarFieldEnum = (typeof EmailVerificationCode
 export const ExtraServiceScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  price: 'price',
-  bookingId: 'bookingId'
+  price: 'price'
 } as const
 
 export type ExtraServiceScalarFieldEnum = (typeof ExtraServiceScalarFieldEnum)[keyof typeof ExtraServiceScalarFieldEnum]
@@ -1792,6 +1948,7 @@ export const BookingScalarFieldEnum = {
   deliveryAddress: 'deliveryAddress',
   totalCost: 'totalCost',
   deposit: 'deposit',
+  deliveryCost: 'deliveryCost',
   saleTotalCost: 'saleTotalCost',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -1803,6 +1960,38 @@ export const BookingScalarFieldEnum = {
 } as const
 
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const SaleOrderScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  pickupPointId: 'pickupPointId',
+  type: 'type',
+  deliveryAddress: 'deliveryAddress',
+  deliveryCost: 'deliveryCost',
+  totalCost: 'totalCost',
+  saleAmount: 'saleAmount',
+  saleTotalCost: 'saleTotalCost',
+  status: 'status',
+  customerName: 'customerName',
+  customerPhone: 'customerPhone',
+  customerEmail: 'customerEmail',
+  comment: 'comment',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SaleOrderScalarFieldEnum = (typeof SaleOrderScalarFieldEnum)[keyof typeof SaleOrderScalarFieldEnum]
+
+
+export const SaleOrderItemScalarFieldEnum = {
+  saleOrderId: 'saleOrderId',
+  productId: 'productId',
+  quantity: 'quantity',
+  price: 'price'
+} as const
+
+export type SaleOrderItemScalarFieldEnum = (typeof SaleOrderItemScalarFieldEnum)[keyof typeof SaleOrderItemScalarFieldEnum]
 
 
 export const BookingItemScalarFieldEnum = {
@@ -1899,6 +2088,13 @@ export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 
 
 
 /**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
  * Reference to a field of type 'Int'
  */
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -1955,9 +2151,9 @@ export type EnumBookingTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
 
 
 /**
- * Reference to a field of type 'Float'
+ * Reference to a field of type 'SaleOrderStatus'
  */
-export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+export type EnumSaleOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SaleOrderStatus'>
     
 
 /**
@@ -2121,6 +2317,8 @@ export type GlobalOmitConfig = {
   emailVerificationCode?: Prisma.EmailVerificationCodeOmit
   extraService?: Prisma.ExtraServiceOmit
   booking?: Prisma.BookingOmit
+  saleOrder?: Prisma.SaleOrderOmit
+  saleOrderItem?: Prisma.SaleOrderItemOmit
   bookingItem?: Prisma.BookingItemOmit
   expenseCategory?: Prisma.ExpenseCategoryOmit
   expense?: Prisma.ExpenseOmit

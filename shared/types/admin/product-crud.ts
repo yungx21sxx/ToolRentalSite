@@ -14,13 +14,18 @@ export interface AdminProductPhotoValue {
 
 export interface AdminProductPayload {
   name: string
-  SKU: string
-  InventoryNumber: string
+  SKU: string | null
+  InventoryNumber: string | null
   subCategoryId: string
   descriptionHTML: string | null
   deposit: number
   dailyPrice: number
   purchasePrice: number
+  forRent: boolean
+  forSale: boolean
+  salePrice: number
+  saleStock: number
+  slug: string | null
   rentalPoints: AdminProductRentalPointValue[]
   photos: AdminProductPhotoValue[]
 }

@@ -173,7 +173,7 @@ watch(
           v-if="!hasQuery"
           class="rounded-2xl border border-dashed border-default p-4 text-sm text-muted"
         >
-          Для поиска по ФИО вводите значения в порядке: имя, фамилия, отчество. Отчество можно не указывать.
+          ФИО можно вводить в любом порядке. Небольшие опечатки тоже находятся.
         </div>
 
         <div

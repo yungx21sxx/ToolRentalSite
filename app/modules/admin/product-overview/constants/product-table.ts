@@ -46,17 +46,32 @@ export const adminProductsTableColumns: TableColumn<AdminProductTableRowResponse
     header: 'Пункты проката'
   },
   {
+    accessorKey: 'forRent',
+    header: 'Аренда'
+  },
+  {
+    accessorKey: 'forSale',
+    header: 'Продажа'
+  },
+  {
     accessorKey: 'dailyPrice',
-    header: createSortableHeader('Цена')
+    header: createSortableHeader('Цена аренды')
+  },
+  {
+    accessorKey: 'salePrice',
+    header: createSortableHeader('Цена продажи')
+  },
+  {
+    accessorKey: 'saleStock',
+    header: createSortableHeader('Остаток продажи')
   },
   {
     accessorKey: 'purchasePrice',
-    header: 'Закупочная стоимость',
-    enableSorting: false
+    header: createSortableHeader('Себестоимость')
   },
   {
     accessorKey: 'availableQuantity',
-    header: 'Остаток'
+    header: 'Остаток аренды'
   },
   {
     accessorKey: 'bookingsCount',
@@ -71,6 +86,22 @@ export const adminProductsTableColumns: TableColumn<AdminProductTableRowResponse
     header: ''
   }
 ] as const
+
+export const adminProductColumnOptions = [
+  { id: 'createdAt', label: 'Дата создания' },
+  { id: 'name', label: 'Товар' },
+  { id: 'categoryName', label: 'Категория' },
+  { id: 'rentalPointLabels', label: 'Пункты проката' },
+  { id: 'forRent', label: 'Аренда' },
+  { id: 'forSale', label: 'Продажа' },
+  { id: 'dailyPrice', label: 'Цена аренды' },
+  { id: 'salePrice', label: 'Цена продажи' },
+  { id: 'saleStock', label: 'Остаток продажи' },
+  { id: 'purchasePrice', label: 'Себестоимость' },
+  { id: 'availableQuantity', label: 'Остаток аренды' },
+  { id: 'bookingsCount', label: 'Брони' },
+  { id: 'profit', label: 'Прибыль' }
+]
 
 export const pageSizeOptions = [
   { label: '10', value: 10 },

@@ -5,6 +5,8 @@ export interface AdminStatisticsRevenuePoint {
   label: string
   revenue: number
   bookings: number
+  salesRevenue: number
+  sales: number
 }
 
 export interface AdminStatisticsStatusItem {
@@ -53,6 +55,11 @@ export interface AdminStatisticsOverview {
   averageCheck: number
   totalDeposits: number
   totalBookings: number
+  totalSalesRevenue: number
+  totalSales: number
+  soldSales: number
+  pendingSales: number
+  averageSaleCheck: number
   activeBookings: number
   pendingBookings: number
   completedBookings: number

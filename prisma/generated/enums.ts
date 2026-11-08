@@ -52,3 +52,11 @@ export const BookingType = {
 } as const
 
 export type BookingType = (typeof BookingType)[keyof typeof BookingType]
+
+
+export const SaleOrderStatus = {
+  SiteRequest: 'SiteRequest',
+  Sold: 'Sold'
+} as const
+
+export type SaleOrderStatus = (typeof SaleOrderStatus)[keyof typeof SaleOrderStatus]
