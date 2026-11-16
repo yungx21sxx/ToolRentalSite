@@ -4,6 +4,9 @@ import type { AdminSaleOrderTableRowResponse } from '#shared/types/admin/respons
 import { h } from 'vue'
 import { UButton } from '#components'
 import { SaleOrderStatus } from '#shared/enums/sale-orders'
+import { saleOrderStatusMap } from '~/common/orders/status'
+
+export { saleOrderStatusMap }
 
 export const ADMIN_SALE_ORDERS_TABLE_KEY = 'admin-sale-orders-table'
 export const DEFAULT_PAGE = 1
@@ -69,8 +72,10 @@ export const adminSaleOrdersTableColumns: TableColumn<AdminSaleOrderTableRowResp
 
 export const saleOrderStatusOptions = [
   { label: 'Все статусы', value: 'all' },
-  { label: 'Заявка с сайта', value: SaleOrderStatus.SiteRequest },
-  { label: 'Продано', value: SaleOrderStatus.Sold }
+  ...Object.values(SaleOrderStatus).map(value => ({
+    label: saleOrderStatusMap[value].label,
+    value
+  }))
 ]
 
 export const pageSizeOptions = [
@@ -78,14 +83,3 @@ export const pageSizeOptions = [
   { label: '20', value: 20 },
   { label: '50', value: 50 }
 ]
-
-export const saleOrderStatusMap: Record<SaleOrderStatus, { label: string, className: string }> = {
-  SiteRequest: {
-    label: 'Заявка с сайта',
-    className: 'border-warning/30 bg-warning/10 text-warning'
-  },
-  Sold: {
-    label: 'Продано',
-    className: 'border-success/30 bg-success/10 text-success'
-  }
-}

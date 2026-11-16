@@ -2,6 +2,8 @@ export interface AdminProductRentalPointValue {
   rentalPointId: string
   stockQuantity: number
   isActive: boolean
+  saleStock: number
+  saleActive: boolean
 }
 
 export interface AdminProductPhotoValue {
@@ -65,6 +67,8 @@ export interface AdminProductRentalPointOption {
   value: string
   label: string
   address: string
+  lat: number | null
+  lng: number | null
 }
 
 export interface AdminProductFormResponse {

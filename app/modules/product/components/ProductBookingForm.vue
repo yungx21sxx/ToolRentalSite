@@ -6,7 +6,7 @@ import { computed, ref } from 'vue'
 
 import { useCartStore } from '~/common/stores/cart'
 import { useFavoritesStore } from '~/common/stores/favorites'
-import { useRentalPointStore } from '~/common/stores/rental-point'
+import { useSiteStore } from '~/common/stores/site'
 import DatePickerModal from '~/common/ui/date-pickers/DatePickerModal.vue'
 import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'
 import { formatDateRange } from '~/common/utils/dates'
@@ -16,9 +16,19 @@ import { useProductStore } from '~/modules/product/stores/product'
 const productStore = useProductStore()
 const cartStore = useCartStore()
 const favoritesStore = useFavoritesStore()
-const rentalPointStore = useRentalPointStore()
-const { bookingQuery, item: product } = storeToRefs(productStore)
-const { rentalPointOptions } = storeToRefs(rentalPointStore)
+const siteStore = useSiteStore()
+const { bookingQuery, item } = storeToRefs(productStore)
+
+const product = computed(() => {
+  const value = item.value
+
+  if (!value || !('deposit' in value)) {
+    return null
+  }
+
+  return value
+})
+const { rentalPointOptions } = storeToRefs(siteStore)
 
 const isDatePickerOpen = ref(false)
 const isConfirmOperationOpen = ref(false)

@@ -2,7 +2,9 @@ import type {
   AdminCreateSaleOrderDto,
   AdminEditSaleOrderDto,
   AdminSaleOrderFormResponse,
-  AdminSaleOrderUpsertResponse
+  AdminSaleOrderUpsertResponse,
+  AdminSalePointStockRequest,
+  AdminSalePointStockResponse
 } from '#shared/types/admin/sale-order-crud'
 
 import { apiFetch } from '~/common/api/client'
@@ -22,6 +24,13 @@ export function createAdminSaleOrderRequest(dto: AdminCreateSaleOrderDto) {
       success: true
     },
     successMessege: 'Продажа создана.'
+  })
+}
+
+export function fetchSalePointStock(dto: AdminSalePointStockRequest) {
+  return apiFetch<AdminSalePointStockResponse>('/api/admin/sale-orders/point-stock', {
+    method: 'POST',
+    body: dto
   })
 }
 

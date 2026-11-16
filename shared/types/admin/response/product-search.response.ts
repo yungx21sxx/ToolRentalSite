@@ -1,3 +1,9 @@
+export interface AdminProductSalePoint {
+  rentalPointId: string
+  label: string
+  saleStock: number
+}
+
 export interface AdminProductSearchItemResponse {
   uuid: string
   name: string
@@ -6,6 +12,7 @@ export interface AdminProductSearchItemResponse {
   deposit: number
   salePrice: number
   saleStock: number
+  salePoints: AdminProductSalePoint[]
   rentPointName: string
   subcategoryName: string | null
   photoURL: string | null

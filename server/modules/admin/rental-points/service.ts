@@ -8,19 +8,25 @@ import type {
 
 import { prisma } from '#server/shared/prisma'
 
+const rentalPointSelect = {
+  id: true,
+  label: true,
+  address: true,
+  lat: true,
+  lng: true
+} as const
+
 export async function createAdminRentalPoint(
   payload: NormalizedAdminCreateRentalPointPayload
 ): Promise<AdminRentalPointResponse> {
   const rentalPoint = await prisma.rentalPoint.create({
     data: {
       label: payload.label,
-      address: payload.address
+      address: payload.address,
+      lat: payload.lat,
+      lng: payload.lng
     },
-    select: {
-      id: true,
-      label: true,
-      address: true
-    }
+    select: rentalPointSelect
   })
 
   return rentalPoint
@@ -67,4 +73,38 @@ export async function deleteAdminRentalPoint(
   return {
     id: rentalPoint.id
   }
+}
+
+export async function updateAdminRentalPoint(
+  rentalPointId: string,
+  payload: NormalizedAdminCreateRentalPointPayload
+): Promise<AdminRentalPointResponse> {
+  const rentalPoint = await prisma.rentalPoint.findUnique({
+    where: {
+      id: rentalPointId
+    },
+    select: {
+      id: true
+    }
+  })
+
+  if (!rentalPoint) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Пункт проката не найден.'
+    })
+  }
+
+  return prisma.rentalPoint.update({
+    where: {
+      id: rentalPoint.id
+    },
+    data: {
+      label: payload.label,
+      address: payload.address,
+      lat: payload.lat,
+      lng: payload.lng
+    },
+    select: rentalPointSelect
+  })
 }

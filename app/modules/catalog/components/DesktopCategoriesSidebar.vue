@@ -4,6 +4,7 @@ import CatalogSubcategoryLink from './CatalogSubcategoryLink.vue'
 
 const {
   categories,
+  mode,
   categoryIconSrc,
   categoryRoute,
   isCategoriesLoading,
@@ -25,7 +26,7 @@ const {
         </h2>
       </div>
 
-      <div v-if="isCategoriesLoading" class="flex justify-center py-6">
+      <div v-if="isCategoriesLoading && categories.length === 0" class="flex justify-center py-6">
         <UIcon name="i-lucide-loader-circle" class="size-6 animate-spin text-muted" aria-label="Загрузка категорий" />
       </div>
       <p v-else-if="categories.length === 0" class="px-3 py-6 text-sm text-muted">
@@ -73,7 +74,7 @@ const {
                 {{ category.name }}
               </p>
               <p class="mt-0.5 text-xs text-muted">
-                {{ category.productCount }} товаров
+                {{ category.productCount[mode] }} товаров
               </p>
             </div>
 
@@ -102,7 +103,7 @@ const {
                   :to="subcategoryRoute(category.slug, subCategory.slug)"
                   :active="isSubCategoryActive(category.slug, subCategory.slug)"
                   :label="subCategory.name"
-                  :count="subCategory.productCount"
+                  :count="subCategory.productCount[mode]"
                   @click="selectSubcategory(category.slug, subCategory.slug)"
                 />
               </div>

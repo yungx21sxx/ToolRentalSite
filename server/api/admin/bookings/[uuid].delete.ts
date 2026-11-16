@@ -1,27 +1,8 @@
-import { prisma } from '~~/server/shared/prisma'
+import { deleteAdminBooking } from '#server/modules/admin/booking-crud/service'
 
 export default defineEventHandler(async (event) => {
   const bookingId = getRouterParam(event, 'uuid')
-  const existingBooking = await prisma.booking.findUnique({
-    where: {
-      id: bookingId
-    }
-  })
+  const sessionUser = event.context.user
 
-  if (!existingBooking) {
-    throw createError({
-      statusCode: 404,
-      statusMessage: 'Бронь не найдена'
-    })
-  }
-
-  await prisma.booking.delete({
-    where: {
-      id: bookingId
-    }
-  })
-
-  return {
-    message: 'Бронь удалена'
-  }
+  return deleteAdminBooking(bookingId ?? '', sessionUser?.id ?? null)
 })

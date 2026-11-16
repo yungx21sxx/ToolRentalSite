@@ -86,7 +86,8 @@ export default defineEventHandler(async (event): Promise<SimilarProductsResponse
     id: {
       not: currentProduct.id
     },
-    subCategoryId: currentProduct.subCategoryId
+    subCategoryId: currentProduct.subCategoryId,
+    forRent: true
   } as const
 
   const [totalCount, products] = await prisma.$transaction([
@@ -150,6 +151,7 @@ export default defineEventHandler(async (event): Promise<SimilarProductsResponse
       return {
         id: product.id,
         name: product.name,
+        slug: null,
         SKU: product.SKU ?? '',
         photo: product.photo,
         dailyPrice: product.dailyPrice,

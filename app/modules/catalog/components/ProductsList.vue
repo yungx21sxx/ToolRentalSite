@@ -7,7 +7,7 @@ import { useCatalogStore } from '../stores/catalog'
 import { buildCatalogRouteQueryFromFilters } from '../utils/catalog-dto'
 
 const catalogStore = useCatalogStore()
-const { filters, items, isEmpty, isLoaded, isLoading, isLoadingMore, pagination, rentalPointId } = storeToRefs(catalogStore)
+const { filters, items, isEmpty, isLoaded, isLoading, isLoadingMore, mode, pagination, rentalPointId } = storeToRefs(catalogStore)
 const loadMoreTrigger = ref<HTMLDivElement | null>(null)
 const isHydrated = ref(false)
 
@@ -15,6 +15,20 @@ let intersectionObserver: IntersectionObserver | null = null
 
 const productQuery = computed(() => {
   return buildCatalogRouteQueryFromFilters(filters.value, 1, rentalPointId.value)
+})
+
+const emptyState = computed(() => {
+  if (mode.value === 'sale') {
+    return {
+      title: 'Нет товаров для покупки',
+      description: 'Товары в этой категории недоступны для покупки.'
+    }
+  }
+
+  return {
+    title: 'Нет товаров для аренды',
+    description: 'Товары в этой категории недоступны для аренды.'
+  }
 })
 
 const showSkeleton = computed(() => {
@@ -106,17 +120,13 @@ watch(
       </div>
     </div>
 
-    <div
+    <UEmpty
       v-else-if="isEmpty"
-      class="rounded-3xl border border-dashed border-default bg-elevated/30 p-8 text-center"
-    >
-      <p class="text-base font-medium text-highlighted">
-        Товары не найдены
-      </p>
-      <p class="mt-2 text-sm text-muted">
-        Попробуйте изменить даты или сортировку.
-      </p>
-    </div>
+      class="rounded-3xl"
+      icon="i-lucide-package-search"
+      :title="emptyState.title"
+      :description="emptyState.description"
+    />
 
     <div
       v-else
@@ -126,10 +136,13 @@ watch(
         v-for="product in items"
         :key="product.id"
         :product="product"
-        :to="{
-          path: `/product/${product.id}`,
-          query: productQuery
-        }"
+        :price-unit="mode === 'sale' ? 'item' : 'day'"
+        :to="mode === 'sale'
+          ? `/shop/product/${product.id}`
+          : {
+            path: `/product/${product.id}`,
+            query: productQuery
+          }"
       />
     </div>
 

@@ -54,6 +54,9 @@ function createEmptyState(): AdminBookingFormState {
     orderType: 'self-pickup',
     pickupPointId: '',
     deliveryAddress: '',
+    deliveryCost: 0,
+    deliveryQuote: null,
+    deliveryAddressDraft: '',
     status: BookingStatus.SiteRequest,
     saleAmount: 0,
     totalCost: 0,
@@ -178,6 +181,9 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
       orderType: response.booking?.orderType ?? 'self-pickup',
       pickupPointId: response.booking?.pickupPointId ?? '',
       deliveryAddress: response.booking?.deliveryAddress ?? '',
+      deliveryCost: response.booking?.deliveryCost ?? 0,
+      deliveryQuote: null,
+      deliveryAddressDraft: '',
       status: response.booking?.status ?? BookingStatus.SiteRequest,
       saleAmount: response.booking?.saleAmount ?? 0,
       totalCost: response.booking?.totalCost ?? 0,
@@ -328,7 +334,13 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
         ? (state.pickupPointId.trim() || null)
         : null,
       deliveryAddress: state.orderType === 'delivery'
-        ? (state.deliveryAddress.trim() || null)
+        ? (state.deliveryQuote?.address.trim() || state.deliveryAddress.trim() || null)
+        : null,
+      deliveryLongitude: state.orderType === 'delivery'
+        ? (state.deliveryQuote?.longitude ?? null)
+        : null,
+      deliveryLatitude: state.orderType === 'delivery'
+        ? (state.deliveryQuote?.latitude ?? null)
         : null,
       status: state.status,
       saleAmount: normalizeBookingSalePercent(state.saleAmount),

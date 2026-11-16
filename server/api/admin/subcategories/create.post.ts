@@ -3,7 +3,6 @@ import type {
   AdminSubCategoryResponse
 } from '#shared/types/admin/subcategory-crud'
 
-import { createUniqueSubCategorySlug } from '#server/modules/admin/categories/slug'
 import { prisma } from '#server/shared/prisma'
 
 function normalizeText(value: unknown) {
@@ -18,6 +17,7 @@ export default defineEventHandler(async (event): Promise<AdminSubCategoryRespons
   const dto = await readBody<AdminCreateSubCategoryDto>(event)
   const name = normalizeText(dto?.name)
   const categoryId = normalizeText(dto?.categoryId)
+  const slug = normalizeText(dto?.slug)
 
   if (!name) {
     throw createError({
@@ -30,6 +30,13 @@ export default defineEventHandler(async (event): Promise<AdminSubCategoryRespons
     throw createError({
       statusCode: 400,
       statusMessage: 'Выберите категорию для новой подкатегории.'
+    })
+  }
+
+  if (!slug) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Укажите slug подкатегории.'
     })
   }
 
@@ -49,15 +56,25 @@ export default defineEventHandler(async (event): Promise<AdminSubCategoryRespons
     })
   }
 
-  const existingSubCategory = await prisma.subCategory.findFirst({
-    where: {
-      categoryId,
-      name
-    },
-    select: {
-      id: true
-    }
-  })
+  const [existingSubCategory, existingSlug] = await Promise.all([
+    prisma.subCategory.findFirst({
+      where: {
+        categoryId,
+        name
+      },
+      select: {
+        id: true
+      }
+    }),
+    prisma.subCategory.findFirst({
+      where: {
+        slug
+      },
+      select: {
+        id: true
+      }
+    })
+  ])
 
   if (existingSubCategory) {
     throw createError({
@@ -66,7 +83,13 @@ export default defineEventHandler(async (event): Promise<AdminSubCategoryRespons
     })
   }
 
-  const slug = await createUniqueSubCategorySlug(categoryId, name)
+  if (existingSlug) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'Подкатегория с таким slug уже существует.'
+    })
+  }
+
   const subCategory = await prisma.subCategory.create({
     data: {
       name,

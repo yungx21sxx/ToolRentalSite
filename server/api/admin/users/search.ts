@@ -75,6 +75,14 @@ function buildPhoneWhere(query: string): Prisma.UserWhereInput {
   }
 }
 
+function intersectIds(current: Set<string> | null, next: Set<string>) {
+  if (!current) {
+    return next
+  }
+
+  return new Set(Array.from(current).filter(id => next.has(id)))
+}
+
 function searchUsersByFullName<T extends {
   id: string
   name: string
@@ -120,9 +128,7 @@ function searchUsersByFullName<T extends {
       scores.set(hit.item.id, (scores.get(hit.item.id) ?? 0) + (hit.score ?? 1))
     }
 
-    matchedIds = matchedIds
-      ? new Set([...matchedIds].filter(id => hitIds.has(id)))
-      : hitIds
+    matchedIds = intersectIds(matchedIds, hitIds)
   }
 
   return [...(matchedIds ?? [])]

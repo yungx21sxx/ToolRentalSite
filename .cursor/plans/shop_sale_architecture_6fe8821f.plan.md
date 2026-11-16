@@ -1,15 +1,15 @@
 ---
 name: Shop sale architecture
-overview: Продажа выносится в отдельные клиентские модули по тому же разрезу, что аренда. Модули не импортируют друг друга. Общий код обоих каналов живёт в app/common, страницы только собирают свой модуль.
+overview: Режим сайта — поле mode в app/common/stores/site.ts. Это единственный источник истины. Каталог, карточка, корзина и главная остаются теми же модулями и читают mode. Модули shop-catalog, shop-product, shop-home и shop-cart не заводятся.
 todos:
   - id: schema-channel
     content: Добавить на Product флаги каналов, salePrice, saleStock, slug; модели SaleOrder и SaleOrderItem; фильтр forRent в текущих арендных выборках
     status: completed
   - id: shop-public
-    content: "Модули shop-home, shop-catalog и shop-product: главная продаж по каркасу арендной главной, SSR-каталог, карточка по slug, отдельные SEO и sitemap"
+    content: "Те же модули catalog, product и main-page читают site.mode: витрина продаж, карточка по uuid, SEO канала"
     status: completed
   - id: shop-checkout
-    content: Модуль shop-cart, сторы в app/common/stores, checkout без дат и залога, модуль lk с вкладкой покупок, CRM sale-orders
+    content: Тот же модуль cart читает site.mode; отдельные cookie корзины и избранного; checkout покупки без дат и залога; вкладка покупок в lk; CRM sale-orders
     status: completed
   - id: staff-schedule
     content: Модели Employee и Shift, модуль admin/schedule и тонкая страница /admin/schedule
@@ -22,149 +22,122 @@ isProject: false
 
 # Продажа, график смен и доставка
 
-На Nuxt Layers приложение на этом этапе не переводится. Платежи и прочие интеграции третьего этапа садятся новыми модулями в `app/modules` и `server/modules` и общим кодом в `app/common`. Layers имеют смысл позже, если CRM или публичный сайт станут двумя отдельно собираемыми приложениями с общим слоем.
+На Nuxt Layers приложение на этом этапе не переводится. Платежи и прочие интеграции третьего этапа садятся в уже существующие `app/modules` и `server/modules` и в общий код `app/common`. Новый клиентский модуль на каждый канал не создаётся.
 
-Аренда остаётся на текущих URL (`/catalog/**`, `/product/:uuid`, `/cart`, `/checkout`, `/favorites`). Продажа не расширяет эти страницы режимом и не переиспользует их Pinia-сторы. Переключатель «Аренда / Магазин» в шапке — это переход между двумя деревьями ссылок, а не вкладка на одном роуте.
+## Источник истины
+
+Единственный источник режима работы сайта — `mode: 'rent' | 'sale'` в [app/common/stores/site.ts](app/common/stores/site.ts). Он лежит в том же cookie `site`, что и выбранный пункт проката. Отдельного стора `commerce-mode` нет.
+
+Шапка, каталог, карточка товара, корзина, избранное, поиск и футер читают этот стор. Они не выбирают канал по имени файла страницы и не заводят вторую копию модуля.
+
+Переключатель «Аренда / Магазин» вызывает `setMode`:
+
+1. Сначала записывает `mode`. Экран, который от него зависит, меняет состояние сразу: форма, цены, ссылки корзины и избранного, бейджи.
+2. Потом переписывает адрес. `sale` дописывает префикс `/shop` (`/` становится `/shop`), `rent` этот префикс снимает. Query сохраняется. С карточки остаётся тот же `uuid`: `/product/:uuid` и `/shop/product/:uuid`.
+3. Прямой заход по ссылке после навигации выравнивает стор с адресом. Это делает [app/plugins/site-mode.ts](app/plugins/site-mode.ts): путь с `/shop` пишет `sale`, остальные пути пишут `rent`. Пока стор и адрес на мгновение расходятся, на экране то, что уже лежит в сторе.
 
 ```mermaid
-flowchart LR
-  product[Product]
-  product --> rentPages["/catalog и /product/uuid"]
-  product --> salePages["/shop/**"]
-  rentPages --> rentCart[cart cookie]
-  salePages --> saleCart[shop-cart cookie]
-  rentCart --> booking[Booking]
-  saleCart --> saleOrder[SaleOrder]
+flowchart TB
+  switcher[Переключатель Аренда или Магазин]
+  siteStore["site.mode"]
+  switcher -->|сначала запись| siteStore
+  switcher -->|потом префикс /shop| url[Адрес]
+  siteStore --> header[Шапка]
+  siteStore --> catalog[modules/catalog]
+  siteStore --> product[modules/product]
+  siteStore --> cart[modules/cart]
+  siteStore --> home[modules/main-page]
+  header --> rentLinks["/cart и /favorites"]
+  header --> saleLinks["/shop/cart и /shop/favorites"]
 ```
+
+Админский переключатель «Аренда / Продажи» на карточке локальный. Он меняет только сводку броней и заказов и `site.mode` не трогает.
+
+## Те же модули
+
+Публичный сайт разрезан по фичам. Страница — оболочка и монтирует уже существующий модуль. Ветка `rent | sale` живёт внутри этого модуля и читает `site.mode`. Модулей `shop-home`, `shop-catalog`, `shop-product`, `shop-cart` нет.
+
+- [app/pages/index.vue](app/pages/index.vue) и [app/pages/shop/index.vue](app/pages/shop/index.vue) монтируют [app/modules/main-page](app/modules/main-page). Тексты, ссылки и SEO смотрят на `site.mode`.
+- [app/pages/catalog](app/pages/catalog) и [app/pages/shop/catalog](app/pages/shop/catalog) монтируют [app/modules/catalog](app/modules/catalog). В аренде есть даты, пункт и цена за сутки. В продаже их нет: разовая цена, остаток `saleStock`, ссылки на `/shop/catalog/**` и `/shop/product/:uuid`.
+- [app/pages/product/[uuid].vue](app/pages/product/[uuid].vue) и [app/pages/shop/product/[uuid].vue](app/pages/shop/product/[uuid].vue) монтируют [app/modules/product](app/modules/product). `sale` показывает форму покупки, иначе форму аренды. Оба адреса используют один `uuid`.
+- [app/pages/cart.vue](app/pages/cart.vue) и [app/pages/shop/cart.vue](app/pages/shop/cart.vue) монтируют [app/modules/cart](app/modules/cart). В аренде даты и залог, в покупке их нет.
+
+Направление зависимостей прежнее. Фичевый модуль импортирует только `app/common` и `shared`. Модуль не импортирует другой модуль. `app/common` не импортирует модули.
+
+```mermaid
+flowchart TB
+  pages[app/pages и app/pages/shop]
+  catalog[modules/catalog]
+  product[modules/product]
+  cart[modules/cart]
+  home[modules/main-page]
+  common[app/common]
+  siteStore[site.mode]
+  pages --> catalog
+  pages --> product
+  pages --> cart
+  pages --> home
+  catalog --> common
+  product --> common
+  cart --> common
+  home --> common
+  common --> siteStore
+```
+
+Общее для обоих каналов остаётся в `app/common`: галерея, HTML-описание, карточка товара, сборщики путей. Карточка читает `site.mode`: в аренде цена за сутки и ссылка `/product/:uuid`, в продаже разовая цена и ссылка `/shop/product/:uuid`.
 
 ## Граница данных
 
 В [prisma/schema.prisma](prisma/schema.prisma) товар остаётся одной записью. `purchasePrice` — себестоимость, её не используем как цену витрины. `ProductRentalPoint.stockQuantity` остаётся складским остатком аренды.
 
-Новые поля товара:
+Поля канала:
 
 - `forRent` (по умолчанию `true`) и `forSale` (по умолчанию `false`)
 - `salePrice`, `saleStock` — цена и остаток продажи, отдельные от аренды
-- `slug` `@unique` — обязателен, если `forSale`
+- `slug` `@unique` — поле товара, адресом карточки не является
 
-Публичные выборки жёстко фильтруются: каталог и карточка аренды только `forRent`, магазин только `forSale`. Товар с обоими флагами существует на двух URL с разным title, H1, ценой и schema.org `Offer`. Canonical каждой страницы указывает на саму себя. Связь «Купить» / «В аренду» — обычная ссылка на другой URL, без общих кнопок и без общей корзины.
+Выборки фильтруются по флагу канала, который просит экран из `site.mode`: аренда только `forRent`, магазин только `forSale`. Title, цена и schema.org `Offer` зависят от режима. Canonical указывает на текущий адрес. Связь каналов на карточке — плашка со ссылкой на второй URL и тем же `uuid`. Общей корзины нет.
 
 Заказ покупки — отдельные `SaleOrder` и `SaleOrderItem`, не `Booking`. У покупки нет дат, залога и статусов просрочки. Статусы: `SiteRequest`, `Confirmed`, `Completed`, `Cancelled`. Оформление списывает только `saleStock`.
 
 Категории общие (`Category` / `SubCategory`). В сайтмапе и в сайдбаре категория попадает в аренду, только если в ней есть `forRent`, и в магазин — только если есть `forSale`.
 
-## Публичные URL магазина
+## Адреса
 
-- `/shop` — отдельная SEO-главная продаж, те же секции, что у арендной главной
-- `/shop/catalog`, `/shop/catalog/:categorySlug`, `/shop/catalog/:categorySlug/:subcategorySlug`
-- `/shop/product/:slug`
-- `/shop/cart`, `/shop/favorites`, `/shop/checkout` — `noindex`, в `robots` disallow
+Префикс `/shop` нужен, чтобы slug категории не столкнулся со служебными страницами. Это адреса, а не отдельные приложения.
 
-Префикс `/shop/catalog` и `/shop/product` отделяет категории от служебных страниц, чтобы slug категории не столкнулся с `cart`.
+- `/` и `/shop` — главная, один модуль `main-page`
+- `/catalog/**` и `/shop/catalog/**` — один модуль `catalog`
+- `/product/:uuid` и `/shop/product/:uuid` — один модуль `product`
+- `/cart`, `/favorites`, `/checkout` и `/shop/cart`, `/shop/favorites`, `/shop/checkout` — один модуль `cart`. Служебные страницы `noindex`, в `robots` disallow
 
-## Клиентские модули
+## Что меняет mode внутри модуля
 
-Публичный сайт уже разрезан по фичам, а не по «режиму». Страница — оболочка, логика живёт в модуле:
+Главная. Каркас секций один: hero, категории, преимущества, шаги, контакты. В `sale` тексты про покупку, категории только с `forSale`, ссылки на `/shop/catalog/:categorySlug`. В `rent` тексты и ссылки аренды не меняются.
 
-- [app/pages/catalog/index.vue](app/pages/catalog/index.vue) только монтирует `CatalogPage` из [app/modules/catalog](app/modules/catalog)
-- [app/pages/product/[uuid].vue](app/pages/product/[uuid].vue) собирает компоненты и composable модуля `product`
-- [app/pages/cart.vue](app/pages/cart.vue) гидрирует корзину и рисует компоненты [app/modules/cart](app/modules/cart); cookie-стор лежит в [app/common/stores](app/common/stores), потому что его читает шапка
-- админка: страница задаёт `layout` и монтирует один компонент, фича лежит в `app/modules/admin/<feature>`
+Каталог. Стор каталога знает текущий `site.mode` и ходит в выборку этого канала. В продаже нет `startDate`, `endDate`, `orderType`, `rentalPointId`.
 
-Магазин повторяет этот разрез отдельными модулями. Общего модуля с веткой `rent | sale` нет.
+Карточка. В аренде форма бронирования. Если товар `forSale`, под пунктами проката плашка: цена выкупа, остаток продажи, где купить, кнопка на `/shop/product/:uuid`. В продаже форма «Купить»: количество, `saleStock`, корзина и избранное продаж. Если товар `forRent`, такая же плашка с суточной ценой и кнопкой на `/product/:uuid`.
 
-Направление зависимостей одностороннее. Фичевый модуль импортирует только `app/common` и `shared`. Модуль не импортирует другой модуль. `app/common` не импортирует модули. Страница — корень сборки и импортирует один свой модуль.
+Корзина и шапка. Две cookie, потому что это разные заказы, не потому что два модуля:
 
-```mermaid
-flowchart TB
-  pages[app/pages]
-  catalog[modules/catalog]
-  product[modules/product]
-  cart[modules/cart]
-  shopHome[modules/shop-home]
-  shopCatalog[modules/shop-catalog]
-  shopProduct[modules/shop-product]
-  shopCart[modules/shop-cart]
-  common[app/common]
-  pages --> catalog
-  pages --> product
-  pages --> cart
-  pages --> shopHome
-  pages --> shopCatalog
-  pages --> shopProduct
-  pages --> shopCart
-  catalog --> common
-  product --> common
-  cart --> common
-  shopHome --> common
-  shopCatalog --> common
-  shopProduct --> common
-  shopCart --> common
-```
+- `rent` — `cart` и `favorites`, ссылки `/cart` и `/favorites`, бейдж — сумма количеств
+- `sale` — `shop-cart` и `shop-favorites`, ссылки `/shop/cart` и `/shop/favorites`
 
-Сейчас это правило уже нарушено, и новый код те же рёбра не копирует. В `app/common` переезжает всё, что нужно двум модулям или оболочке:
+[NavigationMenu.vue](app/common/ui/menu/components/NavigationMenu.vue) и [MobileMenuSlideover.vue](app/common/ui/menu/components/MobileMenuSlideover.vue) читают `site.mode` и берут ссылку и счётчик своего канала.
 
-- `buildCatalogPath` из [catalog-dto.ts](app/modules/catalog/utils/catalog-dto.ts). Его импортируют [FooterSection.vue](app/common/ui/FooterSection.vue), [SearchProductsModal.vue](app/common/ui/menu/components/SearchProductsModal.vue) и [ProductSimilarCarouselSlider.vue](app/modules/product/components/ProductSimilarCarouselSlider.vue)
-- `buildProductRouteQueryFromBookingQuery` из [product-query.ts](app/modules/product/utils/product-query.ts). Его импортируют карточки [app/modules/cart](app/modules/cart) и [app/pages/favorites.vue](app/pages/favorites.vue)
-- галерея и HTML-описание из модуля `product`
-- подсказка адреса и composable цитаты доставки
-
-После переноса каталог, товар, корзина и магазин берут эти символы из `app/common/commerce` и `app/common/ui`. Фильтровый DTO каталога остаётся в модуле каталога: он нужен только ему.
-
-Внутри каждого shop-модуля те же папки, что у близнеца: `components`, `composables`, `stores`, `utils`, `types`.
-
-- `app/modules/shop-home` — главная продаж `/shop`. Страница [app/pages/shop/index.vue](app/pages/shop/index.vue) только монтирует виджеты этого модуля и `ContactsSection` из `app/common`. Виджеты [app/modules/main-page](app/modules/main-page) она не импортирует.
-- `app/modules/shop-catalog` — близнец `catalog`: `ShopCatalogPage`, header без дат и пункта проката, список, сайдбар категорий, `useShopCatalogStore`, `useShopCatalogRouteSync`, `useShopCatalogSeo`, `shop-catalog-dto`. Страницы `app/pages/shop/catalog/**` только импортируют `ShopCatalogPage`. Список грузится через `useAsyncData` на сервере: арендный каталог дорисовывает сетку в `onMounted` в [useCatalogRouteSync.ts](app/modules/catalog/composables/useCatalogRouteSync.ts), магазин так не делает. Query магазина — категория и сортировка, без `startDate`, `endDate`, `orderType`, `rentalPointId`.
-- `app/modules/shop-product` — близнец `product`: `useShopProductPage`, `useShopProductSeo`, стор карточки, обзор с ценой продажи, форма «Купить» (количество, остаток, в корзину / в избранное), похожие товары. [app/pages/shop/product/[slug].vue](app/pages/shop/product/[slug].vue) собирает эти компоненты так же, как арендная карточка. Стора бронирования и `ProductBookingForm` здесь нет.
-- `app/modules/shop-cart` — близнец `cart`: карточки позиций, пустое состояние, сводка, форма покупателя. Страницы `app/pages/shop/cart.vue`, `favorites.vue`, `checkout.vue` сами ходят в API, как [app/pages/cart.vue](app/pages/cart.vue). Дат и залога в типах формы нет.
-
-Сторы, которые читает шапка, остаются в `app/common/stores`, рядом с `cart.ts` и `favorites.ts`:
-
-- `shop-cart.ts` — `{ slug, amount }[]`, ключ cookie `shop-cart`
-- `shop-favorites.ts` — список slug, ключ `shop-favorites`
-- `commerce-mode.ts` — `'rent' | 'sale'`, ключ cookie `commerce-mode`, тот же persist, что у пункта проката в [rental-point.ts](app/common/stores/rental-point.ts)
-
-Режим страницы задаёт маршрут, стор его только запоминает. Вход на `/shop` и `/shop/**` записывает `sale`. Вход на `/catalog/**`, `/product/**`, `/cart`, `/checkout`, `/favorites`, `/categories` записывает `rent`. Главная, контакты, личный кабинет и юридические страницы cookie не меняют: шапка читает последнее значение и ведёт каталог, поиск и корзину в этот канал. Каталог и карточка стор не читают и не рисуют другой канал на том же URL.
-
-Фичевые сторы каталога и карточки остаются внутри своих модулей: `useCatalogStore` не узнаёт о магазине, `useShopCatalogStore` не узнаёт об аренде.
-
-Карточки обоих каналов лежат в `app/common/ui/product`, как уже лежит [ProductCard.vue](app/common/ui/product/ProductCard.vue). Рядом появляются `SaleProductCard`, `ProductPhotoGallery` и `ProductDescription`. `shop-catalog` и `shop-product` импортируют карточку продажи из common и не импортируют друг друга. `ProductCard` остаётся карточкой аренды: цены за сутки и ссылка на `/product/:uuid`.
-
-Шапка и футер остаются в `app/common` и не импортируют фичевые модули. `app/common/commerce/useCommerceChannel.ts` берёт режим из `commerce-mode` и отдаёт ссылки каталога, корзины, избранного и поиска. [NavigationMenu.vue](app/common/ui/menu/components/NavigationMenu.vue) берёт бейдж активной корзины. Поиск магазина — вторая модалка в `app/common/ui/menu`, путь она собирает функцией из `app/common/commerce` и не открывает `/product/:uuid`. Футер показывает категории канала через те же сборщики путей.
-
-Серверные обработчики остаются тонкими, логика — в `server/modules` с теми же именами: `shop-catalog`, `shop-product`, `shop-checkout`. Публичные ручки: `server/api/shop/catalog/**`, `server/api/shop/product/[slug].get.ts`, `server/api/shop/cart/**`.
-
-SEO-composable магазина живут в `shop-home`, `shop-catalog` и `shop-product` и не правят [useCatalogSeo.ts](app/modules/catalog/composables/useCatalogSeo.ts) и [useProductSeo.ts](app/modules/product/composables/useProductSeo.ts):
-
-- title и description со словом «купить», цена разовая
-- `Offer.price` = `salePrice`, наличие из `saleStock`
-- sitemap в [server/api/__sitemap__/urls.ts](server/api/__sitemap__/urls.ts): `/shop`, категории магазина и карточки `/shop/product/:slug`
-- арендный sitemap сужается до товаров `forRent`, чтобы продажа-only не попала в `/catalog`
-
-## Главная магазина
-
-`/shop` — отдельная главная продаж. Она повторяет дизайн и порядок секций арендной главной [app/pages/index.vue](app/pages/index.vue) и остаётся своим URL. Арендная главная `/` не меняется. Виджеты `shop-home` не импортируют [app/modules/main-page](app/modules/main-page): совпадает каркас, тексты и ссылки только про покупку.
-
-Секции сверху вниз:
-
-- Hero по каркасу [HeroWidget.vue](app/modules/main-page/HeroWidget.vue). H1 про покупку инструмента в Краснодаре, чипы преимуществ продажи, кнопки «Найти инструмент» и «Контакты». Поиск открывает модалку магазина из `app/common`.
-- Сетка категорий по каркасу [CategoriesWidget.vue](app/modules/main-page/CategoriesWidget.vue). Только категории с товарами `forSale`, ссылки ведут на `/shop/catalog/:categorySlug`. Блок грузится в `setup` через `useAsyncData`, чтобы ссылки были в HTML.
-- Преимущества и отзывы по каркасу [AdvantagesWidget.vue](app/modules/main-page/AdvantagesWidget.vue). Тексты про покупку. Виджет отзывов Яндекса тот же: организация одна.
-- Четыре шага покупки по сетке [RulesWidget.vue](app/modules/main-page/RulesWidget.vue): выбрал товар, оформил заказ, получил доставкой или самовывозом, забрал. Дат, залога и возврата в текстах нет.
-- Контакты — готовый [ContactsSection.vue](app/common/ui/ContactsSection.vue).
-
-`useShopHomeSeo` повторяет набор мета арендной главной: title, description, Open Graph, canonical `https://duck-prokat.ru/shop`, `WebPage` и крошки «Главная → Магазин». В title и description слово «купить», цена не посуточная. В sitemap у `/shop` приоритет рядом с `/`. Canonical страниц друг на друга не указывает. Переключатель в шапке в канале продаж открывает эту страницу.
+SEO остаётся в composable того же модуля. В продаже title и description со словом «купить», `Offer.price` = `salePrice`, наличие из `saleStock`. Sitemap добавляет `/shop`, категории магазина и `/shop/product/:uuid`. Арендный sitemap ограничен товарами `forRent`.
 
 ## Корзина, оформление, ЛК, CRM
 
-Оформление покупки вызывает `server/modules/shop-checkout` из страницы `app/pages/shop/checkout.vue`. Модуль повторяет [server/modules/checkout](server/modules/checkout): клиент, телефон, самовывоз или доставка, сумма = товары + доставка, без залога. Заявка создаёт `SaleOrder` и шлёт Telegram-уведомление отдельным типом. UI формы — компоненты `shop-cart`, не `CheckoutCustomerFormCard` из модуля аренды.
+Оформление покупки вызывает серверный checkout из того же модуля `cart`, когда `site.mode === 'sale'`. Клиент, телефон, самовывоз или доставка, сумма = товары + доставка, без залога. Заявка создаёт `SaleOrder`.
 
-ЛК сейчас собран целиком в [app/pages/lk.vue](app/pages/lk.vue). Список аренд переезжает в `app/modules/lk`, страница остаётся вкладками. «Мои аренды» по-прежнему ходят в `GET /api/lk/orders`. «Мои покупки» — компонент того же модуля и `GET /api/lk/purchases`.
+ЛК сейчас собран целиком в [app/pages/lk.vue](app/pages/lk.vue). Список аренд переезжает в `app/modules/lk`, страница остаётся вкладками. «Мои аренды» ходят в `GET /api/lk/orders`. «Мои покупки» — в `GET /api/lk/purchases`.
 
-Админка остаётся набором фич в `app/modules/admin`. Эти фичи тоже не импортируют друг друга: `sale-order-crud` не берёт форму брони, общая навигация лежит в [app/common/admin/navigation.ts](app/common/admin/navigation.ts).
+Админка остаётся набором фич в `app/modules/admin`. Эти фичи не импортируют друг друга.
 
 - поля продажи добавляются в существующий `admin/product-crud`, вторая форма товара не заводится
-- заказы покупки повторяют пару `admin/bookings` + `admin/booking-crud`: модули `admin/sale-orders` и `admin/sale-order-crud`, страницы `app/pages/admin/sale-orders/**` только монтируют таблицу или форму
+- заказы покупки — модули `admin/sale-orders` и `admin/sale-order-crud`, страницы `app/pages/admin/sale-orders/**` только монтируют таблицу или форму
 - брони и их статусы не меняются
 
 ## График сотрудников
@@ -173,13 +146,13 @@ SEO-composable магазина живут в `shop-home`, `shop-catalog` и `sh
 
 ## Доставка
 
-На клиенте доставка — часть `app/common`: `app/common/ui/delivery` и composable цитаты. `cart` и `shop-cart` импортируют её оттуда и ходят в `/api/delivery` через `app/common/api`. Отдельного клиентского модуля доставки нет. Ключ Яндекса только в `runtimeConfig`.
+На клиенте доставка — часть `app/common`: `app/common/ui/delivery` и composable цитаты. Модуль `cart` импортирует её оттуда и ходит в `/api/delivery` через `app/common/api`. Отдельного клиентского модуля доставки нет. Ключ Яндекса только в `runtimeConfig`.
 
-Серверный расчёт — `server/modules/delivery`. Его вызывают обработчики `/api/delivery` и оформление обоих заказов. Клиентские модули этот серверный модуль не импортируют.
+Серверный расчёт — `server/modules/delivery`. Его вызывают обработчики `/api/delivery` и оформление обоих заказов.
 
 - подсказки адреса: Geosuggest
 - координаты пункта и адреса: Geocoder; у `RentalPoint` сохраняются `lat` / `lng`
 - расстояние: Router API
-- стоимость: зона до 5 км бесплатно (как на главной), дальше базовая ставка + цена за км в `shared/config/delivery.ts`
+- стоимость: зона до 5 км бесплатно, дальше базовая ставка + цена за км в `shared/config/delivery.ts`
 
-В корзине и на оформлении аренды и покупки показывается одна и та же цитата, но пишется она в состояние своего заказа: у брони и у `SaleOrder` поле `deliveryCost`. Арендный каталог и карточка от этого не меняют набор фильтров.
+Цитата одна и та же, пишется в свой заказ: у брони и у `SaleOrder` поле `deliveryCost`. Набор фильтров каталога от этого не меняется.

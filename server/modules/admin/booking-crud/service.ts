@@ -9,10 +9,12 @@ import type {
   AdminBookingUpsertResponse
 } from '#shared/types/admin/booking-crud'
 import type { BookingStatus as PrismaBookingStatus } from '../../../../prisma/generated/client'
+import { formatActivityStatusChange, writeActivityLog } from '#server/modules/admin/activity-log/service'
+import { calculateDeliveryCost } from '#server/modules/ymaps/service'
 import { prisma } from '#server/shared/prisma'
 
-import { DEFAULT_RENTAL_POINT_ID } from '#shared/config/rental-points'
 import { BookingStatus } from '#shared/enums/bookings'
+import { getOrderTypeLabel } from '#shared/orders/status'
 
 function buildFullName(name: string, surname: string | null, patronymic: string | null) {
   return [surname, name, patronymic].filter(Boolean).join(' ')
@@ -51,10 +53,11 @@ async function loadFormOptions() {
     prisma.rentalPoint.findMany({
       select: {
         id: true,
+        label: true,
         address: true
       },
       orderBy: {
-        address: 'asc'
+        label: 'asc'
       }
     })
   ])
@@ -71,7 +74,7 @@ async function loadFormOptions() {
     })),
     rentalPoints: rentalPoints.map(rentalPoint => ({
       value: rentalPoint.id,
-      label: rentalPoint.address,
+      label: rentalPoint.label,
       address: rentalPoint.address
     }))
   }
@@ -172,6 +175,71 @@ async function resolveProductsForBooking(payload: NormalizedAdminBookingPayload)
   })
 
   return productMap
+}
+
+async function resolveBookingDelivery(
+  payload: NormalizedAdminBookingPayload,
+  bookingId?: string
+) {
+  if (payload.orderType !== 'delivery') {
+    const pickupPointId = payload.pickupPointId
+
+    if (!pickupPointId) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'Не удалось определить пункт выдачи для брони.'
+      })
+    }
+
+    return {
+      pickupPointId,
+      deliveryAddress: null,
+      deliveryCost: 0
+    }
+  }
+
+  if (payload.deliveryLongitude !== null && payload.deliveryLatitude !== null) {
+    const quote = await calculateDeliveryCost({
+      longitude: payload.deliveryLongitude,
+      latitude: payload.deliveryLatitude
+    })
+
+    return {
+      pickupPointId: quote.rentalPointId,
+      deliveryAddress: payload.deliveryAddress,
+      deliveryCost: Math.round(quote.cost)
+    }
+  }
+
+  if (!bookingId) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Укажите адрес доставки.'
+    })
+  }
+
+  const existingBooking = await prisma.booking.findUnique({
+    where: {
+      id: bookingId
+    },
+    select: {
+      pickupPointId: true,
+      deliveryCost: true
+    }
+  })
+
+  if (!existingBooking) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Бронь не найдена.'
+    })
+  }
+
+  return {
+    pickupPointId: existingBooking.pickupPointId,
+    deliveryAddress: payload.deliveryAddress,
+    deliveryCost: existingBooking.deliveryCost
+  }
 }
 
 async function validateBookingTarget(
@@ -335,6 +403,7 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
       closeDate: true,
       type: true,
       deliveryAddress: true,
+      deliveryCost: true,
       pickupPointId: true,
       status: true,
       saleAmount: true,
@@ -400,6 +469,7 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
       orderType: booking.type === 'Delivery' ? 'delivery' : 'self-pickup',
       pickupPointId: booking.pickupPointId,
       deliveryAddress: booking.deliveryAddress ?? null,
+      deliveryCost: booking.deliveryCost,
       status: booking.status as SharedBookingStatus,
       clientId: booking.client?.id ?? null,
       customerName: booking.customerName,
@@ -441,16 +511,9 @@ export async function createAdminBooking(
   payload: NormalizedAdminBookingPayload,
   sessionUserId: string | null
 ): Promise<AdminBookingUpsertResponse> {
-  const bookingPickupPointId = payload.pickupPointId ?? DEFAULT_RENTAL_POINT_ID
+  const delivery = await resolveBookingDelivery(payload)
 
-  if (!bookingPickupPointId) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Не удалось определить пункт выдачи для брони.'
-    })
-  }
-
-  await validateBookingTarget(bookingPickupPointId)
+  await validateBookingTarget(delivery.pickupPointId)
 
   const extraServices = await resolveExtraServiceIds(payload.extraServices)
   const [clientData, , administratedById] = await Promise.all([
@@ -459,35 +522,50 @@ export async function createAdminBooking(
     resolveAdministratedByIdForCreate(payload, sessionUserId)
   ])
 
-  const booking = await prisma.booking.create({
-    data: {
-      startDate: payload.parsedStartDate,
-      endDate: payload.parsedEndDate,
-      closeDate: payload.parsedCloseDate,
-      pickupPointId: bookingPickupPointId,
-      status: payload.status as PrismaBookingStatus,
-      type: payload.orderType === 'delivery' ? 'Delivery' : 'SelfPickup',
-      deliveryAddress: payload.deliveryAddress,
-      administratedById,
-      clientId: clientData.clientId,
-      customerName: clientData.customerName,
-      customerPhone: clientData.customerPhone,
-      customerEmail: clientData.customerEmail,
-      comment: payload.comment,
-      saleAmount: payload.saleAmount,
-      totalCost: payload.totalCost,
-      saleTotalCost: payload.saleTotalCost,
-      deposit: payload.deposit,
-      extraServices: {
-        connect: extraServices
+  const bookingLabel = clientData.customerName || clientData.customerPhone || 'Аренда'
+  const booking = await prisma.$transaction(async (tx) => {
+    const created = await tx.booking.create({
+      data: {
+        startDate: payload.parsedStartDate,
+        endDate: payload.parsedEndDate,
+        closeDate: payload.parsedCloseDate,
+        pickupPointId: delivery.pickupPointId,
+        status: payload.status as PrismaBookingStatus,
+        type: payload.orderType === 'delivery' ? 'Delivery' : 'SelfPickup',
+        deliveryAddress: delivery.deliveryAddress,
+        deliveryCost: delivery.deliveryCost,
+        administratedById,
+        clientId: clientData.clientId,
+        customerName: clientData.customerName,
+        customerPhone: clientData.customerPhone,
+        customerEmail: clientData.customerEmail,
+        comment: payload.comment,
+        saleAmount: payload.saleAmount,
+        totalCost: payload.totalCost,
+        saleTotalCost: payload.saleTotalCost,
+        deposit: payload.deposit,
+        extraServices: {
+          connect: extraServices
+        },
+        items: {
+          create: buildBookingItems(payload)
+        }
       },
-      items: {
-        create: buildBookingItems(payload)
+      select: {
+        id: true
       }
-    },
-    select: {
-      id: true
-    }
+    })
+
+    await writeActivityLog(tx, {
+      actorId: sessionUserId,
+      action: 'Create',
+      entityType: 'Booking',
+      entityId: created.id,
+      entityLabel: bookingLabel,
+      summary: `Создана аренда «${bookingLabel}»`
+    })
+
+    return created
   })
 
   return {
@@ -495,64 +573,315 @@ export async function createAdminBooking(
   }
 }
 
+function formatLogDate(value: Date | null | undefined) {
+  if (!value) {
+    return '—'
+  }
+
+  return new Intl.DateTimeFormat('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(value)
+}
+
+function formatLogMoney(value: number) {
+  return `${new Intl.NumberFormat('ru-RU').format(value)} ₽`
+}
+
+function textValue(value: string | null | undefined) {
+  return value?.trim() || '—'
+}
+
+function sameDate(left: Date | null | undefined, right: Date | null | undefined) {
+  if (!left && !right) {
+    return true
+  }
+
+  if (!left || !right) {
+    return false
+  }
+
+  return left.getTime() === right.getTime()
+}
+
+function addFieldChange(changes: string[], label: string, from: string, to: string) {
+  if (from === to) {
+    return
+  }
+
+  changes.push(`${label}: ${from} → ${to}`)
+}
+
+function describeBookingLines(lines: string[]) {
+  return [...lines].sort((left, right) => left.localeCompare(right, 'ru')).join(', ') || '—'
+}
+
 export async function updateAdminBooking(
   payload: NormalizedAdminEditBookingPayload,
   sessionUserId: string | null
 ): Promise<AdminBookingUpsertResponse> {
-  const bookingPickupPointId = payload.pickupPointId ?? DEFAULT_RENTAL_POINT_ID
+  const delivery = await resolveBookingDelivery(payload, payload.id)
 
-  if (!bookingPickupPointId) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Не удалось определить пункт выдачи для брони.'
-    })
-  }
-
-  await validateBookingTarget(bookingPickupPointId, payload.id)
+  await validateBookingTarget(delivery.pickupPointId, payload.id)
 
   const extraServices = await resolveExtraServiceIds(payload.extraServices)
-  const [clientData, , administratedById] = await Promise.all([
+  const [clientData, productMap, administratedById] = await Promise.all([
     resolveBookingClientData(payload),
     resolveProductsForBooking(payload),
     resolveAdministratedByIdForUpdate(payload, sessionUserId)
   ])
 
-  const booking = await prisma.booking.update({
-    where: {
-      id: payload.id
-    },
-    data: {
-      startDate: payload.parsedStartDate,
-      endDate: payload.parsedEndDate,
-      closeDate: payload.parsedCloseDate,
-      pickupPointId: bookingPickupPointId,
-      status: payload.status as PrismaBookingStatus,
-      type: payload.orderType === 'delivery' ? 'Delivery' : 'SelfPickup',
-      deliveryAddress: payload.deliveryAddress,
-      administratedById,
-      clientId: clientData.clientId,
-      customerName: clientData.customerName,
-      customerPhone: clientData.customerPhone,
-      customerEmail: clientData.customerEmail,
-      comment: payload.comment,
-      saleAmount: payload.saleAmount,
-      totalCost: payload.totalCost,
-      saleTotalCost: payload.saleTotalCost,
-      deposit: payload.deposit,
-      extraServices: {
-        set: extraServices
+  const bookingLabel = clientData.customerName || clientData.customerPhone || payload.id
+  const booking = await prisma.$transaction(async (tx) => {
+    const existing = await tx.booking.findUnique({
+      where: {
+        id: payload.id
       },
-      items: {
-        deleteMany: {},
-        create: buildBookingItems(payload)
+      select: {
+        status: true,
+        startDate: true,
+        endDate: true,
+        closeDate: true,
+        type: true,
+        pickupPointId: true,
+        pickupPoint: {
+          select: {
+            label: true,
+            address: true
+          }
+        },
+        deliveryAddress: true,
+        deliveryCost: true,
+        customerName: true,
+        customerPhone: true,
+        customerEmail: true,
+        comment: true,
+        saleAmount: true,
+        totalCost: true,
+        saleTotalCost: true,
+        deposit: true,
+        items: {
+          select: {
+            quantity: true,
+            product: {
+              select: {
+                name: true
+              }
+            }
+          }
+        },
+        extraServices: {
+          select: {
+            name: true,
+            price: true
+          }
+        }
       }
-    },
-    select: {
-      id: true
+    })
+    let nextPickupLabel = existing?.pickupPoint.label || existing?.pickupPoint.address || '—'
+
+    if (existing && existing.pickupPointId !== delivery.pickupPointId) {
+      const nextPickupPoint = await tx.rentalPoint.findUnique({
+        where: {
+          id: delivery.pickupPointId
+        },
+        select: {
+          label: true,
+          address: true
+        }
+      })
+
+      nextPickupLabel = nextPickupPoint?.label || nextPickupPoint?.address || '—'
     }
+
+    const changes: string[] = []
+
+    if (existing) {
+      if (existing.status !== payload.status) {
+        changes.push(formatActivityStatusChange('Booking', existing.status, payload.status))
+      }
+
+      if (!sameDate(existing.startDate, payload.parsedStartDate)) {
+        addFieldChange(changes, 'Дата начала', formatLogDate(existing.startDate), formatLogDate(payload.parsedStartDate))
+      }
+
+      if (!sameDate(existing.endDate, payload.parsedEndDate)) {
+        addFieldChange(changes, 'Дата окончания', formatLogDate(existing.endDate), formatLogDate(payload.parsedEndDate))
+      }
+
+      if (!sameDate(existing.closeDate, payload.parsedCloseDate)) {
+        addFieldChange(changes, 'Дата закрытия', formatLogDate(existing.closeDate), formatLogDate(payload.parsedCloseDate))
+      }
+
+      const nextType = payload.orderType === 'delivery' ? 'Delivery' : 'SelfPickup'
+
+      if (existing.type !== nextType) {
+        addFieldChange(changes, 'Тип', getOrderTypeLabel(existing.type), getOrderTypeLabel(nextType))
+      }
+
+      if (existing.pickupPointId !== delivery.pickupPointId) {
+        addFieldChange(
+          changes,
+          'Пункт выдачи',
+          existing.pickupPoint.label || existing.pickupPoint.address || '—',
+          nextPickupLabel
+        )
+      }
+
+      addFieldChange(changes, 'Адрес доставки', textValue(existing.deliveryAddress), textValue(delivery.deliveryAddress))
+
+      if (existing.deliveryCost !== delivery.deliveryCost) {
+        addFieldChange(changes, 'Стоимость доставки', formatLogMoney(existing.deliveryCost), formatLogMoney(delivery.deliveryCost))
+      }
+
+      addFieldChange(changes, 'Имя клиента', textValue(existing.customerName), textValue(clientData.customerName))
+      addFieldChange(changes, 'Телефон', textValue(existing.customerPhone), textValue(clientData.customerPhone))
+      addFieldChange(changes, 'Почта', textValue(existing.customerEmail), textValue(clientData.customerEmail))
+      addFieldChange(changes, 'Комментарий', textValue(existing.comment), textValue(payload.comment))
+
+      if (existing.saleAmount !== payload.saleAmount) {
+        addFieldChange(changes, 'Скидка', `${existing.saleAmount}%`, `${payload.saleAmount}%`)
+      }
+
+      if (existing.totalCost !== payload.totalCost) {
+        addFieldChange(changes, 'Сумма', formatLogMoney(existing.totalCost), formatLogMoney(payload.totalCost))
+      }
+
+      if (existing.saleTotalCost !== payload.saleTotalCost) {
+        addFieldChange(changes, 'Итого', formatLogMoney(existing.saleTotalCost), formatLogMoney(payload.saleTotalCost))
+      }
+
+      if (existing.deposit !== payload.deposit) {
+        addFieldChange(changes, 'Залог', formatLogMoney(existing.deposit), formatLogMoney(payload.deposit))
+      }
+
+      const previousItems = describeBookingLines(
+        existing.items.map(item => `${item.product.name} × ${item.quantity}`)
+      )
+      const nextItems = describeBookingLines(
+        payload.items.map(item => `${productMap.get(item.productId)?.name || 'Товар'} × ${item.quantity}`)
+      )
+      addFieldChange(changes, 'Товары', previousItems, nextItems)
+
+      const previousServices = describeBookingLines(
+        existing.extraServices.map(service => `${service.name} (${formatLogMoney(service.price)})`)
+      )
+      const nextServices = describeBookingLines(
+        payload.extraServices.map(service => `${service.name} (${formatLogMoney(service.price)})`)
+      )
+      addFieldChange(changes, 'Доп. услуги', previousServices, nextServices)
+    }
+
+    const statusOnly = changes.length === 1 && changes[0]?.startsWith('Статус аренды:')
+    const updated = await tx.booking.update({
+      where: {
+        id: payload.id
+      },
+      data: {
+        startDate: payload.parsedStartDate,
+        endDate: payload.parsedEndDate,
+        closeDate: payload.parsedCloseDate,
+        pickupPointId: delivery.pickupPointId,
+        status: payload.status as PrismaBookingStatus,
+        type: payload.orderType === 'delivery' ? 'Delivery' : 'SelfPickup',
+        deliveryAddress: delivery.deliveryAddress,
+        deliveryCost: delivery.deliveryCost,
+        administratedById,
+        clientId: clientData.clientId,
+        customerName: clientData.customerName,
+        customerPhone: clientData.customerPhone,
+        customerEmail: clientData.customerEmail,
+        comment: payload.comment,
+        saleAmount: payload.saleAmount,
+        totalCost: payload.totalCost,
+        saleTotalCost: payload.saleTotalCost,
+        deposit: payload.deposit,
+        extraServices: {
+          set: extraServices
+        },
+        items: {
+          deleteMany: {},
+          create: buildBookingItems(payload)
+        }
+      },
+      select: {
+        id: true
+      }
+    })
+    const statusChanged = existing != null && existing.status !== payload.status
+
+    await writeActivityLog(tx, {
+      actorId: sessionUserId,
+      action: statusOnly ? 'StatusChange' : 'Update',
+      entityType: 'Booking',
+      entityId: updated.id,
+      entityLabel: bookingLabel,
+      previousStatus: statusChanged ? existing?.status : null,
+      nextStatus: statusChanged ? payload.status : null,
+      summary: changes.length
+        ? changes.join('\n')
+        : `Изменена аренда «${bookingLabel}»: поля не менялись`
+    })
+
+    return updated
   })
 
   return {
     id: booking.id
+  }
+}
+
+export async function deleteAdminBooking(bookingId: string, actorId: string | null) {
+  const normalizedBookingId = bookingId.trim()
+
+  if (!normalizedBookingId) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Не указан идентификатор брони.'
+    })
+  }
+
+  const existingBooking = await prisma.booking.findUnique({
+    where: {
+      id: normalizedBookingId
+    },
+    select: {
+      id: true,
+      customerName: true,
+      customerPhone: true
+    }
+  })
+
+  if (!existingBooking) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Бронь не найдена'
+    })
+  }
+
+  const bookingLabel = existingBooking.customerName || existingBooking.customerPhone || existingBooking.id
+
+  await prisma.$transaction(async (tx) => {
+    await tx.booking.delete({
+      where: {
+        id: existingBooking.id
+      }
+    })
+
+    await writeActivityLog(tx, {
+      actorId,
+      action: 'Delete',
+      entityType: 'Booking',
+      entityId: existingBooking.id,
+      entityLabel: bookingLabel,
+      summary: `Удалена аренда «${bookingLabel}»`
+    })
+  })
+
+  return {
+    message: 'Бронь удалена'
   }
 }

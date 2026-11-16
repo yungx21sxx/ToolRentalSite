@@ -2,6 +2,7 @@
 import { storeToRefs } from 'pinia'
 import { computed, onBeforeUnmount, watch } from 'vue'
 
+import { formatDateTime } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
 import { fetchAdminUsersTable } from '../api/users.api'
 import {
@@ -23,6 +24,7 @@ const usersTableStore = useAdminUsersTableStore()
 
 const {
   page,
+  isFiltersOpen,
   searchType,
   rawSearchQuery,
   roleModel,
@@ -68,13 +70,7 @@ onBeforeUnmount(() => {
 })
 
 function formatCreatedAt(value: string) {
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  }).format(new Date(value))
+  return formatDateTime(value)
 }
 
 function onSearchInput(value: string | number) {
@@ -87,121 +83,40 @@ function onSearchTypeChange(value: string | number) {
 </script>
 
 <template>
-  <section class="space-y-6">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-      <div class="space-y-2">
+  <section class="space-y-5">
+    <div class="flex items-center justify-between gap-3">
+      <div class="min-w-0">
         <h2 class="text-2xl font-semibold text-highlighted sm:text-3xl">
           Пользователи
         </h2>
-        <p class="text-sm text-muted">
-          Таблица работает с серверной пагинацией, поиском, сортировкой и фильтрами по роли, источнику создания и статусу клиента.
+        <p class="mt-1 text-sm text-muted">
+          Найдено: <span class="font-medium text-highlighted">{{ meta.total }}</span>
         </p>
       </div>
 
-      <UButton
-        to="/admin/users/create"
-        icon="i-lucide-plus"
-        class="justify-center rounded-2xl"
-      >
-        Создать пользователя
+      <UButton to="/admin/users/create" icon="i-lucide-plus" class="shrink-0 rounded-xl"
+        aria-label="Создать пользователя">
+        <span class="hidden sm:inline">Создать пользователя</span>
       </UButton>
     </div>
 
-    <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-      <div class="grid gap-4 xl:grid-cols-3">
-        <UFormField label="Тип поиска">
-          <USelect
-            :model-value="searchType"
-            :items="searchTypeOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-            @update:model-value="onSearchTypeChange"
-          />
-        </UFormField>
-
-        <UFormField label="Поиск">
-          <UInput
-            :model-value="rawSearchQuery"
-            :placeholder="searchType === 'phone' ? 'Введите телефон' : 'Введите ФИО'"
-            icon="i-lucide-search"
-            class="w-full"
-            @update:model-value="onSearchInput"
-          />
-        </UFormField>
-
-        <UFormField label="Роль">
-          <USelect
-            v-model="roleModel"
-            :items="roleOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField label="Источник">
-          <USelect
-            v-model="sourceModel"
-            :items="sourceOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField label="Статус клиента">
-          <USelect
-            v-model="clientStatusModel"
-            :items="clientStatusOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField label="На странице">
-          <USelect
-            v-model="pageSizeModel"
-            :items="pageSizeOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div class="flex min-w-0 flex-1 items-center gap-2">
+        <USelect :model-value="searchType" :items="searchTypeOptions" value-key="value" label-key="label" size="lg"
+          class="w-36 shrink-0" aria-label="Тип поиска" @update:model-value="onSearchTypeChange" />
+        <UInput :model-value="rawSearchQuery" :placeholder="searchType === 'phone' ? 'Введите телефон' : 'Введите ФИО'"
+          icon="i-lucide-search" size="lg" class="min-w-0 flex-1" @update:model-value="onSearchInput" />
+        <UButton color="neutral" variant="ghost" icon="i-lucide-refresh-cw" size="lg" class="shrink-0 rounded-xl"
+          aria-label="Обновить" :loading="pending" @click="refresh()" />
       </div>
 
-      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-muted">
-          Найдено: <span class="font-medium text-highlighted">{{ meta.total }}</span>
-        </p>
-
-        <div class="flex flex-wrap gap-2">
-          <UButton
-            color="neutral"
-            variant="outline"
-            :disabled="pending"
-            @click="refresh()"
-          >
-            Обновить
-          </UButton>
-
-          <UButton
-            color="neutral"
-            variant="ghost"
-            :disabled="!hasActiveFilters"
-            @click="usersTableStore.resetFilters"
-          >
-            Сбросить
-          </UButton>
-        </div>
-      </div>
+      <UButton icon="i-lucide-sliders-horizontal" size="lg"
+        class="w-full justify-center rounded-xl sm:w-auto sm:shrink-0" @click="isFiltersOpen = true">
+        Фильтры
+      </UButton>
     </div>
 
-    <div
-      v-if="error"
-      class="rounded-3xl border border-error/30 bg-error/5 p-5"
-    >
+    <div v-if="error" class="rounded-3xl border border-error/30 bg-error/5 p-5">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="space-y-1">
           <h3 class="text-lg font-semibold text-highlighted">
@@ -212,29 +127,15 @@ function onSearchTypeChange(value: string | number) {
           </p>
         </div>
 
-        <UButton
-          color="neutral"
-          variant="outline"
-          @click="refresh()"
-        >
+        <UButton color="neutral" variant="outline" @click="refresh()">
           Повторить
         </UButton>
       </div>
     </div>
 
-    <div
-      v-else
-      class="rounded-3xl border border-default bg-default shadow-sm"
-    >
-      <UTable
-        v-model:sorting="sortingModel"
-        :data="rows"
-        :columns="columns"
-        :loading="pending"
-        :sorting-options="{ manualSorting: true }"
-        empty="Пользователи не найдены"
-        class="w-full"
-      >
+    <div v-else>
+      <UTable v-model:sorting="sortingModel" :data="rows" :columns="columns" :loading="pending"
+        :sorting-options="{ manualSorting: true }" empty="Пользователи не найдены" class="w-full">
         <template #createdAt-cell="{ row }">
           <div class="min-w-[140px] text-sm text-highlighted">
             {{ formatCreatedAt(row.original.createdAt) }}
@@ -243,10 +144,8 @@ function onSearchTypeChange(value: string | number) {
 
         <template #fullName-cell="{ row }">
           <div class="min-w-[220px]">
-            <NuxtLink
-              :to="`/admin/users/${row.original.id}`"
-              class="font-medium text-highlighted transition-colors hover:text-primary"
-            >
+            <NuxtLink :to="`/admin/users/${row.original.id}`"
+              class="font-medium text-highlighted transition-colors hover:text-primary">
               {{ row.original.fullName }}
             </NuxtLink>
             <p class="text-xs text-muted">
@@ -256,10 +155,7 @@ function onSearchTypeChange(value: string | number) {
         </template>
 
         <template #debtAmount-cell="{ row }">
-          <span
-            class="text-sm font-medium"
-            :class="row.original.debtAmount > 0 ? 'text-error' : 'text-highlighted'"
-          >
+          <span class="text-sm font-medium" :class="row.original.debtAmount > 0 ? 'text-error' : 'text-highlighted'">
             {{ formatPrice(row.original.debtAmount) }} ₽
           </span>
         </template>
@@ -289,17 +185,12 @@ function onSearchTypeChange(value: string | number) {
         </template>
 
         <template #currentBookingStatus-cell="{ row }">
-          <span
-            v-if="row.original.currentBookingStatus"
+          <span v-if="row.original.currentBookingStatus"
             class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
-            :class="bookingStatusMap[row.original.currentBookingStatus].className"
-          >
+            :class="bookingStatusMap[row.original.currentBookingStatus].className">
             {{ bookingStatusMap[row.original.currentBookingStatus].label }}
           </span>
-          <span
-            v-else
-            class="text-sm text-muted"
-          >
+          <span v-else class="text-sm text-muted">
             Нет активной аренды
           </span>
         </template>
@@ -312,30 +203,55 @@ function onSearchTypeChange(value: string | number) {
 
         <template #actions-cell="{ row }">
           <div class="flex justify-end">
-            <UButton
-              :to="`/admin/users/edit/${row.original.id}`"
-              color="primary"
-              variant="ghost"
-              size="sm"
-            >
+            <UButton :to="`/admin/users/edit/${row.original.id}`" color="primary" variant="ghost" size="sm">
               Редактировать
             </UButton>
           </div>
         </template>
       </UTable>
 
-      <div class="flex flex-col gap-3 border-t border-default px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-sm text-muted">
           Страница {{ meta.page }} из {{ meta.pageCount }}
         </p>
 
-        <UPagination
-          :page="page"
-          :items-per-page="meta.pageSize"
-          :total="meta.total"
-          @update:page="usersTableStore.setPage"
-        />
+        <UPagination :page="page" :items-per-page="meta.pageSize" :total="meta.total"
+          @update:page="usersTableStore.setPage" />
       </div>
     </div>
+
+    <USlideover v-model:open="isFiltersOpen" side="right" title="Фильтры" :ui="{ content: 'max-w-md' }">
+      <template #body>
+        <div class="space-y-6">
+          <UFormField label="Роль">
+            <USelect v-model="roleModel" :items="roleOptions" value-key="value" label-key="label" class="w-full" />
+          </UFormField>
+
+          <UFormField label="Источник">
+            <USelect v-model="sourceModel" :items="sourceOptions" value-key="value" label-key="label" class="w-full" />
+          </UFormField>
+
+          <UFormField label="Статус клиента">
+            <USelect v-model="clientStatusModel" :items="clientStatusOptions" value-key="value" label-key="label"
+              class="w-full" />
+          </UFormField>
+
+          <UFormField label="На странице">
+            <USelect v-model="pageSizeModel" :items="pageSizeOptions" value-key="value" label-key="label"
+              class="w-full" />
+          </UFormField>
+
+          <div class="flex gap-2">
+            <UButton class="flex-1 justify-center" @click="isFiltersOpen = false">
+              Применить
+            </UButton>
+            <UButton color="neutral" variant="outline" class="flex-1 justify-center" :disabled="!hasActiveFilters"
+              @click="usersTableStore.resetFilters">
+              Сбросить
+            </UButton>
+          </div>
+        </div>
+      </template>
+    </USlideover>
   </section>
 </template>

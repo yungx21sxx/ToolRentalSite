@@ -42,7 +42,7 @@ export async function findOverdueBookings(): Promise<FindOverdueResult> {
       deposit: true,
       pickupPoint: {
         select: {
-          address: true
+          label: true
         }
       }
     }

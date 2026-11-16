@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { ApiError } from '~/common/api/client'
 
-type OperationCallback = (() => void | Promise<void>) | undefined
+type OperationCallback = () => void | Promise<void> | undefined
 
 interface ConfirmOperationConfig {
   title: string
@@ -20,6 +21,7 @@ const isOpen = defineModel<boolean>('open', {
   default: false
 })
 
+const errorMessage = ref<string | null>(null)
 const isConfirmLoading = ref(false)
 const isCancelLoading = ref(false)
 
@@ -46,6 +48,11 @@ async function runAction(type: 'confirm' | 'cancel') {
     await callback?.()
     isOpen.value = false
   } catch (error) {
+    if (error instanceof ApiError) {
+      errorMessage.value = error.statusMessage
+    } else {
+      errorMessage.value = 'Произошла ошибка при выполнении операции'
+    }
     console.error(`Confirm operation modal ${type} action failed`, error)
   } finally {
     isConfirmLoading.value = false
@@ -90,6 +97,13 @@ async function runAction(type: 'confirm' | 'cancel') {
           {{ operation.confirmText }}
         </UButton>
       </div>
+      <UAlert
+        v-if="errorMessage"
+        :title="errorMessage"
+        color="error"
+        variant="subtle"
+        class="mt-4"
+      />
     </template>
   </UModal>
 </template>

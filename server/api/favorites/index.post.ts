@@ -120,6 +120,7 @@ export default defineEventHandler(async (event): Promise<FavoritesResponse> => {
       return [{
         id: product.id,
         name: product.name,
+        slug: null,
         SKU: product.SKU ?? '',
         photo: product.photo,
         dailyPrice: product.dailyPrice,

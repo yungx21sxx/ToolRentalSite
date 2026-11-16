@@ -63,7 +63,9 @@ function normalizeRentalPoints(
     return {
       rentalPointId,
       stockQuantity: normalizeNonNegativeInteger(rentalPoint?.stockQuantity, 'Количество на точке'),
-      isActive: Boolean(rentalPoint?.isActive)
+      isActive: Boolean(rentalPoint?.isActive),
+      saleStock: normalizeNonNegativeInteger(rentalPoint?.saleStock, 'Остаток продажи на точке'),
+      saleActive: Boolean(rentalPoint?.saleActive)
     }
   })
 }
@@ -87,11 +89,20 @@ function slugify(value: string) {
   return slug || 'tovar'
 }
 
+function activeSaleStock(rentalPoints: NormalizedAdminProductRentalPoint[]) {
+  return rentalPoints.reduce((total, rentalPoint) => {
+    if (!rentalPoint.saleActive) {
+      return total
+    }
+
+    return total + rentalPoint.saleStock
+  }, 0)
+}
+
 function normalizeSaleFields(dto: AdminCreateProductDto) {
   const forRent = dto.forRent !== false
   const forSale = Boolean(dto.forSale)
   const salePrice = normalizeNonNegativeInteger(dto.salePrice ?? 0, 'Цена продажи')
-  const saleStock = normalizeNonNegativeInteger(dto.saleStock ?? 0, 'Остаток продажи')
   const requestedSlug = dto.slug?.trim().toLowerCase() || ''
   const slug = forSale ? (requestedSlug || slugify(dto.name ?? '')) : (requestedSlug || null)
 
@@ -116,7 +127,7 @@ function normalizeSaleFields(dto: AdminCreateProductDto) {
     })
   }
 
-  return { forRent, forSale, salePrice, saleStock, slug }
+  return { forRent, forSale, salePrice, slug }
 }
 
 function normalizePhotos(
@@ -153,6 +164,8 @@ function normalizePhotos(
 export function normalizeAdminCreateProductPayload(
   dto: AdminCreateProductDto
 ): NormalizedAdminProductPayload {
+  const rentalPoints = normalizeRentalPoints(dto.rentalPoints)
+
   return {
     name: normalizeRequiredString(dto.name, 'Название товара'),
     SKU: normalizeNullableString(dto.SKU),
@@ -163,7 +176,8 @@ export function normalizeAdminCreateProductPayload(
     dailyPrice: normalizeNonNegativeInteger(dto.dailyPrice, 'Стоимость аренды за сутки'),
     purchasePrice: normalizeNonNegativeInteger(dto.purchasePrice, 'Закупочная цена'),
     ...normalizeSaleFields(dto),
-    rentalPoints: normalizeRentalPoints(dto.rentalPoints),
+    saleStock: activeSaleStock(rentalPoints),
+    rentalPoints,
     photos: normalizePhotos(dto.photos)
   }
 }

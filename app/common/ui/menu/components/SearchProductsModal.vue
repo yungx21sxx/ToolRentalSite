@@ -1,24 +1,22 @@
 <script lang="ts" setup>
 import type { SearchResponse, SearchResponseItem } from '#shared/types/client/response/search.response'
 
+import { storeToRefs } from 'pinia'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { navigateTo } from '#app'
 
 import { UDrawer, UModal } from '#components'
 
 import { apiFetch } from '~/common/api/client'
-import { useCategoriesStore } from '~/common/stores/categories'
+import { useSiteStore } from '~/common/stores/site'
 import { buildCatalogPath } from '~/modules/catalog/utils/catalog-dto'
-
-defineProps<{
-  quickCategories: string[]
-}>()
 
 const isOpen = defineModel<boolean>('open', {
   default: false
 })
 
-const categoriesStore = useCategoriesStore()
+const siteStore = useSiteStore()
+const { mode, rentCategories, saleCategories } = storeToRefs(siteStore)
 
 const searchQuery = ref('')
 const items = ref<SearchResponseItem[]>([])
@@ -44,6 +42,11 @@ const hasQuery = computed(() => {
   return normalizedQuery.value.length > 0
 })
 
+const popularCategories = computed(() => {
+  const source = mode.value === 'sale' ? saleCategories.value : rentCategories.value
+  return source.slice(0, 5)
+})
+
 const matchedCategories = computed(() => {
   const query = normalizedQuery.value.toLowerCase()
 
@@ -51,7 +54,9 @@ const matchedCategories = computed(() => {
     return []
   }
 
-  return categoriesStore.items.filter(category => category.name.toLowerCase().includes(query))
+  const source = mode.value === 'sale' ? saleCategories.value : rentCategories.value
+
+  return source.filter(category => category.productCount[mode.value] > 0 && category.name.toLowerCase().includes(query))
 })
 
 const matchedSubCategories = computed(() => {
@@ -61,9 +66,11 @@ const matchedSubCategories = computed(() => {
     return []
   }
 
-  return categoriesStore.items.flatMap((category) => {
+  const source = mode.value === 'sale' ? saleCategories.value : rentCategories.value
+
+  return source.flatMap((category) => {
     return category.subCategories
-      .filter(subCategory => subCategory.name.toLowerCase().includes(query))
+      .filter(subCategory => subCategory.productCount[mode.value] > 0 && subCategory.name.toLowerCase().includes(query))
       .map(subCategory => ({
         ...subCategory,
         categoryName: category.name,
@@ -147,7 +154,8 @@ async function fetchSearchPage(targetPage: number, useDebounce: boolean) {
       method: 'GET',
       query: {
         page: targetPage,
-        query
+        query,
+        mode: mode.value
       },
       debounce: useDebounce
         ? {
@@ -229,14 +237,24 @@ function handleQuickCategoryClick(value: string) {
   searchQuery.value = value
 }
 
+function categoryPath(categorySlug: string, subCategorySlug?: string) {
+  if (mode.value === 'sale') {
+    return subCategorySlug
+      ? `/shop/catalog/${categorySlug}/${subCategorySlug}`
+      : `/shop/catalog/${categorySlug}`
+  }
+
+  return buildCatalogPath(categorySlug, subCategorySlug)
+}
+
 async function handleCategoryClick(categorySlug: string) {
   isOpen.value = false
-  await navigateTo(buildCatalogPath(categorySlug))
+  await navigateTo(categoryPath(categorySlug))
 }
 
 async function handleSubCategoryClick(categorySlug: string, subCategorySlug: string) {
   isOpen.value = false
-  await navigateTo(buildCatalogPath(categorySlug, subCategorySlug))
+  await navigateTo(categoryPath(categorySlug, subCategorySlug))
 }
 
 async function handleProductClick(productId: string) {
@@ -280,7 +298,7 @@ watch(
       return
     }
 
-    await categoriesStore.load()
+    await siteStore.load()
 
     if (normalizedQuery.value && !items.value.length) {
       await searchProducts()
@@ -417,15 +435,15 @@ const overlayUi = computed(() => {
 
             <div class="flex flex-wrap gap-2">
               <UButton
-                v-for="item in quickCategories"
-                :key="item"
+                v-for="category in popularCategories"
+                :key="category.id"
                 color="neutral"
                 variant="soft"
                 size="sm"
                 class="rounded-full"
-                @click="handleQuickCategoryClick(item)"
+                @click="handleQuickCategoryClick(category.name)"
               >
-                {{ item }}
+                {{ category.name }}
               </UButton>
             </div>
           </div>
@@ -568,9 +586,9 @@ const overlayUi = computed(() => {
               <div
                 v-for="index in 6"
                 :key="index"
-                class="flex animate-pulse gap-3 rounded-2xl border border-default bg-default p-3"
+                class="flex animate-pulse gap-3 rounded-2xl p-2"
               >
-                <div class="h-20 w-20 shrink-0 rounded-xl bg-elevated/60" />
+                <div class="size-16 shrink-0 rounded-2xl bg-elevated/60" />
                 <div class="flex min-w-0 flex-1 flex-col justify-center gap-3">
                   <div class="h-5 w-3/4 rounded-lg bg-elevated/60" />
                   <div class="h-4 w-24 rounded-lg bg-elevated/50" />
@@ -601,42 +619,54 @@ const overlayUi = computed(() => {
                 </p>
               </div>
 
+              <div class="divide-y divide-default">
               <button
                 v-for="item in items"
                 :key="item.id"
                 type="button"
-                class="flex w-full items-start gap-4 rounded-2xl border border-default bg-default p-3 text-left transition hover:border-primary/30 hover:bg-elevated/30"
+                class="flex w-full items-center gap-3 py-3 text-left transition first:pt-1 hover:bg-elevated/40"
                 @click="handleProductClick(item.id)"
               >
-                <div class="size-20 shrink-0 overflow-hidden rounded-2xl border border-default/80 bg-slate-50">
+                <div class="size-16 shrink-0 overflow-hidden rounded-2xl bg-[#f7f4f2]">
                   <img
-                    :src="item.photo || '/product-mock.png'"
+                    v-if="item.photo"
+                    :src="item.photo"
                     :alt="item.name"
                     class="size-full aspect-square object-cover"
                     loading="lazy"
                   >
+                  <div
+                    v-else
+                    class="relative flex size-full flex-col items-center justify-center gap-1 bg-[#f7f4f2]"
+                  >
+                    <div class="absolute size-10 rounded-full bg-primary/15 blur-xl" />
+                    <div class="relative flex size-8 items-center justify-center rounded-xl border border-primary/15 bg-white/90 shadow-sm">
+                      <UIcon name="i-lucide-image" class="size-4 text-primary" />
+                    </div>
+                    <span class="relative text-[10px] font-medium leading-none text-muted">нет фото</span>
+                  </div>
                 </div>
 
-                <div class="min-w-0 flex-1 space-y-2">
-                  <div class="space-y-1">
-                    <p class="truncate text-xs text-muted">
-                      {{ item.categoryName }}
-                    </p>
-                    <p class="line-clamp-2 text-sm font-medium text-highlighted sm:text-base">
-                      {{ item.name }}
-                    </p>
-                  </div>
-
-                  <p class="text-sm font-semibold text-highlighted">
-                    {{ new Intl.NumberFormat('ru-RU').format(item.dailyPrice) }} руб/сут
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[11px] uppercase tracking-[0.06em] text-muted">
+                    {{ item.categoryName }}
+                  </p>
+                  <p class="mt-1 line-clamp-2 text-sm font-semibold leading-5 text-highlighted">
+                    {{ item.name }}
                   </p>
                 </div>
 
-                <UIcon
-                  name="i-lucide-arrow-up-right"
-                  class="mt-1 size-4 shrink-0 text-muted"
-                />
+                <div class="shrink-0 text-right">
+                  <p class="text-[10px] uppercase tracking-[0.06em] text-muted">
+                    {{ mode === 'sale' ? 'Цена' : 'Сутки' }}
+                  </p>
+                  <p class="mt-1 text-sm font-semibold leading-none text-primary">
+                    {{ new Intl.NumberFormat('ru-RU').format(item.dailyPrice) }}
+                    <span class="text-xs font-medium text-muted">руб</span>
+                  </p>
+                </div>
               </button>
+              </div>
 
               <div
                 v-if="isLoadingMore"

@@ -2,14 +2,15 @@ import type {
   NormalizedCreateSaleOrderPayload,
   NormalizedEditSaleOrderPayload
 } from '#server/modules/admin/sale-order-crud/normalize'
+import type { SaleOrderStatus as SharedSaleOrderStatus } from '#shared/enums/sale-orders'
 import type {
   AdminSaleOrderFormOrder,
   AdminSaleOrderFormResponse,
   AdminSaleOrderUpsertResponse
 } from '#shared/types/admin/sale-order-crud'
-import type { SaleOrderStatus as SharedSaleOrderStatus } from '#shared/enums/sale-orders'
-import type { SaleOrderStatus as PrismaSaleOrderStatus } from '../../../../prisma/generated/client'
+import type { Prisma, SaleOrderStatus as PrismaSaleOrderStatus } from '../../../../prisma/generated/client'
 
+import { formatActivityStatusChange, writeActivityLog } from '#server/modules/admin/activity-log/service'
 import { prisma } from '#server/shared/prisma'
 import { calculateBookingSaleTotalCost } from '#shared/utils/booking-pricing'
 
@@ -22,10 +23,10 @@ export async function getAdminSaleOrderFormData(saleOrderId?: string): Promise<A
     prisma.rentalPoint.findMany({
       select: {
         id: true,
-        address: true
+        label: true
       },
       orderBy: {
-        address: 'asc'
+        label: 'asc'
       }
     }),
     prisma.extraService.findMany({
@@ -43,7 +44,7 @@ export async function getAdminSaleOrderFormData(saleOrderId?: string): Promise<A
   return {
     rentalPoints: rentalPoints.map(rentalPoint => ({
       value: rentalPoint.id,
-      label: rentalPoint.address
+      label: rentalPoint.label
     })),
     extraServices: extraServices.map(service => ({
       id: service.id,
@@ -95,7 +96,26 @@ async function loadSaleOrderFormOrder(saleOrderId: string): Promise<AdminSaleOrd
             select: {
               name: true,
               SKU: true,
-              saleStock: true
+              availableIn: {
+                where: {
+                  saleActive: true
+                },
+                select: {
+                  rentalPointId: true,
+                  saleStock: true,
+                  saleActive: true,
+                  rentalPoint: {
+                    select: {
+                      label: true
+                    }
+                  }
+                },
+                orderBy: {
+                  rentalPoint: {
+                    label: 'asc'
+                  }
+                }
+              }
             }
           }
         },
@@ -137,21 +157,122 @@ async function loadSaleOrderFormOrder(saleOrderId: string): Promise<AdminSaleOrd
     totalCost: saleOrder.totalCost,
     saleTotalCost: saleOrder.saleTotalCost,
     extraServiceIds: saleOrder.extraServices.map(service => service.id),
-    items: saleOrder.items.map(item => ({
-      productId: item.productId,
-      productName: item.product.name,
-      productSKU: item.product.SKU ?? '',
-      quantity: item.quantity,
-      salePrice: item.price,
-      saleStock: item.product.saleStock + item.quantity
-    }))
+    items: saleOrder.items.map((item) => {
+      const point = item.product.availableIn.find(row => row.rentalPointId === saleOrder.pickupPointId)
+
+      return {
+        productId: item.productId,
+        productName: item.product.name,
+        productSKU: item.product.SKU ?? '',
+        quantity: item.quantity,
+        salePrice: item.price,
+        saleStock: point?.saleActive ? point.saleStock : 0,
+        salePoints: item.product.availableIn.map(row => ({
+          rentalPointId: row.rentalPointId,
+          label: row.rentalPoint.label,
+          saleStock: row.saleStock
+        }))
+      }
+    })
   }
+}
+
+type SaleStockClient = Pick<Prisma.TransactionClient, 'product' | 'productRentalPoint'>
+
+function pointSaleStock(point: { saleStock: number, saleActive: boolean } | undefined) {
+  return point?.saleActive ? point.saleStock : 0
+}
+
+async function changePointSaleStock(
+  tx: SaleStockClient,
+  productId: string,
+  rentalPointId: string,
+  delta: number
+) {
+  if (delta === 0) {
+    return
+  }
+
+  const amount = Math.abs(delta)
+  const saleStock = delta > 0
+    ? { increment: amount }
+    : { decrement: amount }
+
+  if (delta > 0) {
+    await tx.productRentalPoint.upsert({
+      where: {
+        productId_rentalPointId: {
+          productId,
+          rentalPointId
+        }
+      },
+      create: {
+        productId,
+        rentalPointId,
+        stockQuantity: 0,
+        isActive: false,
+        saleStock: amount,
+        saleActive: true
+      },
+      update: {
+        saleStock
+      }
+    })
+  } else {
+    await tx.productRentalPoint.update({
+      where: {
+        productId_rentalPointId: {
+          productId,
+          rentalPointId
+        }
+      },
+      data: {
+        saleStock
+      }
+    })
+  }
+
+  await tx.product.update({
+    where: {
+      id: productId
+    },
+    data: {
+      saleStock
+    }
+  })
+}
+
+export async function getSalePointStocks(pickupPointId: string, productIds: string[]) {
+  const uniqueProductIds = [...new Set(productIds.filter(Boolean))]
+  const rows = uniqueProductIds.length
+    ? await prisma.productRentalPoint.findMany({
+        where: {
+          rentalPointId: pickupPointId,
+          productId: {
+            in: uniqueProductIds
+          }
+        },
+        select: {
+          productId: true,
+          saleStock: true,
+          saleActive: true
+        }
+      })
+    : []
+  const stocks = new Map(rows.map(row => [row.productId, pointSaleStock(row)]))
+
+  return uniqueProductIds.map(productId => ({
+    productId,
+    saleStock: stocks.get(productId) ?? 0
+  }))
 }
 
 async function saveAdminSaleOrder(
   payload: NormalizedCreateSaleOrderPayload,
   saleOrderId: string | null,
-  reservedQuantities: Map<string, number>
+  reservedQuantities: Map<string, number>,
+  actorId: string | null,
+  previousPickupPointId: string | null
 ): Promise<AdminSaleOrderUpsertResponse> {
   const pickupPoint = await prisma.rentalPoint.findUnique({
     where: {
@@ -179,10 +300,24 @@ async function saveAdminSaleOrder(
       id: true,
       name: true,
       forSale: true,
-      salePrice: true,
-      saleStock: true
+      salePrice: true
     }
   })
+  const pointRows = await prisma.productRentalPoint.findMany({
+    where: {
+      rentalPointId: payload.pickupPointId,
+      productId: {
+        in: payload.items.map(item => item.productId)
+      }
+    },
+    select: {
+      productId: true,
+      saleStock: true,
+      saleActive: true
+    }
+  })
+  const pointsByProduct = new Map(pointRows.map(row => [row.productId, row]))
+  const samePoint = previousPickupPointId === payload.pickupPointId
   const productsById = new Map(products.map(product => [product.id, product]))
   const lineItems = payload.items.map((item) => {
     const product = productsById.get(item.productId)
@@ -194,12 +329,13 @@ async function saveAdminSaleOrder(
       })
     }
 
-    const available = product.saleStock + (reservedQuantities.get(product.id) ?? 0)
+    const reserved = samePoint ? (reservedQuantities.get(product.id) ?? 0) : 0
+    const available = pointSaleStock(pointsByProduct.get(product.id)) + reserved
 
     if (item.quantity > available) {
       throw createError({
         statusCode: 400,
-        statusMessage: `Для «${product.name}» доступно ${available} шт.`
+        statusMessage: `Для «${product.name}» в выбранном пункте доступно ${available} шт.`
       })
     }
 
@@ -233,16 +369,16 @@ async function saveAdminSaleOrder(
 
   const selectedExtraServices = extraServiceIds.size
     ? await prisma.extraService.findMany({
-      where: {
-        id: {
-          in: [...extraServiceIds]
+        where: {
+          id: {
+            in: [...extraServiceIds]
+          }
+        },
+        select: {
+          id: true,
+          price: true
         }
-      },
-      select: {
-        id: true,
-        price: true
-      }
-    })
+      })
     : []
 
   if (selectedExtraServices.length !== extraServiceIds.size) {
@@ -314,46 +450,20 @@ async function saveAdminSaleOrder(
     id: service.id
   }))
   const saleOrder = await prisma.$transaction(async (tx) => {
-    const nextProductIds = new Set(lineItems.map(item => item.productId))
-
-    for (const [productId, quantity] of reservedQuantities) {
-      if (nextProductIds.has(productId)) {
-        continue
+    if (previousPickupPointId) {
+      for (const [productId, quantity] of reservedQuantities) {
+        await changePointSaleStock(tx, productId, previousPickupPointId, quantity)
       }
-
-      await tx.product.update({
-        where: {
-          id: productId
-        },
-        data: {
-          saleStock: {
-            increment: quantity
-          }
-        }
-      })
     }
 
     for (const item of lineItems) {
-      const delta = item.quantity - (reservedQuantities.get(item.productId) ?? 0)
-
-      if (delta === 0) {
-        continue
-      }
-
-      await tx.product.update({
-        where: {
-          id: item.productId
-        },
-        data: {
-          saleStock: {
-            decrement: delta
-          }
-        }
-      })
+      await changePointSaleStock(tx, item.productId, payload.pickupPointId, -item.quantity)
     }
 
+    const saleLabel = customerName || customerPhone || 'Продажа'
+
     if (!saleOrderId) {
-      return tx.saleOrder.create({
+      const created = await tx.saleOrder.create({
         data: {
           ...orderData,
           items: {
@@ -367,9 +477,28 @@ async function saveAdminSaleOrder(
           id: true
         }
       })
+
+      await writeActivityLog(tx, {
+        actorId,
+        action: 'Create',
+        entityType: 'SaleOrder',
+        entityId: created.id,
+        entityLabel: saleLabel,
+        summary: `Создана продажа «${saleLabel}»`
+      })
+
+      return created
     }
 
-    return tx.saleOrder.update({
+    const current = await tx.saleOrder.findUnique({
+      where: {
+        id: saleOrderId
+      },
+      select: {
+        status: true
+      }
+    })
+    const updated = await tx.saleOrder.update({
       where: {
         id: saleOrderId
       },
@@ -387,6 +516,22 @@ async function saveAdminSaleOrder(
         id: true
       }
     })
+    const statusChanged = current != null && current.status !== orderData.status
+
+    await writeActivityLog(tx, {
+      actorId,
+      action: statusChanged ? 'StatusChange' : 'Update',
+      entityType: 'SaleOrder',
+      entityId: updated.id,
+      entityLabel: saleLabel,
+      previousStatus: statusChanged ? current?.status : null,
+      nextStatus: statusChanged ? orderData.status : null,
+      summary: statusChanged
+        ? formatActivityStatusChange('SaleOrder', current?.status, orderData.status)
+        : `Изменена продажа «${saleLabel}»`
+    })
+
+    return updated
   })
 
   return {
@@ -395,13 +540,15 @@ async function saveAdminSaleOrder(
 }
 
 export async function createAdminSaleOrder(
-  payload: NormalizedCreateSaleOrderPayload
+  payload: NormalizedCreateSaleOrderPayload,
+  actorId: string | null
 ): Promise<AdminSaleOrderUpsertResponse> {
-  return saveAdminSaleOrder(payload, null, new Map())
+  return saveAdminSaleOrder(payload, null, new Map(), actorId, null)
 }
 
 export async function updateAdminSaleOrder(
-  payload: NormalizedEditSaleOrderPayload
+  payload: NormalizedEditSaleOrderPayload,
+  actorId: string | null
 ): Promise<AdminSaleOrderUpsertResponse> {
   const existing = await prisma.saleOrder.findUnique({
     where: {
@@ -409,6 +556,7 @@ export async function updateAdminSaleOrder(
     },
     select: {
       id: true,
+      pickupPointId: true,
       items: {
         select: {
           productId: true,
@@ -428,6 +576,8 @@ export async function updateAdminSaleOrder(
   return saveAdminSaleOrder(
     payload,
     existing.id,
-    new Map(existing.items.map(item => [item.productId, item.quantity]))
+    new Map(existing.items.map(item => [item.productId, item.quantity])),
+    actorId,
+    existing.pickupPointId
   )
 }

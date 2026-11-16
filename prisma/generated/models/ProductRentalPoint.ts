@@ -28,10 +28,12 @@ export type AggregateProductRentalPoint = {
 
 export type ProductRentalPointAvgAggregateOutputType = {
   stockQuantity: number | null
+  saleStock: number | null
 }
 
 export type ProductRentalPointSumAggregateOutputType = {
   stockQuantity: number | null
+  saleStock: number | null
 }
 
 export type ProductRentalPointMinAggregateOutputType = {
@@ -39,6 +41,8 @@ export type ProductRentalPointMinAggregateOutputType = {
   rentalPointId: string | null
   stockQuantity: number | null
   isActive: boolean | null
+  saleStock: number | null
+  saleActive: boolean | null
 }
 
 export type ProductRentalPointMaxAggregateOutputType = {
@@ -46,6 +50,8 @@ export type ProductRentalPointMaxAggregateOutputType = {
   rentalPointId: string | null
   stockQuantity: number | null
   isActive: boolean | null
+  saleStock: number | null
+  saleActive: boolean | null
 }
 
 export type ProductRentalPointCountAggregateOutputType = {
@@ -53,16 +59,20 @@ export type ProductRentalPointCountAggregateOutputType = {
   rentalPointId: number
   stockQuantity: number
   isActive: number
+  saleStock: number
+  saleActive: number
   _all: number
 }
 
 
 export type ProductRentalPointAvgAggregateInputType = {
   stockQuantity?: true
+  saleStock?: true
 }
 
 export type ProductRentalPointSumAggregateInputType = {
   stockQuantity?: true
+  saleStock?: true
 }
 
 export type ProductRentalPointMinAggregateInputType = {
@@ -70,6 +80,8 @@ export type ProductRentalPointMinAggregateInputType = {
   rentalPointId?: true
   stockQuantity?: true
   isActive?: true
+  saleStock?: true
+  saleActive?: true
 }
 
 export type ProductRentalPointMaxAggregateInputType = {
@@ -77,6 +89,8 @@ export type ProductRentalPointMaxAggregateInputType = {
   rentalPointId?: true
   stockQuantity?: true
   isActive?: true
+  saleStock?: true
+  saleActive?: true
 }
 
 export type ProductRentalPointCountAggregateInputType = {
@@ -84,6 +98,8 @@ export type ProductRentalPointCountAggregateInputType = {
   rentalPointId?: true
   stockQuantity?: true
   isActive?: true
+  saleStock?: true
+  saleActive?: true
   _all?: true
 }
 
@@ -178,6 +194,8 @@ export type ProductRentalPointGroupByOutputType = {
   rentalPointId: string
   stockQuantity: number
   isActive: boolean
+  saleStock: number
+  saleActive: boolean
   _count: ProductRentalPointCountAggregateOutputType | null
   _avg: ProductRentalPointAvgAggregateOutputType | null
   _sum: ProductRentalPointSumAggregateOutputType | null
@@ -208,6 +226,8 @@ export type ProductRentalPointWhereInput = {
   rentalPointId?: Prisma.StringFilter<"ProductRentalPoint"> | string
   stockQuantity?: Prisma.IntFilter<"ProductRentalPoint"> | number
   isActive?: Prisma.BoolFilter<"ProductRentalPoint"> | boolean
+  saleStock?: Prisma.IntFilter<"ProductRentalPoint"> | number
+  saleActive?: Prisma.BoolFilter<"ProductRentalPoint"> | boolean
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   rentalPoint?: Prisma.XOR<Prisma.RentalPointScalarRelationFilter, Prisma.RentalPointWhereInput>
 }
@@ -217,6 +237,8 @@ export type ProductRentalPointOrderByWithRelationInput = {
   rentalPointId?: Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  saleStock?: Prisma.SortOrder
+  saleActive?: Prisma.SortOrder
   product?: Prisma.ProductOrderByWithRelationInput
   rentalPoint?: Prisma.RentalPointOrderByWithRelationInput
 }
@@ -230,6 +252,8 @@ export type ProductRentalPointWhereUniqueInput = Prisma.AtLeast<{
   rentalPointId?: Prisma.StringFilter<"ProductRentalPoint"> | string
   stockQuantity?: Prisma.IntFilter<"ProductRentalPoint"> | number
   isActive?: Prisma.BoolFilter<"ProductRentalPoint"> | boolean
+  saleStock?: Prisma.IntFilter<"ProductRentalPoint"> | number
+  saleActive?: Prisma.BoolFilter<"ProductRentalPoint"> | boolean
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   rentalPoint?: Prisma.XOR<Prisma.RentalPointScalarRelationFilter, Prisma.RentalPointWhereInput>
 }, "productId_rentalPointId">
@@ -239,6 +263,8 @@ export type ProductRentalPointOrderByWithAggregationInput = {
   rentalPointId?: Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  saleStock?: Prisma.SortOrder
+  saleActive?: Prisma.SortOrder
   _count?: Prisma.ProductRentalPointCountOrderByAggregateInput
   _avg?: Prisma.ProductRentalPointAvgOrderByAggregateInput
   _max?: Prisma.ProductRentalPointMaxOrderByAggregateInput
@@ -254,11 +280,15 @@ export type ProductRentalPointScalarWhereWithAggregatesInput = {
   rentalPointId?: Prisma.StringWithAggregatesFilter<"ProductRentalPoint"> | string
   stockQuantity?: Prisma.IntWithAggregatesFilter<"ProductRentalPoint"> | number
   isActive?: Prisma.BoolWithAggregatesFilter<"ProductRentalPoint"> | boolean
+  saleStock?: Prisma.IntWithAggregatesFilter<"ProductRentalPoint"> | number
+  saleActive?: Prisma.BoolWithAggregatesFilter<"ProductRentalPoint"> | boolean
 }
 
 export type ProductRentalPointCreateInput = {
   stockQuantity?: number
   isActive?: boolean
+  saleStock?: number
+  saleActive?: boolean
   product: Prisma.ProductCreateNestedOneWithoutAvailableInInput
   rentalPoint: Prisma.RentalPointCreateNestedOneWithoutInventoryInput
 }
@@ -268,11 +298,15 @@ export type ProductRentalPointUncheckedCreateInput = {
   rentalPointId: string
   stockQuantity?: number
   isActive?: boolean
+  saleStock?: number
+  saleActive?: boolean
 }
 
 export type ProductRentalPointUpdateInput = {
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  saleActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   product?: Prisma.ProductUpdateOneRequiredWithoutAvailableInNestedInput
   rentalPoint?: Prisma.RentalPointUpdateOneRequiredWithoutInventoryNestedInput
 }
@@ -282,6 +316,8 @@ export type ProductRentalPointUncheckedUpdateInput = {
   rentalPointId?: Prisma.StringFieldUpdateOperationsInput | string
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  saleActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ProductRentalPointCreateManyInput = {
@@ -289,11 +325,15 @@ export type ProductRentalPointCreateManyInput = {
   rentalPointId: string
   stockQuantity?: number
   isActive?: boolean
+  saleStock?: number
+  saleActive?: boolean
 }
 
 export type ProductRentalPointUpdateManyMutationInput = {
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  saleActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ProductRentalPointUncheckedUpdateManyInput = {
@@ -301,6 +341,8 @@ export type ProductRentalPointUncheckedUpdateManyInput = {
   rentalPointId?: Prisma.StringFieldUpdateOperationsInput | string
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  saleActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ProductRentalPointListRelationFilter = {
@@ -323,10 +365,13 @@ export type ProductRentalPointCountOrderByAggregateInput = {
   rentalPointId?: Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  saleStock?: Prisma.SortOrder
+  saleActive?: Prisma.SortOrder
 }
 
 export type ProductRentalPointAvgOrderByAggregateInput = {
   stockQuantity?: Prisma.SortOrder
+  saleStock?: Prisma.SortOrder
 }
 
 export type ProductRentalPointMaxOrderByAggregateInput = {
@@ -334,6 +379,8 @@ export type ProductRentalPointMaxOrderByAggregateInput = {
   rentalPointId?: Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  saleStock?: Prisma.SortOrder
+  saleActive?: Prisma.SortOrder
 }
 
 export type ProductRentalPointMinOrderByAggregateInput = {
@@ -341,10 +388,13 @@ export type ProductRentalPointMinOrderByAggregateInput = {
   rentalPointId?: Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  saleStock?: Prisma.SortOrder
+  saleActive?: Prisma.SortOrder
 }
 
 export type ProductRentalPointSumOrderByAggregateInput = {
   stockQuantity?: Prisma.SortOrder
+  saleStock?: Prisma.SortOrder
 }
 
 export type ProductRentalPointCreateNestedManyWithoutRentalPointInput = {
@@ -434,6 +484,8 @@ export type ProductRentalPointUncheckedUpdateManyWithoutProductNestedInput = {
 export type ProductRentalPointCreateWithoutRentalPointInput = {
   stockQuantity?: number
   isActive?: boolean
+  saleStock?: number
+  saleActive?: boolean
   product: Prisma.ProductCreateNestedOneWithoutAvailableInInput
 }
 
@@ -441,6 +493,8 @@ export type ProductRentalPointUncheckedCreateWithoutRentalPointInput = {
   productId: string
   stockQuantity?: number
   isActive?: boolean
+  saleStock?: number
+  saleActive?: boolean
 }
 
 export type ProductRentalPointCreateOrConnectWithoutRentalPointInput = {
@@ -476,11 +530,15 @@ export type ProductRentalPointScalarWhereInput = {
   rentalPointId?: Prisma.StringFilter<"ProductRentalPoint"> | string
   stockQuantity?: Prisma.IntFilter<"ProductRentalPoint"> | number
   isActive?: Prisma.BoolFilter<"ProductRentalPoint"> | boolean
+  saleStock?: Prisma.IntFilter<"ProductRentalPoint"> | number
+  saleActive?: Prisma.BoolFilter<"ProductRentalPoint"> | boolean
 }
 
 export type ProductRentalPointCreateWithoutProductInput = {
   stockQuantity?: number
   isActive?: boolean
+  saleStock?: number
+  saleActive?: boolean
   rentalPoint: Prisma.RentalPointCreateNestedOneWithoutInventoryInput
 }
 
@@ -488,6 +546,8 @@ export type ProductRentalPointUncheckedCreateWithoutProductInput = {
   rentalPointId: string
   stockQuantity?: number
   isActive?: boolean
+  saleStock?: number
+  saleActive?: boolean
 }
 
 export type ProductRentalPointCreateOrConnectWithoutProductInput = {
@@ -519,11 +579,15 @@ export type ProductRentalPointCreateManyRentalPointInput = {
   productId: string
   stockQuantity?: number
   isActive?: boolean
+  saleStock?: number
+  saleActive?: boolean
 }
 
 export type ProductRentalPointUpdateWithoutRentalPointInput = {
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  saleActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   product?: Prisma.ProductUpdateOneRequiredWithoutAvailableInNestedInput
 }
 
@@ -531,23 +595,31 @@ export type ProductRentalPointUncheckedUpdateWithoutRentalPointInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  saleActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ProductRentalPointUncheckedUpdateManyWithoutRentalPointInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  saleActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ProductRentalPointCreateManyProductInput = {
   rentalPointId: string
   stockQuantity?: number
   isActive?: boolean
+  saleStock?: number
+  saleActive?: boolean
 }
 
 export type ProductRentalPointUpdateWithoutProductInput = {
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  saleActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rentalPoint?: Prisma.RentalPointUpdateOneRequiredWithoutInventoryNestedInput
 }
 
@@ -555,12 +627,16 @@ export type ProductRentalPointUncheckedUpdateWithoutProductInput = {
   rentalPointId?: Prisma.StringFieldUpdateOperationsInput | string
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  saleActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ProductRentalPointUncheckedUpdateManyWithoutProductInput = {
   rentalPointId?: Prisma.StringFieldUpdateOperationsInput | string
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  saleActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -570,6 +646,8 @@ export type ProductRentalPointSelect<ExtArgs extends runtime.Types.Extensions.In
   rentalPointId?: boolean
   stockQuantity?: boolean
   isActive?: boolean
+  saleStock?: boolean
+  saleActive?: boolean
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   rentalPoint?: boolean | Prisma.RentalPointDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productRentalPoint"]>
@@ -579,6 +657,8 @@ export type ProductRentalPointSelectCreateManyAndReturn<ExtArgs extends runtime.
   rentalPointId?: boolean
   stockQuantity?: boolean
   isActive?: boolean
+  saleStock?: boolean
+  saleActive?: boolean
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   rentalPoint?: boolean | Prisma.RentalPointDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productRentalPoint"]>
@@ -588,6 +668,8 @@ export type ProductRentalPointSelectUpdateManyAndReturn<ExtArgs extends runtime.
   rentalPointId?: boolean
   stockQuantity?: boolean
   isActive?: boolean
+  saleStock?: boolean
+  saleActive?: boolean
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   rentalPoint?: boolean | Prisma.RentalPointDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productRentalPoint"]>
@@ -597,9 +679,11 @@ export type ProductRentalPointSelectScalar = {
   rentalPointId?: boolean
   stockQuantity?: boolean
   isActive?: boolean
+  saleStock?: boolean
+  saleActive?: boolean
 }
 
-export type ProductRentalPointOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"productId" | "rentalPointId" | "stockQuantity" | "isActive", ExtArgs["result"]["productRentalPoint"]>
+export type ProductRentalPointOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"productId" | "rentalPointId" | "stockQuantity" | "isActive" | "saleStock" | "saleActive", ExtArgs["result"]["productRentalPoint"]>
 export type ProductRentalPointInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   rentalPoint?: boolean | Prisma.RentalPointDefaultArgs<ExtArgs>
@@ -624,6 +708,8 @@ export type $ProductRentalPointPayload<ExtArgs extends runtime.Types.Extensions.
     rentalPointId: string
     stockQuantity: number
     isActive: boolean
+    saleStock: number
+    saleActive: boolean
   }, ExtArgs["result"]["productRentalPoint"]>
   composites: {}
 }
@@ -1053,6 +1139,8 @@ export interface ProductRentalPointFieldRefs {
   readonly rentalPointId: Prisma.FieldRef<"ProductRentalPoint", 'String'>
   readonly stockQuantity: Prisma.FieldRef<"ProductRentalPoint", 'Int'>
   readonly isActive: Prisma.FieldRef<"ProductRentalPoint", 'Boolean'>
+  readonly saleStock: Prisma.FieldRef<"ProductRentalPoint", 'Int'>
+  readonly saleActive: Prisma.FieldRef<"ProductRentalPoint", 'Boolean'>
 }
     
 

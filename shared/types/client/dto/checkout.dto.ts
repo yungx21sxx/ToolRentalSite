@@ -6,6 +6,8 @@ export interface CheckoutDto {
   orderType?: OrderType
   rentalPointId?: string | null
   deliveryAddress?: string | null
+  deliveryLongitude?: number | null
+  deliveryLatitude?: number | null
   startDate: string
   endDate: string
   name: string

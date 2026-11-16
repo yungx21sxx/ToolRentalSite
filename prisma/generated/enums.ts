@@ -60,3 +60,24 @@ export const SaleOrderStatus = {
 } as const
 
 export type SaleOrderStatus = (typeof SaleOrderStatus)[keyof typeof SaleOrderStatus]
+
+
+export const ActivityAction = {
+  Create: 'Create',
+  Update: 'Update',
+  Delete: 'Delete',
+  StatusChange: 'StatusChange'
+} as const
+
+export type ActivityAction = (typeof ActivityAction)[keyof typeof ActivityAction]
+
+
+export const ActivityEntityType = {
+  Product: 'Product',
+  Booking: 'Booking',
+  User: 'User',
+  SaleOrder: 'SaleOrder',
+  Expense: 'Expense'
+} as const
+
+export type ActivityEntityType = (typeof ActivityEntityType)[keyof typeof ActivityEntityType]

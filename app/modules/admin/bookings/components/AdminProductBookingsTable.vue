@@ -2,14 +2,14 @@
 import { storeToRefs } from 'pinia'
 import { computed, onBeforeUnmount, watch } from 'vue'
 
+import { formatNumericDate } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
 import { fetchAdminProductBookingsTable } from '../api/product-bookings.api'
 import {
   ADMIN_PRODUCT_BOOKINGS_TABLE_KEY,
   adminProductBookingsTableColumns,
   bookingStatusMap,
-  bookingStatusOptions,
-  pageSizeOptions
+  bookingStatusOptions
 } from '../constants/product-booking-table'
 import { useAdminProductBookingsTableStore } from '../stores/product-bookings-table'
 
@@ -29,8 +29,7 @@ const {
   hasActiveFilters,
   rentalPointOptions,
   statusModel,
-  rentalPointModel,
-  pageSizeModel
+  rentalPointModel
 } = storeToRefs(bookingsTableStore)
 
 const {
@@ -51,7 +50,7 @@ const rows = computed(() => data.value?.items ?? [])
 const meta = computed(() => {
   return data.value?.meta ?? {
     page: page.value,
-    pageSize: pageSizeModel.value,
+    pageSize: 10,
     total: 0,
     pageCount: 1
   }
@@ -86,11 +85,7 @@ onBeforeUnmount(() => {
 })
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
-  }).format(new Date(value))
+  return formatNumericDate(value)
 }
 
 function onDateChange(type: 'start' | 'end', value: string | number) {
@@ -150,16 +145,6 @@ function onDateChange(type: 'start' | 'end', value: string | number) {
           <USelect
             v-model="rentalPointModel"
             :items="rentalPointOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField label="На странице">
-          <USelect
-            v-model="pageSizeModel"
-            :items="pageSizeOptions"
             value-key="value"
             label-key="label"
             class="w-full"

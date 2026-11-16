@@ -7,6 +7,7 @@ import type {
   AdminProductUpsertResponse
 } from '#shared/types/admin/product-crud'
 
+import { writeActivityLog } from '#server/modules/admin/activity-log/service'
 import { prisma } from '#server/shared/prisma'
 
 async function loadFormOptions() {
@@ -61,7 +62,9 @@ async function loadFormOptions() {
       select: {
         id: true,
         label: true,
-        address: true
+        address: true,
+        lat: true,
+        lng: true
       },
       orderBy: {
         address: 'asc'
@@ -96,7 +99,9 @@ async function loadFormOptions() {
     rentalPoints: rentalPoints.map(rentalPoint => ({
       value: rentalPoint.id,
       label: rentalPoint.label,
-      address: rentalPoint.address
+      address: rentalPoint.address,
+      lat: rentalPoint.lat,
+      lng: rentalPoint.lng
     }))
   }
 }
@@ -223,7 +228,9 @@ function buildAvailableInRows(payload: NormalizedAdminProductPayload) {
   return payload.rentalPoints.map(rentalPoint => ({
     rentalPointId: rentalPoint.rentalPointId,
     stockQuantity: rentalPoint.stockQuantity,
-    isActive: rentalPoint.isActive
+    isActive: rentalPoint.isActive,
+    saleStock: rentalPoint.saleStock,
+    saleActive: rentalPoint.saleActive
   }))
 }
 
@@ -284,7 +291,9 @@ export async function getAdminProductFormData(productId?: string): Promise<Admin
         select: {
           rentalPointId: true,
           stockQuantity: true,
-          isActive: true
+          isActive: true,
+          saleStock: true,
+          saleActive: true
         }
       }
     }
@@ -321,7 +330,8 @@ export async function getAdminProductFormData(productId?: string): Promise<Admin
 }
 
 export async function createAdminProduct(
-  payload: NormalizedAdminProductPayload
+  payload: NormalizedAdminProductPayload,
+  actorId: string | null
 ): Promise<AdminProductUpsertResponse> {
   await validateAdminProductPayload(payload)
 
@@ -368,6 +378,15 @@ export async function createAdminProduct(
       }))
     )
 
+    await writeActivityLog(tx, {
+      actorId,
+      action: 'Create',
+      entityType: 'Product',
+      entityId: createdProduct.id,
+      entityLabel: payload.name,
+      summary: `Создан товар «${payload.name}»`
+    })
+
     return createdProduct
   })
 
@@ -377,7 +396,8 @@ export async function createAdminProduct(
 }
 
 export async function updateAdminProduct(
-  payload: NormalizedAdminEditProductPayload
+  payload: NormalizedAdminEditProductPayload,
+  actorId: string | null
 ): Promise<AdminProductUpsertResponse> {
   await validateAdminProductPayload(payload, payload.id)
 
@@ -422,7 +442,7 @@ export async function updateAdminProduct(
       }))
     )
 
-    return tx.product.update({
+    const updatedProduct = await tx.product.update({
       where: {
         id: payload.id
       },
@@ -452,6 +472,17 @@ export async function updateAdminProduct(
         id: true
       }
     })
+
+    await writeActivityLog(tx, {
+      actorId,
+      action: 'Update',
+      entityType: 'Product',
+      entityId: payload.id,
+      entityLabel: payload.name,
+      summary: `Изменён товар «${payload.name}»`
+    })
+
+    return updatedProduct
   })
 
   return {
@@ -459,7 +490,10 @@ export async function updateAdminProduct(
   }
 }
 
-export async function deleteAdminProduct(productId: string): Promise<AdminProductUpsertResponse> {
+export async function deleteAdminProduct(
+  productId: string,
+  actorId: string | null
+): Promise<AdminProductUpsertResponse> {
   const normalizedProductId = productId.trim()
 
   if (!normalizedProductId) {
@@ -475,6 +509,7 @@ export async function deleteAdminProduct(productId: string): Promise<AdminProduc
     },
     select: {
       id: true,
+      name: true,
       bookingItems: {
         take: 1,
         select: {
@@ -498,10 +533,21 @@ export async function deleteAdminProduct(productId: string): Promise<AdminProduc
     })
   }
 
-  await prisma.product.delete({
-    where: {
-      id: normalizedProductId
-    }
+  await prisma.$transaction(async (tx) => {
+    await tx.product.delete({
+      where: {
+        id: normalizedProductId
+      }
+    })
+
+    await writeActivityLog(tx, {
+      actorId,
+      action: 'Delete',
+      entityType: 'Product',
+      entityId: product.id,
+      entityLabel: product.name,
+      summary: `Удалён товар «${product.name}»`
+    })
   })
 
   return {

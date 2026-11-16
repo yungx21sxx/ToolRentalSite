@@ -2,6 +2,7 @@ import type {
   AdminBookingFormError,
   AdminBookingFormState
 } from '../types/form'
+
 function validateRequiredText(
   value: string,
   name: keyof AdminBookingFormState,
@@ -69,10 +70,17 @@ export function validateAdminBookingForm(formState: AdminBookingFormState): Admi
       )
     : null
   const deliveryAddressError = !isSelfPickup
-    ? validateRequiredText(
-        formState.deliveryAddress,
-        'deliveryAddress',
-        'Укажите адрес доставки'
+    ? (
+        formState.deliveryAddressDraft && !formState.deliveryQuote
+          ? {
+              name: 'deliveryAddress' as const,
+              message: 'Выберите адрес с рассчитанной доставкой'
+            }
+          : validateRequiredText(
+              formState.deliveryQuote?.address || formState.deliveryAddress,
+              'deliveryAddress',
+              'Укажите адрес доставки'
+            )
       )
     : null
 

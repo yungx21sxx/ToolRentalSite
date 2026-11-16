@@ -1,4 +1,5 @@
 import type { SaleOrderStatus } from '#shared/enums/sale-orders'
+import type { AdminSaleOrderPointStock } from '#shared/types/admin/sale-order-crud'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 
 export interface AdminSaleOrderItemState {
@@ -8,6 +9,7 @@ export interface AdminSaleOrderItemState {
   quantity: number
   salePrice: number
   saleStock: number
+  salePoints: AdminSaleOrderPointStock[]
 }
 
 export interface AdminSaleOrderNewExtraServiceState {

@@ -1,21 +1,49 @@
 <script lang="ts" setup>
+import type { CatalogProductResponseItem } from '#shared/types/client/response/catalog.response'
+import type { ShopSimilarProductItem } from '#shared/types/client/response/shop-product.response'
+
 import emblaCarouselVue from 'embla-carousel-vue'
 import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
 import { storeToRefs } from 'pinia'
-
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useSiteStore } from '~/common/stores/site'
 import ProductCard from '~/common/ui/product/ProductCard.vue'
 import { buildCatalogPath } from '~/modules/catalog/utils/catalog-dto'
 import { useProductStore } from '~/modules/product/stores/product'
 import { buildProductRouteQueryFromBookingQuery } from '~/modules/product/utils/product-query'
 
 const productStore = useProductStore()
+const { mode } = storeToRefs(useSiteStore())
 const { similarProducts, bookingQuery, item: product } = storeToRefs(productStore)
 
 const items = computed(() => similarProducts.value.items)
+const rentItems = computed(() => {
+  if (mode.value === 'sale') {
+    return []
+  }
+
+  return items.value as CatalogProductResponseItem[]
+})
+const saleItems = computed(() => {
+  if (mode.value !== 'sale') {
+    return []
+  }
+
+  return items.value as ShopSimilarProductItem[]
+})
 const totalCount = computed(() => similarProducts.value.totalCount)
 const categorySlug = computed(() => product.value?.subCategory.category.slug ?? '')
 const subcategorySlug = computed(() => product.value?.subCategory.slug ?? '')
+const catalogTo = computed(() => {
+  if (mode.value === 'sale') {
+    return buildCatalogPath(categorySlug.value, subcategorySlug.value, 'sale')
+  }
+
+  return {
+    path: buildCatalogPath(categorySlug.value, subcategorySlug.value),
+    query: buildProductRouteQueryFromBookingQuery(bookingQuery.value)
+  }
+})
 
 const [emblaRef, emblaApi] = emblaCarouselVue(
   {
@@ -92,7 +120,17 @@ watch(
       >
         <div class="flex gap-4">
           <div
-            v-for="item in items"
+            v-for="item in saleItems"
+            :key="item.id"
+            class="min-w-0 flex-[0_0_50%] sm:flex-[0_0_calc(50%-0.5rem)] lg:flex-[0_0_calc(33.333%-0.75rem)] xl:flex-[0_0_calc(20%-0.75rem)]"
+          >
+            <ProductCard
+              :product="item"
+              price-unit="item"
+            />
+          </div>
+          <div
+            v-for="item in rentItems"
             :key="item.id"
             class="min-w-0 flex-[0_0_50%] sm:flex-[0_0_calc(50%-0.5rem)] lg:flex-[0_0_calc(33.333%-0.75rem)] xl:flex-[0_0_calc(20%-0.75rem)]"
           >
@@ -135,10 +173,7 @@ watch(
         color="primary"
         variant="soft"
         trailing-icon="i-lucide-arrow-right"
-        :to="{
-          path: buildCatalogPath(categorySlug, subcategorySlug),
-          query: buildProductRouteQueryFromBookingQuery(bookingQuery)
-        }"
+        :to="catalogTo"
         class="justify-center rounded-full"
       >
         Смотреть все {{ totalCount }} товаров

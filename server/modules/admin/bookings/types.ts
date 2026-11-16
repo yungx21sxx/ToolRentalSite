@@ -1,5 +1,11 @@
 import type { BookingStatus } from '#shared/enums/bookings'
-import type { BookingsProductTableFetchDTO, BookingsTableFetchDto, BookingTypeFilter } from '#shared/types/admin/dto/bookings-table-fetch.dto'
+import type {
+  BookingClientSearchType,
+  BookingProductSearchType,
+  BookingsProductTableFetchDTO,
+  BookingsTableFetchDto,
+  BookingTypeFilter
+} from '#shared/types/admin/dto/bookings-table-fetch.dto'
 
 export interface NormalizedBookingsTableFilters {
   startDate: string | null
@@ -11,8 +17,15 @@ export interface NormalizedBookingsTableFilters {
   rentPointUUID: string | null
 }
 
-export interface NormalizedBookingsTableFetchDto extends Omit<BookingsTableFetchDto, 'filters'> {
+export interface NormalizedBookingsTableSearch<TType extends string> {
+  type: TType
+  query: string
+}
+
+export interface NormalizedBookingsTableFetchDto extends Omit<BookingsTableFetchDto, 'filters' | 'productSearch' | 'clientSearch'> {
   filters: NormalizedBookingsTableFilters
+  productSearch: NormalizedBookingsTableSearch<BookingProductSearchType> | null
+  clientSearch: NormalizedBookingsTableSearch<BookingClientSearchType> | null
 }
 
 export interface NormalizedBookingsProductTableFilters {

@@ -101,6 +101,90 @@ function buildBookingsWhere(dto: NormalizedBookingsTableFetchDto): Prisma.Bookin
     })
   }
 
+  if (dto.productSearch) {
+    filters.push({
+      items: {
+        some: {
+          product: dto.productSearch.type === 'sku'
+            ? {
+                SKU: {
+                  contains: dto.productSearch.query
+                }
+              }
+            : {
+                name: {
+                  contains: dto.productSearch.query
+                }
+              }
+        }
+      }
+    })
+  }
+
+  if (dto.clientSearch?.type === 'phone') {
+    const digits = dto.clientSearch.query.replace(/\D/g, '')
+    const national = digits.length === 11 && /^[78]/.test(digits) ? digits.slice(1) : digits
+    const variants = [...new Set([
+      dto.clientSearch.query.trim(),
+      digits,
+      national,
+      national ? `7${national}` : '',
+      national ? `8${national}` : ''
+    ].filter(Boolean))]
+
+    filters.push({
+      OR: variants.flatMap(value => [
+        {
+          customerPhone: {
+            contains: value
+          }
+        },
+        {
+          client: {
+            phone: {
+              contains: value
+            }
+          }
+        }
+      ])
+    })
+  }
+
+  if (dto.clientSearch?.type === 'full-name') {
+    const query = dto.clientSearch.query
+
+    filters.push({
+      OR: [
+        {
+          customerName: {
+            contains: query
+          }
+        },
+        {
+          client: {
+            name: {
+              contains: query
+            }
+          }
+        },
+        {
+          client: {
+            surname: {
+              contains: query
+            }
+          }
+        },
+        {
+          client: {
+            patronymic: {
+              contains: query
+            }
+          }
+        }
+      ]
+    })
+  }
+
   if (dto.filters.subcategoryUUID) {
     filters.push({
       items: {
@@ -296,11 +380,11 @@ async function getBookingFilterOptions() {
     }),
     prisma.rentalPoint.findMany({
       orderBy: {
-        address: 'asc'
+        label: 'asc'
       },
       select: {
         id: true,
-        address: true
+        label: true
       }
     })
   ])
@@ -316,7 +400,7 @@ async function getBookingFilterOptions() {
     })),
     rentalPoints: rentalPoints.map<AdminBookingFilterRentalPointOption>(point => ({
       id: point.id,
-      label: point.address
+      label: point.label
     }))
   }
 }
@@ -324,18 +408,18 @@ async function getBookingFilterOptions() {
 async function getProductBookingFilterOptions() {
   const rentalPoints = await prisma.rentalPoint.findMany({
     orderBy: {
-      address: 'asc'
+      label: 'asc'
     },
     select: {
       id: true,
-      address: true
+      label: true
     }
   })
 
   return {
     rentalPoints: rentalPoints.map<AdminBookingFilterRentalPointOption>(point => ({
       id: point.id,
-      label: point.address
+      label: point.label
     }))
   }
 }

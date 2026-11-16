@@ -1,3 +1,4 @@
+import type { SearchMode, SearchQueryDto } from '#shared/types/client/dto/search.dto'
 import type { SearchResponse } from '#shared/types/client/response/search.response'
 
 import Fuse from 'fuse.js'
@@ -22,15 +23,23 @@ function normalizeSearchQuery(value: unknown) {
   return String(normalizedValue ?? '').trim()
 }
 
+function normalizeMode(value: unknown): SearchMode {
+  const normalizedValue = Array.isArray(value) ? value[0] : value
+  return normalizedValue === 'sale' ? 'sale' : 'rent'
+}
+
 export default defineEventHandler(async (event): Promise<SearchResponse> => {
   const query = getQuery(event)
-  const page = normalizePositiveInteger(query.page, 1)
-  const searchQuery = normalizeSearchQuery(query.query ?? query.search)
+  const dto: SearchQueryDto = {
+    query: normalizeSearchQuery(query.query ?? query.search),
+    page: normalizePositiveInteger(query.page, 1),
+    mode: normalizeMode(query.mode)
+  }
 
-  if (!searchQuery) {
+  if (!dto.query) {
     return {
       items: [],
-      page,
+      page: dto.page ?? 1,
       pageSize: PAGE_SIZE,
       total: 0,
       hasMore: false
@@ -38,12 +47,14 @@ export default defineEventHandler(async (event): Promise<SearchResponse> => {
   }
 
   const products = await prisma.product.findMany({
+    where: dto.mode === 'sale' ? { forSale: true } : { forRent: true },
     select: {
       id: true,
       name: true,
       SKU: true,
       photo: true,
       dailyPrice: true,
+      salePrice: true,
       subCategory: {
         select: {
           category: {
@@ -64,9 +75,10 @@ export default defineEventHandler(async (event): Promise<SearchResponse> => {
     minMatchCharLength: 2
   })
 
-  const searchResults = fuse.search(searchQuery)
+  const searchResults = fuse.search(dto.query)
   const total = searchResults.length
-  const paginatedResults = searchResults.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const currentPage = dto.page ?? 1
+  const paginatedResults = searchResults.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
   return {
     items: paginatedResults.map(({ item }) => ({
@@ -75,11 +87,11 @@ export default defineEventHandler(async (event): Promise<SearchResponse> => {
       sku: item.SKU ?? '',
       categoryName: item.subCategory.category.name,
       photo: item.photo,
-      dailyPrice: item.dailyPrice
+      dailyPrice: dto.mode === 'sale' ? item.salePrice : item.dailyPrice
     })),
-    page,
+    page: currentPage,
     pageSize: PAGE_SIZE,
     total,
-    hasMore: page * PAGE_SIZE < total
+    hasMore: currentPage * PAGE_SIZE < total
   }
 })

@@ -1,7 +1,5 @@
-import { useCategoriesStore } from '~/common/stores/categories'
-import { useRentalPointStore } from '~/common/stores/rental-point'
+import { useSiteStore } from '~/common/stores/site'
 
 export default defineNuxtPlugin(async () => {
-  await useCategoriesStore().load()
-  await useRentalPointStore().loadRentalPoints()
+  await useSiteStore().load()
 })

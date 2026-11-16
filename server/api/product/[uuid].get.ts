@@ -52,7 +52,7 @@ export default defineEventHandler(async (event): Promise<ProductResponse> => {
   const endDate = normalizeNullableString(query.endDate)
   const rentalDays = getRentalDays(startDate, endDate)
 
-  const product = await prisma.product.findUnique({
+  const product = await prisma.product.findFirst({
     where: {
       id: uuid
     },
@@ -60,6 +60,11 @@ export default defineEventHandler(async (event): Promise<ProductResponse> => {
       id: true,
       name: true,
       SKU: true,
+      forRent: true,
+      forSale: true,
+      salePrice: true,
+      saleStock: true,
+      slug: true,
       photo: true,
       photos: {
         select: {
@@ -82,20 +87,20 @@ export default defineEventHandler(async (event): Promise<ProductResponse> => {
       deposit: true,
       descriptionHTML: true,
       availableIn: {
-        where: {
-          isActive: true
-        },
         orderBy: {
           rentalPoint: {
-            address: 'asc'
+            label: 'asc'
           }
         },
         select: {
           rentalPointId: true,
           stockQuantity: true,
+          isActive: true,
+          saleStock: true,
+          saleActive: true,
           rentalPoint: {
             select: {
-              address: true
+              label: true
             }
           }
         }
@@ -124,7 +129,8 @@ export default defineEventHandler(async (event): Promise<ProductResponse> => {
     })
   }
 
-  const availableQuantity = product.availableIn.reduce((totalQuantity, rentalPoint) => {
+  const rentalAvailability = product.availableIn.filter(item => item.isActive)
+  const availableQuantity = rentalAvailability.reduce((totalQuantity, rentalPoint) => {
     return totalQuantity + rentalPoint.stockQuantity
   }, 0)
 
@@ -144,12 +150,24 @@ export default defineEventHandler(async (event): Promise<ProductResponse> => {
     rentalDays,
     totalPrice: product.dailyPrice * rentalDays * amount,
     availableQuantity,
-    rentalPoints: product.availableIn.map(item => ({
+    rentalPoints: rentalAvailability.map(item => ({
       rentalPointId: item.rentalPointId,
-      address: item.rentalPoint.address,
+      label: item.rentalPoint.label,
       stockQuantity: item.stockQuantity
     })),
+    salePoints: product.availableIn
+      .filter(item => item.saleActive)
+      .map(item => ({
+        rentalPointId: item.rentalPointId,
+        label: item.rentalPoint.label,
+        stockQuantity: item.saleStock
+      })),
     isAvailable,
+    forRent: product.forRent,
+    forSale: product.forSale,
+    salePrice: product.salePrice,
+    saleStock: product.saleStock,
+    slug: product.slug,
     subCategory: product.subCategory
   }
 })

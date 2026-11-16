@@ -3,8 +3,9 @@
 import { createError, navigateTo } from '#app'
 import { BookingStatus } from '#shared/enums/bookings'
 import { storeToRefs } from 'pinia'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
+import { bookingStatusMap } from '~/common/orders/status'
 import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'
 import { formatPrice } from '~/common/utils/prices'
 import {
@@ -38,14 +39,10 @@ const bookingFormStore = useAdminBookingFormStore()
 
 const { state } = storeToRefs(bookingFormStore)
 
-const bookingStatusOptions = [
-  { label: 'Заявка с сайта', value: BookingStatus.SiteRequest },
-  { label: 'В процессе', value: BookingStatus.InProgress },
-  { label: 'Забронирована', value: BookingStatus.Booked },
-  { label: 'Отменена', value: BookingStatus.Cancelled },
-  { label: 'Закрыта', value: BookingStatus.Closed },
-  { label: 'Просрочена', value: BookingStatus.Overdue }
-]
+const bookingStatusOptions = Object.values(BookingStatus).map(value => ({
+  label: bookingStatusMap[value].label,
+  value
+}))
 
 async function onDeleteBooking() {
   await deleteAdminBookingRequest(props.bookingId as string)
@@ -61,6 +58,7 @@ const submitDeleteBookingOptions = {
 }
 
 const deleteConfirmModal = ref(false)
+const formRoot = ref<{ $el?: Element } | null>(null)
 const discountMode = ref<'percent' | 'amount'>('percent')
 const discountAmount = ref(0)
 
@@ -240,16 +238,40 @@ onBeforeUnmount(() => {
   bookingFormStore.clear()
 })
 
+function scrollPageToTop() {
+  nextTick(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const behavior: ScrollBehavior = reduceMotion ? 'auto' : 'smooth'
+    const formElement = formRoot.value?.$el
+    let parent = formElement instanceof HTMLElement ? formElement.parentElement : null
+
+    while (parent) {
+      const { overflowY } = getComputedStyle(parent)
+
+      if (/(auto|scroll)/.test(overflowY)) {
+        parent.scrollTo({ top: 0, behavior })
+        return
+      }
+
+      parent = parent.parentElement
+    }
+
+    window.scrollTo({ top: 0, behavior })
+  })
+}
+
 await initializeForm()
 syncDiscountFromSavedTotals()
 </script>
 
 <template>
   <UForm
+    ref="formRoot"
     :state="state"
     :validate="validateAdminBookingForm"
     class="space-y-6"
     @submit="submit"
+    @error="scrollPageToTop"
   >
     <div class="space-y-2">
       <UButton

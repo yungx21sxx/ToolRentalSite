@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { CartResponseItem } from '#shared/types/client/response/cart.response'
+import type { ShopCartResponseItem } from '#shared/types/client/response/shop-cart.response'
 
 import { computed } from 'vue'
 
@@ -8,22 +9,33 @@ import { formatPrice } from '~/common/utils/prices'
 import { buildProductRouteQueryFromBookingQuery } from '~/modules/product/utils/product-query'
 
 const props = defineProps<{
-  item: CartResponseItem
-  orderType: OrderType
-  startDate: string | null
-  endDate: string | null
-  rentalPointId: string | null
+  item: CartResponseItem | ShopCartResponseItem
+  mode?: 'rent' | 'sale'
+  orderType?: OrderType
+  startDate?: string | null
+  endDate?: string | null
+  rentalPointId?: string | null
 }>()
 
+const isSale = computed(() => props.mode === 'sale')
+const saleItem = computed(() => isSale.value ? props.item as ShopCartResponseItem : null)
+const rentItem = computed(() => isSale.value ? null : props.item as CartResponseItem)
+
 const productLink = computed(() => {
+  if (saleItem.value) {
+    return {
+      path: `/shop/product/${saleItem.value.id}`
+    }
+  }
+
   return {
     path: `/product/${props.item.id}`,
     query: buildProductRouteQueryFromBookingQuery({
-      orderType: props.orderType,
+      orderType: props.orderType ?? 'self-pickup',
       amount: props.item.amount,
-      startDate: props.startDate,
-      endDate: props.endDate,
-      rentalPointId: props.rentalPointId
+      startDate: props.startDate ?? null,
+      endDate: props.endDate ?? null,
+      rentalPointId: props.rentalPointId ?? null
     })
   }
 })
@@ -38,11 +50,25 @@ const productLink = computed(() => {
           class="w-[96px] shrink-0 self-stretch overflow-hidden rounded-2xl border border-default bg-neutral-50 sm:w-[120px]"
         >
           <img
-            :src="item.photo || '/product-mock.png'"
+            v-if="item.photo"
+            :src="item.photo"
             :alt="item.name"
             class="h-full w-full object-cover"
             loading="lazy"
           >
+          <div
+            v-else
+            class="relative flex h-full min-h-24 w-full flex-col items-center justify-center gap-1 overflow-hidden bg-[#f7f4f2]"
+          >
+            <div class="absolute size-16 rounded-full bg-primary/15 blur-2xl" />
+            <div class="relative flex size-10 items-center justify-center rounded-xl border border-primary/15 bg-white/90 shadow-sm">
+              <UIcon
+                name="i-lucide-image"
+                class="size-5 text-primary"
+              />
+            </div>
+            <span class="relative text-[10px] font-medium text-muted">нет фото</span>
+          </div>
         </NuxtLink>
 
         <div class="min-w-0 flex-1 space-y-3">
@@ -61,7 +87,7 @@ const productLink = computed(() => {
               >
                 <span class="size-2 rounded-full bg-current" />
                 <span class="font-medium">
-                  {{ item.isAvailable ? 'Доступен для заявки' : 'Недоступен для заявки' }}
+                  {{ item.isAvailable ? (isSale ? 'В наличии' : 'Доступен для заявки') : (isSale ? 'Нет в наличии' : 'Недоступен для заявки') }}
                 </span>
               </span>
 
@@ -69,8 +95,17 @@ const productLink = computed(() => {
                 Артикул: {{ item.SKU }}
               </span>
 
-              <span class="break-words text-muted">
-                Остаток: {{ item.availableQuantity }} шт.
+              <span
+                v-if="saleItem"
+                class="break-words text-muted"
+              >
+                Остаток: {{ saleItem.saleStock }} шт.
+              </span>
+              <span
+                v-else-if="rentItem"
+                class="break-words text-muted"
+              >
+                Остаток: {{ rentItem.availableQuantity }} шт.
               </span>
             </div>
           </div>
@@ -88,23 +123,34 @@ const productLink = computed(() => {
             </p>
           </div>
 
-          <div>
+          <div v-if="saleItem">
             <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
               Цена
             </p>
             <p class="mt-1 text-sm font-semibold text-highlighted sm:text-base">
-              {{ formatPrice(item.dailyPrice) }} руб/сут
+              {{ formatPrice(saleItem.salePrice) }} руб
             </p>
           </div>
 
-          <div>
-            <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
-              Залог
-            </p>
-            <p class="mt-1 text-sm font-semibold text-highlighted sm:text-base">
-              {{ formatPrice(item.deposit) }} руб
-            </p>
-          </div>
+          <template v-else-if="rentItem">
+            <div>
+              <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+                Цена
+              </p>
+              <p class="mt-1 text-sm font-semibold text-highlighted sm:text-base">
+                {{ formatPrice(rentItem.dailyPrice) }} руб/сут
+              </p>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+                Залог
+              </p>
+              <p class="mt-1 text-sm font-semibold text-highlighted sm:text-base">
+                {{ formatPrice(rentItem.deposit) }} руб
+              </p>
+            </div>
+          </template>
 
           <div>
             <p class="text-[11px] font-medium uppercase tracking-wide text-muted">

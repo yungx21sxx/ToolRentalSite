@@ -8,6 +8,7 @@ import type {
   AdminExpenseUpsertResponse
 } from '#shared/types/admin/response/expense.respons'
 
+import { writeActivityLog } from '#server/modules/admin/activity-log/service'
 import { prisma } from '#server/shared/prisma'
 
 function addDays(date: Date, days: number) {
@@ -159,10 +160,11 @@ export async function getAdminExpenseFormData(): Promise<AdminExpenseFormRespons
     prisma.rentalPoint.findMany({
       select: {
         id: true,
+        label: true,
         address: true
       },
       orderBy: {
-        address: 'asc'
+        label: 'asc'
       }
     })
   ])
@@ -174,7 +176,7 @@ export async function getAdminExpenseFormData(): Promise<AdminExpenseFormRespons
     })),
     rentalPoints: rentalPoints.map(rentalPoint => ({
       value: rentalPoint.id,
-      label: rentalPoint.address,
+      label: rentalPoint.label,
       address: rentalPoint.address
     }))
   }
@@ -206,11 +208,69 @@ export async function createAdminExpense(
       }
     })
 
+    await writeActivityLog(tx, {
+      actorId: sessionUserId,
+      action: 'Create',
+      entityType: 'Expense',
+      entityId: expense.id,
+      entityLabel: payload.title,
+      summary: `Создан расход «${payload.title}»`
+    })
+
     return {
       id: expense.id,
       category
     }
   })
+}
+
+export async function deleteAdminExpense(expenseId: string, actorId: string | null) {
+  const normalizedExpenseId = expenseId.trim()
+
+  if (!normalizedExpenseId) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Не указан идентификатор расхода.'
+    })
+  }
+
+  const existingExpense = await prisma.expense.findUnique({
+    where: {
+      id: normalizedExpenseId
+    },
+    select: {
+      id: true,
+      title: true
+    }
+  })
+
+  if (!existingExpense) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Расход не найден.'
+    })
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.expense.delete({
+      where: {
+        id: existingExpense.id
+      }
+    })
+
+    await writeActivityLog(tx, {
+      actorId,
+      action: 'Delete',
+      entityType: 'Expense',
+      entityId: existingExpense.id,
+      entityLabel: existingExpense.title,
+      summary: `Удалён расход «${existingExpense.title}»`
+    })
+  })
+
+  return {
+    id: existingExpense.id
+  }
 }
 
 export async function getAdminExpensesTable(

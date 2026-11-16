@@ -1,4 +1,4 @@
-import type { CatalogCategoriesFetchDto } from '#shared/types/client/dto/catalog-fetch.dto'
+import type { CatalogCategoriesFetchDto, CatalogMode } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { CatalogProductResponseItem, CatalogResponse } from '#shared/types/client/response/catalog.response'
 import type { CategoriesInitResponse } from '#shared/types/client/response/categories-init.response'
 import type { CatalogFilters } from '~/modules/catalog/types/catalog-filters'
@@ -16,6 +16,7 @@ import {
 } from '~/modules/catalog/utils/catalog-dto'
 
 interface CatalogStateSnapshot {
+  mode: CatalogMode
   filters: CatalogFilters
   page: number
   rentalPointId: string | null
@@ -34,7 +35,8 @@ function isSameCatalogState(left: CatalogStateSnapshot | null, right: CatalogSta
     return false
   }
 
-  return isSameCatalogFilters(left.filters, right.filters)
+  return left.mode === right.mode
+    && isSameCatalogFilters(left.filters, right.filters)
     && left.page === right.page
     && left.rentalPointId === right.rentalPointId
 }
@@ -45,6 +47,7 @@ export const useCatalogStore = defineStore('catalog', () => {
   const isLoaded = ref(false)
   const items = ref<CatalogProductResponseItem[]>([])
   const filters = ref<CatalogFilters>(createDefaultCatalogFilters())
+  const mode = ref<CatalogMode>('rent')
   const page = ref(1)
   const rentalPointId = ref<string | null>(null)
   const total = ref(0)
@@ -53,21 +56,25 @@ export const useCatalogStore = defineStore('catalog', () => {
   const loadedState = ref<CatalogStateSnapshot | null>(null)
   const query = computed(() => buildCatalogQueryFromFilters(filters.value, page.value, rentalPointId.value))
   const currentState = computed<CatalogStateSnapshot>(() => ({
+    mode: mode.value,
     filters: filters.value,
     page: page.value,
-    rentalPointId: rentalPointId.value
+    rentalPointId: mode.value === 'sale' ? null : rentalPointId.value
   }))
   const isCurrentStateLoaded = computed(() => isSameCatalogState(loadedState.value, currentState.value))
   const categoryItems = ref<CategoriesInitResponse>([])
   const isCategoriesLoading = ref(false)
   const loadedCategoriesKey = ref<string | null>(null)
   const categoriesDto = computed<CatalogCategoriesFetchDto>(() => ({
+    mode: mode.value,
     orderType: filters.value.orderType ?? 'self-pickup',
-    rentalPointId: filters.value.orderType === 'delivery' ? null : rentalPointId.value
+    rentalPointId: mode.value === 'sale' || filters.value.orderType === 'delivery'
+      ? null
+      : rentalPointId.value
   }))
   const categoriesKey = computed(() => JSON.stringify(categoriesDto.value))
   const isCategoriesLoaded = computed(() => loadedCategoriesKey.value === categoriesKey.value)
-  const categories = computed(() => isCategoriesLoaded.value ? categoryItems.value : [])
+  const categories = computed(() => categoryItems.value)
   let categoriesRequest: Promise<void> | null = null
   let categoriesRequestKey: string | null = null
   let categoriesRequestId = 0
@@ -134,9 +141,10 @@ export const useCatalogStore = defineStore('catalog', () => {
 
   async function fetchCatalog(targetPage = page.value, append = false) {
     const requestState: CatalogStateSnapshot = {
+      mode: mode.value,
       filters: { ...filters.value },
       page: targetPage,
-      rentalPointId: rentalPointId.value
+      rentalPointId: mode.value === 'sale' ? null : rentalPointId.value
     }
 
     if (append) {
@@ -161,13 +169,14 @@ export const useCatalogStore = defineStore('catalog', () => {
       const response = await apiFetch<CatalogResponse>('/api/catalog/available', {
         method: 'POST',
         body: {
-          ...buildCatalogDtoFromFilters(requestState.filters, targetPage, requestState.rentalPointId)
+          ...buildCatalogDtoFromFilters(requestState.filters, targetPage, requestState.rentalPointId, requestState.mode)
         }
       })
 
       if (requestId !== catalogRequestId
+        || requestState.mode !== mode.value
         || !isSameCatalogFilters(requestState.filters, filters.value)
-        || requestState.rentalPointId !== rentalPointId.value) {
+        || requestState.rentalPointId !== (mode.value === 'sale' ? null : rentalPointId.value)) {
         return
       }
 
@@ -239,15 +248,24 @@ export const useCatalogStore = defineStore('catalog', () => {
   }
 
   function applyRouteState(nextState: CatalogStateSnapshot) {
+    mode.value = nextState.mode
     filters.value = normalizeCatalogFilters(nextState.filters)
     page.value = normalizePage(nextState.page)
-    rentalPointId.value = nextState.rentalPointId?.trim() || null
+    rentalPointId.value = nextState.mode === 'sale' ? null : nextState.rentalPointId?.trim() || null
+  }
+
+  async function loadProducts() {
+    if (isCurrentStateLoaded.value) {
+      return
+    }
+
+    await fetchCatalog()
   }
 
   async function load() {
     await Promise.all([
       loadCategories(),
-      isCurrentStateLoaded.value ? Promise.resolve() : fetchCatalog()
+      loadProducts()
     ])
   }
 
@@ -279,6 +297,7 @@ export const useCatalogStore = defineStore('catalog', () => {
     isCategoriesLoading.value = false
     items.value = []
     filters.value = createDefaultCatalogFilters()
+    mode.value = 'rent'
     page.value = 1
     rentalPointId.value = null
     total.value = 0
@@ -297,12 +316,14 @@ export const useCatalogStore = defineStore('catalog', () => {
     isCategoriesLoading,
     isCategoriesLoaded,
     loadCategories,
+    loadProducts,
     isLoading,
     isLoadingMore,
     isLoaded,
     isEmpty,
     items,
     filters,
+    mode,
     query,
     currentState,
     loadedState,

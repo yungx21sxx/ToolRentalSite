@@ -15,7 +15,7 @@ export interface LkOrderItemResponse {
 
 export interface LkOrderPickupPointResponse {
   id: string
-  address: string
+  label: string
   phone: string | null
 }
 

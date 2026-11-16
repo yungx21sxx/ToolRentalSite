@@ -16,6 +16,18 @@ export function createAdminRentalPointRequest(dto: AdminCreateRentalPointDto) {
   })
 }
 
+export function updateAdminRentalPointRequest(
+  rentalPointId: string,
+  dto: AdminCreateRentalPointDto
+) {
+  return apiFetch<AdminRentalPointResponse>(`/api/admin/rental-points/${rentalPointId}`, {
+    method: 'PUT',
+    body: dto,
+    alerts: {
+      error: true
+    }
+  })
+}
 export function deleteAdminRentalPointRequest(rentalPointId: string) {
   return apiFetch<AdminDeleteRentalPointResponse>(`/api/admin/rental-points/${rentalPointId}`, {
     method: 'DELETE',

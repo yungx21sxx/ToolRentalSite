@@ -10,6 +10,7 @@ export default defineEventHandler(async (event) => {
     id: user.id,
     name: user.name,
     surname: user.surname,
+    patronymic: user.patronymic,
     email: user.email,
     phone: user.phone,
     role: user.role

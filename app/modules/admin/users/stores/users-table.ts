@@ -56,6 +56,7 @@ function normalizeSortingState(sortingState?: SortingState): UsersTableSortingIt
 export const useAdminUsersTableStore = defineStore('admin-users-table', () => {
   const page = ref(DEFAULT_PAGE)
   const pageSize = ref(DEFAULT_PAGE_SIZE)
+  const isFiltersOpen = ref(false)
   const searchType = ref<SearchType>('full-name')
   const rawSearchQuery = ref('')
   const debouncedSearchQuery = ref('')
@@ -168,19 +169,11 @@ export const useAdminUsersTableStore = defineStore('admin-users-table', () => {
   }
 
   function resetFilters() {
-    searchType.value = 'full-name'
-    rawSearchQuery.value = ''
-    debouncedSearchQuery.value = ''
     roleFilter.value = null
     sourceFilter.value = null
     clientStatusFilter.value = null
     pageSize.value = DEFAULT_PAGE_SIZE
     page.value = DEFAULT_PAGE
-
-    if (searchTimeoutId) {
-      clearTimeout(searchTimeoutId)
-      searchTimeoutId = null
-    }
   }
 
   function dispose() {
@@ -192,6 +185,7 @@ export const useAdminUsersTableStore = defineStore('admin-users-table', () => {
 
   return {
     page,
+    isFiltersOpen,
     pageSize,
     searchType,
     rawSearchQuery,

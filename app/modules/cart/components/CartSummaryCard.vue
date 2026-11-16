@@ -1,25 +1,31 @@
 <script lang="ts" setup>
-import type { RentalPoint } from '#shared/config/rental-points'
+import type { RentalPoint } from '#shared/types/client/response/categories-init.response'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { CartResponseSummary } from '#shared/types/client/response/cart.response'
+import type { ShopCartResponseSummary } from '#shared/types/client/response/shop-cart.response'
 
 import { computed } from 'vue'
 import { formatPrice } from '~/common/utils/prices'
 
 const props = defineProps<{
-  orderType: OrderType
-  summary: CartResponseSummary
-  selectedRentalPoint: RentalPoint | null
+  mode?: 'rent' | 'sale'
+  orderType?: OrderType
+  summary: CartResponseSummary | ShopCartResponseSummary
+  selectedRentalPoint?: RentalPoint | null
   canCheckout: boolean
 }>()
 
+const isSale = computed(() => props.mode === 'sale')
 const isSelfPickup = computed(() => {
-  return props.orderType === 'self-pickup'
+  return (props.orderType ?? 'self-pickup') === 'self-pickup'
 })
+const rentSummary = computed(() => isSale.value ? null : props.summary as CartResponseSummary)
 
 const orderTypeLabel = computed(() => {
   return isSelfPickup.value ? 'Самовывоз' : 'Доставка'
 })
+
+const checkoutTo = computed(() => isSale.value ? '/shop/checkout' : '/checkout')
 </script>
 
 <template>
@@ -30,12 +36,15 @@ const orderTypeLabel = computed(() => {
           Сводка заказа
         </h2>
         <p class="text-sm text-muted">
-          Проверьте даты, точку проката и количество перед оформлением.
+          {{ isSale ? 'Проверьте количество и сумму перед оформлением.' : 'Проверьте даты, точку проката и количество перед оформлением.' }}
         </p>
       </div>
 
       <div class="space-y-3 rounded-2xl border border-default bg-neutral-50 p-4 text-sm">
-        <div class="flex items-center justify-between gap-3">
+        <div
+          v-if="!isSale"
+          class="flex items-center justify-between gap-3"
+        >
           <span class="text-muted">Тип заказа</span>
           <span class="font-medium text-highlighted">{{ orderTypeLabel }}</span>
         </div>
@@ -45,23 +54,32 @@ const orderTypeLabel = computed(() => {
           <span class="font-medium text-highlighted">{{ summary.totalAmount }}</span>
         </div>
 
-        <div class="flex items-center justify-between gap-3">
+        <div
+          v-if="rentSummary"
+          class="flex items-center justify-between gap-3"
+        >
           <span class="text-muted">Суток аренды</span>
-          <span class="font-medium text-highlighted">{{ summary.rentalDays }}</span>
+          <span class="font-medium text-highlighted">{{ rentSummary.rentalDays }}</span>
         </div>
 
         <div class="flex items-center justify-between gap-3">
-          <span class="text-muted">Аренда</span>
+          <span class="text-muted">{{ isSale ? 'Сумма' : 'Аренда' }}</span>
           <span class="font-medium text-highlighted">{{ formatPrice(summary.totalPrice) }} руб</span>
         </div>
 
-        <div class="flex items-center justify-between gap-3">
+        <div
+          v-if="rentSummary"
+          class="flex items-center justify-between gap-3"
+        >
           <span class="text-muted">Залог</span>
-          <span class="font-medium text-highlighted">{{ formatPrice(summary.totalDeposit) }} руб</span>
+          <span class="font-medium text-highlighted">{{ formatPrice(rentSummary.totalDeposit) }} руб</span>
         </div>
       </div>
 
-      <div class="rounded-2xl border border-default bg-neutral-50 p-4">
+      <div
+        v-if="!isSale"
+        class="rounded-2xl border border-default bg-neutral-50 p-4"
+      >
         <p class="text-xs font-medium uppercase tracking-wide text-muted">
           {{ isSelfPickup ? 'Пункт проката' : 'Тип получения' }}
         </p>
@@ -94,7 +112,7 @@ const orderTypeLabel = computed(() => {
       </div>
 
       <UButton
-        to="/checkout"
+        :to="checkoutTo"
         color="primary"
         size="lg"
         icon="i-lucide-receipt-text"
@@ -104,7 +122,7 @@ const orderTypeLabel = computed(() => {
         Оформить заказ
       </UButton>
       <UAlert
-        v-if="isSelfPickup && !selectedRentalPoint"
+        v-if="!isSale && isSelfPickup && !selectedRentalPoint"
         class="mt-4"
         variant="subtle"
         icon="i-lucide-circle-alert"
@@ -113,7 +131,7 @@ const orderTypeLabel = computed(() => {
       />
 
       <UAlert
-        v-if="(isSelfPickup ? selectedRentalPoint : true) && !canCheckout"
+        v-if="!isSale && (isSelfPickup ? selectedRentalPoint : true) && !canCheckout"
         class="mt-4"
         variant="subtle"
         icon="i-lucide-circle-alert"
@@ -121,8 +139,17 @@ const orderTypeLabel = computed(() => {
         :description="isSelfPickup ? 'Пожалуйста, измените пункт выдачи или даты.' : 'Пожалуйста, измените даты аренды.'"
       />
 
+      <UAlert
+        v-if="isSale && !canCheckout"
+        class="mt-4"
+        variant="subtle"
+        icon="i-lucide-circle-alert"
+        title="Некоторые товары недоступны!"
+        description="Уменьшите количество или удалите товар из корзины."
+      />
+
       <p class="text-xs text-muted">
-        Можно указать любое количество. Наличие и условия аренды подтвердим после получения заявки.
+        {{ isSale ? 'Количество не может быть больше остатка.' : 'Можно указать любое количество. Наличие и условия аренды подтвердим после получения заявки.' }}
       </p>
     </div>
   </div>

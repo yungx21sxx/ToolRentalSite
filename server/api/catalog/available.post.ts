@@ -42,23 +42,27 @@ function getRentalDays(startDate: string | null | undefined, endDate: string | n
 
   return Math.max(1, diffInDays)
 }
-function getOrderBy(sortBy: CatalogFetchDto['sortBy']): Prisma.ProductOrderByWithRelationInput[] {
+function getOrderBy(sortBy: CatalogFetchDto['sortBy'], mode: 'rent' | 'sale'): Prisma.ProductOrderByWithRelationInput[] {
+  const priceField = mode === 'sale' ? 'salePrice' : 'dailyPrice'
+
   switch (sortBy) {
     case 'price-asc':
-      return [{ dailyPrice: 'asc' }, { name: 'asc' }]
+      return [{ [priceField]: 'asc' }, { name: 'asc' }]
     case 'price-desc':
-      return [{ dailyPrice: 'desc' }, { name: 'asc' }]
+      return [{ [priceField]: 'desc' }, { name: 'asc' }]
     case 'alphabet-asc':
       return [{ name: 'asc' }]
     case 'alphabet-desc':
       return [{ name: 'desc' }]
     case 'default':
     default:
-      return [
-        { bookingItems: { _count: 'desc' } },
-        { createdAt: 'desc' },
-        { name: 'asc' }
-      ]
+      return mode === 'sale'
+        ? [{ createdAt: 'desc' }, { name: 'asc' }]
+        : [
+            { bookingItems: { _count: 'desc' } },
+            { createdAt: 'desc' },
+            { name: 'asc' }
+          ]
   }
 }
 
@@ -67,16 +71,19 @@ export default defineEventHandler(async (event): Promise<CatalogResponse> => {
 
   const category = dto.category?.trim() || null
   const subcategory = dto.subcategory?.trim() || null
+  const mode = dto.mode === 'sale' ? 'sale' : 'rent'
   const orderType = dto.orderType === 'delivery' ? 'delivery' : 'self-pickup'
-  const rentalPointId = orderType === 'self-pickup'
-    ? dto.rentalPointId?.trim() || null
-    : null
+  const rentalPointId = mode === 'sale' || orderType !== 'self-pickup'
+    ? null
+    : dto.rentalPointId?.trim() || null
   const page = normalizePositiveInteger(dto.page, 1)
   const sortBy = dto.sortBy ?? 'default'
-  const rentalDays = getRentalDays(dto.startDate, dto.endDate)
+  const rentalDays = mode === 'sale' ? 1 : getRentalDays(dto.startDate, dto.endDate)
 
   const where: Prisma.ProductWhereInput = {
-    ...getCatalogAvailabilityWhere({ orderType, rentalPointId }),
+    ...(mode === 'sale'
+      ? { forSale: true, saleStock: { gt: 0 } }
+      : { forRent: true, ...getCatalogAvailabilityWhere({ orderType, rentalPointId }) }),
     subCategory: {
       ...(subcategory ? { slug: subcategory } : {}),
       ...(category ? { category: { slug: category } } : {})
@@ -89,15 +96,18 @@ export default defineEventHandler(async (event): Promise<CatalogResponse> => {
     }),
     prisma.product.findMany({
       where,
-      orderBy: getOrderBy(sortBy),
+      orderBy: getOrderBy(sortBy, mode),
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
       select: {
         id: true,
         name: true,
+        slug: true,
         SKU: true,
         photo: true,
         dailyPrice: true,
+        salePrice: true,
+        saleStock: true,
         availableIn: {
           where: getCatalogInventoryWhere({ orderType, rentalPointId }),
           select: {
@@ -127,15 +137,17 @@ export default defineEventHandler(async (event): Promise<CatalogResponse> => {
       const availableQuantity = product.availableIn.reduce((totalQuantity, rentalPoint) => {
         return totalQuantity + rentalPoint.stockQuantity
       }, 0)
-      const isAvailable = availableQuantity >= 1
+      const price = mode === 'sale' ? product.salePrice : product.dailyPrice
+      const isAvailable = mode === 'sale' ? product.saleStock > 0 : availableQuantity >= 1
 
       return {
         id: product.id,
         name: product.name,
+        slug: product.slug,
         SKU: product.SKU ?? '',
         photo: product.photo,
-        dailyPrice: product.dailyPrice,
-        totalPrice: product.dailyPrice * rentalDays,
+        dailyPrice: price,
+        totalPrice: price * rentalDays,
         rentalDays,
         isAvailable
       }

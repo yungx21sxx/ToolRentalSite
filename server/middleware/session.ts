@@ -11,7 +11,10 @@ interface ScopePermissions {
 
 const scopeProtectedPaths: ScopePermissions = {
   '/api/auth/profile': [SCOPES.AUTH],
+  '/api/auth/verify/profile-email': [SCOPES.AUTH],
+  '/api/auth/profile-email-code': [SCOPES.AUTH],
   '/api/lk/orders': [SCOPES.AUTH],
+  '/api/lk/purchases': [SCOPES.AUTH],
   '/api/admin/*': [SCOPES.ADMIN, SCOPES.EMPLOYEE]
 }
 

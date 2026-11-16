@@ -58,6 +58,7 @@ export const ModelName = {
   Photo: 'Photo',
   ProductRentalPoint: 'ProductRentalPoint',
   User: 'User',
+  ActivityLog: 'ActivityLog',
   EmailVerificationCode: 'EmailVerificationCode',
   ExtraService: 'ExtraService',
   Booking: 'Booking',
@@ -158,7 +159,9 @@ export const ProductRentalPointScalarFieldEnum = {
   productId: 'productId',
   rentalPointId: 'rentalPointId',
   stockQuantity: 'stockQuantity',
-  isActive: 'isActive'
+  isActive: 'isActive',
+  saleStock: 'saleStock',
+  saleActive: 'saleActive'
 } as const
 
 export type ProductRentalPointScalarFieldEnum = (typeof ProductRentalPointScalarFieldEnum)[keyof typeof ProductRentalPointScalarFieldEnum]
@@ -191,6 +194,23 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const ActivityLogScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  actorId: 'actorId',
+  actorName: 'actorName',
+  action: 'action',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  entityLabel: 'entityLabel',
+  previousStatus: 'previousStatus',
+  nextStatus: 'nextStatus',
+  summary: 'summary'
+} as const
+
+export type ActivityLogScalarFieldEnum = (typeof ActivityLogScalarFieldEnum)[keyof typeof ActivityLogScalarFieldEnum]
 
 
 export const EmailVerificationCodeScalarFieldEnum = {

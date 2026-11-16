@@ -189,6 +189,21 @@ function normalizeEmail(value: string | null | undefined) {
   return email
 }
 
+function normalizeCoordinate(value: number | null | undefined) {
+  if (value === null || value === undefined) {
+    return null
+  }
+
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Координаты адреса указаны некорректно.'
+    })
+  }
+
+  return value
+}
+
 function normalizePhone(value: string | null | undefined) {
   const phone = normalizeNullableString(value)
 
@@ -213,6 +228,8 @@ function normalizeAdminBookingPayload(dto: AdminCreateBookingDto): NormalizedAdm
   const orderType = dto.orderType === 'delivery' ? 'delivery' : 'self-pickup'
   const pickupPointId = normalizeNullableString(dto.pickupPointId)
   const deliveryAddress = normalizeNullableString(dto.deliveryAddress)
+  const deliveryLongitude = normalizeCoordinate(dto.deliveryLongitude)
+  const deliveryLatitude = normalizeCoordinate(dto.deliveryLatitude)
 
   if (endDate.parsed <= startDate.parsed) {
     throw createError({
@@ -253,6 +270,13 @@ function normalizeAdminBookingPayload(dto: AdminCreateBookingDto): NormalizedAdm
     })
   }
 
+  if ((deliveryLongitude === null) !== (deliveryLatitude === null)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Координаты адреса указаны некорректно.'
+    })
+  }
+
   const saleAmount = normalizeSalePercent(dto.saleAmount)
   const totalCost = normalizeNonNegativeInteger(dto.totalCost, 'Стоимость до скидки')
   const saleTotalCost = normalizeNonNegativeInteger(dto.saleTotalCost, 'Стоимость со скидкой')
@@ -273,6 +297,8 @@ function normalizeAdminBookingPayload(dto: AdminCreateBookingDto): NormalizedAdm
     orderType,
     pickupPointId,
     deliveryAddress,
+    deliveryLongitude,
+    deliveryLatitude,
     parsedStartDate: startDate.parsed,
     parsedEndDate: endDate.parsed,
     parsedCloseDate: closeDate.parsed,

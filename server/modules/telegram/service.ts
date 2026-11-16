@@ -1,3 +1,6 @@
+import { formatNumericDate } from '../../../app/common/utils/dates'
+import { formatPrice } from '../../../app/common/utils/prices'
+
 interface TelegramBookingNotificationItem {
   name: string
   sku: string
@@ -22,6 +25,26 @@ interface SendTelegramBookingNotificationParams {
   items: TelegramBookingNotificationItem[]
 }
 
+interface TelegramSaleOrderNotificationItem {
+  name: string
+  sku: string
+  quantity: number
+  price: number
+}
+
+interface SendTelegramSaleOrderNotificationParams {
+  saleOrderId: string
+  customerName: string
+  email: string
+  phone: string
+  orderType: 'delivery' | 'self-pickup'
+  deliveryAddress: string | null
+  pickupPointAddress: string
+  totalCost: number
+  comment: string | null
+  items: TelegramSaleOrderNotificationItem[]
+}
+
 interface SendTelegramOverdueBookingNotificationParams {
   bookingId: string
   customerName: string
@@ -41,15 +64,15 @@ function escapeTelegramHtml(value: string) {
 }
 
 function formatDate(value: Date) {
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
-  }).format(value)
+  return formatNumericDate(value)
 }
 
-function formatPrice(value: number) {
-  return new Intl.NumberFormat('ru-RU').format(value)
+const siteUrl = 'https://duck-prokat.ru'
+
+function buildAdminLink(path: string, label: string) {
+  const href = escapeTelegramHtml(`${siteUrl}${path}`)
+
+  return `<a href="${href}">${escapeTelegramHtml(label)}</a>`
 }
 
 function buildItemsBlock(items: TelegramBookingNotificationItem[]) {
@@ -70,6 +93,7 @@ function buildBookingNotificationMessage(params: SendTelegramBookingNotification
     '📦 <b>Новая заявка на аренду</b>',
     '',
     `<b>ID брони:</b> <code>${escapeTelegramHtml(params.bookingId)}</code>`,
+    buildAdminLink(`/admin/bookings/${params.bookingId}`, 'Открыть аренду в админке'),
     `<b>Клиент:</b> ${escapeTelegramHtml(params.customerName)}`,
     `<b>Телефон:</b> ${escapeTelegramHtml(params.phone)}`,
     `<b>Email:</b> ${escapeTelegramHtml(params.email)}`,
@@ -80,9 +104,9 @@ function buildBookingNotificationMessage(params: SendTelegramBookingNotification
   ]
 
   if (params.orderType === 'delivery' && params.deliveryAddress) {
-    lines.splice(7, 0, `<b>Адрес доставки:</b> ${escapeTelegramHtml(params.deliveryAddress)}`)
+    lines.splice(8, 0, `<b>Адрес доставки:</b> ${escapeTelegramHtml(params.deliveryAddress)}`)
   } else {
-    lines.splice(7, 0, `<b>Пункт проката:</b> ${escapeTelegramHtml(params.rentalPointAddress)}`)
+    lines.splice(8, 0, `<b>Пункт проката:</b> ${escapeTelegramHtml(params.rentalPointAddress)}`)
   }
 
   if (params.comment) {
@@ -94,11 +118,52 @@ function buildBookingNotificationMessage(params: SendTelegramBookingNotification
   return lines.join('\n')
 }
 
+function buildSaleItemsBlock(items: TelegramSaleOrderNotificationItem[]) {
+  return items.map((item, index) => {
+    return [
+      `${index + 1}. <b>${escapeTelegramHtml(item.name)}</b>`,
+      `Артикул: <code>${escapeTelegramHtml(item.sku)}</code>`,
+      `Количество: ${item.quantity} шт.`,
+      `Цена: ${formatPrice(item.price)} ₽`
+    ].join('\n')
+  }).join('\n\n')
+}
+
+function buildSaleOrderNotificationMessage(params: SendTelegramSaleOrderNotificationParams) {
+  const orderTypeLabel = params.orderType === 'delivery' ? 'Доставка' : 'Самовывоз'
+  const lines = [
+    '🛒 <b>Новая заявка на покупку</b>',
+    '',
+    `<b>ID заказа:</b> <code>${escapeTelegramHtml(params.saleOrderId)}</code>`,
+    buildAdminLink(`/admin/sales/${params.saleOrderId}`, 'Открыть покупку в админке'),
+    `<b>Клиент:</b> ${escapeTelegramHtml(params.customerName)}`,
+    `<b>Телефон:</b> ${escapeTelegramHtml(params.phone)}`,
+    `<b>Email:</b> ${escapeTelegramHtml(params.email)}`,
+    `<b>Тип получения:</b> ${escapeTelegramHtml(orderTypeLabel)}`,
+    `<b>Стоимость:</b> ${formatPrice(params.totalCost)} ₽`
+  ]
+
+  if (params.orderType === 'delivery' && params.deliveryAddress) {
+    lines.splice(8, 0, `<b>Адрес доставки:</b> ${escapeTelegramHtml(params.deliveryAddress)}`)
+  } else {
+    lines.splice(8, 0, `<b>Пункт выдачи:</b> ${escapeTelegramHtml(params.pickupPointAddress)}`)
+  }
+
+  if (params.comment) {
+    lines.push(`<b>Комментарий:</b> ${escapeTelegramHtml(params.comment)}`)
+  }
+
+  lines.push('', '<b>Товары:</b>', buildSaleItemsBlock(params.items))
+
+  return lines.join('\n')
+}
+
 function buildOverdueBookingNotificationMessage(params: SendTelegramOverdueBookingNotificationParams) {
   const lines = [
     '⏰ <b>Бронь стала просроченной</b>',
     '',
     `<b>ID брони:</b> <code>${escapeTelegramHtml(params.bookingId)}</code>`,
+    buildAdminLink(`/admin/bookings/${params.bookingId}`, 'Открыть аренду в админке'),
     `<b>Клиент:</b> ${escapeTelegramHtml(params.customerName)}`,
     `<b>Телефон:</b> ${escapeTelegramHtml(params.phone)}`,
     `<b>Дата окончания:</b> ${formatDate(params.endDate)}`,
@@ -108,7 +173,7 @@ function buildOverdueBookingNotificationMessage(params: SendTelegramOverdueBooki
   ]
 
   if (params.email) {
-    lines.splice(4, 0, `<b>Email:</b> ${escapeTelegramHtml(params.email)}`)
+    lines.splice(5, 0, `<b>Email:</b> ${escapeTelegramHtml(params.email)}`)
   }
 
   return lines.join('\n')
@@ -146,6 +211,10 @@ async function sendTelegramMessage(text: string) {
 
 export async function sendTelegramBookingNotification(params: SendTelegramBookingNotificationParams) {
   await sendTelegramMessage(buildBookingNotificationMessage(params))
+}
+
+export async function sendTelegramSaleOrderNotification(params: SendTelegramSaleOrderNotificationParams) {
+  await sendTelegramMessage(buildSaleOrderNotificationMessage(params))
 }
 
 export async function sendTelegramOverdueBookingNotification(params: SendTelegramOverdueBookingNotificationParams) {

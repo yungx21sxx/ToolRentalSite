@@ -10,6 +10,7 @@ import type {
 import { prisma } from '#server/shared/prisma'
 import { BookingStatus } from '#shared/enums/bookings'
 import { SaleOrderStatus } from '#shared/enums/sale-orders'
+import { bookingStatusLabel } from '#shared/orders/status'
 
 interface AdminStatisticsFilters {
   startDate?: string | null
@@ -29,14 +30,7 @@ const activeStatuses = new Set<BookingStatus>([
   BookingStatus.Overdue
 ])
 
-const bookingStatusLabels: Record<BookingStatus, string> = {
-  [BookingStatus.SiteRequest]: 'Заявка с сайта',
-  [BookingStatus.InProgress]: 'В процессе',
-  [BookingStatus.Booked]: 'Забронирована',
-  [BookingStatus.Cancelled]: 'Отменена',
-  [BookingStatus.Closed]: 'Закрыта',
-  [BookingStatus.Overdue]: 'Просрочена'
-}
+const bookingStatusLabels = bookingStatusLabel
 
 function sortByRevenue<T extends { revenue: number, bookings: number, label: string }>(left: T, right: T) {
   return right.revenue - left.revenue
@@ -288,6 +282,9 @@ export async function getAdminStatistics(
   const currentMonthRevenue = sumBy(
     revenueBookings.filter(booking => booking.createdAt >= currentMonthStart),
     booking => booking.totalCost
+  ) + sumBy(
+    soldOrders.filter(order => order.createdAt >= currentMonthStart),
+    saleOrderRevenue
   )
 
   const previousMonthRevenue = sumBy(
@@ -296,6 +293,12 @@ export async function getAdminStatistics(
       && booking.createdAt < currentMonthStart
     )),
     booking => booking.totalCost
+  ) + sumBy(
+    soldOrders.filter(order => (
+      order.createdAt >= previousMonthStart
+      && order.createdAt < currentMonthStart
+    )),
+    saleOrderRevenue
   )
 
   const revenueGrowth = previousMonthRevenue > 0

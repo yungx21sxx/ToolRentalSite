@@ -3,45 +3,63 @@ import { computed } from 'vue'
 import { useRoute } from '#app'
 
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, withSiteUrl } from '#shared/config/seo'
+import { useSiteStore } from '~/common/stores/site'
 import { useProductStore } from '../stores/product'
 
 export function useProductSeo() {
   const route = useRoute()
   const productStore = useProductStore()
+  const { mode } = storeToRefs(useSiteStore())
   const { item: product } = storeToRefs(productStore)
+  const isSale = computed(() => mode.value === 'sale')
 
-  const breadcrumbItems = computed(() => {
-    if (!product.value) {
-      return [
-        {
-          label: 'Главная',
-          to: '/',
-          icon: 'i-lucide-house'
-        },
-        {
-          label: 'Каталог',
-          to: '/catalog'
-        }
-      ]
+  const channelCrumb = computed(() => {
+    if (isSale.value) {
+      return {
+        label: 'Магазин',
+        to: '/shop',
+        item: withSiteUrl('/shop')
+      }
     }
 
-    return [
+    return {
+      label: 'Каталог',
+      to: '/catalog',
+      item: withSiteUrl('/catalog')
+    }
+  })
+
+  const catalogPrefix = computed(() => isSale.value ? '/shop/catalog' : '/catalog')
+
+  const breadcrumbItems = computed(() => {
+    const head = [
       {
         label: 'Главная',
         to: '/',
         icon: 'i-lucide-house'
       },
       {
-        label: 'Каталог',
-        to: '/catalog'
-      },
+        label: channelCrumb.value.label,
+        to: channelCrumb.value.to
+      }
+    ]
+
+    if (!product.value) {
+      return head
+    }
+
+    const categorySlug = product.value.subCategory.category.slug
+    const subcategorySlug = product.value.subCategory.slug
+
+    return [
+      ...head,
       {
         label: product.value.subCategory.category.name,
-        to: `/catalog/${product.value.subCategory.category.slug}`
+        to: `${catalogPrefix.value}/${categorySlug}`
       },
       {
         label: product.value.subCategory.name,
-        to: `/catalog/${product.value.subCategory.category.slug}/${product.value.subCategory.slug}`
+        to: `${catalogPrefix.value}/${categorySlug}/${subcategorySlug}`
       },
       {
         label: product.value.name
@@ -76,49 +94,50 @@ export function useProductSeo() {
     }
 
     if (!product.value) {
-      return 'Карточка товара проката строительного инструмента в DuckПрокат.'
+      return isSale.value
+        ? 'Карточка товара для покупки строительного инструмента в DuckПрокат.'
+        : 'Карточка товара проката строительного инструмента в DuckПрокат.'
     }
 
-    return `${product.value.name} в аренду в Краснодаре. Категория: ${product.value.subCategory.category.name}, подкатегория: ${product.value.subCategory.name}.`
+    const action = isSale.value ? 'купить' : 'в аренду'
+
+    return `${product.value.name} ${action} в Краснодаре. Категория: ${product.value.subCategory.category.name}, подкатегория: ${product.value.subCategory.name}.`
   })
 
   const productSeoTitle = computed(() => {
     if (!product.value) {
-      return 'Карточка товара'
+      return isSale.value ? 'Купить инструмент' : 'Карточка товара'
     }
 
-    return `${product.value.name} напрокат в Краснодаре`
+    return isSale.value
+      ? `${product.value.name} купить в Краснодаре`
+      : `${product.value.name} напрокат в Краснодаре`
+  })
+
+  const offerPrice = computed(() => {
+    if (!product.value) {
+      return 0
+    }
+
+    return isSale.value ? product.value.salePrice : product.value.dailyPrice
   })
 
   const productSeoDescription = computed(() => {
     if (!product.value) {
-      return 'Прокат строительного инструмента и оборудования в Краснодаре с удобным онлайн-бронированием.'
+      return isSale.value
+        ? 'Купить строительный инструмент и оборудование в Краснодаре. Разовая цена и наличие в DuckПрокат.'
+        : 'Прокат строительного инструмента и оборудования в Краснодаре с удобным онлайн-бронированием.'
     }
 
-    const priceLabel = new Intl.NumberFormat('ru-RU').format(product.value.dailyPrice)
+    const priceLabel = new Intl.NumberFormat('ru-RU').format(offerPrice.value)
 
-    return `${product.value.name} в аренду в Краснодаре от ${priceLabel} ₽ в сутки. ${productPlainDescription.value}`
+    return isSale.value
+      ? `${product.value.name} купить в Краснодаре за ${priceLabel} ₽. ${productPlainDescription.value}`
+      : `${product.value.name} в аренду в Краснодаре от ${priceLabel} ₽ в сутки. ${productPlainDescription.value}`
   })
 
   const productSchemaBreadcrumbItems = computed(() => {
-    if (!product.value) {
-      return [
-        {
-          '@type': 'ListItem' as const,
-          'position': 1,
-          'name': 'Главная',
-          'item': SITE_URL
-        },
-        {
-          '@type': 'ListItem' as const,
-          'position': 2,
-          'name': 'Каталог',
-          'item': withSiteUrl('/catalog')
-        }
-      ]
-    }
-
-    return [
+    const head = [
       {
         '@type': 'ListItem' as const,
         'position': 1,
@@ -128,20 +147,31 @@ export function useProductSeo() {
       {
         '@type': 'ListItem' as const,
         'position': 2,
-        'name': 'Каталог',
-        'item': withSiteUrl('/catalog')
-      },
+        'name': channelCrumb.value.label,
+        'item': channelCrumb.value.item
+      }
+    ]
+
+    if (!product.value) {
+      return head
+    }
+
+    const categorySlug = product.value.subCategory.category.slug
+    const subcategorySlug = product.value.subCategory.slug
+
+    return [
+      ...head,
       {
         '@type': 'ListItem' as const,
         'position': 3,
         'name': product.value.subCategory.category.name,
-        'item': withSiteUrl(`/catalog/${product.value.subCategory.category.slug}`)
+        'item': withSiteUrl(`${catalogPrefix.value}/${categorySlug}`)
       },
       {
         '@type': 'ListItem' as const,
         'position': 4,
         'name': product.value.subCategory.name,
-        'item': withSiteUrl(`/catalog/${product.value.subCategory.category.slug}/${product.value.subCategory.slug}`)
+        'item': withSiteUrl(`${catalogPrefix.value}/${categorySlug}/${subcategorySlug}`)
       },
       {
         '@type': 'ListItem' as const,
@@ -209,7 +239,7 @@ export function useProductSeo() {
         }),
         'offers': defineOffer({
           url: canonicalUrl.value,
-          price: product.value.dailyPrice,
+          price: offerPrice.value,
           priceCurrency: 'RUB',
           availability: product.value.isAvailable
             ? 'https://schema.org/InStock'

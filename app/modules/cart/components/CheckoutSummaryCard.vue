@@ -1,16 +1,19 @@
 <script lang="ts" setup>
-import type { RentalPoint } from '#shared/config/rental-points'
+import type { RentalPoint } from '#shared/types/client/response/categories-init.response'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { CartResponseSummary } from '#shared/types/client/response/cart.response'
+import type { ShopCartResponseSummary } from '#shared/types/client/response/shop-cart.response'
 
 import { computed } from 'vue'
 import { formatDateRange } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
 
 const props = defineProps<{
+  mode?: 'rent' | 'sale'
   orderType: OrderType
-  summary: CartResponseSummary
+  summary: CartResponseSummary | ShopCartResponseSummary
   deliveryAddress: string
+  deliveryCost?: number | null
   selectedRentalPoint: RentalPoint | null
   canSubmit: boolean
   isSubmitting?: boolean
@@ -32,9 +35,11 @@ const formattedDates = computed(() => {
   })
 })
 
+const isSale = computed(() => props.mode === 'sale')
 const isSelfPickup = computed(() => {
   return props.orderType === 'self-pickup'
 })
+const rentSummary = computed(() => isSale.value ? null : props.summary as CartResponseSummary)
 
 const orderTypeLabel = computed(() => {
   return isSelfPickup.value ? 'Самовывоз' : 'Доставка'
@@ -64,24 +69,43 @@ const orderTypeLabel = computed(() => {
           <span class="font-medium text-highlighted">{{ summary.totalAmount }}</span>
         </div>
 
-        <div class="flex items-center justify-between gap-3">
+        <div
+          v-if="rentSummary"
+          class="flex items-center justify-between gap-3"
+        >
           <span class="text-muted">Период</span>
           <span class="text-right font-medium text-highlighted">{{ formattedDates }}</span>
         </div>
 
-        <div class="flex items-center justify-between gap-3">
+        <div
+          v-if="rentSummary"
+          class="flex items-center justify-between gap-3"
+        >
           <span class="text-muted">Суток аренды</span>
-          <span class="font-medium text-highlighted">{{ summary.rentalDays }}</span>
+          <span class="font-medium text-highlighted">{{ rentSummary.rentalDays }}</span>
         </div>
 
         <div class="flex items-center justify-between gap-3">
-          <span class="text-muted">Аренда</span>
+          <span class="text-muted">{{ isSale ? 'Сумма' : 'Аренда' }}</span>
           <span class="font-medium text-highlighted">{{ formatPrice(summary.totalPrice) }} руб</span>
         </div>
 
-        <div class="flex items-center justify-between gap-3">
+        <div
+          v-if="!isSelfPickup"
+          class="flex items-center justify-between gap-3"
+        >
+          <span class="text-muted">Доставка</span>
+          <span class="font-medium text-highlighted">
+            {{ deliveryCost === null || deliveryCost === undefined ? '—' : `${formatPrice(deliveryCost)} руб` }}
+          </span>
+        </div>
+
+        <div
+          v-if="rentSummary"
+          class="flex items-center justify-between gap-3"
+        >
           <span class="text-muted">Залог</span>
-          <span class="font-medium text-highlighted">{{ formatPrice(summary.totalDeposit) }} руб</span>
+          <span class="font-medium text-highlighted">{{ formatPrice(rentSummary.totalDeposit) }} руб</span>
         </div>
       </div>
 
@@ -138,7 +162,7 @@ const orderTypeLabel = computed(() => {
       />
 
       <p class="text-xs text-muted">
-        Отправка пока заглушка. Если нужно изменить даты, параметры получения или состав корзины, вернитесь назад.
+        {{ isSale ? 'Сумма заказа — стоимость товаров. Чтобы изменить состав, вернитесь в корзину.' : 'Отправка пока заглушка. Если нужно изменить даты, параметры получения или состав корзины, вернитесь назад.' }}
       </p>
     </div>
   </div>

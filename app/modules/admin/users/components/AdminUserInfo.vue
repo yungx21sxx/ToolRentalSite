@@ -6,6 +6,8 @@ import { createError } from '#app'
 import { BookingStatus } from '#shared/enums/bookings'
 
 import { ApiError } from '~/common/api/client'
+import { bookingStatusMap } from '~/common/orders/status'
+import { formatDateTime, formatNumericDate } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
 import { fetchAdminUserInfo } from '../api/users.api'
 
@@ -39,33 +41,6 @@ const clientTypeLabelMap = {
   Individual: 'Физическое лицо',
   Legal: 'Юридическое лицо'
 } as const
-
-const bookingStatusMap: Record<BookingStatus, { label: string, className: string }> = {
-  SiteRequest: {
-    label: 'Заявка с сайта',
-    className: 'border-warning/30 bg-warning/10 text-warning'
-  },
-  InProgress: {
-    label: 'В процессе',
-    className: 'border-primary/20 bg-primary/10 text-primary'
-  },
-  Booked: {
-    label: 'Забронирована',
-    className: 'border-info/30 bg-info/10 text-info'
-  },
-  Cancelled: {
-    label: 'Отменена',
-    className: 'border-default bg-elevated text-muted'
-  },
-  Closed: {
-    label: 'Закрыта',
-    className: 'border-success/30 bg-success/10 text-success'
-  },
-  Overdue: {
-    label: 'Просрочена',
-    className: 'border-error/30 bg-error/10 text-error'
-  }
-}
 
 const summary = computed(() => {
   const bookings = user.value?.bookings ?? []
@@ -183,25 +158,7 @@ function formatValue(value: string | null | undefined) {
 }
 
 function formatDate(value: string | null | undefined) {
-  if (!value) {
-    return 'Не указано'
-  }
-
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
-  }).format(new Date(value))
-}
-
-function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  }).format(new Date(value))
+  return formatNumericDate(value)
 }
 
 async function initializeUser() {

@@ -21,6 +21,8 @@ export interface NormalizedAdminBookingPayload extends Omit<
   | 'endDate'
   | 'closeDate'
   | 'pickupPointId'
+  | 'deliveryLongitude'
+  | 'deliveryLatitude'
   | 'clientId'
   | 'customerName'
   | 'customerPhone'
@@ -38,6 +40,8 @@ export interface NormalizedAdminBookingPayload extends Omit<
   orderType: AdminCreateBookingDto['orderType']
   pickupPointId: string | null
   deliveryAddress: string | null
+  deliveryLongitude: number | null
+  deliveryLatitude: number | null
   parsedStartDate: Date
   parsedEndDate: Date
   parsedCloseDate: Date | null

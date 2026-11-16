@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import YMapsModal from '~/common/ui/YMapsModal.vue'
 import SearchProductsModal from '~/common/ui/menu/components/SearchProductsModal.vue'
 import { mainPageHighlights } from '~/modules/main-page/highlights'
 
@@ -83,49 +84,42 @@ const heroBackgroundIcons = [
   }
 ]
 
-const quickCategories = [
-  'Перфораторы',
-  'Бензопилы',
-  'Шлифмашины',
-  'Лестницы'
-]
-
 const heroHighlights = mainPageHighlights
-const selectedHighlight = ref<typeof heroHighlights[number]['label']>(heroHighlights[0]?.label ?? '')
+const selectedHighlight = ref(heroHighlights[0]?.label ?? '')
 const selectedHighlightItem = computed(() => {
   return heroHighlights.find(highlight => highlight.label === selectedHighlight.value) ?? heroHighlights[0]
 })
 const selectedHighlightDescription = computed(() => selectedHighlightItem.value?.description ?? '')
 
 const isSearchOpen = ref(false)
+const isMapOpen = ref(false)
 </script>
 
 <template>
   <section class="relative overflow-hidden bg-white">
     <div class="pointer-events-none absolute inset-0 overflow-hidden">
-      <div class="absolute left-[-9rem] top-[-7rem] size-72 rounded-full bg-[radial-gradient(circle_at_center,_rgba(248,113,113,0.28),_rgba(248,113,113,0)_72%)] blur-3xl sm:left-[-6rem] sm:top-[-5rem] sm:size-96" />
-      <div class="absolute right-[-8rem] top-[1rem] size-64 rounded-full bg-[radial-gradient(circle_at_center,_rgba(251,191,36,0.24),_rgba(251,191,36,0)_70%)] blur-3xl sm:right-[-4rem] sm:top-[0rem] sm:size-80" />
-      <div class="absolute left-[20%] top-[8rem] size-60 rounded-full bg-[radial-gradient(circle_at_center,_rgba(59,130,246,0.12),_rgba(59,130,246,0)_72%)] blur-3xl sm:left-[28%] sm:top-[6rem] sm:size-80" />
-      <div class="absolute bottom-[-9rem] right-[8%] size-72 rounded-full bg-[radial-gradient(circle_at_center,_rgba(239,68,68,0.18),_rgba(239,68,68,0)_72%)] blur-3xl sm:bottom-[-6rem] sm:right-[16%] sm:size-[26rem]" />
-      <div class="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.58),rgba(255,255,255,0.38)_38%,rgba(255,255,255,0.68))]" />
+      <div
+        class="absolute left-[-9rem] top-[-7rem] size-72 rounded-full bg-[radial-gradient(circle_at_center,_rgba(248,113,113,0.28),_rgba(248,113,113,0)_72%)] blur-3xl sm:left-[-6rem] sm:top-[-5rem] sm:size-96" />
+      <div
+        class="absolute right-[-8rem] top-[1rem] size-64 rounded-full bg-[radial-gradient(circle_at_center,_rgba(251,191,36,0.24),_rgba(251,191,36,0)_70%)] blur-3xl sm:right-[-4rem] sm:top-[0rem] sm:size-80" />
+      <div
+        class="absolute left-[20%] top-[8rem] size-60 rounded-full bg-[radial-gradient(circle_at_center,_rgba(59,130,246,0.12),_rgba(59,130,246,0)_72%)] blur-3xl sm:left-[28%] sm:top-[6rem] sm:size-80" />
+      <div
+        class="absolute bottom-[-9rem] right-[8%] size-72 rounded-full bg-[radial-gradient(circle_at_center,_rgba(239,68,68,0.18),_rgba(239,68,68,0)_72%)] blur-3xl sm:bottom-[-6rem] sm:right-[16%] sm:size-[26rem]" />
+      <div
+        class="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.58),rgba(255,255,255,0.38)_38%,rgba(255,255,255,0.68))]" />
     </div>
 
     <div class="pointer-events-none absolute inset-0">
-      <img
-        v-for="icon in heroBackgroundIcons"
-        :key="icon.slug"
-        :src="`/categories-icons/${icon.slug}.svg`"
-        :alt="icon.alt"
-        class="hero-floating-icon absolute object-contain"
-        :class="icon.class"
-        :style="icon.style"
-        aria-hidden="true"
-      >
+      <img v-for="icon in heroBackgroundIcons" :key="icon.slug" :src="`/categories-icons/${icon.slug}.svg`"
+        :alt="icon.alt" class="hero-floating-icon absolute object-contain" :class="icon.class" :style="icon.style"
+        aria-hidden="true">
     </div>
 
     <UContainer class="relative py-14 sm:py-18 lg:py-18">
       <div class="flex max-w-4xl flex-col items-start text-left">
-        <div class="mb-4 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-emerald-600 ring-1 ring-inset ring-emerald-600/20">
+        <div
+          class="mb-4 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-emerald-600 ring-1 ring-inset ring-emerald-600/20">
           <span class="relative flex size-1.5">
             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
             <span class="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
@@ -133,33 +127,48 @@ const isSearchOpen = ref(false)
           2 точки выдачи в Краснодаре
         </div>
 
+        <div class="mb-4 flex flex-wrap gap-2">
+          <UButton
+            size="sm"
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-map-pin"
+            class="rounded-full"
+            @click="isMapOpen = true"
+          >
+            Расположение
+          </UButton>
+          <UButton
+            size="sm"
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-phone"
+            class="rounded-full"
+            @click="isMapOpen = true"
+          >
+            Контакты
+          </UButton>
+        </div>
+
         <h1 class="max-w-3xl text-4xl font-semibold sm:tracking-tight text-slate-800 sm:text-5xl">
           Прокат <span class="text-primary">инструмента</span> в Краснодаре
         </h1>
 
         <p class="mt-5 max-w-2xl text-base leading-7 text-muted sm:text-lg">
-          Надёжная строительная техника без переплат. Держим честные цены, регулярно обслуживаем оборудование и помогаем с подбором под вашу задачу.
+          Надёжная строительная техника без переплат. Держим честные цены, регулярно обслуживаем оборудование и помогаем
+          с подбором под вашу задачу.
         </p>
 
         <div class="mt-6 flex w-full max-w-3xl flex-wrap gap-1.5 sm:gap-2.5">
-          <button
-            v-for="highlight in heroHighlights"
-            :key="highlight.label"
-            type="button"
+          <button v-for="highlight in heroHighlights" :key="highlight.label" type="button"
             class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[14px] backdrop-blur-sm transition-colors sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
             :class="selectedHighlight === highlight.label
               ? 'border-primary/25 bg-primary/10 text-primary'
               : 'border-slate-200/80 bg-white/85 text-slate-700 hover:border-primary/20 hover:bg-primary/5 hover:text-primary'"
-            @click="selectedHighlight = highlight.label"
-          >
-            <UIcon
-              :name="highlight.icon"
-              class="size-3 shrink-0 sm:size-4"
-            />
-            <span
-              class="font-medium"
-              :class="selectedHighlight === highlight.label ? 'text-primary' : 'text-highlighted'"
-            >
+            @click="selectedHighlight = highlight.label">
+            <UIcon :name="highlight.icon" class="size-3 shrink-0 sm:size-4" />
+            <span class="font-medium"
+              :class="selectedHighlight === highlight.label ? 'text-primary' : 'text-highlighted'">
               <span class="sm:hidden">{{ highlight.mobileLabel || highlight.label }}</span>
               <span class="hidden sm:inline">{{ highlight.label }}</span>
             </span>
@@ -171,32 +180,20 @@ const isSearchOpen = ref(false)
         </p>
 
         <div class="mt-8 flex flex-wrap items-center gap-4">
-          <UButton
-            size="lg"
-            class="rounded-xl px-6 font-semibold max-md:w-full justify-center"
-            icon="i-lucide-search"
-            @click="isSearchOpen = true"
-          >
-            Найти инструмент
+          <UButton size="lg" class="rounded-xl px-6 font-semibold max-md:w-full justify-center" icon="i-lucide-search"
+            @click="isSearchOpen = true">
+            Поиск по товарам
           </UButton>
 
-          <UButton
-            to="/contacts"
-            variant="soft"
-            color="primary"
-            icon="i-lucide-phone"
-            size="lg"
-            class="rounded-xl px-6 font-medium max-md:w-full justify-center"
-          >
-            Наши контакты
+          <UButton to="/shop" variant="soft" color="primary" icon="i-lucide-shopping-bag" size="lg"
+            class="rounded-xl px-6 font-medium max-md:w-full justify-center">
+            Купить инструмент
           </UButton>
         </div>
       </div>
     </UContainer>
-    <SearchProductsModal
-      v-model:open="isSearchOpen"
-      :quick-categories="quickCategories"
-    />
+    <SearchProductsModal v-model:open="isSearchOpen" />
+    <YMapsModal v-model:open="isMapOpen" />
   </section>
 </template>
 
@@ -209,7 +206,9 @@ const isSearchOpen = ref(false)
 }
 
 @keyframes hero-float-vertical {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate3d(0, -12px, 0);
   }
 

@@ -2,6 +2,8 @@
 import { storeToRefs } from 'pinia'
 import { computed, watch } from 'vue'
 
+import { getOrderTypeLabel } from '#shared/orders/status'
+import { formatDateTime } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
 import { fetchAdminSaleOrdersTable } from '../api/sale-orders.api'
 import {
@@ -71,17 +73,11 @@ watch(
 )
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  }).format(new Date(value))
+  return formatDateTime(value)
 }
 
 function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
-  return type === 'Delivery' ? 'Доставка' : 'Самовывоз'
+  return getOrderTypeLabel(type)
 }
 </script>
 
@@ -94,66 +90,36 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
       <p class="text-sm text-muted">
         Заказы магазина с фильтрами по категории, подкатегории, пункту выдачи и статусу.
       </p>
-      <UButton
-        to="/admin/sales/create"
-        icon="i-lucide-plus"
-        class="mt-4 justify-center rounded-2xl"
-      >
+      <UButton to="/admin/sales/create" icon="i-lucide-plus" class="mt-4 justify-center rounded-2xl">
         Создать продажу
       </UButton>
     </div>
 
-    <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+    <div>
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <UFormField label="Категория">
-          <USelect
-            v-model="categoryModel"
-            :items="categoryOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
+          <USelect v-model="categoryModel" :items="categoryOptions" value-key="value" label-key="label"
+            class="w-full" />
         </UFormField>
 
         <UFormField label="Подкатегория">
-          <USelect
-            v-model="subcategoryModel"
-            :items="subcategoryOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-            :disabled="subcategoryOptions.length <= 1"
-          />
+          <USelect v-model="subcategoryModel" :items="subcategoryOptions" value-key="value" label-key="label"
+            class="w-full" :disabled="subcategoryOptions.length <= 1" />
         </UFormField>
 
         <UFormField label="Пункт выдачи">
-          <USelect
-            v-model="rentalPointModel"
-            :items="rentalPointOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
+          <USelect v-model="rentalPointModel" :items="rentalPointOptions" value-key="value" label-key="label"
+            class="w-full" />
         </UFormField>
 
         <UFormField label="Статус">
-          <USelect
-            v-model="statusModel"
-            :items="saleOrderStatusOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
+          <USelect v-model="statusModel" :items="saleOrderStatusOptions" value-key="value" label-key="label"
+            class="w-full" />
         </UFormField>
 
         <UFormField label="На странице">
-          <USelect
-            v-model="pageSizeModel"
-            :items="pageSizeOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
+          <USelect v-model="pageSizeModel" :items="pageSizeOptions" value-key="value" label-key="label"
+            class="w-full" />
         </UFormField>
       </div>
 
@@ -163,31 +129,19 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
         </p>
 
         <div class="flex flex-wrap gap-2">
-          <UButton
-            color="neutral"
-            variant="outline"
-            :disabled="pending"
-            @click="refresh()"
-          >
+          <UButton color="neutral" variant="outline" :disabled="pending" @click="refresh()">
             Обновить
           </UButton>
 
-          <UButton
-            color="neutral"
-            variant="ghost"
-            :disabled="!hasActiveFilters"
-            @click="saleOrdersTableStore.resetFilters"
-          >
+          <UButton color="neutral" variant="ghost" :disabled="!hasActiveFilters"
+            @click="saleOrdersTableStore.resetFilters">
             Сбросить
           </UButton>
         </div>
       </div>
     </div>
 
-    <div
-      v-if="error"
-      class="rounded-3xl border border-error/30 bg-error/5 p-5"
-    >
+    <div v-if="error" class="rounded-3xl border border-error/30 bg-error/5 p-5">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="space-y-1">
           <h3 class="text-lg font-semibold text-highlighted">
@@ -198,29 +152,15 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
           </p>
         </div>
 
-        <UButton
-          color="neutral"
-          variant="outline"
-          @click="refresh()"
-        >
+        <UButton color="neutral" variant="outline" @click="refresh()">
           Повторить
         </UButton>
       </div>
     </div>
 
-    <div
-      v-else
-      class="rounded-3xl border border-default bg-default shadow-sm"
-    >
-      <UTable
-        v-model:sorting="sortingModel"
-        :data="rows"
-        :columns="adminSaleOrdersTableColumns"
-        :loading="pending"
-        :sorting-options="{ manualSorting: true }"
-        empty="Продажи не найдены"
-        class="w-full"
-      >
+    <div v-else class="rounded-3xl border border-default bg-default shadow-sm">
+      <UTable v-model:sorting="sortingModel" :data="rows" :columns="adminSaleOrdersTableColumns" :loading="pending"
+        :sorting-options="{ manualSorting: true }" empty="Продажи не найдены" class="w-full">
         <template #createdAt-cell="{ row }">
           <div class="min-w-[140px] text-sm text-highlighted">
             {{ formatDate(row.original.createdAt) }}
@@ -229,17 +169,11 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
 
         <template #userFullName-cell="{ row }">
           <div class="min-w-[220px]">
-            <NuxtLink
-              v-if="row.original.userId"
-              :to="`/admin/users/${row.original.userId}`"
-              class="font-medium text-primary hover:underline"
-            >
+            <NuxtLink v-if="row.original.userId" :to="`/admin/users/${row.original.userId}`"
+              class="font-medium text-primary hover:underline">
               {{ row.original.userFullName }}
             </NuxtLink>
-            <span
-              v-else
-              class="font-medium text-highlighted"
-            >
+            <span v-else class="font-medium text-highlighted">
               {{ row.original.userFullName }}
             </span>
           </div>
@@ -260,7 +194,8 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
         <template #pickupPointLabel-cell="{ row }">
           <div class="min-w-[240px] space-y-1">
             <div class="text-sm font-medium text-highlighted">
-              {{ row.original.type === 'Delivery' ? (row.original.deliveryAddress || 'Адрес не указан') : row.original.pickupPointLabel }}
+              {{ row.original.type === 'Delivery' ? (row.original.deliveryAddress || 'Адрес не указан') :
+                row.original.pickupPointLabel }}
             </div>
             <div class="text-xs text-muted">
               {{ row.original.type === 'Delivery' ? 'Адрес доставки' : 'Пункт выдачи' }}
@@ -269,20 +204,15 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
         </template>
 
         <template #status-cell="{ row }">
-          <span
-            class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
-            :class="saleOrderStatusMap[row.original.status].className"
-          >
+          <span class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
+            :class="saleOrderStatusMap[row.original.status].className">
             {{ saleOrderStatusMap[row.original.status].label }}
           </span>
         </template>
 
         <template #totalCost-cell="{ row }">
           <div class="min-w-[180px] text-sm">
-            <div
-              v-if="row.original.saleAmount > 0"
-              class="flex flex-wrap items-center gap-x-2 gap-y-1"
-            >
+            <div v-if="row.original.saleAmount > 0" class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span class="font-medium text-muted line-through">
                 {{ formatPrice(row.original.totalCost) }} ₽
               </span>
@@ -293,10 +223,7 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
                 (−{{ row.original.saleAmount }}%)
               </span>
             </div>
-            <div
-              v-else
-              class="font-medium text-highlighted"
-            >
+            <div v-else class="font-medium text-highlighted">
               {{ formatPrice(row.original.totalCost) }} ₽
             </div>
           </div>
@@ -304,24 +231,15 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
 
         <template #products-cell="{ row }">
           <div class="min-w-[240px] space-y-1">
-            <div
-              v-for="product in row.original.products"
-              :key="`${row.original.id}-${product.productId}`"
-            >
-              <NuxtLink
-                :to="`/admin/product/${product.productId}`"
-                class="text-sm text-primary hover:underline"
-              >
+            <div v-for="product in row.original.products" :key="`${row.original.id}-${product.productId}`">
+              <NuxtLink :to="`/admin/product/${product.productId}`" class="text-sm text-primary hover:underline">
                 {{ product.productShortName }}
               </NuxtLink>
               <span class="text-sm text-muted">
                 × {{ product.quantity }}
               </span>
             </div>
-            <span
-              v-if="!row.original.products.length"
-              class="text-sm text-muted"
-            >
+            <span v-if="!row.original.products.length" class="text-sm text-muted">
               Товар не найден
             </span>
           </div>
@@ -329,12 +247,7 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
 
         <template #actions-cell="{ row }">
           <div class="flex justify-end">
-            <UButton
-              :to="`/admin/sales/${row.original.id}`"
-              color="neutral"
-              variant="ghost"
-              size="sm"
-            >
+            <UButton :to="`/admin/sales/${row.original.id}`" color="neutral" variant="ghost" size="sm">
               Редактировать
             </UButton>
           </div>
@@ -346,12 +259,8 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
           Страница {{ meta.page }} из {{ meta.pageCount }}
         </p>
 
-        <UPagination
-          :page="page"
-          :items-per-page="meta.pageSize"
-          :total="meta.total"
-          @update:page="saleOrdersTableStore.setPage"
-        />
+        <UPagination :page="page" :items-per-page="meta.pageSize" :total="meta.total"
+          @update:page="saleOrdersTableStore.setPage" />
       </div>
     </div>
   </section>

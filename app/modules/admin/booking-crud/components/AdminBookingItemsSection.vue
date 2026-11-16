@@ -6,6 +6,7 @@ import { storeToRefs } from 'pinia'
 import { ref } from 'vue'
 
 import ProductSearchModal from '~/common/admin/ProductSearchModal.vue'
+import DeliveryQuoteField from '~/common/ui/delivery/DeliveryQuoteField.vue'
 import { formatPrice } from '~/common/utils/prices'
 import { useAdminBookingFormStore } from '../stores/booking-form'
 
@@ -109,19 +110,16 @@ function removeExtraService(index: number) {
           class="w-full"
         />
       </UFormField>
-      <UFormField
+      <DeliveryQuoteField
         v-else
-        label="Адрес доставки"
+        v-model="state.deliveryQuote"
+        v-model:address-draft="state.deliveryAddressDraft"
+        variant="admin"
         name="deliveryAddress"
-      >
-        <UTextarea
-          v-model="state.deliveryAddress"
-          :rows="3"
-          autoresize
-          placeholder="Укажите полный адрес доставки, подъезд, этаж, код домофона и другие детали."
-          class="w-full"
-        />
-      </UFormField>
+        required
+        :saved-address="state.deliveryAddress"
+        :saved-cost="state.deliveryCost"
+      />
     </div>
 
     <div class="mt-5 grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">

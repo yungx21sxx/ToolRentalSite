@@ -16,6 +16,7 @@ export async function getUserFromToken(token: string) {
         name: true,
         email: true,
         surname: true,
+        patronymic: true,
         phone: true,
         role: true
       }

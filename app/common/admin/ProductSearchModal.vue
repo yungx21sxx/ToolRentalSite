@@ -23,6 +23,7 @@ const emit = defineEmits<{
     deposit: number
     salePrice: number
     saleStock: number
+    salePoints: AdminProductSearchItemResponse['salePoints']
   }]
 }>()
 
@@ -124,7 +125,8 @@ function handleSelect(item: AdminProductSearchItemResponse) {
     dailyPrice: item.dailyPrice,
     deposit: item.deposit,
     salePrice: item.salePrice,
-    saleStock: item.saleStock
+    saleStock: item.saleStock,
+    salePoints: item.salePoints
   })
 
   isOpen.value = false
@@ -161,9 +163,11 @@ watch(
   <UModal
     v-model:open="isOpen"
     title="Поиск товара"
-    :description="props.rentalPointId
-      ? 'Ищите товар по названию или по SKU в выбранном пункте проката'
-      : 'Ищите товар по названию или по SKU'"
+    :description="props.forSale
+      ? 'Остаток списывается с выбранного пункта. Ниже видно, где товар ещё продаётся.'
+      : props.rentalPointId
+        ? 'Ищите товар по названию или по SKU в выбранном пункте проката'
+        : 'Ищите товар по названию или по SKU'"
     :ui="{
       content: 'sm:max-w-3xl',
       body: 'p-5 sm:p-6'
@@ -258,7 +262,16 @@ watch(
                   <span>{{ new Intl.NumberFormat('ru-RU').format(item.dailyPrice) }} ₽/сут</span>
                   <span>Залог: {{ new Intl.NumberFormat('ru-RU').format(item.deposit) }} ₽</span>
                 </div>
-                <p class="mt-1 truncate text-sm text-muted">
+                <p v-if="props.forSale && item.salePoints?.length" class="mt-1 text-sm text-muted">
+                  <span
+                    v-for="point in item.salePoints"
+                    :key="point.rentalPointId"
+                    class="mr-3 inline-block"
+                  >
+                    {{ point.label }} — {{ point.saleStock }} шт.
+                  </span>
+                </p>
+                <p v-else class="mt-1 truncate text-sm text-muted">
                   {{ item.rentPointName }}
                 </p>
               </div>

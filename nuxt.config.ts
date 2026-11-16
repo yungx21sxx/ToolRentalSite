@@ -5,7 +5,9 @@ const SITE_URL = 'https://duck-prokat.ru'
 export default defineNuxtConfig({
   runtimeConfig: {
     telegramBotToken: process.env.TELEGRAM_BOT_TOKEN,
-    telegramChatId: process.env.TELEGRAM_CHAT_ID
+    telegramChatId: process.env.TELEGRAM_CHAT_ID,
+    ymapsApiKey: process.env.YMAPS_API_KEY,
+    orsApiKey: process.env.ORS_API_KEY,
   },
   modules: [
     '@nuxt/ui',
@@ -15,11 +17,15 @@ export default defineNuxtConfig({
     '@nuxtjs/device',
     '@nuxtjs/google-fonts',
     'nuxt-charts',
-    '@nuxtjs/seo'
+    '@nuxtjs/seo',
+    'vue-yandex-maps/nuxt',
   ],
+  yandexMaps: {
+    apikey: process.env.YMAPS_API_KEY,
+  },
   site: {
     url: SITE_URL,
-    name: 'DuckПрокат'
+    name: 'Duck Прокат'
   },
   routeRules: {
     '/admin/*': {
@@ -152,7 +158,7 @@ export default defineNuxtConfig({
       Inter: true
     }
   },
-  nuxtCharts: {
+  nuxtChartsLegacy: {
     global: false,
     include: ['LineChart', 'AreaChart', 'DonutChart']
   },

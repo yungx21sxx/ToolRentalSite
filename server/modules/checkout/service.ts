@@ -6,10 +6,10 @@ import type {
 
 import { buildCustomerName, normalizeCheckoutPayload } from '#server/modules/checkout/normalize'
 import { sendTelegramBookingNotification } from '#server/modules/telegram/service'
+import { calculateDeliveryCost } from '#server/modules/ymaps/service'
 import { prisma } from '#server/shared/prisma'
-import { DEFAULT_RENTAL_POINT_ID } from '#shared/config/rental-points'
 
-async function resolveBookingClient(params: ResolveBookingClientParams) {
+export async function resolveBookingClient(params: ResolveBookingClientParams) {
   if (params.sessionUserId) {
     return {
       clientId: params.sessionUserId,
@@ -78,7 +78,26 @@ export async function createCheckoutBooking({
   sessionUserId
 }: CreateCheckoutBookingParams): Promise<CheckoutResponse> {
   const payload = normalizeCheckoutPayload(dto)
-  const bookingPickupPointId = payload.rentalPointId ?? DEFAULT_RENTAL_POINT_ID
+  let bookingPickupPointId = payload.rentalPointId
+  let deliveryCost = 0
+
+  if (payload.orderType === 'delivery') {
+    if (payload.deliveryLongitude === null || payload.deliveryLatitude === null) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'Укажите адрес доставки перед оформлением заявки.'
+      })
+    }
+
+    const quote = await calculateDeliveryCost({
+      longitude: payload.deliveryLongitude,
+      latitude: payload.deliveryLatitude
+    })
+
+    bookingPickupPointId = quote.rentalPointId
+    deliveryCost = Math.round(quote.cost)
+  }
+
   const availabilityRentalPointId = payload.orderType === 'self-pickup'
     ? bookingPickupPointId
     : null
@@ -94,9 +113,9 @@ export async function createCheckoutBooking({
     where: {
       id: bookingPickupPointId
     },
-    select: {
+      select: {
       id: true,
-      address: true
+      label: true
     }
   })
 
@@ -188,6 +207,7 @@ export async function createCheckoutBooking({
       status: 'SiteRequest',
       type: payload.orderType === 'delivery' ? 'Delivery' : 'SelfPickup',
       deliveryAddress: payload.deliveryAddress,
+      deliveryCost,
       totalCost,
       deposit: totalDeposit,
       comment: payload.comment,
@@ -218,7 +238,7 @@ export async function createCheckoutBooking({
       endDate: payload.parsedEndDate,
       orderType: payload.orderType,
       deliveryAddress: payload.deliveryAddress,
-      rentalPointAddress: rentalPoint.address,
+      rentalPointAddress: rentalPoint.label,
       totalCost,
       totalDeposit,
       comment: payload.comment,

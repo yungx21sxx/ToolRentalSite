@@ -1,33 +1,12 @@
 import type { AdminBookingType } from '#shared/types/admin/response/booking-table.response'
 
-export function formatDate(value: string) {
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  }).format(new Date(value))
-}
+import { getOrderTypeLabel } from '#shared/orders/status'
+import { formatDateTime, formatShortDate, formatShortDateTime } from '~/common/utils/dates'
 
-export function formatShortDateTime(value: string) {
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  }).format(new Date(value))
-}
-
-export function formatShortDate(value: string) {
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit'
-  }).format(new Date(value))
-}
+export { formatDateTime as formatDate, formatShortDate, formatShortDateTime }
 
 export function getBookingTypeLabel(type: AdminBookingType) {
-  return type === 'Delivery' ? 'Доставка' : 'Самовывоз'
+  return getOrderTypeLabel(type)
 }
 
 export function getCustomerInitials(fullName: string) {

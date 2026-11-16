@@ -21,7 +21,7 @@ import {
   salePercentFromDiscountAmount
 } from '#shared/utils/booking-pricing'
 import type { AdminSaleOrderFormState } from '../types/form'
-import { createAdminSaleOrderRequest, fetchAdminSaleOrderForm, updateAdminSaleOrderRequest } from '../api/sale-order-crud.api'
+import { createAdminSaleOrderRequest, fetchAdminSaleOrderForm, fetchSalePointStock, updateAdminSaleOrderRequest } from '../api/sale-order-crud.api'
 import { useAdminSaleOrderFormStore } from '../stores/sale-order-form'
 import { validateAdminSaleOrderForm } from '../validation/sale-order-form'
 
@@ -151,20 +151,47 @@ function handleUserCreated(user: AdminCreatedUser) {
   })
 }
 
+function otherSalePoints(item: AdminSaleOrderFormState['items'][number]) {
+  return (item.salePoints ?? []).filter(point => point.rentalPointId !== state.value.pickupPointId && point.saleStock > 0)
+}
+
+function formatOtherSalePoints(item: AdminSaleOrderFormState['items'][number]) {
+  return otherSalePoints(item)
+    .map(point => `${point.label} — ${point.saleStock} шт.`)
+    .join(', ')
+}
+
+function openProductSearch() {
+  if (!state.value.pickupPointId) {
+    itemSelectionError.value = 'Сначала выберите пункт выдачи: остаток списывается с него.'
+    return
+  }
+
+  itemSelectionError.value = ''
+  isProductSearchOpen.value = true
+}
+
 function handleProductSelect(payload: Pick<
   AdminProductSearchItemResponse,
-  'name' | 'SKU' | 'uuid' | 'salePrice' | 'saleStock'
+  'name' | 'SKU' | 'uuid' | 'salePrice' | 'saleStock' | 'salePoints'
 >) {
   itemSelectionError.value = ''
 
   const result = saleOrderFormStore.addProduct(payload)
+  const elsewhere = payload.salePoints
+    .filter(point => point.rentalPointId !== state.value.pickupPointId && point.saleStock > 0)
+    .map(point => `${point.label} — ${point.saleStock} шт.`)
+    .join(', ')
 
   if (result === 'empty') {
-    itemSelectionError.value = `«${payload.name}» нет в наличии.`
+    itemSelectionError.value = elsewhere
+      ? `«${payload.name}» нет на выбранном пункте. Есть: ${elsewhere}`
+      : `«${payload.name}» нет в наличии.`
   }
 
   if (result === 'limit') {
-    itemSelectionError.value = `Для «${payload.name}» доступно ${payload.saleStock} шт.`
+    const item = state.value.items.find(current => current.productId === payload.uuid)
+    itemSelectionError.value = `На выбранном пункте для «${payload.name}» доступно ${item?.saleStock ?? payload.saleStock} шт.`
   }
 }
 
@@ -277,6 +304,30 @@ function onDiscountAmountChange(value: number) {
   applyDiscount(state.value.totalCost)
 }
 
+watch(() => state.value.pickupPointId, async (pickupPointId, previousPointId) => {
+  if (!isInitialized.value || !pickupPointId || pickupPointId === previousPointId) {
+    return
+  }
+
+  const productIds = state.value.items.map(item => item.productId)
+
+  if (!productIds.length) {
+    return
+  }
+
+  try {
+    const response = await fetchSalePointStock({
+      pickupPointId,
+      productIds
+    })
+    saleOrderFormStore.applyPointStocks(response.items)
+  } catch (error) {
+    submitError.value = error instanceof ApiError
+      ? error.statusMessage
+      : 'Не удалось обновить остатки выбранного пункта'
+  }
+})
+
 watch(suggestedPricing, (pricing) => {
   if (!isInitialized.value) {
     return
@@ -294,22 +345,11 @@ await initializeForm()
 </script>
 
 <template>
-  <UForm
-    :state="state"
-    :validate="validateAdminSaleOrderForm"
-    class="mx-auto w-full min-w-0 max-w-6xl space-y-6"
-    @error="onFormError"
-    @submit="submit"
-  >
+  <UForm :state="state" :validate="validateAdminSaleOrderForm" class="mx-auto w-full min-w-0 space-y-6"
+    @error="onFormError" @submit="submit">
     <div class="space-y-3">
-      <UButton
-        to="/admin/sales/orders"
-        color="neutral"
-        variant="ghost"
-        icon="i-lucide-arrow-left"
-        size="sm"
-        class="-ml-2"
-      >
+      <UButton to="/admin/sales/orders" color="neutral" variant="ghost" icon="i-lucide-arrow-left" size="sm"
+        class="-ml-2">
         К списку продаж
       </UButton>
       <div class="space-y-1">
@@ -322,10 +362,7 @@ await initializeForm()
       </div>
     </div>
 
-    <div
-      v-if="isLoading && !isInitialized"
-      class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]"
-    >
+    <div v-if="isLoading && !isInitialized" class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div class="space-y-4">
         <div class="h-44 animate-pulse rounded-3xl border border-default bg-elevated/40" />
         <div class="h-56 animate-pulse rounded-3xl border border-default bg-elevated/40" />
@@ -335,30 +372,16 @@ await initializeForm()
     </div>
 
     <template v-else-if="isInitialized">
-      <div
-        v-if="submitError || formErrors.length"
-        ref="errorSummaryRef"
-        role="alert"
-        tabindex="-1"
-        class="rounded-3xl border border-error/30 bg-error/5 px-5 py-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-error/40"
-      >
+      <div v-if="submitError || formErrors.length" ref="errorSummaryRef" role="alert" tabindex="-1"
+        class="rounded-3xl border border-error/30 bg-error/5 px-5 py-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-error/40">
         <p class="font-medium text-highlighted">
           Проверьте форму
         </p>
-        <p
-          v-if="submitError"
-          class="mt-1 text-muted"
-        >
+        <p v-if="submitError" class="mt-1 text-muted">
           {{ submitError }}
         </p>
-        <ul
-          v-else
-          class="mt-2 space-y-1 text-muted"
-        >
-          <li
-            v-for="message in formErrors"
-            :key="message"
-          >
+        <ul v-else class="mt-2 space-y-1 text-muted">
+          <li v-for="message in formErrors" :key="message">
             {{ message }}
           </li>
         </ul>
@@ -368,14 +391,9 @@ await initializeForm()
         <div class="min-w-0 space-y-4">
           <section class="rounded-3xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
             <div class="flex items-start gap-3">
-              <div
-                class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-elevated text-muted"
-                aria-hidden="true"
-              >
-                <UIcon
-                  name="i-lucide-user-round"
-                  class="size-5"
-                />
+              <div class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-elevated text-muted"
+                aria-hidden="true">
+                <UIcon name="i-lucide-user-round" class="size-5" />
               </div>
               <div class="min-w-0">
                 <h3 class="text-base font-semibold text-highlighted">
@@ -387,18 +405,12 @@ await initializeForm()
               </div>
             </div>
 
-            <UFormField
-              name="clientId"
-              class="mt-5"
-            >
-              <div
-                v-if="hasLinkedUser"
-                class="flex flex-col gap-4 rounded-2xl bg-elevated/50 px-4 py-4 sm:flex-row sm:items-center"
-              >
+            <UFormField name="clientId" class="mt-5">
+              <div v-if="hasLinkedUser"
+                class="flex flex-col gap-4 rounded-2xl bg-elevated/50 px-4 py-4 sm:flex-row sm:items-center">
                 <div
                   class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
-                  aria-hidden="true"
-                >
+                  aria-hidden="true">
                   {{ clientInitials }}
                 </div>
                 <div class="min-w-0 flex-1 space-y-1">
@@ -407,70 +419,37 @@ await initializeForm()
                   </p>
                   <div class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
                     <span v-if="state.customerPhone">{{ state.customerPhone }}</span>
-                    <span
-                      v-if="state.customerEmail"
-                      class="truncate"
-                    >{{ state.customerEmail }}</span>
+                    <span v-if="state.customerEmail" class="truncate">{{ state.customerEmail }}</span>
                   </div>
                 </div>
                 <div class="flex shrink-0 flex-wrap gap-2">
-                  <UButton
-                    type="button"
-                    color="neutral"
-                    variant="outline"
-                    size="sm"
-                    icon="i-lucide-search"
-                    @click="isUserSearchOpen = true"
-                  >
+                  <UButton type="button" color="neutral" variant="outline" size="sm" icon="i-lucide-search"
+                    @click="isUserSearchOpen = true">
                     Сменить
                   </UButton>
-                  <UButton
-                    type="button"
-                    color="primary"
-                    variant="soft"
-                    size="sm"
-                    icon="i-lucide-user-plus"
-                    @click="isCreateUserOpen = true"
-                  >
+                  <UButton type="button" color="primary" variant="soft" size="sm" icon="i-lucide-user-plus"
+                    @click="isCreateUserOpen = true">
                     Создать
                   </UButton>
-                  <UButton
-                    type="button"
-                    color="neutral"
-                    variant="ghost"
-                    size="sm"
-                    icon="i-lucide-x"
-                    @click="saleOrderFormStore.clearSelectedUser()"
-                  >
+                  <UButton type="button" color="neutral" variant="ghost" size="sm" icon="i-lucide-x"
+                    @click="saleOrderFormStore.clearSelectedUser()">
                     Отвязать
                   </UButton>
                 </div>
               </div>
 
-              <div
-                v-else
-                class="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-default px-4 py-8 text-center"
-              >
+              <div v-else
+                class="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-default px-4 py-8 text-center">
                 <p class="max-w-sm text-sm text-muted">
                   Клиент не выбран. Найдите его в базе или создайте карточку прямо отсюда.
                 </p>
                 <div class="flex flex-wrap justify-center gap-2">
-                  <UButton
-                    type="button"
-                    color="neutral"
-                    variant="outline"
-                    icon="i-lucide-search"
-                    @click="isUserSearchOpen = true"
-                  >
+                  <UButton type="button" color="neutral" variant="outline" icon="i-lucide-search"
+                    @click="isUserSearchOpen = true">
                     Выбрать пользователя
                   </UButton>
-                  <UButton
-                    type="button"
-                    color="primary"
-                    variant="soft"
-                    icon="i-lucide-user-plus"
-                    @click="isCreateUserOpen = true"
-                  >
+                  <UButton type="button" color="primary" variant="soft" icon="i-lucide-user-plus"
+                    @click="isCreateUserOpen = true">
                     Создать клиента
                   </UButton>
                 </div>
@@ -480,14 +459,9 @@ await initializeForm()
 
           <section class="rounded-3xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
             <div class="flex items-start gap-3">
-              <div
-                class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-elevated text-muted"
-                aria-hidden="true"
-              >
-                <UIcon
-                  name="i-lucide-map-pin"
-                  class="size-5"
-                />
+              <div class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-elevated text-muted"
+                aria-hidden="true">
+                <UIcon name="i-lucide-map-pin" class="size-5" />
               </div>
               <div class="min-w-0">
                 <h3 class="text-base font-semibold text-highlighted">
@@ -500,72 +474,32 @@ await initializeForm()
             </div>
 
             <div class="mt-5 space-y-4">
-              <UFormField
-                label="Тип заказа"
-                name="orderType"
-              >
-                <div
-                  class="grid grid-cols-2 gap-1 rounded-2xl bg-elevated p-1"
-                  role="group"
-                  aria-label="Тип заказа"
-                >
-                  <UButton
-                    v-for="option in orderTypeOptions"
-                    :key="option.value"
-                    type="button"
-                    color="neutral"
+              <UFormField label="Тип заказа" name="orderType">
+                <div class="grid grid-cols-2 gap-1 rounded-2xl bg-elevated p-1" role="group" aria-label="Тип заказа">
+                  <UButton v-for="option in orderTypeOptions" :key="option.value" type="button" color="neutral"
                     :variant="state.orderType === option.value ? 'solid' : 'ghost'"
-                    :icon="option.value === 'self-pickup' ? 'i-lucide-store' : 'i-lucide-truck'"
-                    class="justify-center"
+                    :icon="option.value === 'self-pickup' ? 'i-lucide-store' : 'i-lucide-truck'" class="justify-center"
                     :aria-pressed="state.orderType === option.value"
-                    @click="saleOrderFormStore.setOrderType(option.value)"
-                  >
+                    @click="saleOrderFormStore.setOrderType(option.value)">
                     {{ option.label }}
                   </UButton>
                 </div>
               </UFormField>
 
-              <UFormField
-                label="Пункт выдачи"
-                name="pickupPointId"
-                required
-              >
-                <USelect
-                  v-model="state.pickupPointId"
-                  :items="rentalPoints"
-                  value-key="value"
-                  label-key="label"
-                  placeholder="Выберите пункт выдачи"
-                  class="w-full"
-                />
+              <UFormField label="Пункт выдачи" name="pickupPointId"
+                description="Остаток продажи списывается с этого пункта." required>
+                <USelect v-model="state.pickupPointId" :items="rentalPoints" value-key="value" label-key="label"
+                  placeholder="Выберите пункт выдачи" class="w-full" />
               </UFormField>
 
-              <UFormField
-                v-if="!isSelfPickup"
-                label="Адрес доставки"
-                name="deliveryAddress"
-                required
-              >
-                <UTextarea
-                  v-model="state.deliveryAddress"
-                  :rows="3"
-                  autoresize
-                  placeholder="Город, улица, дом, квартира"
-                  class="w-full"
-                />
+              <UFormField v-if="!isSelfPickup" label="Адрес доставки" name="deliveryAddress" required>
+                <UTextarea v-model="state.deliveryAddress" :rows="3" autoresize
+                  placeholder="Город, улица, дом, квартира" class="w-full" />
               </UFormField>
 
-              <UFormField
-                label="Комментарий"
-                name="comment"
-              >
-                <UTextarea
-                  v-model="state.comment"
-                  :rows="3"
-                  autoresize
-                  placeholder="Заметка для сотрудников"
-                  class="w-full"
-                />
+              <UFormField label="Комментарий" name="comment">
+                <UTextarea v-model="state.comment" :rows="3" autoresize placeholder="Заметка для сотрудников"
+                  class="w-full" />
               </UFormField>
             </div>
           </section>
@@ -573,64 +507,35 @@ await initializeForm()
           <section class="rounded-3xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div class="flex items-start gap-3">
-                <div
-                  class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-elevated text-muted"
-                  aria-hidden="true"
-                >
-                  <UIcon
-                    name="i-lucide-package"
-                    class="size-5"
-                  />
+                <div class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-elevated text-muted"
+                  aria-hidden="true">
+                  <UIcon name="i-lucide-package" class="size-5" />
                 </div>
                 <div class="min-w-0">
                   <h3 class="text-base font-semibold text-highlighted">
                     Товары
                   </h3>
                   <p class="mt-0.5 text-sm text-muted">
-                    Только позиции, доступные для продажи.
+                    Количество ограничено остатком выбранного пункта выдачи.
                   </p>
                 </div>
               </div>
-              <UButton
-                v-if="state.items.length"
-                type="button"
-                color="neutral"
-                variant="outline"
-                icon="i-lucide-plus"
-                class="shrink-0 justify-center"
-                @click="isProductSearchOpen = true"
-              >
+              <UButton v-if="state.items.length" type="button" color="neutral" variant="outline" icon="i-lucide-plus"
+                class="shrink-0 justify-center" @click="openProductSearch">
                 Добавить товар
               </UButton>
             </div>
 
-            <UAlert
-              v-if="itemSelectionError"
-              class="mt-4"
-              color="warning"
-              variant="soft"
-              icon="i-lucide-circle-alert"
-              :description="itemSelectionError"
-            />
+            <UAlert v-if="itemSelectionError" class="mt-4" color="warning" variant="soft" icon="i-lucide-circle-alert"
+              :description="itemSelectionError" />
 
-            <UFormField
-              name="items"
-              class="mt-5"
-            >
-              <button
-                v-if="!state.items.length"
-                type="button"
+            <UFormField name="items" class="mt-5">
+              <button v-if="!state.items.length" type="button"
                 class="flex w-full cursor-pointer flex-col items-center gap-3 rounded-2xl border border-dashed border-default px-4 py-10 text-center transition duration-200 hover:border-primary/40 hover:bg-primary/5 motion-reduce:transition-none"
-                @click="isProductSearchOpen = true"
-              >
-                <span
-                  class="flex size-11 items-center justify-center rounded-2xl bg-elevated text-muted"
-                  aria-hidden="true"
-                >
-                  <UIcon
-                    name="i-lucide-plus"
-                    class="size-5"
-                  />
+                @click="openProductSearch">
+                <span class="flex size-11 items-center justify-center rounded-2xl bg-elevated text-muted"
+                  aria-hidden="true">
+                  <UIcon name="i-lucide-plus" class="size-5" />
                 </span>
                 <span class="text-sm font-medium text-highlighted">
                   Выбрать товары
@@ -640,11 +545,9 @@ await initializeForm()
                 </span>
               </button>
 
-              <div
-                v-else
-                class="overflow-hidden sm:rounded-2xl sm:border sm:border-default"
-              >
-                <div class="hidden grid-cols-[minmax(0,1fr)_8.5rem_7rem_6.5rem_2.5rem] gap-3 border-b border-default bg-elevated/50 px-4 py-2 text-xs font-medium text-muted sm:grid">
+              <div v-else class="overflow-hidden sm:rounded-2xl sm:border sm:border-default">
+                <div
+                  class="hidden grid-cols-[minmax(0,1fr)_8.5rem_7rem_6.5rem_2.5rem] gap-3 border-b border-default bg-elevated/50 px-4 py-2 text-xs font-medium text-muted sm:grid">
                   <span>Товар</span>
                   <span>Цена, ₽</span>
                   <span>Кол-во</span>
@@ -652,59 +555,40 @@ await initializeForm()
                   <span class="sr-only">Действие</span>
                 </div>
 
-                <div
-                  v-for="(item, index) in state.items"
-                  :key="item.productId"
-                  class="grid items-center gap-3 border-b border-default px-4 py-3 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_8.5rem_7rem_6.5rem_2.5rem]"
-                >
+                <div v-for="(item, index) in state.items" :key="item.productId"
+                  class="grid items-center gap-3 border-b border-default px-4 py-3 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_8.5rem_7rem_6.5rem_2.5rem]">
                   <div class="min-w-0">
                     <p class="truncate text-sm font-medium text-highlighted">
                       {{ item.productName }}
                     </p>
                     <p class="mt-0.5 truncate text-xs text-muted">
-                      {{ item.productSKU || 'Без артикула' }} · остаток {{ item.saleStock }} шт.
+                      {{ item.productSKU || 'Без артикула' }}
+                    </p>
+                    <p class="mt-1 text-xs text-muted">
+                      <template v-if="selectedPointLabel">
+                        Списывается с «{{ selectedPointLabel }}»: {{ item.saleStock }} шт.
+                      </template>
+                      <template v-else>
+                        Выберите пункт выдачи, чтобы списать остаток.
+                      </template>
+                    </p>
+                    <p v-if="otherSalePoints(item).length" class="mt-1 text-xs text-muted">
+                      Ещё есть: {{ formatOtherSalePoints(item) }}
                     </p>
                   </div>
-                  <UFormField
-                    :name="`items.${index}.salePrice`"
-                    label="Цена, ₽"
-                    class="[&_label]:sm:sr-only"
-                  >
-                    <UInputNumber
-                      v-model="item.salePrice"
-                      :min="0"
-                      size="sm"
-                      class="w-full"
-                    />
+                  <UFormField :name="`items.${index}.salePrice`" label="Цена, ₽" class="[&_label]:sm:sr-only">
+                    <UInputNumber v-model="item.salePrice" :min="0" size="sm" class="w-full" />
                   </UFormField>
-                  <UFormField
-                    :name="`items.${index}.quantity`"
-                    label="Количество"
-                    class="[&_label]:sm:sr-only"
-                  >
-                    <UInputNumber
-                      :model-value="item.quantity"
-                      :min="1"
-                      :max="item.saleStock"
-                      :step="1"
-                      size="sm"
-                      class="w-full"
-                      @update:model-value="onQuantityChange(item, $event)"
-                    />
+                  <UFormField :name="`items.${index}.quantity`" label="Количество" class="[&_label]:sm:sr-only">
+                    <UInputNumber :model-value="item.quantity" :min="1" :max="item.saleStock" :step="1" size="sm"
+                      class="w-full" @update:model-value="onQuantityChange(item, $event)" />
                   </UFormField>
                   <p class="text-sm font-medium tabular-nums text-highlighted sm:text-right">
                     {{ formatPrice(lineTotal(item.salePrice, item.quantity)) }} ₽
                   </p>
-                  <UButton
-                    type="button"
-                    color="neutral"
-                    variant="ghost"
-                    size="sm"
-                    icon="i-lucide-trash-2"
-                    class="justify-self-end"
-                    :aria-label="`Удалить ${item.productName}`"
-                    @click="saleOrderFormStore.removeProduct(item.productId)"
-                  />
+                  <UButton type="button" color="neutral" variant="ghost" size="sm" icon="i-lucide-trash-2"
+                    class="justify-self-end" :aria-label="`Удалить ${item.productName}`"
+                    @click="saleOrderFormStore.removeProduct(item.productId)" />
                 </div>
               </div>
             </UFormField>
@@ -720,80 +604,37 @@ await initializeForm()
                   </p>
                 </div>
 
-                <UButton
-                  type="button"
-                  color="neutral"
-                  variant="soft"
-                  icon="i-lucide-plus"
-                  @click="saleOrderFormStore.addNewExtraService()"
-                >
+                <UButton type="button" color="neutral" variant="soft" icon="i-lucide-plus"
+                  @click="saleOrderFormStore.addNewExtraService()">
                   Добавить услугу
                 </UButton>
               </div>
 
-              <UFormField
-                name="extraServiceIds"
-                label="Уже созданные"
-              >
-                <USelectMenu
-                  v-model="state.extraServiceIds"
-                  :items="extraServiceItems"
-                  value-key="id"
-                  label-key="label"
-                  multiple
-                  placeholder="Выберите услуги"
-                  class="w-full"
-                />
+              <UFormField name="extraServiceIds" label="Уже созданные">
+                <USelectMenu v-model="state.extraServiceIds" :items="extraServiceItems" value-key="id" label-key="label"
+                  multiple placeholder="Выберите услуги" class="w-full" />
               </UFormField>
 
-              <div
-                v-if="!state.newExtraServices.length"
-                class="rounded-2xl border border-dashed border-default p-5 text-sm text-muted"
-              >
+              <div v-if="!state.newExtraServices.length"
+                class="rounded-2xl border border-dashed border-default p-5 text-sm text-muted">
                 Новые доп. услуги пока не добавлены.
               </div>
 
-              <div
-                v-else
-                class="space-y-3"
-              >
-                <div
-                  v-for="(service, index) in state.newExtraServices"
-                  :key="`extra-service-${index}`"
-                  class="rounded-2xl p-4 sm:border sm:border-default"
-                >
+              <div v-else class="space-y-3">
+                <div v-for="(service, index) in state.newExtraServices" :key="`extra-service-${index}`"
+                  class="rounded-2xl p-4 sm:border sm:border-default">
                   <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_200px_auto] lg:items-end">
-                    <UFormField
-                      :name="`newExtraServices.${index}.name`"
-                      label="Название услуги"
-                    >
-                      <UInput
-                        v-model="service.name"
-                        size="lg"
-                        class="w-full"
-                        placeholder="Например, монтаж, расходники, выезд"
-                      />
+                    <UFormField :name="`newExtraServices.${index}.name`" label="Название услуги">
+                      <UInput v-model="service.name" size="lg" class="w-full"
+                        placeholder="Например, монтаж, расходники, выезд" />
                     </UFormField>
 
-                    <UFormField
-                      :name="`newExtraServices.${index}.price`"
-                      label="Стоимость"
-                    >
-                      <UInputNumber
-                        v-model="service.price"
-                        :min="0"
-                        size="lg"
-                        class="w-full"
-                      />
+                    <UFormField :name="`newExtraServices.${index}.price`" label="Стоимость">
+                      <UInputNumber v-model="service.price" :min="0" size="lg" class="w-full" />
                     </UFormField>
 
-                    <UButton
-                      type="button"
-                      color="error"
-                      variant="ghost"
-                      icon="i-lucide-trash-2"
-                      @click="saleOrderFormStore.removeNewExtraService(index)"
-                    >
+                    <UButton type="button" color="error" variant="ghost" icon="i-lucide-trash-2"
+                      @click="saleOrderFormStore.removeNewExtraService(index)">
                       Удалить
                     </UButton>
                   </div>
@@ -804,75 +645,34 @@ await initializeForm()
 
           <section class="rounded-3xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
             <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
-              <UFormField
-                label="Сумма"
-                name="totalCost"
-                description="Стоимость продажи до скидки. Подставляется по товарам и доп. услугам."
-              >
-                <UInputNumber
-                  :model-value="state.totalCost"
-                  :min="0"
-                  size="lg"
-                  class="w-full"
-                  @update:model-value="onTotalCostChange"
-                />
+              <UFormField label="Сумма" name="totalCost"
+                description="Стоимость продажи до скидки. Подставляется по товарам и доп. услугам.">
+                <UInputNumber :model-value="state.totalCost" :min="0" size="lg" class="w-full"
+                  @update:model-value="onTotalCostChange" />
               </UFormField>
 
               <div class="space-y-3">
                 <p class="text-sm font-medium text-highlighted">
                   Скидка
                 </p>
-                <div
-                  class="grid grid-cols-2 gap-1 rounded-2xl bg-elevated p-1"
-                  role="group"
-                  aria-label="Как указать скидку"
-                >
-                  <UButton
-                    type="button"
-                    color="neutral"
-                    :variant="discountMode === 'percent' ? 'solid' : 'ghost'"
-                    class="justify-center"
-                    @click="setDiscountMode('percent')"
-                  >
+                <div class="grid grid-cols-2 gap-1 rounded-2xl bg-elevated p-1" role="group"
+                  aria-label="Как указать скидку">
+                  <UButton type="button" color="neutral" :variant="discountMode === 'percent' ? 'solid' : 'ghost'"
+                    class="justify-center" @click="setDiscountMode('percent')">
                     Процент
                   </UButton>
-                  <UButton
-                    type="button"
-                    color="neutral"
-                    :variant="discountMode === 'amount' ? 'solid' : 'ghost'"
-                    class="justify-center"
-                    @click="setDiscountMode('amount')"
-                  >
+                  <UButton type="button" color="neutral" :variant="discountMode === 'amount' ? 'solid' : 'ghost'"
+                    class="justify-center" @click="setDiscountMode('amount')">
                     Сумма
                   </UButton>
                 </div>
-                <UFormField
-                  v-if="discountMode === 'percent'"
-                  label="Процент скидки"
-                  name="saleAmount"
-                >
-                  <UInputNumber
-                    :model-value="state.saleAmount"
-                    :min="0"
-                    :max="100"
-                    size="lg"
-                    class="w-full"
-                    @update:model-value="onDiscountPercentChange"
-                  />
+                <UFormField v-if="discountMode === 'percent'" label="Процент скидки" name="saleAmount">
+                  <UInputNumber :model-value="state.saleAmount" :min="0" :max="100" size="lg" class="w-full"
+                    @update:model-value="onDiscountPercentChange" />
                 </UFormField>
-                <UFormField
-                  v-else
-                  label="Сумма скидки, ₽"
-                  name="saleTotalCost"
-                >
-                  <UInputNumber
-                    :model-value="discountAmount"
-                    :min="0"
-                    :max="state.totalCost"
-                    size="lg"
-                    class="w-full"
-                    @update:model-value="onDiscountAmountChange"
-                  />
+                <UFormField v-else label="Сумма скидки, ₽" name="saleTotalCost">
+                  <UInputNumber :model-value="discountAmount" :min="0" :max="state.totalCost" size="lg" class="w-full"
+                    @update:model-value="onDiscountAmountChange" />
                 </UFormField>
                 <p class="text-sm text-muted">
                   Итого: {{ formatPrice(state.saleTotalCost) }} ₽
@@ -913,10 +713,8 @@ await initializeForm()
                   {{ formatPrice(itemsTotal) }} ₽
                 </dd>
               </div>
-              <div
-                v-if="state.extraServiceIds.length || state.newExtraServices.length"
-                class="flex items-start justify-between gap-3"
-              >
+              <div v-if="state.extraServiceIds.length || state.newExtraServices.length"
+                class="flex items-start justify-between gap-3">
                 <dt class="text-muted">
                   Доп. услуги
                 </dt>
@@ -924,10 +722,7 @@ await initializeForm()
                   {{ formatPrice(extraServicesTotal) }} ₽
                 </dd>
               </div>
-              <div
-                v-if="saleDiscountValue > 0"
-                class="flex items-start justify-between gap-3"
-              >
+              <div v-if="saleDiscountValue > 0" class="flex items-start justify-between gap-3">
                 <dt class="text-muted">
                   Скидка
                 </dt>
@@ -943,10 +738,7 @@ await initializeForm()
                   {{ orderTypeLabel }}
                 </dd>
               </div>
-              <div
-                v-if="selectedPointLabel"
-                class="flex items-start justify-between gap-3"
-              >
+              <div v-if="selectedPointLabel" class="flex items-start justify-between gap-3">
                 <dt class="shrink-0 text-muted">
                   Пункт
                 </dt>
@@ -954,10 +746,7 @@ await initializeForm()
                   {{ selectedPointLabel }}
                 </dd>
               </div>
-              <div
-                v-if="!isSelfPickup && state.deliveryAddress.trim()"
-                class="flex items-start justify-between gap-3"
-              >
+              <div v-if="!isSelfPickup && state.deliveryAddress.trim()" class="flex items-start justify-between gap-3">
                 <dt class="shrink-0 text-muted">
                   Адрес
                 </dt>
@@ -968,22 +757,10 @@ await initializeForm()
             </dl>
 
             <div class="flex flex-col gap-2 border-t border-default px-5 py-4">
-              <UButton
-                type="submit"
-                color="primary"
-                size="lg"
-                block
-                :loading="isSubmitting"
-                :disabled="isLoading"
-              >
+              <UButton type="submit" color="primary" size="lg" block :loading="isSubmitting" :disabled="isLoading">
                 {{ submitLabel }}
               </UButton>
-              <UButton
-                to="/admin/sales/orders"
-                color="neutral"
-                variant="ghost"
-                block
-              >
+              <UButton to="/admin/sales/orders" color="neutral" variant="ghost" block>
                 Отмена
               </UButton>
             </div>
@@ -992,20 +769,10 @@ await initializeForm()
       </div>
     </template>
 
-    <UserSearchModal
-      v-model:open="isUserSearchOpen"
-      @select="handleUserSelect"
-    />
-    <AdminUserCreateModal
-      v-model:open="isCreateUserOpen"
-      link-existing-label="Привязать к продаже"
-      @success="handleUserCreated"
-    />
-    <ProductSearchModal
-      v-model:open="isProductSearchOpen"
-      for-sale
-      :rental-point-id="state.pickupPointId || null"
-      @select="handleProductSelect"
-    />
+    <UserSearchModal v-model:open="isUserSearchOpen" @select="handleUserSelect" />
+    <AdminUserCreateModal v-model:open="isCreateUserOpen" link-existing-label="Привязать к продаже"
+      @success="handleUserCreated" />
+    <ProductSearchModal v-model:open="isProductSearchOpen" for-sale :rental-point-id="state.pickupPointId || null"
+      @select="handleProductSelect" />
   </UForm>
 </template>

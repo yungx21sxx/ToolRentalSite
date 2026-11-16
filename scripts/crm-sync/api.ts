@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util'
 
 import type { BookingListResponse } from './bookings/types.js'
 import type { CRMInventoryItemResponse, CRMInventoryPageResponse } from './products/types.js'
+import type { CRMProductPageResponse } from './sale-products/types.js'
 
 const BASE_URL = 'https://api.rentinhand.ru'
 
@@ -81,6 +82,20 @@ interface FetchRentParams {
   per_page?: number
   page?: number
   search?: string
+}
+
+interface FetchProductParams {
+  per_page?: number
+  page?: number
+  search?: string
+}
+
+export async function fetchProductPage(params: FetchProductParams = {}): Promise<CRMProductPageResponse> {
+  return api<CRMProductPageResponse>('/v2/product', {
+    per_page: params.per_page ?? 100,
+    page: params.page ?? 1,
+    search: params.search ?? ''
+  })
 }
 
 export async function fetchRentPage(params: FetchRentParams = {}): Promise<BookingListResponse> {

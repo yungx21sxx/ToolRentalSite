@@ -51,8 +51,12 @@ function createRentalPointState(
       rentalPointId: rentalPoint.value,
       rentalPointLabel: rentalPoint.label,
       rentalPointAddress: rentalPoint.address,
+      lat: rentalPoint.lat,
+      lng: rentalPoint.lng,
       stockQuantity: existingValue?.stockQuantity ?? 0,
-      isActive: existingValue?.isActive ?? !response.product
+      isActive: existingValue?.isActive ?? !response.product,
+      saleStock: existingValue?.saleStock ?? 0,
+      saleActive: existingValue?.saleActive ?? false
     }
   }).sort((left, right) => {
     return left.rentalPointAddress.localeCompare(right.rentalPointAddress, 'ru')
@@ -153,6 +157,58 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
     } satisfies AdminProductFormState)
   }
 
+  function restoreDraft(draft: AdminProductFormState) {
+    const savedPoints = new Map(draft.rentalPoints.map(point => [point.rentalPointId, point]))
+    const rentalPoints = state.rentalPoints.map((point) => {
+      const saved = savedPoints.get(point.rentalPointId)
+
+      if (!saved) {
+        return point
+      }
+
+      return {
+        ...point,
+        stockQuantity: Number(saved.stockQuantity) || 0,
+        isActive: saved.isActive,
+        saleStock: Number(saved.saleStock) || 0,
+        saleActive: saved.saleActive
+      }
+    })
+
+    Object.assign(state, {
+      name: draft.name,
+      SKU: draft.SKU,
+      InventoryNumber: draft.InventoryNumber,
+      categoryId: draft.categoryId,
+      subCategoryId: draft.subCategoryId,
+      descriptionHTML: draft.descriptionHTML,
+      deposit: Number(draft.deposit) || 0,
+      dailyPrice: Number(draft.dailyPrice) || 0,
+      purchasePrice: Number(draft.purchasePrice) || 0,
+      forRent: draft.forRent,
+      forSale: draft.forSale,
+      salePrice: Number(draft.salePrice) || 0,
+      saleStock: Number(draft.saleStock) || 0,
+      slug: draft.slug,
+      rentalPoints,
+      photos: draft.photos
+    } satisfies AdminProductFormState)
+
+    const categoryExists = categories.value.some(category => category.value === state.categoryId)
+
+    if (!categoryExists) {
+      state.categoryId = ''
+      state.subCategoryId = ''
+      return
+    }
+
+    const selectedSubCategory = subCategories.value.find(subCategory => subCategory.value === state.subCategoryId)
+
+    if (!selectedSubCategory || selectedSubCategory.categoryId !== state.categoryId) {
+      state.subCategoryId = ''
+    }
+  }
+
   function updateOptions(response: AdminProductFormResponse) {
     categories.value = createCategoryOptions(response)
     subCategories.value = createSubCategoryOptions(response)
@@ -190,12 +246,29 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
         rentalPointId: rentalPoint.id,
         rentalPointLabel: rentalPoint.label,
         rentalPointAddress: rentalPoint.address,
+        lat: rentalPoint.lat,
+        lng: rentalPoint.lng,
         stockQuantity: 0,
-        isActive: isCreatingProduct.value
+        isActive: isCreatingProduct.value,
+        saleStock: 0,
+        saleActive: false
       }
     ].sort((left, right) => {
       return left.rentalPointAddress.localeCompare(right.rentalPointAddress, 'ru')
     })
+  }
+
+  function updateRentalPoint(rentalPoint: AdminRentalPointResponse) {
+    const current = state.rentalPoints.find(item => item.rentalPointId === rentalPoint.id)
+
+    if (!current) {
+      return
+    }
+
+    current.rentalPointLabel = rentalPoint.label
+    current.rentalPointAddress = rentalPoint.address
+    current.lat = rentalPoint.lat
+    current.lng = rentalPoint.lng
   }
 
   function removeRentalPoint(rentalPointId: string) {
@@ -207,9 +280,18 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
       (rentalPoint): AdminCreateProductDto['rentalPoints'][number] => ({
         rentalPointId: rentalPoint.rentalPointId,
         stockQuantity: Number(rentalPoint.stockQuantity) || 0,
-        isActive: rentalPoint.isActive
+        isActive: rentalPoint.isActive,
+        saleStock: Number(rentalPoint.saleStock) || 0,
+        saleActive: rentalPoint.saleActive
       })
     )
+    const saleStock = rentalPoints.reduce((total, rentalPoint) => {
+      if (!rentalPoint.saleActive) {
+        return total
+      }
+
+      return total + rentalPoint.saleStock
+    }, 0)
 
     return {
       name: state.name,
@@ -223,7 +305,7 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
       forRent: state.forRent,
       forSale: state.forSale,
       salePrice: Number(state.salePrice) || 0,
-      saleStock: Number(state.saleStock) || 0,
+      saleStock,
       slug: state.slug.trim() || null,
       rentalPoints,
       photos: state.photos.map((photo, index) => ({
@@ -251,9 +333,11 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
     setCategory,
     setSubCategory,
     initialize,
+    restoreDraft,
     updateOptions,
     clear,
     addRentalPoint,
+    updateRentalPoint,
     removeRentalPoint,
     buildCreatePayload,
     buildUpdatePayload

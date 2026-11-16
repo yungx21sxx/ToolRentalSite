@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { CartResponseItem } from '#shared/types/client/response/cart.response'
+import type { ShopCartResponseItem } from '#shared/types/client/response/shop-cart.response'
 
 import { computed } from 'vue'
 
@@ -8,11 +9,12 @@ import { formatPrice } from '~/common/utils/prices'
 import { buildProductRouteQueryFromBookingQuery } from '~/modules/product/utils/product-query'
 
 const props = defineProps<{
-  item: CartResponseItem
-  orderType: OrderType
-  startDate: string | null
-  endDate: string | null
-  rentalPointId: string | null
+  item: CartResponseItem | ShopCartResponseItem
+  mode?: 'rent' | 'sale'
+  orderType?: OrderType
+  startDate?: string | null
+  endDate?: string | null
+  rentalPointId?: string | null
 }>()
 
 const emit = defineEmits<{
@@ -20,17 +22,43 @@ const emit = defineEmits<{
   remove: []
 }>()
 
+const isSale = computed(() => props.mode === 'sale')
+const saleItem = computed(() => isSale.value ? props.item as ShopCartResponseItem : null)
+const rentItem = computed(() => isSale.value ? null : props.item as CartResponseItem)
+
 const productLink = computed(() => {
+  if (saleItem.value) {
+    return {
+      path: `/shop/product/${saleItem.value.id}`
+    }
+  }
+
   return {
     path: `/product/${props.item.id}`,
     query: buildProductRouteQueryFromBookingQuery({
-      orderType: props.orderType,
+      orderType: props.orderType ?? 'self-pickup',
       amount: props.item.amount,
-      startDate: props.startDate,
-      endDate: props.endDate,
-      rentalPointId: props.rentalPointId
+      startDate: props.startDate ?? null,
+      endDate: props.endDate ?? null,
+      rentalPointId: props.rentalPointId ?? null
     })
   }
+})
+
+const quantityMax = computed(() => {
+  if (!saleItem.value || saleItem.value.saleStock < 1) {
+    return undefined
+  }
+
+  return saleItem.value.saleStock
+})
+
+const availabilityLabel = computed(() => {
+  if (isSale.value) {
+    return props.item.isAvailable ? 'В наличии' : 'Нет в наличии'
+  }
+
+  return props.item.isAvailable ? 'Доступен для заявки' : 'Недоступен для заявки'
 })
 
 function handleUpdateAmount(value: number | null | undefined) {
@@ -41,117 +69,146 @@ function handleUpdateAmount(value: number | null | undefined) {
 </script>
 
 <template>
-  <article class="rounded-3xl border border-default bg-default p-3 shadow-sm sm:p-5">
-    <div class="space-y-3 sm:space-y-4">
-      <div class="flex items-stretch gap-3">
-        <NuxtLink
-          :to="productLink"
-          class="w-[96px] shrink-0 self-stretch overflow-hidden rounded-2xl border border-default bg-neutral-50 sm:w-[120px]"
+  <article class="rounded-3xl border border-default bg-default p-4 shadow-sm sm:p-5">
+    <div class="flex gap-3 sm:gap-4">
+      <NuxtLink
+        :to="productLink"
+        class="size-20 shrink-0 overflow-hidden rounded-2xl sm:size-24"
+      >
+        <img
+          v-if="item.photo"
+          :src="item.photo"
+          :alt="item.name"
+          class="size-full object-contain"
+          loading="lazy"
         >
-          <img
-            :src="item.photo || '/product-mock.png'"
-            :alt="item.name"
-            class="h-full w-full object-cover"
-            loading="lazy"
-          >
-        </NuxtLink>
+        <div
+          v-else
+          class="relative flex size-full flex-col items-center justify-center gap-1 overflow-hidden bg-[#f7f4f2]"
+        >
+          <div class="absolute size-10 rounded-full bg-primary/15 blur-xl" />
+          <div class="relative flex size-8 items-center justify-center rounded-xl border border-primary/15 bg-white/90 shadow-sm">
+            <UIcon
+              name="i-lucide-image"
+              class="size-4 text-primary"
+            />
+          </div>
+          <span class="relative text-[10px] font-medium leading-none text-muted">нет фото</span>
+        </div>
+      </NuxtLink>
 
-        <div class="min-w-0 flex-1 space-y-3">
-          <div class="min-w-0 space-y-2">
+      <div class="flex min-w-0 flex-1 flex-col gap-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
             <NuxtLink
               :to="productLink"
-              class="block break-words text-base font-semibold text-highlighted sm:text-lg"
+              class="block break-words text-base font-semibold text-highlighted transition-colors hover:text-primary sm:text-lg"
             >
               {{ item.name }}
             </NuxtLink>
-
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               <span
-                class="inline-flex items-center gap-2"
+                class="inline-flex items-center gap-1.5 font-medium"
                 :class="item.isAvailable ? 'text-[#76b82a]' : 'text-error'"
               >
-                <span class="size-2 rounded-full bg-current" />
-                <span class="font-medium">
-                  {{ item.isAvailable ? 'Доступен для заявки' : 'Недоступен для заявки' }}
-                </span>
+                <span class="size-1.5 shrink-0 rounded-full bg-current" />
+                {{ availabilityLabel }}
               </span>
-
-              <span class="break-words text-muted">
+              <span
+                v-if="item.SKU"
+                class="text-muted"
+              >
                 Артикул: {{ item.SKU }}
               </span>
             </div>
           </div>
 
-          <div class="flex items-center justify-between gap-3 sm:hidden">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              size="sm"
-              icon="i-lucide-trash-2"
-              class="rounded-2xl"
-              aria-label="Удалить товар"
-              @click="emit('remove')"
-            >
-              Удалить
-            </UButton>
-          </div>
-        </div>
-
-        <UButton
-          color="neutral"
-          variant="ghost"
-          square
-          icon="i-lucide-trash-2"
-          class="hidden shrink-0 rounded-2xl sm:inline-flex"
-          aria-label="Удалить товар"
-          @click="emit('remove')"
-        />
-      </div>
-
-      <div class="flex flex-col gap-3 border-t border-default pt-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
-        <div class="flex flex-wrap gap-x-5 gap-y-3">
-          <div>
-            <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
-              Цена
-            </p>
-            <p class="mt-1 text-sm font-semibold text-highlighted sm:text-base">
-              {{ formatPrice(item.dailyPrice) }} руб/сут
-            </p>
-          </div>
-
-          <div>
-            <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
-              Залог
-            </p>
-            <p class="mt-1 text-sm font-semibold text-highlighted sm:text-base">
-              {{ formatPrice(item.deposit) }} руб
-            </p>
-          </div>
-
-          <div>
-            <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
-              Итого
-            </p>
-            <p class="mt-1 text-sm font-semibold text-highlighted sm:text-base">
-              {{ formatPrice(item.totalPrice) }} руб
-            </p>
-          </div>
-        </div>
-
-        <div class="min-w-0 w-full sm:w-[170px]">
-          <p class="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted">
-            Количество
-          </p>
-
-          <UInputNumber
-            :model-value="item.amount"
-            :min="1"
-            :step="1"
-            orientation="horizontal"
-            size="lg"
-            class="max-w-full w-full"
-            @update:model-value="handleUpdateAmount"
+          <UButton
+            color="neutral"
+            variant="ghost"
+            square
+            icon="i-lucide-trash-2"
+            class="shrink-0 rounded-2xl"
+            aria-label="Удалить товар"
+            @click="emit('remove')"
           />
+        </div>
+
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div class="flex flex-wrap gap-x-6 gap-y-3">
+            <div v-if="saleItem">
+              <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+                Цена
+              </p>
+              <p class="mt-1 text-sm font-semibold text-highlighted">
+                {{ formatPrice(saleItem.salePrice) }} руб
+              </p>
+            </div>
+            <div v-if="saleItem">
+              <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+                Остаток
+              </p>
+              <p class="mt-1 text-sm font-semibold text-highlighted">
+                {{ saleItem.saleStock }} шт.
+              </p>
+            </div>
+
+            <template v-else-if="rentItem">
+              <div>
+                <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+                  Сутки
+                </p>
+                <p class="mt-1 text-sm font-semibold text-highlighted">
+                  {{ formatPrice(rentItem.dailyPrice) }} руб
+                </p>
+              </div>
+              <div>
+                <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+                  Срок
+                </p>
+                <p class="mt-1 text-sm font-semibold text-highlighted">
+                  {{ rentItem.rentalDays }} сут.
+                </p>
+              </div>
+              <div>
+                <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+                  Залог
+                </p>
+                <p class="mt-1 text-sm font-semibold text-highlighted">
+                  {{ formatPrice(rentItem.deposit) }} руб
+                </p>
+              </div>
+            </template>
+          </div>
+
+          <div class="flex items-end justify-between gap-4 sm:justify-end">
+            <div class="w-36">
+              <p class="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted">
+                Количество
+              </p>
+              <UInputNumber
+                :model-value="item.amount"
+                :min="1"
+                :max="quantityMax"
+                :disabled="Boolean(saleItem && saleItem.saleStock < 1)"
+                :step="1"
+                orientation="horizontal"
+                size="lg"
+                class="w-full"
+                @update:model-value="handleUpdateAmount"
+              />
+            </div>
+
+            <div class="text-right">
+              <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+                Итого
+              </p>
+              <p class="mt-1 text-xl font-semibold leading-none text-highlighted">
+                {{ formatPrice(item.totalPrice) }}
+                <span class="text-sm font-medium text-muted">руб</span>
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

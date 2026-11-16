@@ -62,13 +62,25 @@ function mapProductItem(product: {
     name: string
   }
   availableIn: Array<{
+    rentalPointId: string
+    saleStock: number
     rentalPoint: {
-      address: string
+      label: string
     }
   }>
-}): AdminProductSearchItemResponse {
+}, forSale: boolean, rentalPointId: string | null): AdminProductSearchItemResponse {
+  const salePoints = forSale
+    ? product.availableIn.map(item => ({
+        rentalPointId: item.rentalPointId,
+        label: item.rentalPoint.label,
+        saleStock: item.saleStock
+      }))
+    : []
+  const selectedPoint = rentalPointId
+    ? salePoints.find(point => point.rentalPointId === rentalPointId)
+    : undefined
   const rentPointName = product.availableIn.length
-    ? product.availableIn.map(item => item.rentalPoint.address).join(', ')
+    ? product.availableIn.map(item => item.rentalPoint.label).join(', ')
     : 'Пункт не указан'
 
   return {
@@ -78,7 +90,8 @@ function mapProductItem(product: {
     dailyPrice: product.dailyPrice,
     deposit: product.deposit,
     salePrice: product.salePrice,
-    saleStock: product.saleStock,
+    saleStock: forSale ? (selectedPoint?.saleStock ?? 0) : product.saleStock,
+    salePoints,
     rentPointName,
     subcategoryName: product.subCategory.name,
     photoURL: product.photo
@@ -89,7 +102,7 @@ export default defineEventHandler(async (event): Promise<AdminProductSearchRespo
   const dto = normalizeSearchDto(await readBody<ProductSearchDto>(event))
   const where: Prisma.ProductWhereInput = {
     ...(dto.forSale ? { forSale: true } : {}),
-    ...(dto.rentalPointId
+    ...(dto.rentalPointId && !dto.forSale
       ? {
           availableIn: {
             some: {
@@ -160,25 +173,33 @@ export default defineEventHandler(async (event): Promise<AdminProductSearchRespo
         }
       },
       availableIn: {
-        ...(dto.rentalPointId
+        ...(dto.forSale
           ? {
               where: {
-                rentalPointId: dto.rentalPointId,
-                isActive: true
+                saleActive: true
               }
             }
-          : {
-              take: 3
-            }),
+          : dto.rentalPointId
+            ? {
+                where: {
+                  rentalPointId: dto.rentalPointId,
+                  isActive: true
+                }
+              }
+            : {
+                take: 3
+              }),
         orderBy: {
           rentalPoint: {
-            address: 'asc'
+            label: 'asc'
           }
         },
         select: {
+          rentalPointId: true,
+          saleStock: true,
           rentalPoint: {
             select: {
-              address: true
+              label: true
             }
           }
         }
@@ -188,6 +209,6 @@ export default defineEventHandler(async (event): Promise<AdminProductSearchRespo
 
   return {
     items: orderProductsByMatchedIds(products, matchedIds)
-      .map(mapProductItem)
+      .map(product => mapProductItem(product, dto.forSale, dto.rentalPointId))
   }
 })

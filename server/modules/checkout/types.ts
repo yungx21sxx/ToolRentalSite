@@ -1,4 +1,6 @@
+import type { SaleOrderStatus } from '#shared/enums/sale-orders'
 import type { CheckoutDto } from '#shared/types/client/dto/checkout.dto'
+import type { ShopCheckoutDto } from '#shared/types/client/dto/shop-checkout.dto'
 
 export interface CheckoutResponse {
   bookingId: string
@@ -21,6 +23,8 @@ export interface NormalizedCheckoutPayload {
   orderType: 'delivery' | 'self-pickup'
   rentalPointId: string | null
   deliveryAddress: string | null
+  deliveryLongitude: number | null
+  deliveryLatitude: number | null
   parsedStartDate: Date
   parsedEndDate: Date
   name: string
@@ -41,5 +45,17 @@ export interface ResolveBookingClientParams {
 
 export interface CreateCheckoutBookingParams {
   dto: CheckoutDto
+  sessionUserId: string | null
+}
+
+export interface ShopCheckoutResponse {
+  saleOrderId: string
+  status: SaleOrderStatus
+  clientId: string | null
+  createdTemporaryUser: boolean
+}
+
+export interface CreateCheckoutSaleOrderParams {
+  dto: ShopCheckoutDto
   sessionUserId: string | null
 }

@@ -4,7 +4,7 @@ import type {
   SearchType,
   UserSource
 } from '#shared/types/admin/dto/user-table-fetch.dto'
-import type { AdminUserCurrentBookingStatus, AdminUserTableRowResponse } from '#shared/types/admin/response/user-table.response'
+import type { AdminUserTableRowResponse } from '#shared/types/admin/response/user-table.response'
 import type { UserRoles } from '#shared/types/client/response/auth-user.response'
 
 import { h } from 'vue'
@@ -134,32 +134,4 @@ export const roleLabelMap: Record<UserRoles, string> = {
   User: 'Пользователь'
 }
 
-export const bookingStatusMap: Record<
-  Exclude<AdminUserCurrentBookingStatus, null>,
-  { label: string, className: string }
-> = {
-  SiteRequest: {
-    label: 'Заявка с сайта',
-    className: 'border-warning/30 bg-warning/10 text-warning'
-  },
-  InProgress: {
-    label: 'В процессе',
-    className: 'border-primary/20 bg-primary/10 text-primary'
-  },
-  Booked: {
-    label: 'Забронирована',
-    className: 'border-info/30 bg-info/10 text-info'
-  },
-  Cancelled: {
-    label: 'Отменена',
-    className: 'border-default bg-elevated text-muted'
-  },
-  Closed: {
-    label: 'Закрыта',
-    className: 'border-success/30 bg-success/10 text-success'
-  },
-  Overdue: {
-    label: 'Просрочена',
-    className: 'border-error/30 bg-error/10 text-error'
-  }
-}
+export { bookingStatusMap } from '~/common/orders/status'

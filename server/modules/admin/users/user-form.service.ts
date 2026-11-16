@@ -7,6 +7,7 @@ import type {
   AdminUserUpsertResponse
 } from '#shared/types/admin/user-crud'
 
+import { writeActivityLog } from '#server/modules/admin/activity-log/service'
 import { prisma } from '#server/shared/prisma'
 
 function formatDateForInput(value: Date | null) {
@@ -184,7 +185,8 @@ function toUserResponse(
 }
 
 export async function createAdminUser(
-  payload: NormalizedAdminUserPayload
+  payload: NormalizedAdminUserPayload,
+  actorId: string | null
 ): Promise<AdminUserUpsertResponse> {
   const [userByEmail, userByPhone] = await Promise.all([
     payload.email
@@ -224,35 +226,50 @@ export async function createAdminUser(
     })
   }
 
-  const user = await prisma.user.create({
-    data: {
-      temporary: true,
-      role: payload.role,
-      name: payload.name,
-      surname: payload.surname,
-      patronymic: payload.patronymic,
-      source: 'Manual',
-      email: payload.email,
-      phone: payload.phone,
-      address: payload.address,
-      comment: payload.comment,
-      clientType: payload.clientType,
-      birthday: payload.birthday,
-      passportSeries: payload.passportSeries,
-      passportNumber: payload.passportNumber,
-      passportIssuedBy: payload.passportIssuedBy,
-      passportDepartmentCode: payload.passportDepartmentCode,
-      passportIssuedAt: payload.passportIssuedAt,
-      birthPlace: payload.birthPlace
-    },
-    select: userIdentitySelect
+  const user = await prisma.$transaction(async (tx) => {
+    const created = await tx.user.create({
+      data: {
+        temporary: true,
+        role: payload.role,
+        name: payload.name,
+        surname: payload.surname,
+        patronymic: payload.patronymic,
+        source: 'Manual',
+        email: payload.email,
+        phone: payload.phone,
+        address: payload.address,
+        comment: payload.comment,
+        clientType: payload.clientType,
+        birthday: payload.birthday,
+        passportSeries: payload.passportSeries,
+        passportNumber: payload.passportNumber,
+        passportIssuedBy: payload.passportIssuedBy,
+        passportDepartmentCode: payload.passportDepartmentCode,
+        passportIssuedAt: payload.passportIssuedAt,
+        birthPlace: payload.birthPlace
+      },
+      select: userIdentitySelect
+    })
+    const userLabel = [created.surname, created.name, created.patronymic].filter(Boolean).join(' ') || created.phone
+
+    await writeActivityLog(tx, {
+      actorId,
+      action: 'Create',
+      entityType: 'User',
+      entityId: created.id,
+      entityLabel: userLabel,
+      summary: `Создан пользователь «${userLabel}»`
+    })
+
+    return created
   })
 
   return toUserResponse(user, false)
 }
 
 export async function updateAdminUser(
-  payload: NormalizedAdminEditUserPayload
+  payload: NormalizedAdminEditUserPayload,
+  actorId: string | null
 ): Promise<AdminUserUpsertResponse> {
   await validateAdminUserPayload(payload, payload.id)
 
@@ -273,34 +290,48 @@ export async function updateAdminUser(
     })
   }
 
-  const user = await prisma.user.update({
-    where: {
-      id: payload.id
-    },
-    data: {
-      role: payload.role,
-      name: payload.name,
-      surname: payload.surname,
-      patronymic: payload.patronymic,
-      emailVerified: payload.emailVerified ?? existingUser.emailVerified,
-      source: payload.source,
-      email: payload.email,
-      phone: payload.phone,
-      address: payload.address,
-      comment: payload.comment,
-      clientType: payload.clientType,
-      saleAmount: payload.saleAmount ?? existingUser.saleAmount,
-      birthday: payload.birthday,
-      passportSeries: payload.passportSeries,
-      passportNumber: payload.passportNumber,
-      passportIssuedBy: payload.passportIssuedBy,
-      passportDepartmentCode: payload.passportDepartmentCode,
-      passportIssuedAt: payload.passportIssuedAt,
-      birthPlace: payload.birthPlace
-    },
-    select: {
-      id: true
-    }
+  const userLabel = [payload.surname, payload.name, payload.patronymic].filter(Boolean).join(' ') || payload.phone
+  const user = await prisma.$transaction(async (tx) => {
+    const updated = await tx.user.update({
+      where: {
+        id: payload.id
+      },
+      data: {
+        role: payload.role,
+        name: payload.name,
+        surname: payload.surname,
+        patronymic: payload.patronymic,
+        emailVerified: payload.emailVerified ?? existingUser.emailVerified,
+        source: payload.source,
+        email: payload.email,
+        phone: payload.phone,
+        address: payload.address,
+        comment: payload.comment,
+        clientType: payload.clientType,
+        saleAmount: payload.saleAmount ?? existingUser.saleAmount,
+        birthday: payload.birthday,
+        passportSeries: payload.passportSeries,
+        passportNumber: payload.passportNumber,
+        passportIssuedBy: payload.passportIssuedBy,
+        passportDepartmentCode: payload.passportDepartmentCode,
+        passportIssuedAt: payload.passportIssuedAt,
+        birthPlace: payload.birthPlace
+      },
+      select: {
+        id: true
+      }
+    })
+
+    await writeActivityLog(tx, {
+      actorId,
+      action: 'Update',
+      entityType: 'User',
+      entityId: updated.id,
+      entityLabel: userLabel,
+      summary: `Изменён пользователь «${userLabel}»`
+    })
+
+    return updated
   })
 
   return {

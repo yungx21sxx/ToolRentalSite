@@ -77,6 +77,11 @@ export type ProductRentalPoint = Prisma.ProductRentalPointModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model ActivityLog
+ * 
+ */
+export type ActivityLog = Prisma.ActivityLogModel
+/**
  * Model EmailVerificationCode
  * 
  */

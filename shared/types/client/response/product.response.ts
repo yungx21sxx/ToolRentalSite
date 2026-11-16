@@ -21,7 +21,7 @@ export interface ProductPhotoResponse {
 
 export interface ProductRentalPointAvailabilityResponse {
   rentalPointId: string
-  address: string
+  label: string
   stockQuantity: number
 }
 
@@ -39,6 +39,12 @@ export interface ProductResponse {
   totalPrice: number
   availableQuantity: number
   rentalPoints: ProductRentalPointAvailabilityResponse[]
+  salePoints: ProductRentalPointAvailabilityResponse[]
   isAvailable: boolean
+  forRent: boolean
+  forSale: boolean
+  salePrice: number
+  saleStock: number
+  slug: string | null
   subCategory: ProductSubCategoryResponse
 }

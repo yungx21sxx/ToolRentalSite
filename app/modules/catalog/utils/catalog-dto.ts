@@ -1,5 +1,5 @@
 import type { LocationQuery, LocationQueryRaw, LocationQueryValue } from 'vue-router'
-import type { CatalogFetchDto, OrderType, SortByOption } from '#shared/types/client/dto/catalog-fetch.dto'
+import type { CatalogFetchDto, CatalogMode, OrderType, SortByOption } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { CatalogQueryDto } from '#shared/types/client/dto/catalog-query.dto'
 import type { CatalogFilters } from '~/modules/catalog/types/catalog-filters'
 
@@ -108,16 +108,30 @@ export function buildCatalogPageFromRoute(query: LocationQuery) {
   return parsePositiveInteger(getQueryValue(query.page), 1)
 }
 
-export function buildCatalogPath(categorySlug?: string | null, subcategorySlug?: string | null) {
+export function isShopCatalogPath(path: string) {
+  return path === '/shop/catalog' || path.startsWith('/shop/catalog/')
+}
+
+export function catalogModeFromPath(path: string): CatalogMode {
+  return isShopCatalogPath(path) ? 'sale' : 'rent'
+}
+
+export function buildCatalogPath(
+  categorySlug?: string | null,
+  subcategorySlug?: string | null,
+  mode: CatalogMode = 'rent'
+) {
+  const prefix = mode === 'sale' ? '/shop/catalog' : '/catalog'
+
   if (categorySlug && subcategorySlug) {
-    return `/catalog/${categorySlug}/${subcategorySlug}`
+    return `${prefix}/${categorySlug}/${subcategorySlug}`
   }
 
   if (categorySlug) {
-    return `/catalog/${categorySlug}`
+    return `${prefix}/${categorySlug}`
   }
 
-  return '/catalog'
+  return prefix
 }
 
 export function buildCatalogQueryFromFilters(
@@ -138,9 +152,17 @@ export function buildCatalogQueryFromFilters(
 export function buildCatalogRouteQueryFromFilters(
   filters: CatalogFilters,
   page = 1,
-  rentalPointId: string | null = null
+  rentalPointId: string | null = null,
+  mode: CatalogMode = 'rent'
 ): LocationQueryRaw {
   const query = buildCatalogQueryFromFilters(filters, page, rentalPointId)
+
+  if (mode === 'sale') {
+    return {
+      page: query.page && query.page > 1 ? query.page : undefined,
+      sortBy: query.sortBy && query.sortBy !== 'default' ? query.sortBy : undefined
+    }
+  }
 
   return {
     orderType: query.orderType && query.orderType !== 'self-pickup' ? query.orderType : undefined,
@@ -155,11 +177,18 @@ export function buildCatalogRouteQueryFromFilters(
 export function buildCatalogDtoFromFilters(
   filters: CatalogFilters,
   page = 1,
-  rentalPointId: string | null = null
+  rentalPointId: string | null = null,
+  mode: CatalogMode = 'rent'
 ): CatalogFetchDto {
+  const query = buildCatalogQueryFromFilters(filters, page, mode === 'sale' ? null : rentalPointId)
+
   return {
+    mode,
     orderType: filters.orderType ?? 'self-pickup',
-    ...buildCatalogQueryFromFilters(filters, page, rentalPointId),
+    ...query,
+    rentalPointId: mode === 'sale' ? null : query.rentalPointId,
+    startDate: mode === 'sale' ? null : query.startDate,
+    endDate: mode === 'sale' ? null : query.endDate,
     category: filters.category,
     subcategory: filters.subcategory
   }

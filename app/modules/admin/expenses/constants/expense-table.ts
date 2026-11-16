@@ -28,5 +28,9 @@ export const adminExpensesTableColumns = [
   {
     accessorKey: 'comment',
     header: 'Комментарий'
+  },
+  {
+    accessorKey: 'actions',
+    header: ''
   }
 ] as const

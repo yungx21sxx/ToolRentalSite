@@ -4,6 +4,7 @@ import type { CheckoutCustomerFormState } from '../types/checkout-form'
 
 import { computed, watch } from 'vue'
 import { useAuth } from '~/common/auth/useAuth'
+import DeliveryQuoteField from '~/common/ui/delivery/DeliveryQuoteField.vue'
 import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
 
 const props = defineProps<{
@@ -14,7 +15,7 @@ const authStore = useAuth()
 const state = defineModel<CheckoutCustomerFormState>({
   required: true,
   default: () => ({
-    deliveryAddress: '',
+    deliveryQuote: null,
     name: '',
     surname: '',
     email: '',
@@ -62,19 +63,12 @@ watch(
 <template>
   <div class="rounded-3xl border border-default bg-default p-5 shadow-sm">
     <div class="space-y-4">
-      <UFormField
+      <DeliveryQuoteField
         v-if="isDelivery"
-        label="Адрес доставки"
+        v-model="state.deliveryQuote"
+        variant="customer"
         name="deliveryAddress"
-      >
-        <UTextarea
-          v-model="state.deliveryAddress"
-          :rows="3"
-          autoresize
-          placeholder="Укажите полный адрес доставки, подъезд, этаж, код домофона и другие детали."
-          class="w-full"
-        />
-      </UFormField>
+      />
 
       <div class="space-y-1">
         <h2 class="text-xl font-semibold text-highlighted">

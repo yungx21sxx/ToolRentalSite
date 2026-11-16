@@ -2,13 +2,17 @@
 import { storeToRefs } from 'pinia'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
+import DatePickerModal from '~/common/ui/date-pickers/DatePickerModal.vue'
+import { formatDateRange } from '~/common/utils/dates'
 import { fetchAdminBookingsTable } from '../api/bookings.api'
 import { useBookingContractPdf } from '../composables/useBookingContractPdf'
 import { bookingSortingOptions } from '../constants/booking-sorting'
 import {
   ADMIN_BOOKINGS_TABLE_KEY,
   bookingStatusOptions,
-  pageSizeOptions
+  clientSearchTypeOptions,
+  pageSizeOptions,
+  productSearchTypeOptions
 } from '../constants/booking-table'
 import { bookingTypeOptions } from '../constants/booking-type-options'
 import { bookingViewItems } from '../constants/booking-view'
@@ -18,11 +22,17 @@ import AdminBookingsDataTable from './AdminBookingsDataTable.vue'
 import BookingContractDocument from './BookingContractDocument.vue'
 
 const bookingsTableStore = useAdminBookingsTableStore()
+const isDatePickerOpen = ref(false)
 
 const {
   page,
   startDate,
   endDate,
+  isFiltersOpen,
+  productSearchType,
+  rawProductSearchQuery,
+  clientSearchType,
+  rawClientSearchQuery,
   requestBody,
   hasActiveFilters,
   categoryOptions,
@@ -111,142 +121,166 @@ const listSortingModel = computed({
   }
 })
 
-function onDateChange(type: 'start' | 'end', value: string | number) {
-  const normalizedValue = String(value ?? '').trim() || null
+function parseInputDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
 
-  if (type === 'start') {
-    bookingsTableStore.setStartDate(normalizedValue)
-    return
+  if (!match) {
+    return new Date(value)
   }
 
-  bookingsTableStore.setEndDate(normalizedValue)
+  const [, year, month, day] = match
+
+  return new Date(Number(year), Number(month) - 1, Number(day))
+}
+
+function formatDateForInput(date: Date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+const selectedDates = computed({
+  get() {
+    return {
+      startDate: startDate.value ? parseInputDate(startDate.value) : null,
+      endDate: endDate.value ? parseInputDate(endDate.value) : null
+    }
+  },
+  set(value: { startDate: Date | null, endDate: Date | null }) {
+    bookingsTableStore.setStartDate(value.startDate ? formatDateForInput(value.startDate) : null)
+    bookingsTableStore.setEndDate(value.endDate ? formatDateForInput(value.endDate) : null)
+  }
+})
+const formattedSelectedDates = computed(() => {
+  return formatDateRange({
+    startDate: selectedDates.value.startDate,
+    endDate: selectedDates.value.endDate,
+    emptyLabel: 'Выбрать период',
+    month: 'long'
+  })
+})
+const productSearchPlaceholder = computed(() => {
+  return productSearchType.value === 'sku' ? 'Введите артикул' : 'Введите название'
+})
+const clientSearchPlaceholder = computed(() => {
+  return clientSearchType.value === 'phone' ? 'Введите телефон' : 'Введите ФИО'
+})
+
+function onProductSearchInput(value: string | number) {
+  bookingsTableStore.applyProductSearchQuery(String(value ?? ''))
+}
+
+function onProductSearchTypeChange(value: string | number) {
+  bookingsTableStore.setProductSearchType(value === 'sku' ? 'sku' : 'name')
+}
+
+function onClientSearchInput(value: string | number) {
+  bookingsTableStore.applyClientSearchQuery(String(value ?? ''))
+}
+
+function onClientSearchTypeChange(value: string | number) {
+  bookingsTableStore.setClientSearchType(value === 'phone' ? 'phone' : 'full-name')
 }
 </script>
 
 <template>
-  <section class="space-y-6">
-    <div class="space-y-2">
-      <h2 class="text-2xl font-semibold text-highlighted sm:text-3xl">
-        Брони
-      </h2>
-      <p class="text-sm text-muted">
-        Таблица работает с серверной пагинацией и фильтрами по датам, статусу, категории, подкатегории и пункту выдачи.
-      </p>
+  <section class="space-y-5">
+    <div class="flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h2 class="text-2xl font-semibold text-highlighted sm:text-3xl">
+          Брони
+        </h2>
+        <p class="mt-1 text-sm text-muted">
+          Найдено: <span class="font-medium text-highlighted">{{ meta.total }}</span>
+        </p>
+      </div>
+
       <UButton
         to="/admin/bookings/create"
         icon="i-lucide-plus"
-        class="justify-center rounded-2xl mt-4"
+        class="shrink-0 rounded-xl"
+        aria-label="Создать бронь"
       >
-        Создать бронь
+        <span class="hidden sm:inline">Создать бронь</span>
       </UButton>
     </div>
 
-    <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-      <div class="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-        <UFormField label="Дата начала от">
+    <div class="flex flex-col gap-2">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <UButton
+          color="neutral"
+          variant="outline"
+          size="lg"
+          class="w-full justify-between rounded-xl sm:w-72 sm:shrink-0"
+          @click="isDatePickerOpen = true"
+        >
+          <span class="truncate">{{ formattedSelectedDates }}</span>
+          <UIcon name="i-lucide-calendar-range" class="size-4 shrink-0" />
+        </UButton>
+
+        <div class="flex min-w-0 flex-1 items-center gap-2">
+          <USelect
+            :model-value="productSearchType"
+            :items="productSearchTypeOptions"
+            value-key="value"
+            label-key="label"
+            size="lg"
+            class="w-36 shrink-0"
+            aria-label="Тип поиска товара"
+            @update:model-value="onProductSearchTypeChange"
+          />
           <UInput
-            :model-value="startDate ?? ''"
-            type="date"
-            class="w-full"
-            @update:model-value="onDateChange('start', $event)"
+            :model-value="rawProductSearchQuery"
+            :placeholder="productSearchPlaceholder"
+            icon="i-lucide-search"
+            size="lg"
+            class="min-w-0 flex-1"
+            @update:model-value="onProductSearchInput"
           />
-        </UFormField>
+        </div>
 
-        <UFormField label="Дата конца до">
-          <UInput
-            :model-value="endDate ?? ''"
-            type="date"
-            class="w-full"
-            @update:model-value="onDateChange('end', $event)"
-          />
-        </UFormField>
+        <UButton
+          color="neutral"
+          variant="ghost"
+          icon="i-lucide-refresh-cw"
+          size="lg"
+          class="shrink-0 rounded-xl"
+          aria-label="Обновить"
+          :loading="pending"
+          @click="refresh()"
+        />
 
-        <UFormField label="Статус">
-          <USelect
-            v-model="statusModel"
-            :items="bookingStatusOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField label="Тип заказа">
-          <USelect
-            v-model="typeModel"
-            :items="bookingTypeOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField label="Категория">
-          <USelect
-            v-model="categoryModel"
-            :items="categoryOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField label="Подкатегория">
-          <USelect
-            v-model="subcategoryModel"
-            :items="subcategoryOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-            :disabled="subcategoryOptions.length <= 1"
-          />
-        </UFormField>
-
-        <UFormField label="Пункт выдачи">
-          <USelect
-            v-model="rentalPointModel"
-            :items="rentalPointOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField label="На странице">
-          <USelect
-            v-model="pageSizeModel"
-            :items="pageSizeOptions"
-            value-key="value"
-            label-key="label"
-            class="w-full"
-          />
-        </UFormField>
+        <UButton
+          icon="i-lucide-sliders-horizontal"
+          size="lg"
+          class="w-full justify-center rounded-xl sm:w-auto sm:shrink-0"
+          @click="isFiltersOpen = true"
+        >
+          Фильтры
+        </UButton>
       </div>
 
-      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-muted">
-          Найдено: <span class="font-medium text-highlighted">{{ meta.total }}</span>
-        </p>
-
-        <div class="flex flex-wrap gap-2">
-          <UButton
-            color="neutral"
-            variant="outline"
-            :disabled="pending"
-            @click="refresh()"
-          >
-            Обновить
-          </UButton>
-
-          <UButton
-            color="neutral"
-            variant="ghost"
-            :disabled="!hasActiveFilters"
-            @click="bookingsTableStore.resetFilters"
-          >
-            Сбросить
-          </UButton>
-        </div>
+      <div class="flex min-w-0 items-center gap-2">
+        <USelect
+          :model-value="clientSearchType"
+          :items="clientSearchTypeOptions"
+          value-key="value"
+          label-key="label"
+          size="lg"
+          class="w-36 shrink-0"
+          aria-label="Тип поиска клиента"
+          @update:model-value="onClientSearchTypeChange"
+        />
+        <UInput
+          :model-value="rawClientSearchQuery"
+          :placeholder="clientSearchPlaceholder"
+          icon="i-lucide-search"
+          size="lg"
+          class="min-w-0 flex-1"
+          @update:model-value="onClientSearchInput"
+        />
       </div>
     </div>
 
@@ -278,7 +312,7 @@ function onDateChange(type: 'start' | 'end', value: string | number) {
       v-else
       class="space-y-4"
     >
-      <div class="flex flex-col gap-3 rounded-3xl border border-default bg-default p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <UTabs
           v-model="viewMode"
           :items="bookingViewItems"
@@ -324,6 +358,102 @@ function onDateChange(type: 'start' | 'end', value: string | number) {
         @generate-contract="generateContractPdf"
       />
     </div>
+
+    <DatePickerModal
+      v-model:open="isDatePickerOpen"
+      v-model:dates="selectedDates"
+      without-min-date
+    />
+
+    <USlideover
+      v-model:open="isFiltersOpen"
+      side="right"
+      title="Фильтры"
+      :ui="{ content: 'max-w-md' }"
+    >
+      <template #body>
+        <div class="space-y-6">
+          <UFormField label="Статус">
+            <USelect
+              v-model="statusModel"
+              :items="bookingStatusOptions"
+              value-key="value"
+              label-key="label"
+              class="w-full"
+            />
+          </UFormField>
+
+          <UFormField label="Тип заказа">
+            <USelect
+              v-model="typeModel"
+              :items="bookingTypeOptions"
+              value-key="value"
+              label-key="label"
+              class="w-full"
+            />
+          </UFormField>
+
+          <UFormField label="Категория">
+            <USelect
+              v-model="categoryModel"
+              :items="categoryOptions"
+              value-key="value"
+              label-key="label"
+              class="w-full"
+            />
+          </UFormField>
+
+          <UFormField label="Подкатегория">
+            <USelect
+              v-model="subcategoryModel"
+              :items="subcategoryOptions"
+              value-key="value"
+              label-key="label"
+              class="w-full"
+              :disabled="subcategoryOptions.length <= 1"
+            />
+          </UFormField>
+
+          <UFormField label="Пункт выдачи">
+            <USelect
+              v-model="rentalPointModel"
+              :items="rentalPointOptions"
+              value-key="value"
+              label-key="label"
+              class="w-full"
+            />
+          </UFormField>
+
+          <UFormField label="На странице">
+            <USelect
+              v-model="pageSizeModel"
+              :items="pageSizeOptions"
+              value-key="value"
+              label-key="label"
+              class="w-full"
+            />
+          </UFormField>
+
+          <div class="flex gap-2">
+            <UButton
+              class="flex-1 justify-center"
+              @click="isFiltersOpen = false"
+            >
+              Применить
+            </UButton>
+            <UButton
+              color="neutral"
+              variant="outline"
+              class="flex-1 justify-center"
+              :disabled="!hasActiveFilters"
+              @click="bookingsTableStore.resetFilters"
+            >
+              Сбросить
+            </UButton>
+          </div>
+        </div>
+      </template>
+    </USlideover>
 
     <div
       class="pointer-events-none fixed left-[-20000px] top-0"

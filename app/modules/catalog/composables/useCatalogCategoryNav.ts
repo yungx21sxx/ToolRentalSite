@@ -1,12 +1,15 @@
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
+import { useRoute } from '#app'
 
 import { useCatalogStore } from '../stores/catalog'
-import { buildCatalogPath, buildCatalogRouteQueryFromFilters } from '../utils/catalog-dto'
+import { buildCatalogPath, buildCatalogRouteQueryFromFilters, catalogModeFromPath } from '../utils/catalog-dto'
 
 export function useCatalogCategoryNav() {
+  const route = useRoute()
   const catalogStore = useCatalogStore()
   const { categories, isCategoriesLoading, filters, rentalPointId } = storeToRefs(catalogStore)
+  const mode = computed(() => catalogModeFromPath(route.path))
 
   const orderedCategories = computed(() => {
     const selectedSlug = filters.value.category
@@ -43,23 +46,23 @@ export function useCatalogCategoryNav() {
 
   function categoryRoute(categorySlug: string) {
     return {
-      path: buildCatalogPath(categorySlug),
+      path: buildCatalogPath(categorySlug, null, mode.value),
       query: buildCatalogRouteQueryFromFilters({
         ...filters.value,
         category: categorySlug,
         subcategory: null
-      }, 1, rentalPointId.value)
+      }, 1, rentalPointId.value, mode.value)
     }
   }
 
   function subcategoryRoute(categorySlug: string, subSlug: string) {
     return {
-      path: buildCatalogPath(categorySlug, subSlug),
+      path: buildCatalogPath(categorySlug, subSlug, mode.value),
       query: buildCatalogRouteQueryFromFilters({
         ...filters.value,
         category: categorySlug,
         subcategory: subSlug
-      }, 1, rentalPointId.value)
+      }, 1, rentalPointId.value, mode.value)
     }
   }
 
@@ -76,6 +79,7 @@ export function useCatalogCategoryNav() {
   }
 
   return {
+    mode,
     categories,
     isCategoriesLoading,
     filters,

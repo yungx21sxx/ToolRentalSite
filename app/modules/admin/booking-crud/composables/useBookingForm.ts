@@ -75,7 +75,7 @@ export function useBookingForm({
         const payload = bookingFormStore.buildUpdatePayload(currentBookingId)
 
         await updateBooking.execute(payload)
-        await initializeForm()
+        await navigateTo('/admin/bookings')
         return
       }
 

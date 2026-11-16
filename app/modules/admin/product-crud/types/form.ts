@@ -15,8 +15,12 @@ export interface AdminProductRentalPointState {
   rentalPointId: string
   rentalPointLabel: string
   rentalPointAddress: string
+  lat: number | null
+  lng: number | null
   stockQuantity: number
   isActive: boolean
+  saleStock: number
+  saleActive: boolean
 }
 
 export interface AdminProductFormState {

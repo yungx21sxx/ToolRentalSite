@@ -3,7 +3,7 @@ import { createError, navigateTo, useRoute } from '#app'
 
 import { ApiError } from '~/common/api/client'
 import { useCartStore } from '~/common/stores/cart'
-import { useRentalPointStore } from '~/common/stores/rental-point'
+import { useSiteStore } from '~/common/stores/site'
 import { useProductStore } from '../stores/product'
 import {
   buildProductBookingQueryFromRoute,
@@ -13,7 +13,7 @@ import {
 export async function useProductPage() {
   const route = useRoute()
   const cartStore = useCartStore()
-  const rentalPointStore = useRentalPointStore()
+  const siteStore = useSiteStore()
   const productStore = useProductStore()
 
   const datesChangeInCartConfirmModal = ref(false)
@@ -50,14 +50,16 @@ export async function useProductPage() {
     const bookingOrderType = typeof route.query.orderType === 'string'
       ? routeBookingQuery.orderType
       : cartStore.orderType
+    const rentalPointId = routeBookingQuery.rentalPointId ?? siteStore.selectedRentalPointId
 
     productStore.setBookingQuery({
       ...routeBookingQuery,
       orderType: bookingOrderType,
       startDate: routeBookingQuery.startDate ?? cartStore.startDate,
-      endDate: routeBookingQuery.endDate ?? cartStore.endDate
+      endDate: routeBookingQuery.endDate ?? cartStore.endDate,
+      rentalPointId
     })
-    rentalPointStore.setSelectedRentalPoint(routeBookingQuery.rentalPointId)
+    siteStore.setSelectedRentalPoint(rentalPointId)
   }
 
   async function loadProductOrThrow() {
@@ -76,7 +78,19 @@ export async function useProductPage() {
   }
 
   function watchBookingQuery() {
+    if (siteStore.mode === 'sale') {
+      watch(productId, async () => {
+        await loadProductOrThrow()
+        await productStore.loadSimilar()
+      })
+      return
+    }
+
     watch(() => productStore.bookingQuery, async (next, previous) => {
+      if (!route.path.startsWith('/product/')) {
+        return
+      }
+
       const previousStartDate = previous?.startDate ?? null
       const previousEndDate = previous?.endDate ?? null
       const hasDateRangeChanged = next.startDate !== previousStartDate
@@ -85,7 +99,7 @@ export async function useProductPage() {
         && next.startDate === null
         && next.endDate === null
 
-      rentalPointStore.setSelectedRentalPoint(next.rentalPointId)
+      siteStore.setSelectedRentalPoint(next.rentalPointId)
 
       await navigateTo({
         path: route.path,
@@ -106,6 +120,17 @@ export async function useProductPage() {
 
       await loadProductOrThrow()
     })
+  }
+
+  if (siteStore.mode === 'sale') {
+    await loadProductOrThrow()
+    await productStore.loadSimilar()
+
+    return {
+      datesChangeInCartConfirmModal,
+      datesChangeInCartConfirm,
+      watchBookingQuery
+    }
   }
 
   syncProductBookingStateFromRoute()

@@ -13,6 +13,21 @@ function normalizeNullableString(value: string | null | undefined) {
   return value?.trim() || null
 }
 
+export function normalizeOptionalCoordinate(value: number | null | undefined) {
+  if (value === null || value === undefined) {
+    return null
+  }
+
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Координаты адреса указаны некорректно.'
+    })
+  }
+
+  return value
+}
+
 function parseRequiredDate(value: string | null | undefined, label: string) {
   const normalizedValue = normalizeNullableString(value)
 
@@ -60,6 +75,8 @@ export function normalizeCheckoutPayload(dto: CheckoutDto): NormalizedCheckoutPa
   const comment = normalizeNullableString(dto.comment)
   const rentalPointId = normalizeNullableString(dto.rentalPointId)
   const deliveryAddress = normalizeNullableString(dto.deliveryAddress)
+  const deliveryLongitude = normalizeOptionalCoordinate(dto.deliveryLongitude)
+  const deliveryLatitude = normalizeOptionalCoordinate(dto.deliveryLatitude)
   const parsedStartDate = parseRequiredDate(dto.startDate, 'Дата начала аренды')
   const parsedEndDate = parseRequiredDate(dto.endDate, 'Дата окончания аренды')
 
@@ -91,7 +108,14 @@ export function normalizeCheckoutPayload(dto: CheckoutDto): NormalizedCheckoutPa
     })
   }
 
-  if (orderType === 'delivery' && !deliveryAddress) {
+  if (
+    orderType === 'delivery'
+    && (
+      !deliveryAddress
+      || deliveryLongitude === null
+      || deliveryLatitude === null
+    )
+  ) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Укажите адрес доставки перед оформлением заявки.'
@@ -137,6 +161,8 @@ export function normalizeCheckoutPayload(dto: CheckoutDto): NormalizedCheckoutPa
     orderType,
     rentalPointId,
     deliveryAddress,
+    deliveryLongitude,
+    deliveryLatitude,
     parsedStartDate,
     parsedEndDate,
     name,

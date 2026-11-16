@@ -3,7 +3,6 @@ import type {
   AdminSubCategoryResponse
 } from '#shared/types/admin/subcategory-crud'
 
-import { createUniqueSubCategorySlug } from '#server/modules/admin/categories/slug'
 import { prisma } from '#server/shared/prisma'
 
 function normalizeText(value: unknown) {
@@ -19,6 +18,7 @@ export default defineEventHandler(async (event): Promise<AdminSubCategoryRespons
   const id = normalizeText(dto?.id)
   const name = normalizeText(dto?.name)
   const categoryId = normalizeText(dto?.categoryId)
+  const slug = normalizeText(dto?.slug)
 
   if (!id) {
     throw createError({
@@ -38,6 +38,13 @@ export default defineEventHandler(async (event): Promise<AdminSubCategoryRespons
     throw createError({
       statusCode: 400,
       statusMessage: 'Выберите категорию для подкатегории.'
+    })
+  }
+
+  if (!slug) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Укажите slug подкатегории.'
     })
   }
 
@@ -82,18 +89,31 @@ export default defineEventHandler(async (event): Promise<AdminSubCategoryRespons
     })
   }
 
-  const duplicateSubCategory = await prisma.subCategory.findFirst({
-    where: {
-      id: {
-        not: id
+  const [duplicateSubCategory, duplicateSlug] = await Promise.all([
+    prisma.subCategory.findFirst({
+      where: {
+        id: {
+          not: id
+        },
+        categoryId,
+        name
       },
-      categoryId,
-      name
-    },
-    select: {
-      id: true
-    }
-  })
+      select: {
+        id: true
+      }
+    }),
+    prisma.subCategory.findFirst({
+      where: {
+        id: {
+          not: id
+        },
+        slug
+      },
+      select: {
+        id: true
+      }
+    })
+  ])
 
   if (duplicateSubCategory) {
     throw createError({
@@ -102,10 +122,12 @@ export default defineEventHandler(async (event): Promise<AdminSubCategoryRespons
     })
   }
 
-  const shouldRegenerateSlug = existingSubCategory.name !== name || existingSubCategory.categoryId !== categoryId
-  const slug = shouldRegenerateSlug
-    ? await createUniqueSubCategorySlug(categoryId, name)
-    : existingSubCategory.slug
+  if (duplicateSlug) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'Подкатегория с таким slug уже существует.'
+    })
+  }
 
   const subCategory = await prisma.subCategory.update({
     where: {

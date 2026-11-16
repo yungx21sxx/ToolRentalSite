@@ -156,11 +156,11 @@ async function getFilterOptions() {
     }),
     prisma.rentalPoint.findMany({
       orderBy: {
-        address: 'asc'
+        label: 'asc'
       },
       select: {
         id: true,
-        address: true
+        label: true
       }
     })
   ])
@@ -176,7 +176,7 @@ async function getFilterOptions() {
     })),
     rentalPoints: rentalPoints.map<AdminSaleOrderFilterRentalPointOption>(point => ({
       id: point.id,
-      label: point.address
+      label: point.label
     }))
   }
 }

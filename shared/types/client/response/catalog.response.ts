@@ -1,6 +1,7 @@
 export interface CatalogProductResponseItem {
   id: string
   name: string
+  slug: string | null
   SKU: string
   photo: string | null
   dailyPrice: number

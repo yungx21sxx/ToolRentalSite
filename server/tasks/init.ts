@@ -88,7 +88,7 @@ export function initServerTasks() {
                 email: booking.customerEmail,
                 phone: booking.customerPhone ?? 'Не указан',
                 endDate: booking.endDate,
-                rentalPointAddress: booking.pickupPoint.address,
+                rentalPointAddress: booking.pickupPoint.label,
                 totalCost: booking.totalCost,
                 totalDeposit: booking.deposit
               })

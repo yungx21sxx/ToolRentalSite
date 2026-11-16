@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+const props = defineProps<{
+  fill?: boolean
+}>()
+
 const MAP_URL = 'https://yandex.ru/map-widget/v1/?um=constructor%3A0fe488b5e8690bc241787c1349357ab709f45bbc149717e09b7bcb58d16264c9&amp;source=constructor'
 
 const rootElement = ref<HTMLElement | null>(null)
@@ -13,6 +17,11 @@ const iframeSrc = computed(() => {
 let intersectionObserver: IntersectionObserver | null = null
 
 onMounted(() => {
+  if (props.fill) {
+    shouldLoad.value = true
+    return
+  }
+
   if (!rootElement.value) {
     return
   }
@@ -42,9 +51,13 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="rootElement"
-    class="w-full overflow-hidden rounded-[28px] border border-default bg-white shadow-sm"
+    class="w-full overflow-hidden bg-white"
+    :class="fill ? 'h-full' : 'rounded-[28px] border border-default shadow-sm'"
   >
-    <div class="h-[520px] w-full md:h-auto md:aspect-[16/8]">
+    <div
+      class="w-full"
+      :class="fill ? 'h-full' : 'h-[520px] md:h-auto md:aspect-[16/8]'"
+    >
       <iframe
         v-if="iframeSrc"
         :src="iframeSrc"

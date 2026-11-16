@@ -232,17 +232,16 @@ export type SubCategoryOrderByWithRelationInput = {
 
 export type SubCategoryWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  slug?: string
   externalId?: number
-  categoryId_slug?: Prisma.SubCategoryCategoryIdSlugCompoundUniqueInput
   AND?: Prisma.SubCategoryWhereInput | Prisma.SubCategoryWhereInput[]
   OR?: Prisma.SubCategoryWhereInput[]
   NOT?: Prisma.SubCategoryWhereInput | Prisma.SubCategoryWhereInput[]
   name?: Prisma.StringFilter<"SubCategory"> | string
-  slug?: Prisma.StringFilter<"SubCategory"> | string
   categoryId?: Prisma.StringFilter<"SubCategory"> | string
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   products?: Prisma.ProductListRelationFilter
-}, "id" | "externalId" | "categoryId_slug">
+}, "id" | "slug" | "externalId">
 
 export type SubCategoryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -335,11 +334,6 @@ export type SubCategoryListRelationFilter = {
 
 export type SubCategoryOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type SubCategoryCategoryIdSlugCompoundUniqueInput = {
-  categoryId: string
-  slug: string
 }
 
 export type SubCategoryCountOrderByAggregateInput = {

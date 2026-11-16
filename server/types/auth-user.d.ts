@@ -5,6 +5,7 @@ declare global {
     id: string
     name: string
     surname: string | null
+    patronymic: string | null
     email: string | null
     phone: string
     role: UserRoles

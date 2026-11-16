@@ -1,5 +1,7 @@
+import type { DeliveryQuote } from '#shared/types/delivery-quote'
+
 export interface CheckoutCustomerFormState {
-  deliveryAddress: string
+  deliveryQuote: DeliveryQuote | null
   name: string
   surname: string
   email: string

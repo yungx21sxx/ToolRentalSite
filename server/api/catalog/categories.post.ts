@@ -14,7 +14,10 @@ export default defineEventHandler(async (event): Promise<CategoriesInitResponse>
     })
   }
 
-  const productWhere = getCatalogAvailabilityWhere(dto)
+  const mode = dto.mode === 'sale' ? 'sale' : 'rent'
+  const productWhere = mode === 'sale'
+    ? { forSale: true, saleStock: { gt: 0 } }
+    : { forRent: true, ...getCatalogAvailabilityWhere(dto) }
   const categories = await prisma.category.findMany({
     where: {
       subCategories: {
@@ -46,19 +49,25 @@ export default defineEventHandler(async (event): Promise<CategoriesInitResponse>
           id: subCategory.id,
           name: subCategory.name,
           slug: subCategory.slug,
-          productCount: subCategory._count.products
+          productCount: {
+            rent: mode === 'rent' ? subCategory._count.products : 0,
+            sale: mode === 'sale' ? subCategory._count.products : 0
+          }
         }))
-        .filter(subCategory => subCategory.productCount > 0)
-        .sort((left, right) => right.productCount - left.productCount)
+        .filter(subCategory => subCategory.productCount[mode] > 0)
+        .sort((left, right) => right.productCount[mode] - left.productCount[mode])
 
       return {
         id: category.id,
         name: category.name,
         slug: category.slug,
-        productCount: subCategories.reduce((total, subCategory) => total + subCategory.productCount, 0),
+        productCount: subCategories.reduce((total, subCategory) => ({
+          rent: total.rent + subCategory.productCount.rent,
+          sale: total.sale + subCategory.productCount.sale
+        }), { rent: 0, sale: 0 }),
         subCategories
       }
     })
-    .filter(category => category.productCount > 0)
-    .sort((left, right) => right.productCount - left.productCount)
+    .filter(category => category.productCount[mode] > 0)
+    .sort((left, right) => right.productCount[mode] - left.productCount[mode])
 })

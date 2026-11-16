@@ -1,7 +1,8 @@
 import type {
   AdminCategoryResponse,
   AdminCreateCategoryDto,
-  AdminDeleteCategoryResponse
+  AdminDeleteCategoryResponse,
+  AdminEditCategoryDto
 } from '#shared/types/admin/category-crud'
 import type {
   AdminCreateProductDto,
@@ -68,6 +69,18 @@ export function createAdminCategoryRequest(dto: AdminCreateCategoryDto) {
       success: true
     },
     successMessege: 'Категория создана.'
+  })
+}
+
+export function updateAdminCategoryRequest(dto: AdminEditCategoryDto) {
+  return apiFetch<AdminCategoryResponse>('/api/admin/categories/edit', {
+    method: 'POST',
+    body: dto,
+    alerts: {
+      error: true,
+      success: true
+    },
+    successMessege: 'Категория обновлена.'
   })
 }
 

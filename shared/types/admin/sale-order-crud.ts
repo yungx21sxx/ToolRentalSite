@@ -19,6 +19,12 @@ export interface AdminSaleOrderNewExtraServiceValue {
   price: number
 }
 
+export interface AdminSaleOrderPointStock {
+  rentalPointId: string
+  label: string
+  saleStock: number
+}
+
 export interface AdminSaleOrderFormItem {
   productId: string
   productName: string
@@ -26,6 +32,7 @@ export interface AdminSaleOrderFormItem {
   quantity: number
   salePrice: number
   saleStock: number
+  salePoints: AdminSaleOrderPointStock[]
 }
 
 export interface AdminSaleOrderFormOrder {
@@ -84,4 +91,18 @@ export interface AdminSaleOrderFormResponse {
 
 export interface AdminSaleOrderUpsertResponse {
   id: string
+}
+
+export interface AdminSalePointStockRequest {
+  pickupPointId: string
+  productIds: string[]
+}
+
+export interface AdminSalePointStockItem {
+  productId: string
+  saleStock: number
+}
+
+export interface AdminSalePointStockResponse {
+  items: AdminSalePointStockItem[]
 }

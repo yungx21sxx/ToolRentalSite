@@ -10,6 +10,7 @@ const isOpen = defineModel<boolean>('open', {
 
 const {
   categories,
+  mode,
   categoryIconSrc,
   categoryRoute,
   filters,
@@ -42,7 +43,7 @@ const accordionItems = computed(() => {
       return {
         value: category.slug,
         label: category.name,
-        productCount: category.productCount,
+        productCount: category.productCount[mode.value],
         image: categoryIconSrc(category.slug),
         category: {
           ...category,
@@ -219,7 +220,7 @@ watch(
                   :to="subcategoryRoute(item.category.slug, subCategory.slug)"
                   :active="isSubCategoryActive(item.category.slug, subCategory.slug)"
                   :label="subCategory.name"
-                  :count="subCategory.productCount"
+                  :count="subCategory.productCount[mode]"
                   variant="drawer"
                   @click="navigateToSubCategory(item.category.slug, subCategory.slug)"
                 />

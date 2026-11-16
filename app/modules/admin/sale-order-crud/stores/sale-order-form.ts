@@ -1,6 +1,4 @@
-import type { AdminCreateSaleOrderDto, AdminEditSaleOrderDto, AdminSaleOrderFormOrder } from '#shared/types/admin/sale-order-crud'
-import type { AdminSaleOrderExtraServiceOption } from '#shared/types/admin/sale-order-crud'
-import type { AdminSaleOrderRentalPointOption } from '#shared/types/admin/sale-order-crud'
+import type { AdminCreateSaleOrderDto, AdminEditSaleOrderDto, AdminSaleOrderExtraServiceOption, AdminSaleOrderFormOrder, AdminSaleOrderRentalPointOption } from '#shared/types/admin/sale-order-crud'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { AdminSaleOrderFormState } from '../types/form'
 
@@ -49,6 +47,8 @@ export const useAdminSaleOrderFormStore = defineStore('admin-sale-order-form', (
   const state = reactive<AdminSaleOrderFormState>(createEmptyState())
   const rentalPoints = ref<AdminSaleOrderRentalPointOption[]>([])
   const extraServices = ref<AdminSaleOrderExtraServiceOption[]>([])
+  let savedPickupPointId = ''
+  let savedQuantities = new Map<string, number>()
 
   const isSelfPickup = computed(() => state.orderType === 'self-pickup')
   const itemsTotal = computed(() => {
@@ -131,23 +131,54 @@ export const useAdminSaleOrderFormStore = defineStore('admin-sale-order-form', (
     state.clientFullName = ''
   }
 
+  function reservedQuantity(productId: string) {
+    if (state.pickupPointId !== savedPickupPointId) {
+      return 0
+    }
+
+    return savedQuantities.get(productId) ?? 0
+  }
+
+  function stockWithReservation(productId: string, pointStock: number) {
+    return pointStock + reservedQuantity(productId)
+  }
+
+  function salePointsWithReservation(
+    productId: string,
+    points: AdminSaleOrderFormState['items'][number]['salePoints']
+  ) {
+    return points.map(point => ({
+      ...point,
+      saleStock: point.saleStock + (
+        point.rentalPointId === savedPickupPointId
+          ? (savedQuantities.get(productId) ?? 0)
+          : 0
+      )
+    }))
+  }
+
   function addProduct(product: {
     uuid: string
     name: string
     SKU: string
     salePrice: number
     saleStock: number
+    salePoints?: AdminSaleOrderFormState['items'][number]['salePoints']
   }) {
-    if (product.saleStock < 1) {
+    const saleStock = stockWithReservation(product.uuid, product.saleStock)
+    const salePoints = salePointsWithReservation(product.uuid, product.salePoints ?? [])
+
+    if (saleStock < 1) {
       return 'empty'
     }
 
     const existing = state.items.find(item => item.productId === product.uuid)
 
     if (existing) {
-      existing.saleStock = product.saleStock
+      existing.saleStock = saleStock
+      existing.salePoints = salePoints
 
-      if (existing.quantity >= product.saleStock) {
+      if (existing.quantity >= saleStock) {
         return 'limit'
       }
 
@@ -161,7 +192,8 @@ export const useAdminSaleOrderFormStore = defineStore('admin-sale-order-form', (
       productSKU: product.SKU,
       quantity: 1,
       salePrice: product.salePrice,
-      saleStock: product.saleStock
+      saleStock,
+      salePoints
     })
 
     return 'added'
@@ -211,7 +243,22 @@ export const useAdminSaleOrderFormStore = defineStore('admin-sale-order-form', (
     }
   }
 
+  function applyPointStocks(stocks: Array<{ productId: string, saleStock: number }>) {
+    const stocksByProduct = new Map(stocks.map(stock => [stock.productId, stock.saleStock]))
+
+    for (const item of state.items) {
+      item.saleStock = stockWithReservation(item.productId, stocksByProduct.get(item.productId) ?? 0)
+
+      if (item.saleStock >= 1 && item.quantity > item.saleStock) {
+        item.quantity = item.saleStock
+      }
+    }
+  }
+
   function hydrate(order: AdminSaleOrderFormOrder) {
+    savedPickupPointId = order.pickupPointId
+    savedQuantities = new Map(order.items.map(item => [item.productId, item.quantity]))
+
     Object.assign(state, {
       orderType: order.orderType,
       pickupPointId: order.pickupPointId,
@@ -228,7 +275,14 @@ export const useAdminSaleOrderFormStore = defineStore('admin-sale-order-form', (
       saleAmount: order.saleAmount,
       totalCost: order.totalCost,
       saleTotalCost: order.saleTotalCost,
-      items: order.items.map(item => ({ ...item })),
+      items: order.items.map(item => ({
+        ...item,
+        saleStock: item.saleStock + item.quantity,
+        salePoints: (item.salePoints ?? []).map(point => ({
+          ...point,
+          saleStock: point.saleStock + (point.rentalPointId === order.pickupPointId ? item.quantity : 0)
+        }))
+      })),
       extraServiceIds: [...order.extraServiceIds],
       newExtraServices: []
     })
@@ -244,6 +298,8 @@ export const useAdminSaleOrderFormStore = defineStore('admin-sale-order-form', (
   function clear() {
     rentalPoints.value = []
     extraServices.value = []
+    savedPickupPointId = ''
+    savedQuantities = new Map()
     Object.assign(state, createEmptyState())
   }
 
@@ -261,6 +317,7 @@ export const useAdminSaleOrderFormStore = defineStore('admin-sale-order-form', (
     selectUser,
     clearSelectedUser,
     addProduct,
+    applyPointStocks,
     removeProduct,
     addNewExtraService,
     removeNewExtraService,

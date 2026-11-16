@@ -4,7 +4,10 @@ import { storeToRefs } from 'pinia'
 import { useAuth } from '~/common/auth/useAuth'
 import { useCartStore } from '../../../stores/cart'
 import { useFavoritesStore } from '../../../stores/favorites'
-import { useRentalPointStore } from '../../../stores/rental-point'
+import { useShopCartStore } from '../../../stores/shop-cart'
+import { useShopFavoritesStore } from '../../../stores/shop-favorites'
+import { useSiteStore } from '../../../stores/site'
+import SiteModeSwitch from './SiteModeSwitch.vue'
 
 interface NavigationItem {
   label: string
@@ -24,11 +27,27 @@ const emit = defineEmits<{
 
 const cartStore = useCartStore()
 const favoritesStore = useFavoritesStore()
-const rentalPointStore = useRentalPointStore()
+const shopCartStore = useShopCartStore()
+const shopFavoritesStore = useShopFavoritesStore()
+const siteStore = useSiteStore()
 const authStore = useAuth()
-const { rentalPointOptions, selectedRentalPointId } = storeToRefs(rentalPointStore)
-const { totalAmount: cartCount } = storeToRefs(cartStore)
-const { count: favoriteCount } = storeToRefs(favoritesStore)
+const { mode } = storeToRefs(siteStore)
+const { totalAmount: rentCartCount } = storeToRefs(cartStore)
+const { count: rentFavoriteCount } = storeToRefs(favoritesStore)
+const { items: shopCartItems } = storeToRefs(shopCartStore)
+const { count: shopFavoriteCount } = storeToRefs(shopFavoritesStore)
+
+const isSale = computed(() => mode.value === 'sale')
+const cartTo = computed(() => isSale.value ? '/shop/cart' : '/cart')
+const favoritesTo = computed(() => isSale.value ? '/shop/favorites' : '/favorites')
+const cartCount = computed(() => {
+  if (!isSale.value) {
+    return rentCartCount.value
+  }
+
+  return shopCartItems.value.reduce((total, item) => total + item.amount, 0)
+})
+const favoriteCount = computed(() => isSale.value ? shopFavoriteCount.value : rentFavoriteCount.value)
 
 const messengers = [
   { title: 'MAX', image: '/max_logo.png', href: 'https://max.ru/u/f9LHodD0cOKYUrRwfnAEVq7L8Sngcwtjjl9LNnPhkvGGbeptS-lkLEvMlzw' },
@@ -39,22 +58,6 @@ const messengers = [
 const isOpen = computed({
   get: () => props.open,
   set: value => emit('update:open', value)
-})
-
-const selectedRentalPointModel = computed({
-  get: () => selectedRentalPointId.value ?? undefined,
-  set: (value: string | number | null) => {
-    if (value === null) {
-      rentalPointStore.setSelectedRentalPoint(null)
-      return
-    }
-
-    if (typeof value !== 'string') {
-      return
-    }
-
-    rentalPointStore.setSelectedRentalPoint(value)
-  }
 })
 
 function isActiveLink(to: string) {
@@ -125,15 +128,12 @@ async function logout() {
       <div class="flex h-full flex-col gap-6">
         <div class="space-y-3">
           <p class="text-xs font-medium uppercase tracking-wide text-muted">
-            Пункт проката
+            Режим
           </p>
 
-          <USelect
-            v-model="selectedRentalPointModel"
-            :items="rentalPointOptions"
-            color="neutral"
-            variant="outline"
-            class="w-full"
+          <SiteModeSwitch
+            block
+            @select="closeMenu"
           />
 
           <div class="grid gap-2 sm:grid-cols-2">
@@ -210,7 +210,7 @@ async function logout() {
 
         <div class="grid grid-cols-2 gap-2">
           <UButton
-            to="/favorites"
+            :to="favoritesTo"
             color="neutral"
             variant="outline"
             icon="i-lucide-heart"
@@ -227,7 +227,7 @@ async function logout() {
             </UBadge>
           </UButton>
           <UButton
-            to="/cart"
+            :to="cartTo"
             color="neutral"
             variant="outline"
             icon="i-lucide-shopping-cart"
@@ -250,7 +250,7 @@ async function logout() {
           class="space-y-2"
         >
           <UButton
-            to="/lk"
+            :to="isSale ? '/shop/lk' : '/lk'"
             color="neutral"
             variant="outline"
             icon="i-lucide-user-round"

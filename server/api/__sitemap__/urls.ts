@@ -1,7 +1,7 @@
 import type { SitemapUrlInput } from '#sitemap/types'
 
 import { prisma } from '~~/server/shared/prisma'
-import { defineSitemapEventHandler } from '#imports'
+import { defineSitemapEventHandler } from '#sitemap/server'
 
 export default defineSitemapEventHandler(async () => {
   const categories = await prisma.category.findMany({

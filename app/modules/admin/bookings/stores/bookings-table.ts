@@ -1,5 +1,7 @@
 import type { BookingStatus } from '#shared/enums/bookings'
 import type {
+  BookingClientSearchType,
+  BookingProductSearchType,
   BookingsTableFetchDto,
   BookingsTableSortField,
   BookingsTableSortingItemDto,
@@ -11,7 +13,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
 import { DEFAULT_BOOKINGS_TABLE_SORTING } from '#shared/types/admin/dto/bookings-table-fetch.dto'
-import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../constants/booking-table'
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE, SEARCH_DEBOUNCE_MS } from '../constants/booking-table'
 
 interface SortingStateItem {
   id: BookingsTableSortField
@@ -51,6 +53,15 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
   const sorting = ref<BookingsTableSortingItemDto[]>(cloneDefaultSorting())
   const startDate = ref<string | null>(null)
   const endDate = ref<string | null>(null)
+  const isFiltersOpen = ref(false)
+  const productSearchType = ref<BookingProductSearchType>('name')
+  const rawProductSearchQuery = ref('')
+  const debouncedProductSearchQuery = ref('')
+  const clientSearchType = ref<BookingClientSearchType>('full-name')
+  const rawClientSearchQuery = ref('')
+  const debouncedClientSearchQuery = ref('')
+  let productSearchTimeoutId: ReturnType<typeof setTimeout> | null = null
+  let clientSearchTimeoutId: ReturnType<typeof setTimeout> | null = null
   const statusFilter = ref<BookingStatus | null>(null)
   const typeFilter = ref<BookingTypeFilter | null>(null)
   const categoryUUID = ref<string | null>(null)
@@ -176,6 +187,22 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
     page: page.value,
     pageSize: pageSize.value,
     sorting: sorting.value,
+    ...(debouncedProductSearchQuery.value
+      ? {
+          productSearch: {
+            type: productSearchType.value,
+            query: debouncedProductSearchQuery.value
+          }
+        }
+      : {}),
+    ...(debouncedClientSearchQuery.value
+      ? {
+          clientSearch: {
+            type: clientSearchType.value,
+            query: debouncedClientSearchQuery.value
+          }
+        }
+      : {}),
     filters: {
       startDate: startDate.value,
       endDate: endDate.value,
@@ -189,9 +216,7 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
 
   const hasActiveFilters = computed(() => {
     return Boolean(
-      startDate.value
-      || endDate.value
-      || statusFilter.value
+      statusFilter.value
       || typeFilter.value
       || categoryUUID.value
       || subcategoryUUID.value
@@ -247,9 +272,43 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
     page.value = Math.min(page.value, Math.max(DEFAULT_PAGE, pageCount))
   }
 
+  function applyProductSearchQuery(value: string) {
+    rawProductSearchQuery.value = value
+
+    if (productSearchTimeoutId) {
+      clearTimeout(productSearchTimeoutId)
+    }
+
+    productSearchTimeoutId = setTimeout(() => {
+      debouncedProductSearchQuery.value = value.trim()
+      page.value = DEFAULT_PAGE
+    }, SEARCH_DEBOUNCE_MS)
+  }
+
+  function setProductSearchType(value: BookingProductSearchType) {
+    productSearchType.value = value
+    page.value = DEFAULT_PAGE
+  }
+
+  function applyClientSearchQuery(value: string) {
+    rawClientSearchQuery.value = value
+
+    if (clientSearchTimeoutId) {
+      clearTimeout(clientSearchTimeoutId)
+    }
+
+    clientSearchTimeoutId = setTimeout(() => {
+      debouncedClientSearchQuery.value = value.trim()
+      page.value = DEFAULT_PAGE
+    }, SEARCH_DEBOUNCE_MS)
+  }
+
+  function setClientSearchType(value: BookingClientSearchType) {
+    clientSearchType.value = value
+    page.value = DEFAULT_PAGE
+  }
+
   function resetFilters() {
-    startDate.value = null
-    endDate.value = null
     statusFilter.value = null
     typeFilter.value = null
     categoryUUID.value = null
@@ -260,12 +319,26 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
   }
 
   function dispose() {
+    if (productSearchTimeoutId) {
+      clearTimeout(productSearchTimeoutId)
+      productSearchTimeoutId = null
+    }
+
+    if (clientSearchTimeoutId) {
+      clearTimeout(clientSearchTimeoutId)
+      clientSearchTimeoutId = null
+    }
   }
 
   return {
     page,
     startDate,
     endDate,
+    isFiltersOpen,
+    productSearchType,
+    rawProductSearchQuery,
+    clientSearchType,
+    rawClientSearchQuery,
     requestBody,
     hasActiveFilters,
     categoryOptions,
@@ -280,6 +353,10 @@ export const useAdminBookingsTableStore = defineStore('admin-bookings-table', ()
     pageSizeModel,
     setStartDate,
     setEndDate,
+    applyProductSearchQuery,
+    setProductSearchType,
+    applyClientSearchQuery,
+    setClientSearchType,
     updateFilterOptions,
     setPage,
     syncPageWithinBounds,

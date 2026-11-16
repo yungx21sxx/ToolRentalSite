@@ -8,6 +8,7 @@ import { updateAdminSaleOrder } from '#server/modules/admin/sale-order-crud/serv
 
 export default defineEventHandler(async (event): Promise<AdminSaleOrderUpsertResponse> => {
   const dto = await readBody<AdminEditSaleOrderDto>(event)
+  const sessionUser = event.context.user
 
-  return updateAdminSaleOrder(normalizeAdminEditSaleOrderPayload(dto))
+  return updateAdminSaleOrder(normalizeAdminEditSaleOrderPayload(dto), sessionUser?.id ?? null)
 })

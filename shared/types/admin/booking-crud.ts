@@ -32,9 +32,12 @@ export interface AdminBookingPayload {
   extraServices: AdminBookingExtraServiceValue[]
 }
 
-export interface AdminCreateBookingDto extends AdminBookingPayload {}
+export interface AdminCreateBookingDto extends AdminBookingPayload {
+  deliveryLongitude: number | null
+  deliveryLatitude: number | null
+}
 
-export interface AdminEditBookingDto extends AdminBookingPayload {
+export interface AdminEditBookingDto extends AdminCreateBookingDto {
   id: string
 }
 
@@ -75,6 +78,7 @@ export interface AdminBookingFormUserValue {
 
 export interface AdminBookingFormValue extends AdminBookingPayload {
   id: string
+  deliveryCost: number
   items: AdminBookingFormItemValue[]
   extraServices: AdminBookingFormExtraServiceValue[]
   user: AdminBookingFormUserValue | null

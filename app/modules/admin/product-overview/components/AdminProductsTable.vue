@@ -2,6 +2,7 @@
 import { storeToRefs } from 'pinia'
 import { computed, onBeforeUnmount, watch } from 'vue'
 
+import { formatNumericDate } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
 import { fetchAdminProductsTable } from '../api/products.api'
 import {
@@ -93,11 +94,7 @@ onBeforeUnmount(() => {
 })
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
-  }).format(new Date(value))
+  return formatNumericDate(value)
 }
 
 function onSearchInput(value: string | number) {
@@ -359,7 +356,9 @@ function onSearchInput(value: string | number) {
             v-if="!saleOnly"
             class="space-y-3"
           >
-            <p class="text-sm font-medium text-highlighted">Доступность</p>
+            <p class="text-sm font-medium text-highlighted">
+              Доступность
+            </p>
             <label class="flex items-center gap-3 text-sm">
               <UCheckbox
                 :model-value="forRent"
@@ -398,7 +397,9 @@ function onSearchInput(value: string | number) {
           </UFormField>
 
           <div class="space-y-3">
-            <p class="text-sm font-medium text-highlighted">Пункты проката</p>
+            <p class="text-sm font-medium text-highlighted">
+              Пункты проката
+            </p>
             <label
               v-for="point in rentalPointOptions"
               :key="point.value"
@@ -413,7 +414,9 @@ function onSearchInput(value: string | number) {
           </div>
 
           <div class="space-y-3">
-            <p class="text-sm font-medium text-highlighted">Колонки таблицы</p>
+            <p class="text-sm font-medium text-highlighted">
+              Колонки таблицы
+            </p>
             <label
               v-for="column in adminProductColumnOptions"
               :key="column.id"

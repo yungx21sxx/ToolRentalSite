@@ -32,3 +32,14 @@ export function createAdminExpenseRequest(dto: AdminCreateExpenseDto) {
     successMessege: 'Расход сохранён.'
   })
 }
+
+export function deleteAdminExpenseRequest(expenseId: string) {
+  return apiFetch<{ id: string }>(`/api/admin/expenses/${encodeURIComponent(expenseId)}`, {
+    method: 'DELETE',
+    alerts: {
+      error: true,
+      success: true
+    },
+    successMessege: 'Расход удалён.'
+  })
+}

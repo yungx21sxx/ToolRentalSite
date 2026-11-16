@@ -5,6 +5,7 @@ import type {
   AdminEditBookingDto
 } from '#shared/types/admin/booking-crud'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
+import type { DeliveryQuote } from '#shared/types/delivery-quote'
 
 export interface AdminBookingCategoryOption {
   value: string
@@ -38,6 +39,9 @@ export interface AdminBookingFormState {
   orderType: OrderType
   pickupPointId: string
   deliveryAddress: string
+  deliveryCost: number
+  deliveryQuote: DeliveryQuote | null
+  deliveryAddressDraft: string
   status: BookingStatus
   saleAmount: number
   totalCost: number

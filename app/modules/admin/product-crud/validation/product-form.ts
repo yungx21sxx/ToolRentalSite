@@ -113,8 +113,15 @@ export function validateAdminProductForm(formState: AdminProductFormState): Admi
 
     if (!Number.isFinite(rentalPoint.stockQuantity) || rentalPoint.stockQuantity < 0) {
       errors.push({
-        name: `rentalPoints.${index}.stockQuantity`,
-        message: `Остаток для "${rentalPoint.rentalPointLabel}" должен быть неотрицательным`
+        name: `rentalPoints.${rentalPoint.rentalPointId}.stockQuantity`,
+        message: `Остаток аренды для «${rentalPoint.rentalPointLabel}» должен быть неотрицательным`
+      })
+    }
+
+    if (!Number.isFinite(rentalPoint.saleStock) || rentalPoint.saleStock < 0) {
+      errors.push({
+        name: `rentalPoints.${rentalPoint.rentalPointId}.saleStock`,
+        message: `Остаток продажи для «${rentalPoint.rentalPointLabel}» должен быть неотрицательным`
       })
     }
   })

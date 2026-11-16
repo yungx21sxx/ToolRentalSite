@@ -1,8 +1,8 @@
-import { bookingStatusMap, bookingStatusOptions, pageSizeOptions } from './booking-table'
+import { bookingStatusMap, bookingStatusOptions } from './booking-table'
 
 export const ADMIN_PRODUCT_BOOKINGS_TABLE_KEY = 'admin-product-bookings-table'
 export const DEFAULT_PRODUCT_BOOKINGS_PAGE = 1
-export const DEFAULT_PRODUCT_BOOKINGS_PAGE_SIZE = 20
+export const DEFAULT_PRODUCT_BOOKINGS_PAGE_SIZE = 10
 
 export const adminProductBookingsTableColumns = [
   {
@@ -53,6 +53,5 @@ export const adminProductBookingsTableColumns = [
 
 export {
   bookingStatusMap,
-  bookingStatusOptions,
-  pageSizeOptions
+  bookingStatusOptions
 }

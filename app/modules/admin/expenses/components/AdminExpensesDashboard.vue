@@ -21,36 +21,25 @@ function handleCreated() {
           Расходы
         </h2>
         <p class="text-sm text-muted">
-          Ведите журнал расходов, создавайте новые записи по группам и ниже сразу отслеживайте сумму и историю по фильтрам.
+          Ведите журнал расходов, создавайте новые записи по группам и ниже сразу отслеживайте сумму и историю по
+          фильтрам.
         </p>
       </div>
 
-      <UButton
-        icon="i-lucide-plus"
-        class="justify-center rounded-2xl"
-        @click="isCreateExpenseModalOpen = true"
-      >
+      <UButton icon="i-lucide-plus" class="justify-center rounded-2xl" @click="isCreateExpenseModalOpen = true">
         Создать расход
       </UButton>
     </div>
 
     <AdminExpensesTable :refresh-version="refreshVersion" />
 
-    <UModal
-      v-model:open="isCreateExpenseModalOpen"
-      title="Создание расхода"
-      description="Заполните запись, выберите существующую группу или создайте новую прямо в форме."
-      :ui="{
+    <UModal v-model:open="isCreateExpenseModalOpen" title="Создание расхода"
+      description="Заполните запись, выберите существующую группу или создайте новую прямо в форме." :ui="{
         content: 'sm:max-w-3xl',
         body: 'p-5 sm:p-6'
-      }"
-    >
+      }">
       <template #body>
-        <AdminExpenseForm
-          in-modal
-          @created="handleCreated"
-          @cancel="isCreateExpenseModalOpen = false"
-        />
+        <AdminExpenseForm in-modal @created="handleCreated" @cancel="isCreateExpenseModalOpen = false" />
       </template>
     </UModal>
   </div>

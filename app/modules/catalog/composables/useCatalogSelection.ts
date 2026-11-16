@@ -1,9 +1,10 @@
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
+import { useRoute } from '#app'
 
-import { seedCategories } from '#shared/config/seedCategories'
+import { useSiteStore } from '~/common/stores/site'
 import { useCatalogStore } from '../stores/catalog'
-import { buildCatalogPath } from '../utils/catalog-dto'
+import { buildCatalogPath, catalogModeFromPath } from '../utils/catalog-dto'
 
 interface CatalogSelectionSubCategory {
   name: string
@@ -23,8 +24,11 @@ export interface CatalogBreadcrumbItem {
 }
 
 export function useCatalogSelection() {
+  const route = useRoute()
   const catalogStore = useCatalogStore()
   const { categories, filters } = storeToRefs(catalogStore)
+  const { categories: siteCategories } = storeToRefs(useSiteStore())
+  const mode = computed(() => catalogModeFromPath(route.path))
 
   const currentCategory = computed<CatalogSelectionCategory | null>(() => {
     const slug = filters.value.category
@@ -33,30 +37,19 @@ export function useCatalogSelection() {
     }
 
     const fromStore = categories.value.find(category => category.slug === slug)
-    if (fromStore) {
-      return {
-        name: fromStore.name,
-        slug: fromStore.slug,
-        subCategories: fromStore.subCategories.map(subCategory => ({
-          name: subCategory.name,
-          slug: subCategory.slug,
-          productCount: subCategory.productCount
-        }))
-      }
-    }
+      ?? siteCategories.value.find(category => category.slug === slug)
 
-    const fromSeed = seedCategories.find(category => category.slug === slug)
-    if (!fromSeed) {
+    if (!fromStore) {
       return null
     }
 
     return {
-      name: fromSeed.name,
-      slug: fromSeed.slug,
-      subCategories: fromSeed.subCategories.map(subCategory => ({
+      name: fromStore.name,
+      slug: fromStore.slug,
+      subCategories: fromStore.subCategories.map(subCategory => ({
         name: subCategory.name,
         slug: subCategory.slug,
-        productCount: 0
+        productCount: subCategory.productCount[mode.value]
       }))
     }
   })
@@ -78,28 +71,28 @@ export function useCatalogSelection() {
   })
 
   const breadcrumbTrail = computed<CatalogBreadcrumbItem[]>(() => {
-    const items: CatalogBreadcrumbItem[] = [
-      {
-        label: 'Главная',
-        path: '/'
-      },
-      {
-        label: 'Каталог',
-        path: buildCatalogPath()
-      }
-    ]
+    const items: CatalogBreadcrumbItem[] = mode.value === 'sale'
+      ? [
+          { label: 'Главная', path: '/' },
+          { label: 'Магазин', path: '/shop' },
+          { label: 'Каталог', path: buildCatalogPath(null, null, 'sale') }
+        ]
+      : [
+          { label: 'Главная', path: '/' },
+          { label: 'Каталог', path: buildCatalogPath() }
+        ]
 
     if (currentCategory.value) {
       items.push({
         label: currentCategory.value.name,
-        path: buildCatalogPath(currentCategory.value.slug)
+        path: buildCatalogPath(currentCategory.value.slug, null, mode.value)
       })
     }
 
     if (currentSubCategory.value && currentCategory.value) {
       items.push({
         label: currentSubCategory.value.name,
-        path: buildCatalogPath(currentCategory.value.slug, currentSubCategory.value.slug)
+        path: buildCatalogPath(currentCategory.value.slug, currentSubCategory.value.slug, mode.value)
       })
     }
 
@@ -117,13 +110,19 @@ export function useCatalogSelection() {
       return []
     }
 
+    const channel = mode.value
+
     return [...categoryWithCounts.subCategories].sort((left, right) => {
-      if (right.productCount !== left.productCount) {
-        return right.productCount - left.productCount
+      if (right.productCount[channel] !== left.productCount[channel]) {
+        return right.productCount[channel] - left.productCount[channel]
       }
 
       return left.name.localeCompare(right.name, 'ru')
-    })
+    }).map(subCategory => ({
+      name: subCategory.name,
+      slug: subCategory.slug,
+      productCount: subCategory.productCount[channel]
+    }))
   })
 
   return {

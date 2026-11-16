@@ -1,12 +1,14 @@
 export interface AdminCreateSubCategoryDto {
   name: string
   categoryId: string
+  slug: string
 }
 
 export interface AdminEditSubCategoryDto {
   id: string
   name: string
   categoryId: string
+  slug: string
 }
 
 export interface AdminSubCategoryResponse {

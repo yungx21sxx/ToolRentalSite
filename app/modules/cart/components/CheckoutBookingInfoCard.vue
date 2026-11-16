@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { RentalPoint } from '#shared/config/rental-points'
+import type { RentalPoint } from '#shared/types/client/response/categories-init.response'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 
 import { computed } from 'vue'

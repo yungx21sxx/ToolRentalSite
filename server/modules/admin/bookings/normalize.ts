@@ -3,6 +3,8 @@ import type {
   NormalizedBookingsTableFetchDto
 } from '#server/modules/admin/bookings/types'
 import type {
+  BookingClientSearchType,
+  BookingProductSearchType,
   BookingsProductTableFetchDTO,
   BookingsTableFetchDto,
   BookingsTableSortDirection,
@@ -27,6 +29,8 @@ const allowedStatuses = new Set<BookingStatus>([
   BookingStatus.Overdue
 ])
 const allowedTypes = new Set<BookingTypeFilter>(['Delivery', 'SelfPickup'])
+const allowedProductSearchTypes = new Set<BookingProductSearchType>(['name', 'sku'])
+const allowedClientSearchTypes = new Set<BookingClientSearchType>(['full-name', 'phone'])
 const allowedSortingFields = new Set<BookingsTableSortField>(
   DEFAULT_BOOKINGS_TABLE_SORTING.map(item => item.field)
 )
@@ -104,6 +108,30 @@ function normalizeDate(value: string | null | undefined, label: string) {
   return normalizedValue
 }
 
+function normalizeSearch<TType extends string>(
+  search: { type?: TType, query?: string } | null | undefined,
+  allowedTypes: Set<TType>,
+  label: string
+) {
+  const query = search?.query?.trim()
+
+  if (!query) {
+    return null
+  }
+
+  if (!search?.type || !allowedTypes.has(search.type)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: `Указан некорректный тип поиска ${label}.`
+    })
+  }
+
+  return {
+    type: search.type,
+    query
+  }
+}
+
 function normalizeSorting(
   sorting: BookingsTableFetchDto['sorting'] | null | undefined
 ): BookingsTableSortingItemDto[] {
@@ -150,6 +178,8 @@ export function normalizeBookingsTableFetchDto(
     page: normalizePositiveInteger(dto?.page, DEFAULT_PAGE),
     pageSize: normalizePositiveInteger(dto?.pageSize, DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE),
     sorting: normalizeSorting(dto?.sorting),
+    productSearch: normalizeSearch(dto?.productSearch, allowedProductSearchTypes, 'товара'),
+    clientSearch: normalizeSearch(dto?.clientSearch, allowedClientSearchTypes, 'клиента'),
     filters: {
       startDate: normalizeDate(dto?.filters?.startDate, 'Дата начала'),
       endDate: normalizeDate(dto?.filters?.endDate, 'Дата окончания'),

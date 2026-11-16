@@ -50,7 +50,7 @@ export default defineEventHandler(async (event): Promise<LkOrdersResponse> => {
       pickupPoint: {
         select: {
           id: true,
-          address: true,
+          label: true,
           phone: true
         }
       },

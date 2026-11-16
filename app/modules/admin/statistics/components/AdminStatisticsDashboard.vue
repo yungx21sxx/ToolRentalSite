@@ -144,13 +144,14 @@ const primaryMetrics = computed(() => {
     return []
   }
 
-  const netProfit = overview.totalRevenue + overview.totalSalesRevenue - overview.totalExpenses
+  const totalRevenue = overview.totalRevenue + overview.totalSalesRevenue
+  const netProfit = totalRevenue - overview.totalExpenses
   const growth = overview.revenueGrowth
 
   return [
     {
       label: hasSelectedDates.value ? 'Выручка за период' : 'Выручка',
-      value: money(overview.totalRevenue),
+      value: money(totalRevenue),
       hint: hasSelectedDates.value
         ? formattedSelectedDates.value
         : `Этот месяц ${money(overview.currentMonthRevenue)}`,

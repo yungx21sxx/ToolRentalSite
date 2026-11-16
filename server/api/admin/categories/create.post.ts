@@ -3,7 +3,6 @@ import type {
   AdminCreateCategoryDto
 } from '#shared/types/admin/category-crud'
 
-import { createUniqueCategorySlug } from '#server/modules/admin/categories/slug'
 import { prisma } from '#server/shared/prisma'
 
 function normalizeCategoryName(value: unknown) {
@@ -17,6 +16,7 @@ function normalizeCategoryName(value: unknown) {
 export default defineEventHandler(async (event): Promise<AdminCategoryResponse> => {
   const dto = await readBody<AdminCreateCategoryDto>(event)
   const name = normalizeCategoryName(dto?.name)
+  const slug = normalizeCategoryName(dto?.slug)
 
   if (!name) {
     throw createError({
@@ -25,14 +25,31 @@ export default defineEventHandler(async (event): Promise<AdminCategoryResponse> 
     })
   }
 
-  const existingCategory = await prisma.category.findFirst({
-    where: {
-      name
-    },
-    select: {
-      id: true
-    }
-  })
+  if (!slug) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Укажите slug категории.'
+    })
+  }
+
+  const [existingCategory, existingSlug] = await Promise.all([
+    prisma.category.findFirst({
+      where: {
+        name
+      },
+      select: {
+        id: true
+      }
+    }),
+    prisma.category.findFirst({
+      where: {
+        slug
+      },
+      select: {
+        id: true
+      }
+    })
+  ])
 
   if (existingCategory) {
     throw createError({
@@ -41,7 +58,13 @@ export default defineEventHandler(async (event): Promise<AdminCategoryResponse> 
     })
   }
 
-  const slug = await createUniqueCategorySlug(name)
+  if (existingSlug) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'Категория с таким slug уже существует.'
+    })
+  }
+
   const category = await prisma.category.create({
     data: {
       name,

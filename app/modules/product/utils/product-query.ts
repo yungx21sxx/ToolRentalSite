@@ -1,6 +1,5 @@
 import type { LocationQuery, LocationQueryRaw, LocationQueryValue } from 'vue-router'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
-import { DEFAULT_RENTAL_POINT_ID } from '#shared/config/rental-points'
 
 export interface ProductBookingQuery {
   orderType: OrderType
@@ -38,7 +37,7 @@ export function createDefaultProductBookingQuery(): ProductBookingQuery {
     startDate: null,
     endDate: null,
     amount: 1,
-    rentalPointId: DEFAULT_RENTAL_POINT_ID
+    rentalPointId: null
   }
 }
 
@@ -52,7 +51,7 @@ export function normalizeProductBookingQuery(
     startDate: query?.startDate ?? null,
     endDate: query?.endDate ?? null,
     amount: query?.amount && query.amount > 0 ? Math.floor(query.amount) : 1,
-    rentalPointId: query?.rentalPointId?.trim() || DEFAULT_RENTAL_POINT_ID
+    rentalPointId: query?.rentalPointId?.trim() || null
   }
 }
 

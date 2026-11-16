@@ -483,7 +483,7 @@ export async function getAdminUserInfo(userId: string): Promise<AdminUserInfoRes
           pickupPointId: true,
           pickupPoint: {
             select: {
-              address: true
+              label: true
             }
           },
           items: {
@@ -549,7 +549,7 @@ export async function getAdminUserInfo(userId: string): Promise<AdminUserInfoRes
         totalCost: booking.totalCost,
         deposit: booking.deposit,
         pickupPointId: booking.pickupPointId,
-        pickupPointLabel: booking.pickupPoint.address,
+        pickupPointLabel: booking.pickupPoint.label,
         comment: booking.comment,
         customerName: booking.customerName,
         customerPhone: booking.customerPhone,
