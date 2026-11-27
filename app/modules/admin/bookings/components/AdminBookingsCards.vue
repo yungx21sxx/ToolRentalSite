@@ -116,7 +116,7 @@ const emit = defineEmits<{
           <p class="text-[11px] uppercase tracking-wide text-muted">Товары</p>
           <div v-if="booking.products.length" class="space-y-1.5">
             <div v-for="product in booking.products" :key="`${booking.id}-${product.productId}`" class="w-full min-w-0">
-              <NuxtLink :to="`/product/${product.productId}`"
+              <NuxtLink :to="`/admin/product/${product.productId}`"
                 class="block w-full min-w-0 truncate rounded-2xl bg-elevated px-3 py-2 text-sm text-primary transition-colors hover:bg-primary/5">
                 {{ product.productShortName }}
               </NuxtLink>

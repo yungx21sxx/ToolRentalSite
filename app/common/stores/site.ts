@@ -4,10 +4,17 @@ import type {
   RentalPointOption,
   SiteInitResponse
 } from '#shared/types/client/response/categories-init.response'
+import type { DeliverySettings } from '#shared/types/delivery-settings'
 import { navigateTo, useRouter } from '#app'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { apiFetch } from '../api/client'
+
+const defaultDeliverySettings: DeliverySettings = {
+  freeDistanceKm: 5,
+  pricePerKm: 50,
+  maxDistanceKm: 30
+}
 
 export type SiteMode = 'rent' | 'sale'
 
@@ -30,6 +37,7 @@ export const useSiteStore = defineStore(
   () => {
     const categories = ref<CatalogInitCategoryResponse[]>([])
     const rentalPoints = ref<RentalPoint[]>([])
+    const deliverySettings = ref<DeliverySettings>({ ...defaultDeliverySettings })
     const selectedRentalPointId = ref<string | null>(null)
     const mode = ref<SiteMode>('rent')
     const isLoading = ref(false)
@@ -73,6 +81,7 @@ export const useSiteStore = defineStore(
         const response = await apiFetch<SiteInitResponse>('/api/init')
         categories.value = response.categories
         rentalPoints.value = response.rentalPoints
+        deliverySettings.value = response.deliverySettings
 
         if (!response.rentalPoints.some(point => point.id === selectedRentalPointId.value)) {
           selectedRentalPointId.value = response.rentalPoints[0]?.id ?? null
@@ -81,6 +90,14 @@ export const useSiteStore = defineStore(
         isLoaded.value = true
       } finally {
         isLoading.value = false
+      }
+    }
+
+    function setDeliverySettings(value: DeliverySettings) {
+      deliverySettings.value = {
+        freeDistanceKm: value.freeDistanceKm,
+        pricePerKm: value.pricePerKm,
+        maxDistanceKm: value.maxDistanceKm
       }
     }
 
@@ -136,12 +153,14 @@ export const useSiteStore = defineStore(
       subCategories,
       rentalPoints,
       rentalPointOptions,
+      deliverySettings,
       selectedRentalPointId,
       selectedRentalPoint,
       mode,
       isLoading,
       isLoaded,
       load,
+      setDeliverySettings,
       setSelectedRentalPoint,
       setMode
     }

@@ -64,22 +64,27 @@ enum ActivityEntityType {
   Expense
 }
 
+enum ProductSnapshotAction {
+  Create
+  Update
+}
+
 model RentalPoint {
-  id        String               @id @default(uuid())
+  id         String                @id @default(uuid())
   //Полный адресс
-  address   String
+  address    String
   //Улица и дом
-  label     String
-  phone     String?
-  inventory ProductRentalPoint[]
-  bookings  Booking[]
-  expenses  Expense[]
-  employees EmployeeRentalPoint[]
-  shifts    Shift[]
+  label      String
+  phone      String?
+  inventory  ProductRentalPoint[]
+  bookings   Booking[]
+  expenses   Expense[]
+  employees  EmployeeRentalPoint[]
+  shifts     Shift[]
   saleOrders SaleOrder[]
-  lat       Float?
-  lng       Float?
-  externalId Int? @unique
+  lat        Float?
+  lng        Float?
+  externalId Int?                  @unique
 }
 
 model Category {
@@ -96,7 +101,7 @@ model SubCategory {
   category   Category  @relation(fields: [categoryId], references: [id])
   categoryId String
   products   Product[]
-  externalId Int? @unique
+  externalId Int?      @unique
 }
 
 model Product {
@@ -131,8 +136,74 @@ model Product {
   bookingItems   BookingItem[]
   saleOrderItems SaleOrderItem[]
   photos         Photo[]
+  snapshots      ProductSnapshot[]
+  depositItems   DepositItem[]
 
   externalId Int? @unique
+}
+
+model ProductSnapshot {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  name             String
+  SKU              String?
+  InventoryNumber  String?
+  subCategoryId    String
+  subCategoryLabel String?
+  descriptionHTML  String?
+  deposit          Int
+  dailyPrice       Int
+  purchasePrice    Int
+  forRent          Boolean
+  forSale          Boolean
+  salePrice        Int
+  saleStock        Int
+  slug             String?
+  photo            String?
+  mock             Boolean
+  externalId       Int?
+
+  actorId   String?
+  actor     User?                 @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorName String?
+  action    ProductSnapshotAction
+
+  availableIn ProductSnapshotRentalPoint[]
+  photos      ProductSnapshotPhoto[]
+
+  @@index([productId, createdAt])
+  @@index([actorId])
+}
+
+model ProductSnapshotRentalPoint {
+  snapshotId    String
+  rentalPointId String
+
+  snapshot ProductSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  stockQuantity Int
+  isActive      Boolean
+  saleStock     Int
+  saleActive    Boolean
+
+  @@id([snapshotId, rentalPointId])
+}
+
+model ProductSnapshotPhoto {
+  snapshotId String
+  photoId    String
+  urlMin     String
+  urlFull    String
+  rotation   Int
+  position   Int
+
+  snapshot ProductSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  @@id([snapshotId, photoId])
 }
 
 model Photo {
@@ -197,13 +268,17 @@ model User {
   //место рождения
   birthPlace             String?
 
-  bookings               Booking[]               @relation("ClientBookings")
-  saleOrders             SaleOrder[]             @relation("ClientSaleOrders")
-  emailVerificationCodes EmailVerificationCode[]
-  administratedBookings  Booking[]               @relation("AdministratedBookings")
-  createdExpenses        Expense[]               @relation("CreatedExpenses")
-  scheduleProfile        Employee?
-  activityLogs           ActivityLog[]
+  bookings                Booking[]               @relation("ClientBookings")
+  saleOrders              SaleOrder[]             @relation("ClientSaleOrders")
+  emailVerificationCodes  EmailVerificationCode[]
+  administratedBookings   Booking[]               @relation("AdministratedBookings")
+  administratedSaleOrders SaleOrder[]             @relation("AdministratedSaleOrders")
+  createdExpenses         Expense[]               @relation("CreatedExpenses")
+  scheduleProfile         Employee?
+  activityLogs            ActivityLog[]
+  productSnapshots        ProductSnapshot[]
+  createdDeposits         Deposit[]               @relation("CreatedDeposits")
+  returnedDeposits        Deposit[]               @relation("ReturnedDeposits")
 
   externalId Int? @unique
 }
@@ -216,13 +291,13 @@ model ActivityLog {
   actor     User?   @relation(fields: [actorId], references: [id], onDelete: SetNull)
   actorName String?
 
-  action          ActivityAction
-  entityType      ActivityEntityType
-  entityId        String
-  entityLabel     String
-  previousStatus  String?
-  nextStatus      String?
-  summary         String
+  action         ActivityAction
+  entityType     ActivityEntityType
+  entityId       String
+  entityLabel    String
+  previousStatus String?
+  nextStatus     String?
+  summary        String
 
   @@index([createdAt])
   @@index([actorId])
@@ -285,36 +360,75 @@ model Booking {
   customerEmail String?
 
   externalId Int? @unique
+
+  deposits Deposit[]
+}
+
+model Deposit {
+  id             String        @id @default(uuid())
+  bookingId      String
+  booking        Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  acceptedAmount Int
+  returnedAmount Int?
+  acceptedAt     DateTime
+  returnedAt     DateTime?
+  comment        String?
+  createdById    String?
+  createdBy      User?         @relation("CreatedDeposits", fields: [createdById], references: [id], onDelete: SetNull)
+  returnedById   String?
+  returnedBy     User?         @relation("ReturnedDeposits", fields: [returnedById], references: [id], onDelete: SetNull)
+  items          DepositItem[]
+
+  @@index([bookingId])
+  @@index([acceptedAt])
+  @@index([createdById])
+}
+
+model DepositItem {
+  id          String  @id @default(uuid())
+  depositId   String
+  productId   String?
+  productName String
+  quantity    Int
+  amount      Int
+
+  deposit Deposit  @relation(fields: [depositId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([depositId])
+  @@index([productId])
 }
 
 model SaleOrder {
-  id              String          @id @default(uuid())
-  clientId        String?
-  client          User?           @relation("ClientSaleOrders", fields: [clientId], references: [id])
-  pickupPointId   String
-  pickupPoint     RentalPoint     @relation(fields: [pickupPointId], references: [id], onDelete: Restrict)
-  type            BookingType     @default(SelfPickup)
-  deliveryAddress String?
-  deliveryCost    Int             @default(0)
-  totalCost       Int             @default(0)
-  saleAmount      Int             @default(0)
-  saleTotalCost   Int             @default(0)
-  status          SaleOrderStatus @default(SiteRequest)
-  customerName    String?
-  customerPhone   String?
-  customerEmail   String?
-  comment         String?
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  items           SaleOrderItem[]
-  extraServices   ExtraService[]
+  id                String          @id @default(uuid())
+  clientId          String?
+  client            User?           @relation("ClientSaleOrders", fields: [clientId], references: [id])
+  pickupPointId     String
+  pickupPoint       RentalPoint     @relation(fields: [pickupPointId], references: [id], onDelete: Restrict)
+  administratedBy   User?           @relation("AdministratedSaleOrders", fields: [administratedById], references: [id])
+  administratedById String?
+  type              BookingType     @default(SelfPickup)
+  deliveryAddress   String?
+  deliveryCost      Int             @default(0)
+  totalCost         Int             @default(0)
+  saleAmount        Int             @default(0)
+  saleTotalCost     Int             @default(0)
+  status            SaleOrderStatus @default(SiteRequest)
+  customerName      String?
+  customerPhone     String?
+  customerEmail     String?
+  comment           String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  items             SaleOrderItem[]
+  extraServices     ExtraService[]
 }
 
 model SaleOrderItem {
   saleOrderId String
   productId   String
-  quantity    Int @default(1)
-  price       Int @default(0)
+  quantity    Int    @default(1)
+  price       Int    @default(0)
 
   saleOrder SaleOrder @relation(fields: [saleOrderId], references: [id], onDelete: Cascade)
   product   Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
@@ -401,4 +515,12 @@ model Shift {
 
   @@index([employeeId, startsAt])
   @@index([rentalPointId, startsAt])
+}
+
+model DeliverySettings {
+  id             Int      @id @default(1)
+  freeDistanceKm Int      @default(5)
+  pricePerKm     Int      @default(50)
+  maxDistanceKm  Int      @default(30)
+  updatedAt      DateTime @updatedAt
 }

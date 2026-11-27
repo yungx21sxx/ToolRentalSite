@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import FooterSection from '~/common/ui/FooterSection.vue'
+import JivoChatButton from '~/common/ui/JivoChatButton.vue'
 import { NavigationMenu } from '~/common/ui/menu'
 import AuthModal from '~/modules/auth/components/AuthModal.vue'
 </script>
@@ -14,4 +15,7 @@ import AuthModal from '~/modules/auth/components/AuthModal.vue'
     </UMain>
     <FooterSection />
   </UApp>
+  <ClientOnly>
+    <JivoChatButton />
+  </ClientOnly>
 </template>

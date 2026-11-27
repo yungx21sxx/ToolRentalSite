@@ -43,7 +43,7 @@ export function useNotificationStore() {
         size: 'xs'
       },
       color: resolveToastColor(type),
-      duration: input.timeout ?? (type === 'error' ? 5000 : 3200)
+      duration: input.timeout ?? 5000
     })
 
     return item.id

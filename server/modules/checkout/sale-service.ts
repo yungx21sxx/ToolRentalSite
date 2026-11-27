@@ -7,7 +7,7 @@ import type { ShopCheckoutDto } from '#shared/types/client/dto/shop-checkout.dto
 
 import { buildCustomerName, normalizeOptionalCoordinate } from '#server/modules/checkout/normalize'
 import { resolveBookingClient } from '#server/modules/checkout/service'
-import { sendTelegramSaleOrderNotification } from '#server/modules/telegram/service'
+import { notifySaleOrderCreated } from '#server/modules/notifications/dispatch'
 import { calculateDeliveryCost } from '#server/modules/ymaps/service'
 import { prisma } from '#server/shared/prisma'
 
@@ -316,27 +316,23 @@ export async function createCheckoutSaleOrder({
     }
   })
 
-  try {
-    await sendTelegramSaleOrderNotification({
-      saleOrderId: saleOrder.order.id,
-      customerName: buildCustomerName(payload.name, payload.surname) || payload.name,
-      email: payload.email,
-      phone: payload.phone,
-      orderType: payload.orderType,
-      deliveryAddress: payload.deliveryAddress,
-      pickupPointAddress: rentalPoint.label,
-      totalCost: saleOrder.totalCost,
-      comment: payload.comment,
-      items: saleOrder.items.map(item => ({
-        name: item.name,
-        sku: item.sku,
-        quantity: item.quantity,
-        price: item.price
-      }))
-    })
-  } catch (error) {
-    console.error('[telegram] Failed to send sale order notification', error)
-  }
+  await notifySaleOrderCreated({
+    saleOrderId: saleOrder.order.id,
+    customerName: buildCustomerName(payload.name, payload.surname) || payload.name,
+    email: payload.email,
+    phone: payload.phone,
+    orderType: payload.orderType,
+    deliveryAddress: payload.deliveryAddress,
+    pickupPointAddress: rentalPoint.label,
+    totalCost: saleOrder.totalCost,
+    comment: payload.comment,
+    items: saleOrder.items.map(item => ({
+      name: item.name,
+      sku: item.sku,
+      quantity: item.quantity,
+      price: item.price
+    }))
+  })
 
   return {
     saleOrderId: saleOrder.order.id,

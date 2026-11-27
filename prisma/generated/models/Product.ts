@@ -353,6 +353,8 @@ export type ProductWhereInput = {
   bookingItems?: Prisma.BookingItemListRelationFilter
   saleOrderItems?: Prisma.SaleOrderItemListRelationFilter
   photos?: Prisma.PhotoListRelationFilter
+  snapshots?: Prisma.ProductSnapshotListRelationFilter
+  depositItems?: Prisma.DepositItemListRelationFilter
 }
 
 export type ProductOrderByWithRelationInput = {
@@ -380,6 +382,8 @@ export type ProductOrderByWithRelationInput = {
   bookingItems?: Prisma.BookingItemOrderByRelationAggregateInput
   saleOrderItems?: Prisma.SaleOrderItemOrderByRelationAggregateInput
   photos?: Prisma.PhotoOrderByRelationAggregateInput
+  snapshots?: Prisma.ProductSnapshotOrderByRelationAggregateInput
+  depositItems?: Prisma.DepositItemOrderByRelationAggregateInput
 }
 
 export type ProductWhereUniqueInput = Prisma.AtLeast<{
@@ -410,6 +414,8 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   bookingItems?: Prisma.BookingItemListRelationFilter
   saleOrderItems?: Prisma.SaleOrderItemListRelationFilter
   photos?: Prisma.PhotoListRelationFilter
+  snapshots?: Prisma.ProductSnapshotListRelationFilter
+  depositItems?: Prisma.DepositItemListRelationFilter
 }, "id" | "slug" | "externalId">
 
 export type ProductOrderByWithAggregationInput = {
@@ -488,6 +494,8 @@ export type ProductCreateInput = {
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutProductInput
   saleOrderItems?: Prisma.SaleOrderItemCreateNestedManyWithoutProductInput
   photos?: Prisma.PhotoCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateInput = {
@@ -514,6 +522,8 @@ export type ProductUncheckedCreateInput = {
   bookingItems?: Prisma.BookingItemUncheckedCreateNestedManyWithoutProductInput
   saleOrderItems?: Prisma.SaleOrderItemUncheckedCreateNestedManyWithoutProductInput
   photos?: Prisma.PhotoUncheckedCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotUncheckedCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductUpdateInput = {
@@ -540,6 +550,8 @@ export type ProductUpdateInput = {
   bookingItems?: Prisma.BookingItemUpdateManyWithoutProductNestedInput
   saleOrderItems?: Prisma.SaleOrderItemUpdateManyWithoutProductNestedInput
   photos?: Prisma.PhotoUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateInput = {
@@ -566,6 +578,8 @@ export type ProductUncheckedUpdateInput = {
   bookingItems?: Prisma.BookingItemUncheckedUpdateManyWithoutProductNestedInput
   saleOrderItems?: Prisma.SaleOrderItemUncheckedUpdateManyWithoutProductNestedInput
   photos?: Prisma.PhotoUncheckedUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUncheckedUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateManyInput = {
@@ -727,14 +741,14 @@ export type ProductSumOrderByAggregateInput = {
   externalId?: Prisma.SortOrder
 }
 
-export type ProductNullableScalarRelationFilter = {
-  is?: Prisma.ProductWhereInput | null
-  isNot?: Prisma.ProductWhereInput | null
-}
-
 export type ProductScalarRelationFilter = {
   is?: Prisma.ProductWhereInput
   isNot?: Prisma.ProductWhereInput
+}
+
+export type ProductNullableScalarRelationFilter = {
+  is?: Prisma.ProductWhereInput | null
+  isNot?: Prisma.ProductWhereInput | null
 }
 
 export type ProductCreateNestedManyWithoutSubCategoryInput = {
@@ -795,6 +809,20 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
+export type ProductCreateNestedOneWithoutSnapshotsInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutSnapshotsInput, Prisma.ProductUncheckedCreateWithoutSnapshotsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutSnapshotsInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneRequiredWithoutSnapshotsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutSnapshotsInput, Prisma.ProductUncheckedCreateWithoutSnapshotsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutSnapshotsInput
+  upsert?: Prisma.ProductUpsertWithoutSnapshotsInput
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutSnapshotsInput, Prisma.ProductUpdateWithoutSnapshotsInput>, Prisma.ProductUncheckedUpdateWithoutSnapshotsInput>
+}
+
 export type ProductCreateNestedOneWithoutPhotosInput = {
   create?: Prisma.XOR<Prisma.ProductCreateWithoutPhotosInput, Prisma.ProductUncheckedCreateWithoutPhotosInput>
   connectOrCreate?: Prisma.ProductCreateOrConnectWithoutPhotosInput
@@ -823,6 +851,22 @@ export type ProductUpdateOneRequiredWithoutAvailableInNestedInput = {
   upsert?: Prisma.ProductUpsertWithoutAvailableInInput
   connect?: Prisma.ProductWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutAvailableInInput, Prisma.ProductUpdateWithoutAvailableInInput>, Prisma.ProductUncheckedUpdateWithoutAvailableInInput>
+}
+
+export type ProductCreateNestedOneWithoutDepositItemsInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutDepositItemsInput, Prisma.ProductUncheckedCreateWithoutDepositItemsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutDepositItemsInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneWithoutDepositItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutDepositItemsInput, Prisma.ProductUncheckedCreateWithoutDepositItemsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutDepositItemsInput
+  upsert?: Prisma.ProductUpsertWithoutDepositItemsInput
+  disconnect?: Prisma.ProductWhereInput | boolean
+  delete?: Prisma.ProductWhereInput | boolean
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutDepositItemsInput, Prisma.ProductUpdateWithoutDepositItemsInput>, Prisma.ProductUncheckedUpdateWithoutDepositItemsInput>
 }
 
 export type ProductCreateNestedOneWithoutSaleOrderItemsInput = {
@@ -876,6 +920,8 @@ export type ProductCreateWithoutSubCategoryInput = {
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutProductInput
   saleOrderItems?: Prisma.SaleOrderItemCreateNestedManyWithoutProductInput
   photos?: Prisma.PhotoCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutSubCategoryInput = {
@@ -901,6 +947,8 @@ export type ProductUncheckedCreateWithoutSubCategoryInput = {
   bookingItems?: Prisma.BookingItemUncheckedCreateNestedManyWithoutProductInput
   saleOrderItems?: Prisma.SaleOrderItemUncheckedCreateNestedManyWithoutProductInput
   photos?: Prisma.PhotoUncheckedCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotUncheckedCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutSubCategoryInput = {
@@ -953,6 +1001,130 @@ export type ProductScalarWhereInput = {
   externalId?: Prisma.IntNullableFilter<"Product"> | number | null
 }
 
+export type ProductCreateWithoutSnapshotsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  SKU?: string | null
+  InventoryNumber?: string | null
+  descriptionHTML?: string | null
+  deposit?: number
+  dailyPrice?: number
+  purchasePrice?: number
+  forRent?: boolean
+  forSale?: boolean
+  salePrice?: number
+  saleStock?: number
+  slug?: string | null
+  photo?: string | null
+  mock?: boolean
+  externalId?: number | null
+  availableIn?: Prisma.ProductRentalPointCreateNestedManyWithoutProductInput
+  subCategory: Prisma.SubCategoryCreateNestedOneWithoutProductsInput
+  bookingItems?: Prisma.BookingItemCreateNestedManyWithoutProductInput
+  saleOrderItems?: Prisma.SaleOrderItemCreateNestedManyWithoutProductInput
+  photos?: Prisma.PhotoCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemCreateNestedManyWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutSnapshotsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  SKU?: string | null
+  InventoryNumber?: string | null
+  subCategoryId: string
+  descriptionHTML?: string | null
+  deposit?: number
+  dailyPrice?: number
+  purchasePrice?: number
+  forRent?: boolean
+  forSale?: boolean
+  salePrice?: number
+  saleStock?: number
+  slug?: string | null
+  photo?: string | null
+  mock?: boolean
+  externalId?: number | null
+  availableIn?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutProductInput
+  bookingItems?: Prisma.BookingItemUncheckedCreateNestedManyWithoutProductInput
+  saleOrderItems?: Prisma.SaleOrderItemUncheckedCreateNestedManyWithoutProductInput
+  photos?: Prisma.PhotoUncheckedCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutSnapshotsInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutSnapshotsInput, Prisma.ProductUncheckedCreateWithoutSnapshotsInput>
+}
+
+export type ProductUpsertWithoutSnapshotsInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutSnapshotsInput, Prisma.ProductUncheckedUpdateWithoutSnapshotsInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutSnapshotsInput, Prisma.ProductUncheckedCreateWithoutSnapshotsInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutSnapshotsInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutSnapshotsInput, Prisma.ProductUncheckedUpdateWithoutSnapshotsInput>
+}
+
+export type ProductUpdateWithoutSnapshotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  SKU?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  InventoryNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
+  forRent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  forSale?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  salePrice?: Prisma.IntFieldUpdateOperationsInput | number
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  availableIn?: Prisma.ProductRentalPointUpdateManyWithoutProductNestedInput
+  subCategory?: Prisma.SubCategoryUpdateOneRequiredWithoutProductsNestedInput
+  bookingItems?: Prisma.BookingItemUpdateManyWithoutProductNestedInput
+  saleOrderItems?: Prisma.SaleOrderItemUpdateManyWithoutProductNestedInput
+  photos?: Prisma.PhotoUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUpdateManyWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutSnapshotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  SKU?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  InventoryNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
+  forRent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  forSale?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  salePrice?: Prisma.IntFieldUpdateOperationsInput | number
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  availableIn?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutProductNestedInput
+  bookingItems?: Prisma.BookingItemUncheckedUpdateManyWithoutProductNestedInput
+  saleOrderItems?: Prisma.SaleOrderItemUncheckedUpdateManyWithoutProductNestedInput
+  photos?: Prisma.PhotoUncheckedUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUncheckedUpdateManyWithoutProductNestedInput
+}
+
 export type ProductCreateWithoutPhotosInput = {
   id?: string
   createdAt?: Date | string
@@ -976,6 +1148,8 @@ export type ProductCreateWithoutPhotosInput = {
   subCategory: Prisma.SubCategoryCreateNestedOneWithoutProductsInput
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutProductInput
   saleOrderItems?: Prisma.SaleOrderItemCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutPhotosInput = {
@@ -1001,6 +1175,8 @@ export type ProductUncheckedCreateWithoutPhotosInput = {
   availableIn?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutProductInput
   bookingItems?: Prisma.BookingItemUncheckedCreateNestedManyWithoutProductInput
   saleOrderItems?: Prisma.SaleOrderItemUncheckedCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotUncheckedCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutPhotosInput = {
@@ -1042,6 +1218,8 @@ export type ProductUpdateWithoutPhotosInput = {
   subCategory?: Prisma.SubCategoryUpdateOneRequiredWithoutProductsNestedInput
   bookingItems?: Prisma.BookingItemUpdateManyWithoutProductNestedInput
   saleOrderItems?: Prisma.SaleOrderItemUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutPhotosInput = {
@@ -1067,6 +1245,8 @@ export type ProductUncheckedUpdateWithoutPhotosInput = {
   availableIn?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutProductNestedInput
   bookingItems?: Prisma.BookingItemUncheckedUpdateManyWithoutProductNestedInput
   saleOrderItems?: Prisma.SaleOrderItemUncheckedUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUncheckedUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutAvailableInInput = {
@@ -1092,6 +1272,8 @@ export type ProductCreateWithoutAvailableInInput = {
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutProductInput
   saleOrderItems?: Prisma.SaleOrderItemCreateNestedManyWithoutProductInput
   photos?: Prisma.PhotoCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutAvailableInInput = {
@@ -1117,6 +1299,8 @@ export type ProductUncheckedCreateWithoutAvailableInInput = {
   bookingItems?: Prisma.BookingItemUncheckedCreateNestedManyWithoutProductInput
   saleOrderItems?: Prisma.SaleOrderItemUncheckedCreateNestedManyWithoutProductInput
   photos?: Prisma.PhotoUncheckedCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotUncheckedCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutAvailableInInput = {
@@ -1158,6 +1342,8 @@ export type ProductUpdateWithoutAvailableInInput = {
   bookingItems?: Prisma.BookingItemUpdateManyWithoutProductNestedInput
   saleOrderItems?: Prisma.SaleOrderItemUpdateManyWithoutProductNestedInput
   photos?: Prisma.PhotoUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutAvailableInInput = {
@@ -1183,6 +1369,132 @@ export type ProductUncheckedUpdateWithoutAvailableInInput = {
   bookingItems?: Prisma.BookingItemUncheckedUpdateManyWithoutProductNestedInput
   saleOrderItems?: Prisma.SaleOrderItemUncheckedUpdateManyWithoutProductNestedInput
   photos?: Prisma.PhotoUncheckedUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUncheckedUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUncheckedUpdateManyWithoutProductNestedInput
+}
+
+export type ProductCreateWithoutDepositItemsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  SKU?: string | null
+  InventoryNumber?: string | null
+  descriptionHTML?: string | null
+  deposit?: number
+  dailyPrice?: number
+  purchasePrice?: number
+  forRent?: boolean
+  forSale?: boolean
+  salePrice?: number
+  saleStock?: number
+  slug?: string | null
+  photo?: string | null
+  mock?: boolean
+  externalId?: number | null
+  availableIn?: Prisma.ProductRentalPointCreateNestedManyWithoutProductInput
+  subCategory: Prisma.SubCategoryCreateNestedOneWithoutProductsInput
+  bookingItems?: Prisma.BookingItemCreateNestedManyWithoutProductInput
+  saleOrderItems?: Prisma.SaleOrderItemCreateNestedManyWithoutProductInput
+  photos?: Prisma.PhotoCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotCreateNestedManyWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutDepositItemsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  SKU?: string | null
+  InventoryNumber?: string | null
+  subCategoryId: string
+  descriptionHTML?: string | null
+  deposit?: number
+  dailyPrice?: number
+  purchasePrice?: number
+  forRent?: boolean
+  forSale?: boolean
+  salePrice?: number
+  saleStock?: number
+  slug?: string | null
+  photo?: string | null
+  mock?: boolean
+  externalId?: number | null
+  availableIn?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutProductInput
+  bookingItems?: Prisma.BookingItemUncheckedCreateNestedManyWithoutProductInput
+  saleOrderItems?: Prisma.SaleOrderItemUncheckedCreateNestedManyWithoutProductInput
+  photos?: Prisma.PhotoUncheckedCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutDepositItemsInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutDepositItemsInput, Prisma.ProductUncheckedCreateWithoutDepositItemsInput>
+}
+
+export type ProductUpsertWithoutDepositItemsInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutDepositItemsInput, Prisma.ProductUncheckedUpdateWithoutDepositItemsInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutDepositItemsInput, Prisma.ProductUncheckedCreateWithoutDepositItemsInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutDepositItemsInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutDepositItemsInput, Prisma.ProductUncheckedUpdateWithoutDepositItemsInput>
+}
+
+export type ProductUpdateWithoutDepositItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  SKU?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  InventoryNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
+  forRent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  forSale?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  salePrice?: Prisma.IntFieldUpdateOperationsInput | number
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  availableIn?: Prisma.ProductRentalPointUpdateManyWithoutProductNestedInput
+  subCategory?: Prisma.SubCategoryUpdateOneRequiredWithoutProductsNestedInput
+  bookingItems?: Prisma.BookingItemUpdateManyWithoutProductNestedInput
+  saleOrderItems?: Prisma.SaleOrderItemUpdateManyWithoutProductNestedInput
+  photos?: Prisma.PhotoUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUpdateManyWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutDepositItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  SKU?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  InventoryNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  descriptionHTML?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deposit?: Prisma.IntFieldUpdateOperationsInput | number
+  dailyPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  purchasePrice?: Prisma.IntFieldUpdateOperationsInput | number
+  forRent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  forSale?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  salePrice?: Prisma.IntFieldUpdateOperationsInput | number
+  saleStock?: Prisma.IntFieldUpdateOperationsInput | number
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  externalId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  availableIn?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutProductNestedInput
+  bookingItems?: Prisma.BookingItemUncheckedUpdateManyWithoutProductNestedInput
+  saleOrderItems?: Prisma.SaleOrderItemUncheckedUpdateManyWithoutProductNestedInput
+  photos?: Prisma.PhotoUncheckedUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutSaleOrderItemsInput = {
@@ -1208,6 +1520,8 @@ export type ProductCreateWithoutSaleOrderItemsInput = {
   subCategory: Prisma.SubCategoryCreateNestedOneWithoutProductsInput
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutProductInput
   photos?: Prisma.PhotoCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutSaleOrderItemsInput = {
@@ -1233,6 +1547,8 @@ export type ProductUncheckedCreateWithoutSaleOrderItemsInput = {
   availableIn?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutProductInput
   bookingItems?: Prisma.BookingItemUncheckedCreateNestedManyWithoutProductInput
   photos?: Prisma.PhotoUncheckedCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotUncheckedCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutSaleOrderItemsInput = {
@@ -1274,6 +1590,8 @@ export type ProductUpdateWithoutSaleOrderItemsInput = {
   subCategory?: Prisma.SubCategoryUpdateOneRequiredWithoutProductsNestedInput
   bookingItems?: Prisma.BookingItemUpdateManyWithoutProductNestedInput
   photos?: Prisma.PhotoUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutSaleOrderItemsInput = {
@@ -1299,6 +1617,8 @@ export type ProductUncheckedUpdateWithoutSaleOrderItemsInput = {
   availableIn?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutProductNestedInput
   bookingItems?: Prisma.BookingItemUncheckedUpdateManyWithoutProductNestedInput
   photos?: Prisma.PhotoUncheckedUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUncheckedUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutBookingItemsInput = {
@@ -1324,6 +1644,8 @@ export type ProductCreateWithoutBookingItemsInput = {
   subCategory: Prisma.SubCategoryCreateNestedOneWithoutProductsInput
   saleOrderItems?: Prisma.SaleOrderItemCreateNestedManyWithoutProductInput
   photos?: Prisma.PhotoCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutBookingItemsInput = {
@@ -1349,6 +1671,8 @@ export type ProductUncheckedCreateWithoutBookingItemsInput = {
   availableIn?: Prisma.ProductRentalPointUncheckedCreateNestedManyWithoutProductInput
   saleOrderItems?: Prisma.SaleOrderItemUncheckedCreateNestedManyWithoutProductInput
   photos?: Prisma.PhotoUncheckedCreateNestedManyWithoutProductInput
+  snapshots?: Prisma.ProductSnapshotUncheckedCreateNestedManyWithoutProductInput
+  depositItems?: Prisma.DepositItemUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutBookingItemsInput = {
@@ -1390,6 +1714,8 @@ export type ProductUpdateWithoutBookingItemsInput = {
   subCategory?: Prisma.SubCategoryUpdateOneRequiredWithoutProductsNestedInput
   saleOrderItems?: Prisma.SaleOrderItemUpdateManyWithoutProductNestedInput
   photos?: Prisma.PhotoUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutBookingItemsInput = {
@@ -1415,6 +1741,8 @@ export type ProductUncheckedUpdateWithoutBookingItemsInput = {
   availableIn?: Prisma.ProductRentalPointUncheckedUpdateManyWithoutProductNestedInput
   saleOrderItems?: Prisma.SaleOrderItemUncheckedUpdateManyWithoutProductNestedInput
   photos?: Prisma.PhotoUncheckedUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUncheckedUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateManySubCategoryInput = {
@@ -1461,6 +1789,8 @@ export type ProductUpdateWithoutSubCategoryInput = {
   bookingItems?: Prisma.BookingItemUpdateManyWithoutProductNestedInput
   saleOrderItems?: Prisma.SaleOrderItemUpdateManyWithoutProductNestedInput
   photos?: Prisma.PhotoUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutSubCategoryInput = {
@@ -1486,6 +1816,8 @@ export type ProductUncheckedUpdateWithoutSubCategoryInput = {
   bookingItems?: Prisma.BookingItemUncheckedUpdateManyWithoutProductNestedInput
   saleOrderItems?: Prisma.SaleOrderItemUncheckedUpdateManyWithoutProductNestedInput
   photos?: Prisma.PhotoUncheckedUpdateManyWithoutProductNestedInput
+  snapshots?: Prisma.ProductSnapshotUncheckedUpdateManyWithoutProductNestedInput
+  depositItems?: Prisma.DepositItemUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateManyWithoutSubCategoryInput = {
@@ -1519,6 +1851,8 @@ export type ProductCountOutputType = {
   bookingItems: number
   saleOrderItems: number
   photos: number
+  snapshots: number
+  depositItems: number
 }
 
 export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1526,6 +1860,8 @@ export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   bookingItems?: boolean | ProductCountOutputTypeCountBookingItemsArgs
   saleOrderItems?: boolean | ProductCountOutputTypeCountSaleOrderItemsArgs
   photos?: boolean | ProductCountOutputTypeCountPhotosArgs
+  snapshots?: boolean | ProductCountOutputTypeCountSnapshotsArgs
+  depositItems?: boolean | ProductCountOutputTypeCountDepositItemsArgs
 }
 
 /**
@@ -1566,6 +1902,20 @@ export type ProductCountOutputTypeCountPhotosArgs<ExtArgs extends runtime.Types.
   where?: Prisma.PhotoWhereInput
 }
 
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountSnapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProductSnapshotWhereInput
+}
+
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountDepositItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DepositItemWhereInput
+}
+
 
 export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1592,6 +1942,8 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   bookingItems?: boolean | Prisma.Product$bookingItemsArgs<ExtArgs>
   saleOrderItems?: boolean | Prisma.Product$saleOrderItemsArgs<ExtArgs>
   photos?: boolean | Prisma.Product$photosArgs<ExtArgs>
+  snapshots?: boolean | Prisma.Product$snapshotsArgs<ExtArgs>
+  depositItems?: boolean | Prisma.Product$depositItemsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
 
@@ -1670,6 +2022,8 @@ export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   bookingItems?: boolean | Prisma.Product$bookingItemsArgs<ExtArgs>
   saleOrderItems?: boolean | Prisma.Product$saleOrderItemsArgs<ExtArgs>
   photos?: boolean | Prisma.Product$photosArgs<ExtArgs>
+  snapshots?: boolean | Prisma.Product$snapshotsArgs<ExtArgs>
+  depositItems?: boolean | Prisma.Product$depositItemsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1687,6 +2041,8 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     bookingItems: Prisma.$BookingItemPayload<ExtArgs>[]
     saleOrderItems: Prisma.$SaleOrderItemPayload<ExtArgs>[]
     photos: Prisma.$PhotoPayload<ExtArgs>[]
+    snapshots: Prisma.$ProductSnapshotPayload<ExtArgs>[]
+    depositItems: Prisma.$DepositItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2107,6 +2463,8 @@ export interface Prisma__ProductClient<T, Null = never, ExtArgs extends runtime.
   bookingItems<T extends Prisma.Product$bookingItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$bookingItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   saleOrderItems<T extends Prisma.Product$saleOrderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$saleOrderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SaleOrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   photos<T extends Prisma.Product$photosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$photosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  snapshots<T extends Prisma.Product$snapshotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$snapshotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductSnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  depositItems<T extends Prisma.Product$depositItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$depositItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepositItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2647,6 +3005,54 @@ export type Product$photosArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.PhotoScalarFieldEnum | Prisma.PhotoScalarFieldEnum[]
+}
+
+/**
+ * Product.snapshots
+ */
+export type Product$snapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductSnapshot
+   */
+  select?: Prisma.ProductSnapshotSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductSnapshot
+   */
+  omit?: Prisma.ProductSnapshotOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductSnapshotInclude<ExtArgs> | null
+  where?: Prisma.ProductSnapshotWhereInput
+  orderBy?: Prisma.ProductSnapshotOrderByWithRelationInput | Prisma.ProductSnapshotOrderByWithRelationInput[]
+  cursor?: Prisma.ProductSnapshotWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProductSnapshotScalarFieldEnum | Prisma.ProductSnapshotScalarFieldEnum[]
+}
+
+/**
+ * Product.depositItems
+ */
+export type Product$depositItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DepositItem
+   */
+  select?: Prisma.DepositItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DepositItem
+   */
+  omit?: Prisma.DepositItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DepositItemInclude<ExtArgs> | null
+  where?: Prisma.DepositItemWhereInput
+  orderBy?: Prisma.DepositItemOrderByWithRelationInput | Prisma.DepositItemOrderByWithRelationInput[]
+  cursor?: Prisma.DepositItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DepositItemScalarFieldEnum | Prisma.DepositItemScalarFieldEnum[]
 }
 
 /**

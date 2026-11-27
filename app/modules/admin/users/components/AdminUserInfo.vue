@@ -446,7 +446,7 @@ await initializeUser()
                   class="break-words"
                 >
                   <NuxtLink
-                    :to="`/product/${item.productId}`"
+                    :to="`/admin/product/${item.productId}`"
                     class="font-medium text-primary hover:underline"
                   >
                     {{ item.productName }}

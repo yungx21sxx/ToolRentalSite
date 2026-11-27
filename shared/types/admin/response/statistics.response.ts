@@ -7,6 +7,7 @@ export interface AdminStatisticsRevenuePoint {
   bookings: number
   salesRevenue: number
   sales: number
+  deposits: number
 }
 
 export interface AdminStatisticsStatusItem {
@@ -23,11 +24,9 @@ export interface AdminStatisticsPickupPointItem {
   revenue: number
 }
 
-export interface AdminStatisticsUserProfitItem {
+export interface AdminStatisticsRentalPointOption {
   id: string
   label: string
-  bookings: number
-  revenue: number
 }
 
 export interface AdminStatisticsSubCategoryRevenueItem {
@@ -54,6 +53,7 @@ export interface AdminStatisticsOverview {
   revenueGrowth: number | null
   averageCheck: number
   totalDeposits: number
+  heldDeposits: number
   totalBookings: number
   totalSalesRevenue: number
   totalSales: number
@@ -73,6 +73,6 @@ export interface AdminStatisticsResponse {
   revenueByCategory: AdminStatisticsCategoryRevenueItem[]
   bookingsByStatus: AdminStatisticsStatusItem[]
   pickupPoints: AdminStatisticsPickupPointItem[]
-  userProfits: AdminStatisticsUserProfitItem[]
+  rentalPointOptions: AdminStatisticsRentalPointOption[]
   generatedAt: string
 }

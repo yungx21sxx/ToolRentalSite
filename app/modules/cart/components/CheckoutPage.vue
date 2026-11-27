@@ -13,6 +13,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { bookingStatusLabel } from '#shared/orders/status'
 import { ApiError, apiFetch } from '~/common/api/client'
 import { useAuth } from '~/common/auth/useAuth'
+import { useNotificationStore } from '~/common/notifications/useNotifications'
 import { useCartStore } from '~/common/stores/cart'
 import { useShopCartStore } from '~/common/stores/shop-cart'
 import { useSiteStore } from '~/common/stores/site'
@@ -27,6 +28,7 @@ const cartStore = useCartStore()
 const shopCartStore = useShopCartStore()
 const siteStore = useSiteStore()
 const authStore = useAuth()
+const notifications = useNotificationStore()
 
 const { endDate, items: storedItems, orderType, startDate } = storeToRefs(cartStore)
 const { items: shopItems } = storeToRefs(shopCartStore)
@@ -35,6 +37,7 @@ const { mode, rentalPointOptions, selectedRentalPoint, selectedRentalPointId } =
 const isHydrated = ref(false)
 const isLoading = ref(false)
 const isSubmitting = ref(false)
+const pendingPointMismatchToast = ref(false)
 const errorMessage = ref<string | null>(null)
 const submitError = ref<string | null>(null)
 const checkoutSuccess = ref<CheckoutResponse | ShopCheckoutResponse | null>(null)
@@ -137,17 +140,33 @@ const hasUnavailableItems = computed(() => {
   return visibleItems.value.some(item => !item.isAvailable)
 })
 
+const hasPartialPointMismatch = computed(() => {
+  if (isSale.value || visibleItems.value.length < 2) {
+    return false
+  }
+
+  return hasUnavailableItems.value && visibleItems.value.some(item => item.isAvailable)
+})
+
 const isSelfPickup = computed(() => {
   return activeOrderType.value === 'self-pickup'
 })
 
 const canSubmit = computed(() => {
-  if (visibleItems.value.length === 0 || hasUnavailableItems.value) {
+  if (visibleItems.value.length === 0) {
     return false
   }
 
   if (isSale.value) {
+    if (hasUnavailableItems.value) {
+      return false
+    }
+
     return isSelfPickup.value ? Boolean(selectedRentalPointId.value) : true
+  }
+
+  if (hasUnavailableItems.value && !hasPartialPointMismatch.value) {
+    return false
   }
 
   return Boolean(startDate.value && endDate.value && (isSelfPickup.value ? selectedRentalPointId.value : true))
@@ -175,7 +194,11 @@ const canSubmitRequest = computed(() => {
 
 const checkoutBlockMessage = computed(() => {
   if (!isSale.value) {
-    return 'Для завершения оформления должны быть выбраны даты аренды, а все товары должны быть доступны.'
+    if (hasUnavailableItems.value && !hasPartialPointMismatch.value) {
+      return 'В выбранном пункте выдачи нет доступных товаров. Выберите другой пункт или измените состав корзины.'
+    }
+
+    return 'Для завершения оформления должны быть выбраны даты аренды и пункт выдачи (для самовывоза).'
   }
 
   if (isSelfPickup.value && !selectedRentalPointId.value) {
@@ -206,6 +229,7 @@ const selectedRentalPointModel = computed({
       return
     }
 
+    pendingPointMismatchToast.value = true
     siteStore.setSelectedRentalPoint(value)
   }
 })
@@ -294,11 +318,24 @@ async function loadCart() {
     cartItems.value = response.items
     summary.value = response.summary
     missingProductIds.value = response.missingProductIds
+
+    if (pendingPointMismatchToast.value) {
+      const hasUnavailable = response.items.some(item => !item.isAvailable)
+      const hasAvailable = response.items.some(item => item.isAvailable)
+
+      if (response.items.length >= 2 && hasUnavailable && hasAvailable) {
+        notifications.warning(
+          'Товары недоступны в выбранном пункте',
+          'Часть товаров нет в данном пункте выдачи, но вы можете забрать их в разных пунктах.'
+        )
+      }
+    }
   } catch (error) {
     errorMessage.value = error instanceof ApiError
       ? error.statusMessage
       : 'Не удалось загрузить данные оформления'
   } finally {
+    pendingPointMismatchToast.value = false
     isLoading.value = false
   }
 }
@@ -392,6 +429,13 @@ async function submitCheckout() {
   if (!storedItems.value.length) {
     submitError.value = 'Корзина пуста. Добавьте товары перед оформлением заявки.'
     return
+  }
+
+  if (hasPartialPointMismatch.value) {
+    notifications.warning(
+      'Товары недоступны в выбранном пункте',
+      'Часть товаров нет в данном пункте выдачи, но вы можете забрать их в разных пунктах.'
+    )
   }
 
   isSubmitting.value = true

@@ -23,6 +23,7 @@ export interface NormalizedCreateSaleOrderPayload {
   orderType: OrderType
   pickupPointId: string
   deliveryAddress: string | null
+  deliveryCost: number
   status: SaleOrderStatus
   clientId: string | null
   customerName: string | null
@@ -210,6 +211,9 @@ export function normalizeAdminCreateSaleOrderPayload(
     orderType,
     pickupPointId,
     deliveryAddress: orderType === 'delivery' ? deliveryAddress : null,
+    deliveryCost: orderType === 'delivery'
+      ? Math.max(0, Math.round(Number(dto?.deliveryCost) || 0))
+      : 0,
     status,
     clientId: normalizeNullableString(dto?.clientId),
     customerName: normalizeNullableString(dto?.customerName),

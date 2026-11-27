@@ -2,6 +2,7 @@ import type { H3Event, MultiPartData } from 'h3'
 import type { PhotoUploadResponse } from '#shared/types/admin/product-crud'
 
 import photoService from '~~/server/modules/admin/booking-crud/photo.service'
+import { recordProductSnapshot } from '~~/server/modules/admin/product-snapshot/service'
 import { prisma } from '~~/server/shared/prisma'
 
 export default defineEventHandler(async (event: H3Event): Promise<PhotoUploadResponse[]> => {
@@ -71,6 +72,14 @@ export default defineEventHandler(async (event: H3Event): Promise<PhotoUploadRes
     if (photo) {
       uploadedImages.push(photo)
     }
+  }
+
+  if (normalizedProductId && uploadedImages.length) {
+    await recordProductSnapshot({
+      productId: normalizedProductId,
+      actorId: event.context.user?.id ?? null,
+      action: 'Update'
+    })
   }
 
   return uploadedImages

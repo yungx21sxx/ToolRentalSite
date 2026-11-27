@@ -20,7 +20,9 @@ import { useBookingForm } from '../composables/useBookingForm'
 import { useAdminBookingFormStore } from '../stores/booking-form'
 import { validateAdminBookingForm } from '../validation/booking-form'
 import AdminBookingCustomerSection from './AdminBookingCustomerSection.vue'
+import AdminBookingDeposit from './AdminBookingDeposit.vue'
 import AdminBookingDateTimeField from './AdminBookingDateTimeField.vue'
+import AdminBookingFulfillment from './AdminBookingFulfillment.vue'
 import AdminBookingItemsSection from './AdminBookingItemsSection.vue'
 
 const props = defineProps<{
@@ -38,11 +40,92 @@ if (props.mode === 'edit' && !props.bookingId) {
 const bookingFormStore = useAdminBookingFormStore()
 
 const { state } = storeToRefs(bookingFormStore)
+const hasOpenDeposit = ref(false)
+const askDepositForInProgress = ref(false)
+const askDepositReturn = ref(false)
+const returnDepositOnClose = ref(false)
+const depositCommentOnClose = ref<string | null | undefined>(undefined)
 
-const bookingStatusOptions = Object.values(BookingStatus).map(value => ({
-  label: bookingStatusMap[value].label,
-  value
-}))
+const bookingStatusOptions = computed(() => {
+  return Object.values(BookingStatus)
+    .filter((value) => {
+      if (props.mode !== 'edit' && value === BookingStatus.SiteRequest) {
+        return false
+      }
+
+      return true
+    })
+    .map(value => ({
+      label: bookingStatusMap[value].label,
+      value
+    }))
+})
+
+const statusHint = computed(() => {
+  if (state.value.status === BookingStatus.Closed) {
+    if (returnDepositOnClose.value) {
+      return 'При сохранении отметим, что залог возвращён клиенту.'
+    }
+
+    if (hasOpenDeposit.value) {
+      return 'Бронь закроется, залог останется у вас.'
+    }
+
+    return 'Аренда будет закрыта.'
+  }
+
+  if (state.value.status === BookingStatus.InProgress) {
+    return hasOpenDeposit.value
+      ? 'Аренда уже в работе.'
+      : 'При сохранении зафиксируем, что залог уже у вас.'
+  }
+
+  if (hasOpenDeposit.value) {
+    return 'Залог принят. Бронь можно перевести в работу.'
+  }
+
+  return '«В работе» — только если залог уже принят. Это нужно подтвердить.'
+})
+
+function onStatusChange(value: BookingStatus) {
+  if (
+    value === BookingStatus.InProgress
+    && state.value.status !== BookingStatus.InProgress
+    && !hasOpenDeposit.value
+  ) {
+    window.setTimeout(() => {
+      askDepositForInProgress.value = true
+    }, 0)
+    return
+  }
+
+  if (value !== BookingStatus.Closed) {
+    returnDepositOnClose.value = false
+    depositCommentOnClose.value = undefined
+    state.value.status = value
+    return
+  }
+
+  if (state.value.status === BookingStatus.Closed) {
+    return
+  }
+
+  state.value.status = BookingStatus.Closed
+  returnDepositOnClose.value = false
+  window.setTimeout(() => {
+    askDepositReturn.value = true
+  }, 0)
+}
+
+function confirmInProgress() {
+  state.value.status = BookingStatus.InProgress
+}
+
+function answerDepositReturn(returned: boolean, comment: string) {
+  returnDepositOnClose.value = returned
+  depositCommentOnClose.value = comment.trim() || null
+  state.value.status = BookingStatus.Closed
+}
 
 async function onDeleteBooking() {
   await deleteAdminBookingRequest(props.bookingId as string)
@@ -132,7 +215,15 @@ const {
 } = useBookingForm({
   bookingFormStore,
   isEditMode: () => isEditMode.value,
-  bookingId: () => props.bookingId
+  bookingId: () => props.bookingId,
+  returnDepositOnClose: () => returnDepositOnClose.value && state.value.status === BookingStatus.Closed,
+  depositCommentOnClose: () => {
+    if (state.value.status !== BookingStatus.Closed) {
+      return undefined
+    }
+
+    return depositCommentOnClose.value
+  }
 })
 const pageTitle = computed(() => {
   return isEditMode.value ? 'Редактирование брони' : 'Создание брони'
@@ -199,6 +290,8 @@ function syncEndDateTimeFromStartDate(startDateValue: string) {
   }
 }
 
+let suggestedDepositSource = ''
+
 watch(
   () => [props.mode, props.bookingId] as const,
   async ([nextMode, nextBookingId], [prevMode, prevBookingId]) => {
@@ -206,10 +299,16 @@ watch(
       return
     }
 
+    suggestedDepositSource = ''
     await initializeForm()
+    suggestedDepositSource = suggestedDepositKey()
     syncDiscountFromSavedTotals()
   }
 )
+
+function suggestedDepositKey() {
+  return state.value.items.map(item => `${item.productId}:${item.quantity}:${item.deposit}`).join('|')
+}
 
 watch(
   suggestedPricing,
@@ -218,8 +317,16 @@ watch(
       return
     }
 
+    const nextKey = suggestedDepositKey()
+    const itemsChanged = suggestedDepositSource !== '' && suggestedDepositSource !== nextKey
+
     state.value.totalCost = pricing.totalCost
-    state.value.deposit = pricing.deposit
+
+    if (!isEditMode.value || itemsChanged) {
+      state.value.deposit = pricing.deposit
+    }
+
+    suggestedDepositSource = nextKey
     applyDiscount(pricing.totalCost)
   },
   {
@@ -261,15 +368,17 @@ function scrollPageToTop() {
 }
 
 await initializeForm()
+suggestedDepositSource = suggestedDepositKey()
 syncDiscountFromSavedTotals()
 </script>
 
 <template>
   <UForm
+    id="admin-booking-form"
     ref="formRoot"
     :state="state"
     :validate="validateAdminBookingForm"
-    class="space-y-6"
+    class="space-y-6 pb-24 xl:pb-0"
     @submit="submit"
     @error="scrollPageToTop"
   >
@@ -287,16 +396,6 @@ syncDiscountFromSavedTotals()
       <p class="text-sm text-muted">
         {{ pageDescription }}
       </p>
-      <UButton
-        v-if="isEditMode"
-        size="lg"
-        color="primary"
-        variant="soft"
-        icon="i-lucide-trash"
-        @click="deleteConfirmModal = true"
-      >
-        Удалить бронь
-      </UButton>
     </div>
 
     <div
@@ -309,215 +408,242 @@ syncDiscountFromSavedTotals()
     </div>
 
     <template v-else-if="isInitialized">
-      <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-        <div class="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-          <AdminBookingDateTimeField
-            v-model="state.startDate"
-            label="Дата начала"
-            name="startDate"
-            required
-          />
+      <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div class="space-y-6">
+          <section class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+            <h3 class="text-lg font-semibold text-highlighted">
+              Срок
+            </h3>
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+              <AdminBookingDateTimeField
+                v-model="state.startDate"
+                label="Дата начала"
+                name="startDate"
+                required
+              />
+              <AdminBookingDateTimeField
+                v-model="state.endDate"
+                label="Дата окончания"
+                name="endDate"
+                required
+                :time-source-value="state.startDate"
+              />
+            </div>
+          </section>
 
-          <AdminBookingDateTimeField
-            v-model="state.endDate"
-            label="Дата окончания"
-            name="endDate"
-            required
-            :time-source-value="state.startDate"
-          />
-
-          <AdminBookingDateTimeField
-            v-model="state.closeDate"
-            label="Дата закрытия"
-            name="closeDate"
-            description="Необязательно. Обычно заполняется при завершении аренды."
-            clearable
-          />
-
-          <UFormField
-            label="Статус"
-            name="status"
-          >
-            <USelect
-              v-model="state.status"
-              :items="bookingStatusOptions"
-              value-key="value"
-              label-key="label"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
-        </div>
-      </div>
-
-      <AdminBookingCustomerSection />
-
-      <AdminBookingItemsSection />
-
-      <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-        <div class="grid gap-4 md:grid-cols-3">
-          <div class="rounded-2xl border border-default bg-elevated/40 p-4">
-            <p class="text-sm text-muted">
-              Позиций в брони
-            </p>
-            <p class="mt-2 text-xl font-semibold text-highlighted">
-              {{ state.items.length }}
-            </p>
-          </div>
-
-          <div class="rounded-2xl border border-default bg-elevated/40 p-4">
-            <p class="text-sm text-muted">
-              Всего единиц товара
-            </p>
-            <p class="mt-2 text-xl font-semibold text-highlighted">
-              {{ totalItemsCount }}
-            </p>
-          </div>
-
-          <div class="rounded-2xl border border-default bg-elevated/40 p-4">
-            <p class="text-sm text-muted">
-              Итого
-            </p>
-            <p class="mt-2 text-xl font-semibold text-highlighted">
-              {{ formatPrice(state.saleTotalCost) }} ₽
-            </p>
-            <p class="mt-1 text-sm text-muted">
-              Сумма: {{ formatPrice(state.totalCost) }} ₽
-            </p>
-            <p
-              v-if="saleDiscountValue > 0"
-              class="mt-1 text-sm text-muted"
-            >
-              Скидка: {{ formatPrice(saleDiscountValue) }} ₽
-              <span v-if="state.saleAmount > 0">({{ state.saleAmount }}%)</span>
-            </p>
-            <p class="mt-1 text-sm text-muted">
-              Залог: {{ formatPrice(state.deposit) }} ₽
-            </p>
-          </div>
+          <AdminBookingCustomerSection />
+          <AdminBookingFulfillment />
+          <AdminBookingItemsSection />
         </div>
 
-        <p class="mt-4 text-sm text-muted">
-          Сумма подставляется по товарам. Ниже можно указать скидку процентом или суммой. Итог пересчитается сам. Залог от скидки не зависит.
-        </p>
-
-        <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
-          <UFormField
-            label="Сумма"
-            name="totalCost"
-            description="Стоимость брони до скидки."
-          >
-            <UInputNumber
-              :model-value="state.totalCost"
-              :min="0"
-              size="lg"
-              class="w-full"
-              @update:model-value="onTotalCostChange"
-            />
-          </UFormField>
-
-          <div class="space-y-3">
-            <p class="text-sm font-medium text-highlighted">
-              Скидка
-            </p>
-            <div
-              class="grid grid-cols-2 gap-1 rounded-2xl bg-elevated p-1"
-              role="group"
-              aria-label="Как указать скидку"
+        <div class="space-y-4 xl:sticky xl:top-20 xl:self-start">
+          <section class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+            <h3 class="text-lg font-semibold text-highlighted">
+              Статус
+            </h3>
+            <UFormField
+              class="mt-4"
+              label="Статус"
+              name="status"
             >
-              <UButton
-                type="button"
-                color="neutral"
-                :variant="discountMode === 'percent' ? 'solid' : 'ghost'"
-                class="justify-center"
-                @click="setDiscountMode('percent')"
+              <USelect
+                :model-value="state.status"
+                :items="bookingStatusOptions"
+                value-key="value"
+                label-key="label"
+                size="lg"
+                class="w-full"
+                @update:model-value="onStatusChange"
+              />
+            </UFormField>
+            <p class="mt-2 text-sm text-muted">
+              {{ statusHint }}
+            </p>
+          </section>
+
+          <section class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+            <div class="flex items-baseline justify-between gap-3">
+              <h3 class="text-lg font-semibold text-highlighted">
+                Счёт
+              </h3>
+              <p class="text-sm text-muted">
+                {{ state.items.length }} поз. · {{ totalItemsCount }} шт.
+              </p>
+            </div>
+            <p class="mt-1 text-sm text-muted">
+              Сумма по товарам. Скидка пересчитывает итог, залог не меняет.
+            </p>
+
+            <div class="mt-5 space-y-4">
+              <UFormField
+                label="Сумма"
+                name="totalCost"
               >
-                Процент
+                <UInputNumber
+                  :model-value="state.totalCost"
+                  :min="0"
+                  size="lg"
+                  class="w-full"
+                  @update:model-value="onTotalCostChange"
+                />
+              </UFormField>
+
+              <div class="space-y-3">
+                <p class="text-sm font-medium text-highlighted">
+                  Скидка
+                </p>
+                <div
+                  class="grid grid-cols-2 gap-1 rounded-2xl bg-elevated p-1"
+                  role="group"
+                  aria-label="Как указать скидку"
+                >
+                  <UButton
+                    type="button"
+                    color="neutral"
+                    :variant="discountMode === 'percent' ? 'solid' : 'ghost'"
+                    class="justify-center"
+                    @click="setDiscountMode('percent')"
+                  >
+                    Процент
+                  </UButton>
+                  <UButton
+                    type="button"
+                    color="neutral"
+                    :variant="discountMode === 'amount' ? 'solid' : 'ghost'"
+                    class="justify-center"
+                    @click="setDiscountMode('amount')"
+                  >
+                    Сумма
+                  </UButton>
+                </div>
+                <UFormField
+                  v-if="discountMode === 'percent'"
+                  label="Процент скидки"
+                  name="saleAmount"
+                >
+                  <UInputNumber
+                    :model-value="state.saleAmount"
+                    :min="0"
+                    :max="100"
+                    size="lg"
+                    class="w-full"
+                    @update:model-value="onDiscountPercentChange"
+                  />
+                </UFormField>
+                <UFormField
+                  v-else
+                  label="Сумма скидки, ₽"
+                  name="saleTotalCost"
+                >
+                  <UInputNumber
+                    :model-value="discountAmount"
+                    :min="0"
+                    :max="state.totalCost"
+                    size="lg"
+                    class="w-full"
+                    @update:model-value="onDiscountAmountChange"
+                  />
+                </UFormField>
+              </div>
+
+              <div class="rounded-2xl bg-elevated/60 px-4 py-3">
+                <p class="text-sm text-muted">
+                  К оплате
+                </p>
+                <p class="text-2xl font-semibold text-highlighted">
+                  {{ formatPrice(state.saleTotalCost) }} ₽
+                </p>
+                <p
+                  v-if="saleDiscountValue > 0"
+                  class="mt-1 text-sm text-muted"
+                >
+                  Скидка {{ formatPrice(saleDiscountValue) }} ₽
+                  <span v-if="state.saleAmount > 0">· {{ state.saleAmount }}%</span>
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <AdminBookingDeposit
+            v-model:ask-in-progress="askDepositForInProgress"
+            v-model:ask-return="askDepositReturn"
+            :booking-id="isEditMode ? bookingId : undefined"
+            @update:open="hasOpenDeposit = $event"
+            @confirm-in-progress="confirmInProgress"
+            @answer-deposit-return="answerDepositReturn"
+          />
+
+          <section class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+            <AdminBookingDateTimeField
+              v-model="state.closeDate"
+              label="Дата закрытия"
+              name="closeDate"
+              description="Когда аренда завершена."
+              clearable
+            />
+
+            <UAlert
+              v-if="submitError"
+              class="mt-4"
+              color="error"
+              variant="soft"
+              icon="i-lucide-circle-alert"
+              :description="submitError"
+            />
+
+            <div class="mt-5 flex flex-col gap-2">
+              <UButton
+                type="submit"
+                color="primary"
+                size="lg"
+                class="hidden justify-center xl:inline-flex"
+                :loading="isSubmitting"
+                :disabled="isLoading"
+              >
+                {{ submitLabel }}
               </UButton>
               <UButton
-                type="button"
+                to="/admin/bookings"
                 color="neutral"
-                :variant="discountMode === 'amount' ? 'solid' : 'ghost'"
+                variant="ghost"
                 class="justify-center"
-                @click="setDiscountMode('amount')"
               >
-                Сумма
+                Отмена
+              </UButton>
+              <UButton
+                v-if="isEditMode"
+                type="button"
+                color="error"
+                variant="link"
+                class="justify-center"
+                @click="deleteConfirmModal = true"
+              >
+                Удалить бронь
               </UButton>
             </div>
-            <UFormField
-              v-if="discountMode === 'percent'"
-              label="Процент скидки"
-              name="saleAmount"
-            >
-              <UInputNumber
-                :model-value="state.saleAmount"
-                :min="0"
-                :max="100"
-                size="lg"
-                class="w-full"
-                @update:model-value="onDiscountPercentChange"
-              />
-            </UFormField>
-            <UFormField
-              v-else
-              label="Сумма скидки, ₽"
-              name="saleTotalCost"
-            >
-              <UInputNumber
-                :model-value="discountAmount"
-                :min="0"
-                :max="state.totalCost"
-                size="lg"
-                class="w-full"
-                @update:model-value="onDiscountAmountChange"
-              />
-            </UFormField>
-            <p class="text-sm text-muted">
-              Итого: {{ formatPrice(state.saleTotalCost) }} ₽
-            </p>
-          </div>
-
-          <UFormField
-            label="Залог"
-            name="deposit"
-            class="flex-1"
-            description="Подставляется автоматически по датам, выбранным товарам и их количеству. При необходимости сумму можно скорректировать вручную."
-          >
-            <UInputNumber
-              v-model="state.deposit"
-              :min="0"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
+          </section>
         </div>
       </div>
 
-      <UAlert
-        v-if="submitError"
-        color="error"
-        variant="soft"
-        icon="i-lucide-circle-alert"
-        :description="submitError"
-      />
-
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <UButton
-          to="/admin/bookings"
-          color="neutral"
-          variant="ghost"
-        >
-          Отмена
-        </UButton>
-
-        <UButton
-          type="submit"
-          color="primary"
-          :loading="isSubmitting"
-          :disabled="isLoading"
-        >
-          {{ submitLabel }}
-        </UButton>
+      <div class="fixed inset-x-0 bottom-0 z-20 border-t border-default bg-default px-4 py-3 xl:hidden">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs text-muted">
+              К оплате
+            </p>
+            <p class="truncate text-lg font-semibold text-highlighted">
+              {{ formatPrice(state.saleTotalCost) }} ₽
+            </p>
+          </div>
+          <UButton
+            type="submit"
+            color="primary"
+            :loading="isSubmitting"
+            :disabled="isLoading"
+          >
+            {{ submitLabel }}
+          </UButton>
+        </div>
       </div>
     </template>
 

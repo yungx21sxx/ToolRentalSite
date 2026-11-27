@@ -55,6 +55,9 @@ export const ModelName = {
   Category: 'Category',
   SubCategory: 'SubCategory',
   Product: 'Product',
+  ProductSnapshot: 'ProductSnapshot',
+  ProductSnapshotRentalPoint: 'ProductSnapshotRentalPoint',
+  ProductSnapshotPhoto: 'ProductSnapshotPhoto',
   Photo: 'Photo',
   ProductRentalPoint: 'ProductRentalPoint',
   User: 'User',
@@ -62,6 +65,8 @@ export const ModelName = {
   EmailVerificationCode: 'EmailVerificationCode',
   ExtraService: 'ExtraService',
   Booking: 'Booking',
+  Deposit: 'Deposit',
+  DepositItem: 'DepositItem',
   SaleOrder: 'SaleOrder',
   SaleOrderItem: 'SaleOrderItem',
   BookingItem: 'BookingItem',
@@ -69,7 +74,8 @@ export const ModelName = {
   Expense: 'Expense',
   Employee: 'Employee',
   EmployeeRentalPoint: 'EmployeeRentalPoint',
-  Shift: 'Shift'
+  Shift: 'Shift',
+  DeliverySettings: 'DeliverySettings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -141,6 +147,59 @@ export const ProductScalarFieldEnum = {
 } as const
 
 export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
+
+
+export const ProductSnapshotScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  productId: 'productId',
+  name: 'name',
+  SKU: 'SKU',
+  InventoryNumber: 'InventoryNumber',
+  subCategoryId: 'subCategoryId',
+  subCategoryLabel: 'subCategoryLabel',
+  descriptionHTML: 'descriptionHTML',
+  deposit: 'deposit',
+  dailyPrice: 'dailyPrice',
+  purchasePrice: 'purchasePrice',
+  forRent: 'forRent',
+  forSale: 'forSale',
+  salePrice: 'salePrice',
+  saleStock: 'saleStock',
+  slug: 'slug',
+  photo: 'photo',
+  mock: 'mock',
+  externalId: 'externalId',
+  actorId: 'actorId',
+  actorName: 'actorName',
+  action: 'action'
+} as const
+
+export type ProductSnapshotScalarFieldEnum = (typeof ProductSnapshotScalarFieldEnum)[keyof typeof ProductSnapshotScalarFieldEnum]
+
+
+export const ProductSnapshotRentalPointScalarFieldEnum = {
+  snapshotId: 'snapshotId',
+  rentalPointId: 'rentalPointId',
+  stockQuantity: 'stockQuantity',
+  isActive: 'isActive',
+  saleStock: 'saleStock',
+  saleActive: 'saleActive'
+} as const
+
+export type ProductSnapshotRentalPointScalarFieldEnum = (typeof ProductSnapshotRentalPointScalarFieldEnum)[keyof typeof ProductSnapshotRentalPointScalarFieldEnum]
+
+
+export const ProductSnapshotPhotoScalarFieldEnum = {
+  snapshotId: 'snapshotId',
+  photoId: 'photoId',
+  urlMin: 'urlMin',
+  urlFull: 'urlFull',
+  rotation: 'rotation',
+  position: 'position'
+} as const
+
+export type ProductSnapshotPhotoScalarFieldEnum = (typeof ProductSnapshotPhotoScalarFieldEnum)[keyof typeof ProductSnapshotPhotoScalarFieldEnum]
 
 
 export const PhotoScalarFieldEnum = {
@@ -264,10 +323,38 @@ export const BookingScalarFieldEnum = {
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
 
 
+export const DepositScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  acceptedAmount: 'acceptedAmount',
+  returnedAmount: 'returnedAmount',
+  acceptedAt: 'acceptedAt',
+  returnedAt: 'returnedAt',
+  comment: 'comment',
+  createdById: 'createdById',
+  returnedById: 'returnedById'
+} as const
+
+export type DepositScalarFieldEnum = (typeof DepositScalarFieldEnum)[keyof typeof DepositScalarFieldEnum]
+
+
+export const DepositItemScalarFieldEnum = {
+  id: 'id',
+  depositId: 'depositId',
+  productId: 'productId',
+  productName: 'productName',
+  quantity: 'quantity',
+  amount: 'amount'
+} as const
+
+export type DepositItemScalarFieldEnum = (typeof DepositItemScalarFieldEnum)[keyof typeof DepositItemScalarFieldEnum]
+
+
 export const SaleOrderScalarFieldEnum = {
   id: 'id',
   clientId: 'clientId',
   pickupPointId: 'pickupPointId',
+  administratedById: 'administratedById',
   type: 'type',
   deliveryAddress: 'deliveryAddress',
   deliveryCost: 'deliveryCost',
@@ -358,6 +445,17 @@ export const ShiftScalarFieldEnum = {
 } as const
 
 export type ShiftScalarFieldEnum = (typeof ShiftScalarFieldEnum)[keyof typeof ShiftScalarFieldEnum]
+
+
+export const DeliverySettingsScalarFieldEnum = {
+  id: 'id',
+  freeDistanceKm: 'freeDistanceKm',
+  pricePerKm: 'pricePerKm',
+  maxDistanceKm: 'maxDistanceKm',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DeliverySettingsScalarFieldEnum = (typeof DeliverySettingsScalarFieldEnum)[keyof typeof DeliverySettingsScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -162,7 +162,7 @@ const columns = computed(() => [...adminBookingsTableColumns])
               :key="`${row.original.id}-${product.productId}`"
             >
               <NuxtLink
-                :to="`/product/${product.productId}`"
+                :to="`/admin/product/${product.productId}`"
                 class="text-sm text-primary hover:underline"
               >
                 {{ product.productShortName }}

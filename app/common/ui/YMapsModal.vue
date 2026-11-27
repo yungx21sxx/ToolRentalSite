@@ -56,11 +56,27 @@ const modalUi = computed(() => {
             :ui="{
               item: 'mb-2 overflow-hidden rounded-2xl border border-default bg-white shadow-sm last:mb-0',
               header: 'm-0',
-              trigger: 'px-4 py-3 text-left text-sm font-semibold leading-5 text-highlighted',
+              trigger: 'px-4 py-3 text-left',
               body: 'px-4 pb-4',
-              trailingIcon: 'size-5 shrink-0 text-slate-400'
+              trailingIcon: 'hidden'
             }"
           >
+            <template #default="{ item }">
+              <div class="flex min-w-0 flex-1 items-center justify-between gap-3 pe-1">
+                <p class="min-w-0 truncate text-sm font-semibold leading-5 text-highlighted">
+                  {{ item.label }}
+                </p>
+               
+              </div>
+              <span class="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary">
+                  Контакты
+                  <UIcon
+                    name="i-lucide-chevron-down"
+                    class="size-3.5"
+                    aria-hidden="true"
+                  />
+                </span>
+            </template>
             <template #body="{ item }">
               <p class="text-xs font-medium uppercase tracking-[0.12em] text-muted">
                 {{ item.branch.title }}

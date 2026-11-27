@@ -6,6 +6,7 @@ import type {
 import type {
   AdminRentalPointResponse
 } from '#shared/types/admin/rental-point-crud'
+import type { ProductSnapshotItem } from '#shared/types/admin/response/product-snapshots.response'
 import type {
   AdminProductCategoryOption,
   AdminProductFormState,
@@ -233,6 +234,62 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
     }
   }
 
+  function applySnapshot(snapshot: ProductSnapshotItem) {
+    const selectedSubCategory = subCategories.value.find(item => item.value === snapshot.subCategoryId)
+    const categoryId = selectedSubCategory?.categoryId ?? ''
+    const savedPoints = new Map(snapshot.availableIn.map(point => [point.rentalPointId, point]))
+    const rentalPoints = state.rentalPoints.map((point) => {
+      const saved = savedPoints.get(point.rentalPointId)
+
+      if (!saved) {
+        return {
+          ...point,
+          stockQuantity: 0,
+          isActive: false,
+          saleStock: 0,
+          saleActive: false
+        }
+      }
+
+      return {
+        ...point,
+        stockQuantity: saved.stockQuantity,
+        isActive: saved.isActive,
+        saleStock: saved.saleStock,
+        saleActive: saved.saleActive
+      }
+    })
+    const photos = snapshot.photos
+      .filter(photo => photo.alive)
+      .sort((left, right) => left.position - right.position)
+      .map(photo => ({
+        id: photo.photoId,
+        urlMin: photo.urlMin,
+        urlFull: photo.urlFull,
+        rotation: photo.rotation,
+        position: photo.position
+      }))
+
+    Object.assign(state, {
+      name: snapshot.name,
+      SKU: snapshot.SKU ?? '',
+      InventoryNumber: snapshot.InventoryNumber ?? '',
+      categoryId,
+      subCategoryId: categoryId ? snapshot.subCategoryId : '',
+      descriptionHTML: snapshot.descriptionHTML ?? '',
+      deposit: snapshot.deposit,
+      dailyPrice: snapshot.dailyPrice,
+      purchasePrice: snapshot.purchasePrice,
+      forRent: snapshot.forRent,
+      forSale: snapshot.forSale,
+      salePrice: snapshot.salePrice,
+      saleStock: snapshot.saleStock,
+      slug: snapshot.slug ?? '',
+      rentalPoints,
+      photos
+    } satisfies AdminProductFormState)
+  }
+
   function clear() {
     categories.value = []
     subCategories.value = []
@@ -334,6 +391,7 @@ export const useAdminProductFormStore = defineStore('admin-product-form', () => 
     setSubCategory,
     initialize,
     restoreDraft,
+    applySnapshot,
     updateOptions,
     clear,
     addRentalPoint,

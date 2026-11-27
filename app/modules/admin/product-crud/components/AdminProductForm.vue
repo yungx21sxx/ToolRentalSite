@@ -14,6 +14,7 @@ import {
   fetchAdminProductForm
 } from '../api/product-crud.api'
 import { deleteAdminRentalPointRequest, updateAdminRentalPointRequest } from '../api/rental-points.api'
+import AdminProductSnapshotHistory from '../components/AdminProductSnapshotHistory.vue'
 import AdminRentalPointCreateForm from '../components/AdminRentalPointCreateForm.vue'
 import FileUploader from '../components/FileUploader.vue'
 import { useCreateProduct } from '../composables/useCreateProduct'
@@ -367,7 +368,7 @@ async function submit(event: AdminProductFormSubmitEvent<AdminProductFormState>)
 
       if (response?.id) {
         discardDraft()
-        await navigateTo(`/product/${response.id}`)
+        await navigateTo(`/admin/product/${response.id}`)
       }
 
       return
@@ -378,7 +379,7 @@ async function submit(event: AdminProductFormSubmitEvent<AdminProductFormState>)
 
     if (response?.id) {
       discardDraft()
-      await navigateTo(`/product/${response.id}`)
+      await navigateTo(`/admin/product/${response.id}`)
     }
   } catch (error) {
     submitError.value = error instanceof ApiError
@@ -421,10 +422,13 @@ await initializeForm()
         </p>
       </div>
 
-      <UButton v-if="isEditMode" type="button" color="error" variant="ghost" icon="i-lucide-trash-2"
-        class="justify-center" :disabled="isSubmitting" @click="isDeleteModalOpen = true">
-        Удалить товар
-      </UButton>
+      <div v-if="isEditMode" class="flex flex-wrap gap-2">
+        <AdminProductSnapshotHistory v-if="productId" :product-id="productId" />
+        <UButton type="button" color="error" variant="ghost" icon="i-lucide-trash-2" class="justify-center"
+          :disabled="isSubmitting" @click="isDeleteModalOpen = true">
+          Удалить товар
+        </UButton>
+      </div>
     </div>
 
     <div v-if="errors.length" ref="errorSummaryRef" role="alert" tabindex="-1"

@@ -71,16 +71,18 @@ export function validateAdminBookingForm(formState: AdminBookingFormState): Admi
     : null
   const deliveryAddressError = !isSelfPickup
     ? (
-        formState.deliveryAddressDraft && !formState.deliveryQuote
-          ? {
-              name: 'deliveryAddress' as const,
-              message: 'Выберите адрес с рассчитанной доставкой'
-            }
-          : validateRequiredText(
-              formState.deliveryQuote?.address || formState.deliveryAddress,
-              'deliveryAddress',
-              'Укажите адрес доставки'
-            )
+        formState.deliveryQuote
+          ? null
+          : formState.deliveryAddressDraft
+            ? {
+                name: 'deliveryAddress' as const,
+                message: 'Дождитесь расчёта доставки или выберите адрес из списка'
+              }
+            : validateRequiredText(
+                formState.deliveryAddress,
+                'deliveryAddress',
+                'Укажите адрес доставки'
+              )
       )
     : null
 
@@ -104,11 +106,12 @@ export function validateAdminBookingForm(formState: AdminBookingFormState): Admi
       'saleTotalCost',
       'Укажите корректную стоимость со скидкой'
     ),
-    validateNonNegativeNumber(
-      formState.deposit,
-      'deposit',
-      'Укажите корректный залог'
-    ),
+    formState.deposit > 0
+      ? null
+      : {
+          name: 'deposit',
+          message: 'Залог должен быть больше нуля'
+        },
     validateOptionalEmail(formState.customerEmail)
   ]) {
     if (error) {
@@ -201,17 +204,17 @@ export function validateAdminBookingForm(formState: AdminBookingFormState): Admi
     }
   })
 
-  formState.extraServices.forEach((service, index) => {
+  formState.newExtraServices.forEach((service, index) => {
     if (!service.name.trim()) {
       errors.push({
-        name: `extraServices.${index}.name`,
+        name: `newExtraServices.${index}.name`,
         message: 'Укажите название доп. услуги'
       })
     }
 
     if (!Number.isFinite(service.price) || service.price < 0) {
       errors.push({
-        name: `extraServices.${index}.price`,
+        name: `newExtraServices.${index}.price`,
         message: 'Стоимость доп. услуги должна быть 0 или больше'
       })
     }

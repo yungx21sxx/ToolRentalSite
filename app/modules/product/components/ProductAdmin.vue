@@ -8,10 +8,7 @@ import { useRoute } from '#app'
 import { apiFetch } from '~/common/api/client'
 import { useAuth } from '~/common/auth/useAuth'
 import { useSiteStore } from '~/common/stores/site'
-import { formatNumericDate } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
-import AdminProductBookingsTable from '~/modules/admin/bookings/components/AdminProductBookingsTable.vue'
-import { saleOrderStatusMap } from '~/modules/admin/sale-orders/constants/sale-order-table'
 
 const route = useRoute()
 const authStore = useAuth()
@@ -61,10 +58,6 @@ const statItems = computed(() => {
     { label: 'Сумма броней', value: `${formatPrice(summary.revenue)} ₽` }
   ]
 })
-
-function formatDate(value: string) {
-  return formatNumericDate(value)
-}
 </script>
 
 <template>
@@ -104,22 +97,33 @@ function formatDate(value: string) {
             Режим администратора
           </p>
           <h2 class="text-lg font-semibold text-highlighted">
-            {{ channel === 'sale' ? 'Продажи товара' : 'Бронирования товара' }}
+            Краткая сводка
           </h2>
           <p class="text-sm text-muted">
-            {{ channel === 'sale' ? 'Заказы, в которых этот товар покупали.' : 'Брони, в которых участвует этот товар.' }}
+            Полные брони и продажи — на странице товара в админке.
           </p>
         </div>
 
-        <UButton
-          :to="`/admin/product/${productUUID}`"
-          color="primary"
-          variant="soft"
-          icon="i-lucide-pencil"
-          class="rounded-2xl"
-        >
-          Редактировать товар
-        </UButton>
+        <div class="flex flex-wrap gap-2">
+          <UButton
+            :to="`/admin/product/${productUUID}`"
+            color="primary"
+            variant="soft"
+            icon="i-lucide-layout-dashboard"
+            class="rounded-2xl"
+          >
+            Смотреть
+          </UButton>
+          <UButton
+            :to="`/admin/product/${productUUID}/edit`"
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-pencil"
+            class="rounded-2xl"
+          >
+            Редактировать
+          </UButton>
+        </div>
       </div>
 
       <div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -136,72 +140,6 @@ function formatDate(value: string) {
           </p>
         </div>
       </div>
-    </div>
-
-    <AdminProductBookingsTable
-      v-if="channel === 'rent'"
-      :product-id="productUUID"
-    />
-
-    <div
-      v-else
-      class="rounded-3xl border border-default bg-default shadow-sm"
-    >
-      <div class="flex items-center justify-between gap-3 border-b border-default px-5 py-4">
-        <h3 class="text-base font-semibold text-highlighted">
-          Последние 10 заказов
-        </h3>
-        <p class="text-sm text-muted">
-          {{ data?.sale.doneCount ?? 0 }} продано
-        </p>
-      </div>
-
-      <div
-        v-if="!data?.saleOrders.length"
-        class="px-5 py-8 text-sm text-muted"
-      >
-        Заказов по этому товару пока нет.
-      </div>
-
-      <ul
-        v-else
-        class="divide-y divide-default"
-      >
-        <li
-          v-for="order in data.saleOrders"
-          :key="order.id"
-          class="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <div class="min-w-0">
-            <p class="font-medium text-highlighted">
-              {{ order.customerName }}
-            </p>
-            <p class="text-sm text-muted">
-              {{ formatDate(order.createdAt) }} · {{ order.phone }} · {{ order.pickupLabel }} · {{ order.quantity }} шт.
-            </p>
-          </div>
-
-          <div class="flex items-center gap-3">
-            <span
-              class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
-              :class="saleOrderStatusMap[order.status].className"
-            >
-              {{ saleOrderStatusMap[order.status].label }}
-            </span>
-            <span class="text-sm font-medium text-highlighted">
-              {{ formatPrice(order.amount) }} ₽
-            </span>
-            <UButton
-              :to="`/admin/sales/${order.id}`"
-              color="neutral"
-              variant="ghost"
-              size="sm"
-            >
-              Открыть
-            </UButton>
-          </div>
-        </li>
-      </ul>
     </div>
   </section>
 </template>

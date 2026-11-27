@@ -1,3 +1,5 @@
+import type { DeliverySettings } from '#shared/types/delivery-settings'
+
 export interface CatalogInitSubCategoryResponse {
   id: string
   name: string
@@ -31,4 +33,5 @@ export interface RentalPointOption {
 export interface SiteInitResponse {
   categories: CategoriesInitResponse
   rentalPoints: RentalPoint[]
+  deliverySettings: DeliverySettings
 }

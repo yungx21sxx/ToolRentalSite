@@ -73,6 +73,7 @@ async function runAction(type: 'confirm' | 'cancel') {
     }"
   >
     <template #body>
+      <slot />
       <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <UButton
           type="button"

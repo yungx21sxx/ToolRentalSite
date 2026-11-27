@@ -8,6 +8,7 @@ export default defineEventHandler<Promise<AdminStatisticsResponse>>(async (event
 
   return getAdminStatistics({
     startDate: typeof query.startDate === 'string' ? query.startDate : null,
-    endDate: typeof query.endDate === 'string' ? query.endDate : null
+    endDate: typeof query.endDate === 'string' ? query.endDate : null,
+    pickupPointId: typeof query.pickupPointId === 'string' ? query.pickupPointId : null
   })
 })

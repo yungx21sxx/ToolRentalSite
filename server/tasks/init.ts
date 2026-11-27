@@ -1,6 +1,6 @@
 import process from 'node:process'
 
-import { sendTelegramOverdueBookingNotification } from '../modules/telegram/service'
+import { notifyBookingOverdue } from '../modules/notifications/dispatch'
 import { findOverdueBookings } from './find-overdue'
 
 const DEFAULT_FIND_OVERDUE_INTERVAL_MS = 5 * 60 * 1000
@@ -81,23 +81,16 @@ export function initServerTasks() {
 
         if (result.updatedCount > 0) {
           for (const booking of result.overdueBookings) {
-            try {
-              await sendTelegramOverdueBookingNotification({
-                bookingId: booking.id,
-                customerName: booking.customerName ?? 'Не указан',
-                email: booking.customerEmail,
-                phone: booking.customerPhone ?? 'Не указан',
-                endDate: booking.endDate,
-                rentalPointAddress: booking.pickupPoint.label,
-                totalCost: booking.totalCost,
-                totalDeposit: booking.deposit
-              })
-            } catch (error) {
-              console.error(
-                `[tasks] Failed to send overdue booking notification for "${booking.id}"`,
-                error
-              )
-            }
+            await notifyBookingOverdue({
+              bookingId: booking.id,
+              customerName: booking.customerName ?? 'Не указан',
+              email: booking.customerEmail,
+              phone: booking.customerPhone ?? 'Не указан',
+              endDate: booking.endDate,
+              rentalPointAddress: booking.pickupPoint.label,
+              totalCost: booking.totalCost,
+              totalDeposit: booking.deposit
+            })
           }
 
           console.warn(

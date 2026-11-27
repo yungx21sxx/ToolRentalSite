@@ -1,7 +1,12 @@
 <script lang="ts" setup>
+import { computed, ref } from 'vue'
+
+import { useSiteStore } from '~/common/stores/site'
 import YMapsModal from '~/common/ui/YMapsModal.vue'
 import SearchProductsModal from '~/common/ui/menu/components/SearchProductsModal.vue'
-import { mainPageHighlights } from '~/modules/main-page/highlights'
+import { buildMainPageHighlights } from '~/modules/main-page/highlights'
+
+const siteStore = useSiteStore()
 
 const heroBackgroundIcons = [
   {
@@ -84,10 +89,15 @@ const heroBackgroundIcons = [
   }
 ]
 
-const heroHighlights = mainPageHighlights
-const selectedHighlight = ref(heroHighlights[0]?.label ?? '')
+const heroHighlights = computed(() => {
+  return buildMainPageHighlights(siteStore.deliverySettings)
+})
+const selectedHighlight = ref('')
+const activeHighlightLabel = computed(() => {
+  return selectedHighlight.value || heroHighlights.value[0]?.label || ''
+})
 const selectedHighlightItem = computed(() => {
-  return heroHighlights.find(highlight => highlight.label === selectedHighlight.value) ?? heroHighlights[0]
+  return heroHighlights.value.find(highlight => highlight.label === activeHighlightLabel.value) ?? heroHighlights.value[0]
 })
 const selectedHighlightDescription = computed(() => selectedHighlightItem.value?.description ?? '')
 
@@ -162,13 +172,13 @@ const isMapOpen = ref(false)
         <div class="mt-6 flex w-full max-w-3xl flex-wrap gap-1.5 sm:gap-2.5">
           <button v-for="highlight in heroHighlights" :key="highlight.label" type="button"
             class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[14px] backdrop-blur-sm transition-colors sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
-            :class="selectedHighlight === highlight.label
+            :class="activeHighlightLabel === highlight.label
               ? 'border-primary/25 bg-primary/10 text-primary'
               : 'border-slate-200/80 bg-white/85 text-slate-700 hover:border-primary/20 hover:bg-primary/5 hover:text-primary'"
             @click="selectedHighlight = highlight.label">
             <UIcon :name="highlight.icon" class="size-3 shrink-0 sm:size-4" />
             <span class="font-medium"
-              :class="selectedHighlight === highlight.label ? 'text-primary' : 'text-highlighted'">
+              :class="activeHighlightLabel === highlight.label ? 'text-primary' : 'text-highlighted'">
               <span class="sm:hidden">{{ highlight.mobileLabel || highlight.label }}</span>
               <span class="hidden sm:inline">{{ highlight.label }}</span>
             </span>

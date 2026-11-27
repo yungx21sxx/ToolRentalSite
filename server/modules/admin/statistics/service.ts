@@ -3,8 +3,7 @@ import type {
   AdminStatisticsPickupPointItem,
   AdminStatisticsResponse,
   AdminStatisticsRevenuePoint,
-  AdminStatisticsStatusItem,
-  AdminStatisticsUserProfitItem
+  AdminStatisticsStatusItem
 } from '#shared/types/admin/response/statistics.response'
 
 import { prisma } from '#server/shared/prisma'
@@ -15,6 +14,7 @@ import { bookingStatusLabel } from '#shared/orders/status'
 interface AdminStatisticsFilters {
   startDate?: string | null
   endDate?: string | null
+  pickupPointId?: string | null
 }
 
 const revenueStatuses = new Set<BookingStatus>([
@@ -52,10 +52,6 @@ function countUniqueBooking(groups: Map<string, Set<string>>, key: string, booki
 
 function sumBy<T>(items: T[], getValue: (item: T) => number) {
   return items.reduce((total, item) => total + getValue(item), 0)
-}
-
-function buildFullName(name: string, surname: string | null, patronymic: string | null) {
-  return [surname, name, patronymic].filter(Boolean).join(' ')
 }
 
 function createMonthStart(date: Date) {
@@ -166,6 +162,7 @@ export async function getAdminStatistics(
   const startDate = parseDate(filters.startDate)
   const endDate = parseDate(filters.endDate)
   const endDateExclusive = endDate ? addDays(endDate, 1) : null
+  const pickupPointId = filters.pickupPointId || null
   const createdAtFilter = {
     ...(startDate || endDateExclusive
       ? {
@@ -174,9 +171,14 @@ export async function getAdminStatistics(
             ...(endDateExclusive ? { lt: endDateExclusive } : {})
           }
         }
+      : {}),
+    ...(pickupPointId
+      ? {
+          pickupPointId
+        }
       : {})
   }
-  const [bookings, saleOrders, expensesAggregation] = await Promise.all([
+  const [bookings, saleOrders, expensesAggregation, rentalPointOptions, deposits] = await Promise.all([
     prisma.booking.findMany({
       where: createdAtFilter,
       select: {
@@ -186,16 +188,6 @@ export async function getAdminStatistics(
         endDate: true,
         status: true,
         totalCost: true,
-        deposit: true,
-        administratedById: true,
-        administratedBy: {
-          select: {
-            id: true,
-            name: true,
-            surname: true,
-            patronymic: true
-          }
-        },
         pickupPointId: true,
         pickupPoint: {
           select: {
@@ -243,6 +235,11 @@ export async function getAdminStatistics(
         amount: true
       },
       where: {
+        ...(pickupPointId
+          ? {
+              rentalPointId: pickupPointId
+            }
+          : {}),
         ...(startDate
           ? {
               expenseDate: {
@@ -259,15 +256,57 @@ export async function getAdminStatistics(
             }
           : {})
       }
+    }),
+    prisma.rentalPoint.findMany({
+      orderBy: {
+        label: 'asc'
+      },
+      select: {
+        id: true,
+        label: true
+      }
+    }),
+    prisma.deposit.findMany({
+      where: pickupPointId
+        ? {
+            booking: {
+              pickupPointId
+            }
+          }
+        : {},
+      select: {
+        acceptedAmount: true,
+        acceptedAt: true,
+        returnedAt: true
+      }
     })
   ])
 
   const revenueBookings = bookings.filter(booking => revenueStatuses.has(booking.status as BookingStatus))
+  const periodDeposits = deposits.filter((deposit) => {
+    if (startDate && deposit.acceptedAt < startDate) {
+      return false
+    }
+
+    if (endDateExclusive && deposit.acceptedAt >= endDateExclusive) {
+      return false
+    }
+
+    return true
+  })
+  const heldDeposits = deposits.filter(deposit => !deposit.returnedAt)
   const soldOrders = saleOrders.filter(order => order.status === SaleOrderStatus.Sold)
   const totalSalesRevenue = sumBy(soldOrders, saleOrderRevenue)
   const totalRevenue = sumBy(revenueBookings, booking => booking.totalCost)
   const totalExpenses = expensesAggregation._sum.amount ?? 0
-  const totalDeposits = sumBy(revenueBookings, booking => booking.deposit)
+  const totalDeposits = sumBy(
+    startDate || endDateExclusive ? periodDeposits : heldDeposits,
+    deposit => deposit.acceptedAmount
+  )
+  const heldDepositTotal = sumBy(
+    (startDate || endDateExclusive ? periodDeposits : heldDeposits).filter(deposit => !deposit.returnedAt),
+    deposit => deposit.acceptedAmount
+  )
   const averageCheck = revenueBookings.length
     ? Math.round(totalRevenue / revenueBookings.length)
     : 0
@@ -313,6 +352,11 @@ export async function getAdminStatistics(
       && booking.createdAt < month.end
     ))
 
+    const monthDeposits = deposits.filter(deposit => (
+      deposit.acceptedAt >= month.start
+      && deposit.acceptedAt < month.end
+    ))
+
     const monthSales = soldOrders.filter(order => (
       order.createdAt >= month.start
       && order.createdAt < month.end
@@ -324,7 +368,8 @@ export async function getAdminStatistics(
       revenue: sumBy(monthBookings, booking => booking.totalCost),
       bookings: monthBookings.length,
       salesRevenue: sumBy(monthSales, saleOrderRevenue),
-      sales: monthSales.length
+      sales: monthSales.length,
+      deposits: sumBy(monthDeposits, deposit => deposit.acceptedAmount)
     }
   })
 
@@ -359,37 +404,6 @@ export async function getAdminStatistics(
   })
 
   const pickupPoints = Array.from(pickupPointMap.values())
-    .sort((left, right) => {
-      return right.revenue - left.revenue
-        || right.bookings - left.bookings
-        || left.label.localeCompare(right.label, 'ru')
-    })
-
-  const userProfitMap = new Map<string, AdminStatisticsUserProfitItem>()
-
-  revenueBookings.forEach((booking) => {
-    if (!booking.administratedById || !booking.administratedBy) {
-      return
-    }
-
-    const current = userProfitMap.get(booking.administratedById) ?? {
-      id: booking.administratedBy.id,
-      label: buildFullName(
-        booking.administratedBy.name,
-        booking.administratedBy.surname,
-        booking.administratedBy.patronymic
-      ),
-      bookings: 0,
-      revenue: 0
-    }
-
-    current.bookings += 1
-    current.revenue += booking.totalCost
-
-    userProfitMap.set(booking.administratedById, current)
-  })
-
-  const userProfits = Array.from(userProfitMap.values())
     .sort((left, right) => {
       return right.revenue - left.revenue
         || right.bookings - left.bookings
@@ -452,6 +466,7 @@ export async function getAdminStatistics(
       revenueGrowth,
       averageCheck,
       totalDeposits,
+      heldDeposits: heldDepositTotal,
       totalBookings: bookings.length,
       totalSalesRevenue,
       totalSales: saleOrders.length,
@@ -470,7 +485,7 @@ export async function getAdminStatistics(
     revenueByCategory,
     bookingsByStatus,
     pickupPoints,
-    userProfits,
+    rentalPointOptions,
     generatedAt: new Date().toISOString()
   }
 }

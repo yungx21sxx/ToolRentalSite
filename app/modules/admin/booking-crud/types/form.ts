@@ -27,7 +27,7 @@ export interface AdminBookingItemState {
   deposit: number
 }
 
-export interface AdminBookingExtraServiceState {
+export interface AdminBookingNewExtraServiceState {
   name: string
   price: number
 }
@@ -58,7 +58,8 @@ export interface AdminBookingFormState {
   categoryId: string
   subCategoryId: string
   items: AdminBookingItemState[]
-  extraServices: AdminBookingExtraServiceState[]
+  extraServiceIds: string[]
+  newExtraServices: AdminBookingNewExtraServiceState[]
 }
 
 export interface AdminBookingFormError {

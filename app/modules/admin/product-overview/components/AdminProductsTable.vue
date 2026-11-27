@@ -224,10 +224,10 @@ function onSearchInput(value: string | number) {
                 АРТ: {{ row.original.SKU }}
               </p>
               <NuxtLink
-                :to="`/product/${row.original.id}`"
+                :to="`/admin/product/${row.original.id}`"
                 class="mt-1 inline-flex text-sm text-primary hover:underline"
               >
-                Открыть на сайте
+                Открыть
               </NuxtLink>
             </div>
           </div>
@@ -319,7 +319,7 @@ function onSearchInput(value: string | number) {
         <template #actions-cell="{ row }">
           <div class="flex justify-end">
             <UButton
-              :to="`/admin/product/${row.original.id}`"
+              :to="`/admin/product/${row.original.id}/edit`"
               color="primary"
               variant="ghost"
               size="sm"

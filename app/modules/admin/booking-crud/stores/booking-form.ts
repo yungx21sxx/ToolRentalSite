@@ -1,4 +1,5 @@
 import type {
+  AdminBookingExtraServiceOption,
   AdminBookingFormResponse,
   AdminBookingRentalPointOption,
   AdminCreateBookingDto,
@@ -7,7 +8,6 @@ import type {
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type {
   AdminBookingCategoryOption,
-  AdminBookingExtraServiceState,
   AdminBookingFormState,
   AdminBookingSubCategoryOption
 } from '../types/form'
@@ -57,7 +57,7 @@ function createEmptyState(): AdminBookingFormState {
     deliveryCost: 0,
     deliveryQuote: null,
     deliveryAddressDraft: '',
-    status: BookingStatus.SiteRequest,
+    status: BookingStatus.Booked,
     saleAmount: 0,
     totalCost: 0,
     saleTotalCost: 0,
@@ -73,7 +73,8 @@ function createEmptyState(): AdminBookingFormState {
     categoryId: '',
     subCategoryId: '',
     items: [],
-    extraServices: []
+    extraServiceIds: [],
+    newExtraServices: []
   }
 }
 
@@ -121,6 +122,7 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
   const categories = ref<AdminBookingCategoryOption[]>([])
   const subCategories = ref<AdminBookingSubCategoryOption[]>([])
   const rentalPoints = ref<AdminBookingRentalPointOption[]>([])
+  const extraServices = ref<AdminBookingExtraServiceOption[]>([])
 
   const subCategoryOptions = computed(() => {
     return subCategories.value.filter(subCategory => subCategory.categoryId === state.categoryId)
@@ -129,6 +131,34 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
   const isSelfPickup = computed(() => {
     return state.orderType === 'self-pickup'
   })
+
+  function buildExtraServicesPayload() {
+    const selectedIds = new Set(state.extraServiceIds)
+    const servicesByName = new Map<string, number>()
+
+    for (const service of extraServices.value) {
+      if (!selectedIds.has(service.id)) {
+        continue
+      }
+
+      servicesByName.set(service.name, service.price)
+    }
+
+    for (const service of state.newExtraServices) {
+      const name = service.name.trim()
+
+      if (!name) {
+        continue
+      }
+
+      servicesByName.set(name, normalizeBookingMoney(service.price))
+    }
+
+    return [...servicesByName.entries()].map(([name, price]) => ({
+      name,
+      price
+    }))
+  }
 
   function resetState() {
     Object.assign(state, createEmptyState())
@@ -165,6 +195,12 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
 
   function setOrderType(orderType: OrderType) {
     state.orderType = orderType
+
+    if (orderType === 'self-pickup') {
+      state.deliveryQuote = null
+      state.deliveryAddressDraft = ''
+      state.deliveryCost = 0
+    }
   }
 
   function initialize(response: AdminBookingFormResponse) {
@@ -173,6 +209,7 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
     categories.value = createCategoryOptions(response)
     subCategories.value = createSubCategoryOptions(response)
     rentalPoints.value = response.rentalPoints
+    extraServices.value = response.extraServices
 
     Object.assign(state, {
       startDate: response.booking?.startDate ?? '',
@@ -184,7 +221,7 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
       deliveryCost: response.booking?.deliveryCost ?? 0,
       deliveryQuote: null,
       deliveryAddressDraft: '',
-      status: response.booking?.status ?? BookingStatus.SiteRequest,
+      status: response.booking?.status ?? BookingStatus.Booked,
       saleAmount: response.booking?.saleAmount ?? 0,
       totalCost: response.booking?.totalCost ?? 0,
       saleTotalCost: response.booking?.saleTotalCost ?? 0,
@@ -207,10 +244,8 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
         dailyPrice: item.dailyPrice,
         deposit: item.deposit
       })),
-      extraServices: (response.booking?.extraServices ?? []).map(service => ({
-        name: service.name,
-        price: service.price
-      }))
+      extraServiceIds: (response.booking?.extraServices ?? []).map(service => service.id),
+      newExtraServices: []
     } satisfies AdminBookingFormState)
   }
 
@@ -271,21 +306,22 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
     state.items = state.items.filter(item => item.productId !== productId)
   }
 
-  function addExtraService() {
-    state.extraServices.push({
+  function addNewExtraService() {
+    state.newExtraServices.push({
       name: '',
       price: 0
-    } satisfies AdminBookingExtraServiceState)
+    })
   }
 
-  function removeExtraService(index: number) {
-    state.extraServices = state.extraServices.filter((_, currentIndex) => currentIndex !== index)
+  function removeNewExtraService(index: number) {
+    state.newExtraServices = state.newExtraServices.filter((_, currentIndex) => currentIndex !== index)
   }
 
   function clear() {
     categories.value = []
     subCategories.value = []
     rentalPoints.value = []
+    extraServices.value = []
     resetState()
   }
 
@@ -304,8 +340,8 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
       deposit: 0
     })
 
-    const extraServicesTotal = state.extraServices.reduce((total, service) => {
-      return total + (Number(service.price) || 0)
+    const extraServicesTotal = buildExtraServicesPayload().reduce((total, service) => {
+      return total + service.price
     }, 0)
 
     const totalCost = normalizeBookingMoney(totals.itemsSubtotal + extraServicesTotal)
@@ -342,6 +378,9 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
       deliveryLatitude: state.orderType === 'delivery'
         ? (state.deliveryQuote?.latitude ?? null)
         : null,
+      deliveryCost: state.orderType === 'delivery'
+        ? normalizeBookingMoney(state.deliveryCost)
+        : 0,
       status: state.status,
       saleAmount: normalizeBookingSalePercent(state.saleAmount),
       totalCost: normalizeBookingMoney(state.totalCost),
@@ -356,17 +395,20 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
         productId: item.productId,
         quantity: Number(item.quantity) || 0
       })),
-      extraServices: state.extraServices.map(service => ({
-        name: service.name.trim(),
-        price: normalizeBookingMoney(service.price)
-      }))
+      extraServices: buildExtraServicesPayload()
     }
   }
 
-  function buildUpdatePayload(bookingId: string): AdminEditBookingDto {
+  function buildUpdatePayload(
+    bookingId: string,
+    returnDeposit = false,
+    depositComment?: string | null
+  ): AdminEditBookingDto {
     return {
+      ...buildCreatePayload(),
       id: bookingId,
-      ...buildCreatePayload()
+      returnDeposit,
+      depositComment
     }
   }
 
@@ -376,6 +418,7 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
     subCategories,
     subCategoryOptions,
     rentalPoints,
+    extraServices,
     isSelfPickup,
     setOrderType,
     setCategory,
@@ -385,8 +428,8 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
     clearSelectedUser,
     addProduct,
     removeProduct,
-    addExtraService,
-    removeExtraService,
+    addNewExtraService,
+    removeNewExtraService,
     clear,
     calculateSuggestedPricing,
     buildCreatePayload,

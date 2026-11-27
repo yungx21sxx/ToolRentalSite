@@ -7,6 +7,7 @@ import { useDevice } from '#imports'
 
 import { adminNavigationGroupOrder, adminNavigationItems, adminSettingsItems } from '~/common/admin/navigation'
 import { useAuth } from '~/common/auth/useAuth'
+import AuthModal from '~/modules/auth/components/AuthModal.vue'
 
 const route = useRoute()
 const auth = useAuth()
@@ -337,5 +338,6 @@ watch(
 
     <UDashboardSearch v-model:open="searchOpen" :groups="commandGroups" :color-mode="false" preserve-group-order
       placeholder="Страница или действие..." title="Команды" description="Переходы по разделам и быстрые действия" />
+    <AuthModal />
   </UApp>
 </template>

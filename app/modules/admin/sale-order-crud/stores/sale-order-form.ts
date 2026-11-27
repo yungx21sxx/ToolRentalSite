@@ -17,6 +17,9 @@ function createEmptyState(): AdminSaleOrderFormState {
     orderType: 'self-pickup',
     pickupPointId: '',
     deliveryAddress: '',
+    deliveryCost: 0,
+    deliveryQuote: null,
+    deliveryAddressDraft: '',
     status: SaleOrderStatus.Sold,
     clientId: '',
     clientFullName: '',
@@ -106,6 +109,12 @@ export const useAdminSaleOrderFormStore = defineStore('admin-sale-order-form', (
 
   function setOrderType(orderType: OrderType) {
     state.orderType = orderType
+
+    if (orderType === 'self-pickup') {
+      state.deliveryQuote = null
+      state.deliveryAddressDraft = ''
+      state.deliveryCost = 0
+    }
   }
 
   function selectUser(user: {
@@ -219,8 +228,11 @@ export const useAdminSaleOrderFormStore = defineStore('admin-sale-order-form', (
       orderType: state.orderType,
       pickupPointId: state.pickupPointId.trim() || null,
       deliveryAddress: state.orderType === 'delivery'
-        ? (state.deliveryAddress.trim() || null)
+        ? (state.deliveryQuote?.address.trim() || state.deliveryAddress.trim() || null)
         : null,
+      deliveryCost: state.orderType === 'delivery'
+        ? normalizeBookingMoney(state.deliveryCost)
+        : 0,
       status: state.status,
       clientId: state.clientId.trim() || null,
       customerName: buildCustomerName(state) || null,
@@ -263,6 +275,9 @@ export const useAdminSaleOrderFormStore = defineStore('admin-sale-order-form', (
       orderType: order.orderType,
       pickupPointId: order.pickupPointId,
       deliveryAddress: order.deliveryAddress,
+      deliveryCost: order.deliveryCost,
+      deliveryQuote: null,
+      deliveryAddressDraft: '',
       status: order.status,
       clientId: order.clientId,
       clientFullName: order.clientFullName,

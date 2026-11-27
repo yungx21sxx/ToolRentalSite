@@ -33,6 +33,10 @@ const addressDraft = defineModel<string>('addressDraft', {
   default: ''
 })
 
+const cost = defineModel<number>('cost', {
+  default: 0
+})
+
 const measureFormatter = new Intl.NumberFormat('ru-RU', {
   maximumFractionDigits: 1
 })
@@ -48,7 +52,10 @@ const savedAddressText = computed(() => {
 })
 
 const fieldError = computed(() => {
-  return quoteError.value || props.error || undefined
+  if (quoteError.value) return quoteError.value
+  if (props.error) return props.error
+  if (model.value) return false
+  return undefined
 })
 
 if (address.value) {
@@ -93,12 +100,12 @@ async function loadQuote(value: AddressSelectValue | null) {
     isQuoting.value = false
     quoteError.value = ''
     model.value = null
+    cost.value = 0
     return
   }
 
   isQuoting.value = true
   quoteError.value = ''
-  model.value = null
 
   try {
     const quote = await apiFetch<DeliveryQuoteResponse>('/api/delivery/quote', {
@@ -113,6 +120,8 @@ async function loadQuote(value: AddressSelectValue | null) {
       return
     }
 
+    const nextCost = Math.round(quote.cost)
+
     model.value = {
       address: value.address,
       latitude: value.latitude,
@@ -121,10 +130,11 @@ async function loadQuote(value: AddressSelectValue | null) {
       rentalPointLabel: quote.rentalPointLabel,
       distanceKm: quote.distanceKm,
       durationMinutes: quote.durationMinutes,
-      cost: quote.cost,
+      cost: nextCost,
       distanceCost: quote.distanceCost,
       trafficCost: quote.trafficCost
     }
+    cost.value = nextCost
   } catch (error) {
     if (currentRequestId !== requestId) {
       return
@@ -161,57 +171,101 @@ async function loadQuote(value: AddressSelectValue | null) {
 
     <div
       v-else-if="model"
-      class="rounded-2xl border border-default bg-neutral-50 p-4"
+      class="space-y-3"
     >
-      <div class="space-y-2 text-sm">
-        <div class="flex items-start justify-between gap-3">
-          <span class="text-muted">Ближайший пункт</span>
-          <span class="text-right font-medium text-highlighted">{{ model.rentalPointLabel }}</span>
-        </div>
-        <div class="flex items-center justify-between gap-3">
-          <span class="text-muted">Расстояние</span>
-          <span class="font-medium text-highlighted">{{ formatKm(model.distanceKm) }}</span>
-        </div>
-        <div class="flex items-center justify-between gap-3">
-          <span class="text-muted">Время в пути</span>
-          <span class="font-medium text-highlighted">{{ formatMinutes(model.durationMinutes) }}</span>
-        </div>
-        <template v-if="variant === 'admin'">
+      <div class="rounded-2xl border border-default bg-neutral-50 p-4">
+        <div class="space-y-2 text-sm">
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-muted">Ближайший пункт</span>
+            <span class="text-right font-medium text-highlighted">{{ model.rentalPointLabel }}</span>
+          </div>
           <div class="flex items-center justify-between gap-3">
+            <span class="text-muted">Расстояние</span>
+            <span class="font-medium text-highlighted">{{ formatKm(model.distanceKm) }}</span>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-muted">Время в пути</span>
+            <span class="font-medium text-highlighted">{{ formatMinutes(model.durationMinutes) }}</span>
+          </div>
+          <div
+            v-if="variant === 'admin'"
+            class="flex items-center justify-between gap-3"
+          >
             <span class="text-muted">Километры сверх 5 км</span>
             <span class="font-medium text-highlighted">{{ formatPrice(model.distanceCost) }} ₽</span>
           </div>
-          <div class="flex items-center justify-between gap-3">
-            <span class="text-muted">Минуты пробки</span>
-            <span class="font-medium text-highlighted">{{ formatPrice(model.trafficCost) }} ₽</span>
+          <div
+            v-if="variant === 'customer'"
+            class="flex items-center justify-between gap-3"
+          >
+            <span class="text-muted">Итого</span>
+            <span class="font-medium text-highlighted">{{ formatPrice(model.cost) }} ₽</span>
           </div>
-        </template>
-        <div class="flex items-center justify-between gap-3">
-          <span class="text-muted">Итого</span>
-          <span class="font-medium text-highlighted">{{ formatPrice(model.cost) }} ₽</span>
         </div>
+        <p
+          v-if="variant === 'customer'"
+          class="mt-3 text-xs text-muted"
+        >
+          До 5 км бесплатно, далее 50 ₽/км. Время в пути ориентировочное.
+        </p>
       </div>
-      <p
-        v-if="variant === 'customer'"
-        class="mt-3 text-xs text-muted"
+
+      <UFormField
+        v-if="variant === 'admin'"
+        label="Стоимость доставки"
+        name="deliveryCost"
+        description="Подставляется из расчёта, можно изменить вручную."
       >
-        Сумма предварительная и зависит от времени выезда и пробок.
-      </p>
+        <UInput
+          v-model.number="cost"
+          type="number"
+          min="0"
+          step="1"
+          size="lg"
+          class="w-full"
+        >
+          <template #trailing>
+            <span class="text-sm text-muted">₽</span>
+          </template>
+        </UInput>
+      </UFormField>
     </div>
 
     <div
       v-else-if="!address && savedAddressText"
-      class="rounded-2xl border border-default bg-neutral-50 p-4 text-sm"
+      class="space-y-3"
     >
-      <p class="text-xs font-medium uppercase tracking-wide text-muted">
-        Сохранённый адрес
-      </p>
-      <p class="mt-2 font-medium text-highlighted">
-        {{ savedAddressText }}
-      </p>
+      <div class="rounded-2xl border border-default bg-neutral-50 p-4 text-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-muted">
+          Сохранённый адрес
+        </p>
+        <p class="mt-2 font-medium text-highlighted">
+          {{ savedAddressText }}
+        </p>
+      </div>
+
+      <UFormField
+        v-if="variant === 'admin'"
+        label="Стоимость доставки"
+        name="deliveryCost"
+        description="Можно изменить вручную или выбрать адрес заново для пересчёта."
+      >
+        <UInput
+          v-model.number="cost"
+          type="number"
+          min="0"
+          step="1"
+          size="lg"
+          class="w-full"
+        >
+          <template #trailing>
+            <span class="text-sm text-muted">₽</span>
+          </template>
+        </UInput>
+      </UFormField>
       <p
-        v-if="typeof savedCost === 'number'"
-        class="mt-2 text-muted"
+        v-else-if="typeof savedCost === 'number'"
+        class="text-sm text-muted"
       >
         Доставка: {{ formatPrice(savedCost) }} ₽
       </p>

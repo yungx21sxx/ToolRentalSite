@@ -66,6 +66,7 @@ async function loadSaleOrderFormOrder(saleOrderId: string): Promise<AdminSaleOrd
       type: true,
       pickupPointId: true,
       deliveryAddress: true,
+      deliveryCost: true,
       status: true,
       customerName: true,
       customerPhone: true,
@@ -144,6 +145,7 @@ async function loadSaleOrderFormOrder(saleOrderId: string): Promise<AdminSaleOrd
     orderType: saleOrder.type === 'Delivery' ? 'delivery' : 'self-pickup',
     pickupPointId: saleOrder.pickupPointId,
     deliveryAddress: saleOrder.deliveryAddress ?? '',
+    deliveryCost: saleOrder.deliveryCost,
     status: saleOrder.status as SharedSaleOrderStatus,
     clientId: saleOrder.client?.id ?? '',
     clientFullName,
@@ -436,6 +438,7 @@ async function saveAdminSaleOrder(
     pickupPointId: payload.pickupPointId,
     type: payload.orderType === 'delivery' ? 'Delivery' as const : 'SelfPickup' as const,
     deliveryAddress: payload.deliveryAddress,
+    deliveryCost: payload.deliveryCost,
     status: payload.status as PrismaSaleOrderStatus,
     clientId,
     customerName,
@@ -466,6 +469,7 @@ async function saveAdminSaleOrder(
       const created = await tx.saleOrder.create({
         data: {
           ...orderData,
+          administratedById: actorId,
           items: {
             create: lineItems
           },

@@ -5,6 +5,22 @@ export default defineAppConfig({
       primary: 'red',
       neutral: 'slate'
     },
+    select: {
+      slots: {
+        base: 'relative group rounded-md inline-flex items-center disabled:cursor-not-allowed disabled:opacity-75 transition-colors min-w-0 max-w-full overflow-hidden',
+        value: 'truncate pointer-events-none min-w-0',
+        placeholder: 'truncate text-dimmed min-w-0',
+        content: 'max-h-[min(15rem,var(--reka-select-content-available-height,15rem))] w-(--reka-select-trigger-width) max-w-[calc(100vw-1.5rem)] bg-default shadow-lg rounded-md ring ring-default overflow-hidden origin-(--reka-select-content-transform-origin) pointer-events-auto data-[state=closed]:pointer-events-none! flex flex-col'
+      }
+    },
+    selectMenu: {
+      slots: {
+        base: 'relative group rounded-md inline-flex items-center disabled:cursor-not-allowed disabled:opacity-75 transition-colors min-w-0 max-w-full overflow-hidden',
+        value: 'truncate pointer-events-none min-w-0',
+        placeholder: 'truncate text-dimmed min-w-0',
+        content: 'max-h-[min(15rem,var(--reka-select-content-available-height,15rem))] w-(--reka-select-trigger-width) max-w-[calc(100vw-1.5rem)] bg-default shadow-lg rounded-md ring ring-default overflow-hidden origin-(--reka-select-content-transform-origin) pointer-events-auto data-[state=closed]:pointer-events-none! flex flex-col max-h-[min(15rem,var(--reka-combobox-content-available-height,15rem))] origin-(--reka-combobox-content-transform-origin) w-(--reka-combobox-trigger-width)'
+      }
+    },
     button: {
       variants: {
         size: {

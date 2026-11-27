@@ -12,6 +12,7 @@ import { ApiError } from '~/common/api/client'
 import AdminUserCreateModal from '~/common/admin/AdminUserCreateModal.vue'
 import ProductSearchModal from '~/common/admin/ProductSearchModal.vue'
 import UserSearchModal from '~/common/admin/UserSearchModal.vue'
+import DeliveryQuoteField from '~/common/ui/delivery/DeliveryQuoteField.vue'
 import { formatPrice } from '~/common/utils/prices'
 import {
   calculateBookingSaleDiscountValue,
@@ -87,6 +88,12 @@ const extraServiceItems = computed(() => {
     id: service.id,
     label: `${service.name} — ${formatPrice(service.price)} ₽`
   }))
+})
+
+watch(() => state.value.deliveryQuote, (quote) => {
+  if (quote?.address) {
+    state.value.deliveryAddress = quote.address
+  }
 })
 
 function ruPlural(count: number, one: string, few: string, many: string) {
@@ -492,10 +499,17 @@ await initializeForm()
                   placeholder="Выберите пункт выдачи" class="w-full" />
               </UFormField>
 
-              <UFormField v-if="!isSelfPickup" label="Адрес доставки" name="deliveryAddress" required>
-                <UTextarea v-model="state.deliveryAddress" :rows="3" autoresize
-                  placeholder="Город, улица, дом, квартира" class="w-full" />
-              </UFormField>
+              <DeliveryQuoteField
+                v-if="!isSelfPickup"
+                v-model="state.deliveryQuote"
+                v-model:address-draft="state.deliveryAddressDraft"
+                v-model:cost="state.deliveryCost"
+                variant="admin"
+                name="deliveryAddress"
+                required
+                :saved-address="state.deliveryAddress"
+                :saved-cost="state.deliveryCost"
+              />
 
               <UFormField label="Комментарий" name="comment">
                 <UTextarea v-model="state.comment" :rows="3" autoresize placeholder="Заметка для сотрудников"
@@ -752,6 +766,14 @@ await initializeForm()
                 </dt>
                 <dd class="line-clamp-2 max-w-[12rem] text-right text-highlighted">
                   {{ state.deliveryAddress }}
+                </dd>
+              </div>
+              <div v-if="!isSelfPickup" class="flex items-start justify-between gap-3">
+                <dt class="text-muted">
+                  Доставка
+                </dt>
+                <dd class="text-right text-highlighted tabular-nums">
+                  {{ formatPrice(state.deliveryCost) }} ₽
                 </dd>
               </div>
             </dl>

@@ -44,6 +44,7 @@ export type SaleOrderMinAggregateOutputType = {
   id: string | null
   clientId: string | null
   pickupPointId: string | null
+  administratedById: string | null
   type: $Enums.BookingType | null
   deliveryAddress: string | null
   deliveryCost: number | null
@@ -63,6 +64,7 @@ export type SaleOrderMaxAggregateOutputType = {
   id: string | null
   clientId: string | null
   pickupPointId: string | null
+  administratedById: string | null
   type: $Enums.BookingType | null
   deliveryAddress: string | null
   deliveryCost: number | null
@@ -82,6 +84,7 @@ export type SaleOrderCountAggregateOutputType = {
   id: number
   clientId: number
   pickupPointId: number
+  administratedById: number
   type: number
   deliveryAddress: number
   deliveryCost: number
@@ -117,6 +120,7 @@ export type SaleOrderMinAggregateInputType = {
   id?: true
   clientId?: true
   pickupPointId?: true
+  administratedById?: true
   type?: true
   deliveryAddress?: true
   deliveryCost?: true
@@ -136,6 +140,7 @@ export type SaleOrderMaxAggregateInputType = {
   id?: true
   clientId?: true
   pickupPointId?: true
+  administratedById?: true
   type?: true
   deliveryAddress?: true
   deliveryCost?: true
@@ -155,6 +160,7 @@ export type SaleOrderCountAggregateInputType = {
   id?: true
   clientId?: true
   pickupPointId?: true
+  administratedById?: true
   type?: true
   deliveryAddress?: true
   deliveryCost?: true
@@ -261,6 +267,7 @@ export type SaleOrderGroupByOutputType = {
   id: string
   clientId: string | null
   pickupPointId: string
+  administratedById: string | null
   type: $Enums.BookingType
   deliveryAddress: string | null
   deliveryCost: number
@@ -303,6 +310,7 @@ export type SaleOrderWhereInput = {
   id?: Prisma.StringFilter<"SaleOrder"> | string
   clientId?: Prisma.StringNullableFilter<"SaleOrder"> | string | null
   pickupPointId?: Prisma.StringFilter<"SaleOrder"> | string
+  administratedById?: Prisma.StringNullableFilter<"SaleOrder"> | string | null
   type?: Prisma.EnumBookingTypeFilter<"SaleOrder"> | $Enums.BookingType
   deliveryAddress?: Prisma.StringNullableFilter<"SaleOrder"> | string | null
   deliveryCost?: Prisma.IntFilter<"SaleOrder"> | number
@@ -318,6 +326,7 @@ export type SaleOrderWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"SaleOrder"> | Date | string
   client?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   pickupPoint?: Prisma.XOR<Prisma.RentalPointScalarRelationFilter, Prisma.RentalPointWhereInput>
+  administratedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   items?: Prisma.SaleOrderItemListRelationFilter
   extraServices?: Prisma.ExtraServiceListRelationFilter
 }
@@ -326,6 +335,7 @@ export type SaleOrderOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   clientId?: Prisma.SortOrderInput | Prisma.SortOrder
   pickupPointId?: Prisma.SortOrder
+  administratedById?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryCost?: Prisma.SortOrder
@@ -341,6 +351,7 @@ export type SaleOrderOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   client?: Prisma.UserOrderByWithRelationInput
   pickupPoint?: Prisma.RentalPointOrderByWithRelationInput
+  administratedBy?: Prisma.UserOrderByWithRelationInput
   items?: Prisma.SaleOrderItemOrderByRelationAggregateInput
   extraServices?: Prisma.ExtraServiceOrderByRelationAggregateInput
 }
@@ -352,6 +363,7 @@ export type SaleOrderWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.SaleOrderWhereInput | Prisma.SaleOrderWhereInput[]
   clientId?: Prisma.StringNullableFilter<"SaleOrder"> | string | null
   pickupPointId?: Prisma.StringFilter<"SaleOrder"> | string
+  administratedById?: Prisma.StringNullableFilter<"SaleOrder"> | string | null
   type?: Prisma.EnumBookingTypeFilter<"SaleOrder"> | $Enums.BookingType
   deliveryAddress?: Prisma.StringNullableFilter<"SaleOrder"> | string | null
   deliveryCost?: Prisma.IntFilter<"SaleOrder"> | number
@@ -367,6 +379,7 @@ export type SaleOrderWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"SaleOrder"> | Date | string
   client?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   pickupPoint?: Prisma.XOR<Prisma.RentalPointScalarRelationFilter, Prisma.RentalPointWhereInput>
+  administratedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   items?: Prisma.SaleOrderItemListRelationFilter
   extraServices?: Prisma.ExtraServiceListRelationFilter
 }, "id">
@@ -375,6 +388,7 @@ export type SaleOrderOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   clientId?: Prisma.SortOrderInput | Prisma.SortOrder
   pickupPointId?: Prisma.SortOrder
+  administratedById?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryCost?: Prisma.SortOrder
@@ -402,6 +416,7 @@ export type SaleOrderScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"SaleOrder"> | string
   clientId?: Prisma.StringNullableWithAggregatesFilter<"SaleOrder"> | string | null
   pickupPointId?: Prisma.StringWithAggregatesFilter<"SaleOrder"> | string
+  administratedById?: Prisma.StringNullableWithAggregatesFilter<"SaleOrder"> | string | null
   type?: Prisma.EnumBookingTypeWithAggregatesFilter<"SaleOrder"> | $Enums.BookingType
   deliveryAddress?: Prisma.StringNullableWithAggregatesFilter<"SaleOrder"> | string | null
   deliveryCost?: Prisma.IntWithAggregatesFilter<"SaleOrder"> | number
@@ -434,6 +449,7 @@ export type SaleOrderCreateInput = {
   updatedAt?: Date | string
   client?: Prisma.UserCreateNestedOneWithoutSaleOrdersInput
   pickupPoint: Prisma.RentalPointCreateNestedOneWithoutSaleOrdersInput
+  administratedBy?: Prisma.UserCreateNestedOneWithoutAdministratedSaleOrdersInput
   items?: Prisma.SaleOrderItemCreateNestedManyWithoutSaleOrderInput
   extraServices?: Prisma.ExtraServiceCreateNestedManyWithoutSaleOrdersInput
 }
@@ -442,6 +458,7 @@ export type SaleOrderUncheckedCreateInput = {
   id?: string
   clientId?: string | null
   pickupPointId: string
+  administratedById?: string | null
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   deliveryCost?: number
@@ -476,6 +493,7 @@ export type SaleOrderUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   client?: Prisma.UserUpdateOneWithoutSaleOrdersNestedInput
   pickupPoint?: Prisma.RentalPointUpdateOneRequiredWithoutSaleOrdersNestedInput
+  administratedBy?: Prisma.UserUpdateOneWithoutAdministratedSaleOrdersNestedInput
   items?: Prisma.SaleOrderItemUpdateManyWithoutSaleOrderNestedInput
   extraServices?: Prisma.ExtraServiceUpdateManyWithoutSaleOrdersNestedInput
 }
@@ -484,6 +502,7 @@ export type SaleOrderUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
+  administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCost?: Prisma.IntFieldUpdateOperationsInput | number
@@ -505,6 +524,7 @@ export type SaleOrderCreateManyInput = {
   id?: string
   clientId?: string | null
   pickupPointId: string
+  administratedById?: string | null
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   deliveryCost?: number
@@ -541,6 +561,7 @@ export type SaleOrderUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
+  administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCost?: Prisma.IntFieldUpdateOperationsInput | number
@@ -570,6 +591,7 @@ export type SaleOrderCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
   pickupPointId?: Prisma.SortOrder
+  administratedById?: Prisma.SortOrder
   type?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrder
   deliveryCost?: Prisma.SortOrder
@@ -596,6 +618,7 @@ export type SaleOrderMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
   pickupPointId?: Prisma.SortOrder
+  administratedById?: Prisma.SortOrder
   type?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrder
   deliveryCost?: Prisma.SortOrder
@@ -615,6 +638,7 @@ export type SaleOrderMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
   pickupPointId?: Prisma.SortOrder
+  administratedById?: Prisma.SortOrder
   type?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrder
   deliveryCost?: Prisma.SortOrder
@@ -691,10 +715,24 @@ export type SaleOrderCreateNestedManyWithoutClientInput = {
   connect?: Prisma.SaleOrderWhereUniqueInput | Prisma.SaleOrderWhereUniqueInput[]
 }
 
+export type SaleOrderCreateNestedManyWithoutAdministratedByInput = {
+  create?: Prisma.XOR<Prisma.SaleOrderCreateWithoutAdministratedByInput, Prisma.SaleOrderUncheckedCreateWithoutAdministratedByInput> | Prisma.SaleOrderCreateWithoutAdministratedByInput[] | Prisma.SaleOrderUncheckedCreateWithoutAdministratedByInput[]
+  connectOrCreate?: Prisma.SaleOrderCreateOrConnectWithoutAdministratedByInput | Prisma.SaleOrderCreateOrConnectWithoutAdministratedByInput[]
+  createMany?: Prisma.SaleOrderCreateManyAdministratedByInputEnvelope
+  connect?: Prisma.SaleOrderWhereUniqueInput | Prisma.SaleOrderWhereUniqueInput[]
+}
+
 export type SaleOrderUncheckedCreateNestedManyWithoutClientInput = {
   create?: Prisma.XOR<Prisma.SaleOrderCreateWithoutClientInput, Prisma.SaleOrderUncheckedCreateWithoutClientInput> | Prisma.SaleOrderCreateWithoutClientInput[] | Prisma.SaleOrderUncheckedCreateWithoutClientInput[]
   connectOrCreate?: Prisma.SaleOrderCreateOrConnectWithoutClientInput | Prisma.SaleOrderCreateOrConnectWithoutClientInput[]
   createMany?: Prisma.SaleOrderCreateManyClientInputEnvelope
+  connect?: Prisma.SaleOrderWhereUniqueInput | Prisma.SaleOrderWhereUniqueInput[]
+}
+
+export type SaleOrderUncheckedCreateNestedManyWithoutAdministratedByInput = {
+  create?: Prisma.XOR<Prisma.SaleOrderCreateWithoutAdministratedByInput, Prisma.SaleOrderUncheckedCreateWithoutAdministratedByInput> | Prisma.SaleOrderCreateWithoutAdministratedByInput[] | Prisma.SaleOrderUncheckedCreateWithoutAdministratedByInput[]
+  connectOrCreate?: Prisma.SaleOrderCreateOrConnectWithoutAdministratedByInput | Prisma.SaleOrderCreateOrConnectWithoutAdministratedByInput[]
+  createMany?: Prisma.SaleOrderCreateManyAdministratedByInputEnvelope
   connect?: Prisma.SaleOrderWhereUniqueInput | Prisma.SaleOrderWhereUniqueInput[]
 }
 
@@ -712,6 +750,20 @@ export type SaleOrderUpdateManyWithoutClientNestedInput = {
   deleteMany?: Prisma.SaleOrderScalarWhereInput | Prisma.SaleOrderScalarWhereInput[]
 }
 
+export type SaleOrderUpdateManyWithoutAdministratedByNestedInput = {
+  create?: Prisma.XOR<Prisma.SaleOrderCreateWithoutAdministratedByInput, Prisma.SaleOrderUncheckedCreateWithoutAdministratedByInput> | Prisma.SaleOrderCreateWithoutAdministratedByInput[] | Prisma.SaleOrderUncheckedCreateWithoutAdministratedByInput[]
+  connectOrCreate?: Prisma.SaleOrderCreateOrConnectWithoutAdministratedByInput | Prisma.SaleOrderCreateOrConnectWithoutAdministratedByInput[]
+  upsert?: Prisma.SaleOrderUpsertWithWhereUniqueWithoutAdministratedByInput | Prisma.SaleOrderUpsertWithWhereUniqueWithoutAdministratedByInput[]
+  createMany?: Prisma.SaleOrderCreateManyAdministratedByInputEnvelope
+  set?: Prisma.SaleOrderWhereUniqueInput | Prisma.SaleOrderWhereUniqueInput[]
+  disconnect?: Prisma.SaleOrderWhereUniqueInput | Prisma.SaleOrderWhereUniqueInput[]
+  delete?: Prisma.SaleOrderWhereUniqueInput | Prisma.SaleOrderWhereUniqueInput[]
+  connect?: Prisma.SaleOrderWhereUniqueInput | Prisma.SaleOrderWhereUniqueInput[]
+  update?: Prisma.SaleOrderUpdateWithWhereUniqueWithoutAdministratedByInput | Prisma.SaleOrderUpdateWithWhereUniqueWithoutAdministratedByInput[]
+  updateMany?: Prisma.SaleOrderUpdateManyWithWhereWithoutAdministratedByInput | Prisma.SaleOrderUpdateManyWithWhereWithoutAdministratedByInput[]
+  deleteMany?: Prisma.SaleOrderScalarWhereInput | Prisma.SaleOrderScalarWhereInput[]
+}
+
 export type SaleOrderUncheckedUpdateManyWithoutClientNestedInput = {
   create?: Prisma.XOR<Prisma.SaleOrderCreateWithoutClientInput, Prisma.SaleOrderUncheckedCreateWithoutClientInput> | Prisma.SaleOrderCreateWithoutClientInput[] | Prisma.SaleOrderUncheckedCreateWithoutClientInput[]
   connectOrCreate?: Prisma.SaleOrderCreateOrConnectWithoutClientInput | Prisma.SaleOrderCreateOrConnectWithoutClientInput[]
@@ -723,6 +775,20 @@ export type SaleOrderUncheckedUpdateManyWithoutClientNestedInput = {
   connect?: Prisma.SaleOrderWhereUniqueInput | Prisma.SaleOrderWhereUniqueInput[]
   update?: Prisma.SaleOrderUpdateWithWhereUniqueWithoutClientInput | Prisma.SaleOrderUpdateWithWhereUniqueWithoutClientInput[]
   updateMany?: Prisma.SaleOrderUpdateManyWithWhereWithoutClientInput | Prisma.SaleOrderUpdateManyWithWhereWithoutClientInput[]
+  deleteMany?: Prisma.SaleOrderScalarWhereInput | Prisma.SaleOrderScalarWhereInput[]
+}
+
+export type SaleOrderUncheckedUpdateManyWithoutAdministratedByNestedInput = {
+  create?: Prisma.XOR<Prisma.SaleOrderCreateWithoutAdministratedByInput, Prisma.SaleOrderUncheckedCreateWithoutAdministratedByInput> | Prisma.SaleOrderCreateWithoutAdministratedByInput[] | Prisma.SaleOrderUncheckedCreateWithoutAdministratedByInput[]
+  connectOrCreate?: Prisma.SaleOrderCreateOrConnectWithoutAdministratedByInput | Prisma.SaleOrderCreateOrConnectWithoutAdministratedByInput[]
+  upsert?: Prisma.SaleOrderUpsertWithWhereUniqueWithoutAdministratedByInput | Prisma.SaleOrderUpsertWithWhereUniqueWithoutAdministratedByInput[]
+  createMany?: Prisma.SaleOrderCreateManyAdministratedByInputEnvelope
+  set?: Prisma.SaleOrderWhereUniqueInput | Prisma.SaleOrderWhereUniqueInput[]
+  disconnect?: Prisma.SaleOrderWhereUniqueInput | Prisma.SaleOrderWhereUniqueInput[]
+  delete?: Prisma.SaleOrderWhereUniqueInput | Prisma.SaleOrderWhereUniqueInput[]
+  connect?: Prisma.SaleOrderWhereUniqueInput | Prisma.SaleOrderWhereUniqueInput[]
+  update?: Prisma.SaleOrderUpdateWithWhereUniqueWithoutAdministratedByInput | Prisma.SaleOrderUpdateWithWhereUniqueWithoutAdministratedByInput[]
+  updateMany?: Prisma.SaleOrderUpdateManyWithWhereWithoutAdministratedByInput | Prisma.SaleOrderUpdateManyWithWhereWithoutAdministratedByInput[]
   deleteMany?: Prisma.SaleOrderScalarWhereInput | Prisma.SaleOrderScalarWhereInput[]
 }
 
@@ -798,6 +864,7 @@ export type SaleOrderCreateWithoutPickupPointInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   client?: Prisma.UserCreateNestedOneWithoutSaleOrdersInput
+  administratedBy?: Prisma.UserCreateNestedOneWithoutAdministratedSaleOrdersInput
   items?: Prisma.SaleOrderItemCreateNestedManyWithoutSaleOrderInput
   extraServices?: Prisma.ExtraServiceCreateNestedManyWithoutSaleOrdersInput
 }
@@ -805,6 +872,7 @@ export type SaleOrderCreateWithoutPickupPointInput = {
 export type SaleOrderUncheckedCreateWithoutPickupPointInput = {
   id?: string
   clientId?: string | null
+  administratedById?: string | null
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   deliveryCost?: number
@@ -854,6 +922,7 @@ export type SaleOrderScalarWhereInput = {
   id?: Prisma.StringFilter<"SaleOrder"> | string
   clientId?: Prisma.StringNullableFilter<"SaleOrder"> | string | null
   pickupPointId?: Prisma.StringFilter<"SaleOrder"> | string
+  administratedById?: Prisma.StringNullableFilter<"SaleOrder"> | string | null
   type?: Prisma.EnumBookingTypeFilter<"SaleOrder"> | $Enums.BookingType
   deliveryAddress?: Prisma.StringNullableFilter<"SaleOrder"> | string | null
   deliveryCost?: Prisma.IntFilter<"SaleOrder"> | number
@@ -885,6 +954,7 @@ export type SaleOrderCreateWithoutClientInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pickupPoint: Prisma.RentalPointCreateNestedOneWithoutSaleOrdersInput
+  administratedBy?: Prisma.UserCreateNestedOneWithoutAdministratedSaleOrdersInput
   items?: Prisma.SaleOrderItemCreateNestedManyWithoutSaleOrderInput
   extraServices?: Prisma.ExtraServiceCreateNestedManyWithoutSaleOrdersInput
 }
@@ -892,6 +962,7 @@ export type SaleOrderCreateWithoutClientInput = {
 export type SaleOrderUncheckedCreateWithoutClientInput = {
   id?: string
   pickupPointId: string
+  administratedById?: string | null
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   deliveryCost?: number
@@ -918,6 +989,57 @@ export type SaleOrderCreateManyClientInputEnvelope = {
   data: Prisma.SaleOrderCreateManyClientInput | Prisma.SaleOrderCreateManyClientInput[]
 }
 
+export type SaleOrderCreateWithoutAdministratedByInput = {
+  id?: string
+  type?: $Enums.BookingType
+  deliveryAddress?: string | null
+  deliveryCost?: number
+  totalCost?: number
+  saleAmount?: number
+  saleTotalCost?: number
+  status?: $Enums.SaleOrderStatus
+  customerName?: string | null
+  customerPhone?: string | null
+  customerEmail?: string | null
+  comment?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  client?: Prisma.UserCreateNestedOneWithoutSaleOrdersInput
+  pickupPoint: Prisma.RentalPointCreateNestedOneWithoutSaleOrdersInput
+  items?: Prisma.SaleOrderItemCreateNestedManyWithoutSaleOrderInput
+  extraServices?: Prisma.ExtraServiceCreateNestedManyWithoutSaleOrdersInput
+}
+
+export type SaleOrderUncheckedCreateWithoutAdministratedByInput = {
+  id?: string
+  clientId?: string | null
+  pickupPointId: string
+  type?: $Enums.BookingType
+  deliveryAddress?: string | null
+  deliveryCost?: number
+  totalCost?: number
+  saleAmount?: number
+  saleTotalCost?: number
+  status?: $Enums.SaleOrderStatus
+  customerName?: string | null
+  customerPhone?: string | null
+  customerEmail?: string | null
+  comment?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.SaleOrderItemUncheckedCreateNestedManyWithoutSaleOrderInput
+  extraServices?: Prisma.ExtraServiceUncheckedCreateNestedManyWithoutSaleOrdersInput
+}
+
+export type SaleOrderCreateOrConnectWithoutAdministratedByInput = {
+  where: Prisma.SaleOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.SaleOrderCreateWithoutAdministratedByInput, Prisma.SaleOrderUncheckedCreateWithoutAdministratedByInput>
+}
+
+export type SaleOrderCreateManyAdministratedByInputEnvelope = {
+  data: Prisma.SaleOrderCreateManyAdministratedByInput | Prisma.SaleOrderCreateManyAdministratedByInput[]
+}
+
 export type SaleOrderUpsertWithWhereUniqueWithoutClientInput = {
   where: Prisma.SaleOrderWhereUniqueInput
   update: Prisma.XOR<Prisma.SaleOrderUpdateWithoutClientInput, Prisma.SaleOrderUncheckedUpdateWithoutClientInput>
@@ -932,6 +1054,22 @@ export type SaleOrderUpdateWithWhereUniqueWithoutClientInput = {
 export type SaleOrderUpdateManyWithWhereWithoutClientInput = {
   where: Prisma.SaleOrderScalarWhereInput
   data: Prisma.XOR<Prisma.SaleOrderUpdateManyMutationInput, Prisma.SaleOrderUncheckedUpdateManyWithoutClientInput>
+}
+
+export type SaleOrderUpsertWithWhereUniqueWithoutAdministratedByInput = {
+  where: Prisma.SaleOrderWhereUniqueInput
+  update: Prisma.XOR<Prisma.SaleOrderUpdateWithoutAdministratedByInput, Prisma.SaleOrderUncheckedUpdateWithoutAdministratedByInput>
+  create: Prisma.XOR<Prisma.SaleOrderCreateWithoutAdministratedByInput, Prisma.SaleOrderUncheckedCreateWithoutAdministratedByInput>
+}
+
+export type SaleOrderUpdateWithWhereUniqueWithoutAdministratedByInput = {
+  where: Prisma.SaleOrderWhereUniqueInput
+  data: Prisma.XOR<Prisma.SaleOrderUpdateWithoutAdministratedByInput, Prisma.SaleOrderUncheckedUpdateWithoutAdministratedByInput>
+}
+
+export type SaleOrderUpdateManyWithWhereWithoutAdministratedByInput = {
+  where: Prisma.SaleOrderScalarWhereInput
+  data: Prisma.XOR<Prisma.SaleOrderUpdateManyMutationInput, Prisma.SaleOrderUncheckedUpdateManyWithoutAdministratedByInput>
 }
 
 export type SaleOrderCreateWithoutExtraServicesInput = {
@@ -951,6 +1089,7 @@ export type SaleOrderCreateWithoutExtraServicesInput = {
   updatedAt?: Date | string
   client?: Prisma.UserCreateNestedOneWithoutSaleOrdersInput
   pickupPoint: Prisma.RentalPointCreateNestedOneWithoutSaleOrdersInput
+  administratedBy?: Prisma.UserCreateNestedOneWithoutAdministratedSaleOrdersInput
   items?: Prisma.SaleOrderItemCreateNestedManyWithoutSaleOrderInput
 }
 
@@ -958,6 +1097,7 @@ export type SaleOrderUncheckedCreateWithoutExtraServicesInput = {
   id?: string
   clientId?: string | null
   pickupPointId: string
+  administratedById?: string | null
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   deliveryCost?: number
@@ -1012,6 +1152,7 @@ export type SaleOrderCreateWithoutItemsInput = {
   updatedAt?: Date | string
   client?: Prisma.UserCreateNestedOneWithoutSaleOrdersInput
   pickupPoint: Prisma.RentalPointCreateNestedOneWithoutSaleOrdersInput
+  administratedBy?: Prisma.UserCreateNestedOneWithoutAdministratedSaleOrdersInput
   extraServices?: Prisma.ExtraServiceCreateNestedManyWithoutSaleOrdersInput
 }
 
@@ -1019,6 +1160,7 @@ export type SaleOrderUncheckedCreateWithoutItemsInput = {
   id?: string
   clientId?: string | null
   pickupPointId: string
+  administratedById?: string | null
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   deliveryCost?: number
@@ -1068,6 +1210,7 @@ export type SaleOrderUpdateWithoutItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   client?: Prisma.UserUpdateOneWithoutSaleOrdersNestedInput
   pickupPoint?: Prisma.RentalPointUpdateOneRequiredWithoutSaleOrdersNestedInput
+  administratedBy?: Prisma.UserUpdateOneWithoutAdministratedSaleOrdersNestedInput
   extraServices?: Prisma.ExtraServiceUpdateManyWithoutSaleOrdersNestedInput
 }
 
@@ -1075,6 +1218,7 @@ export type SaleOrderUncheckedUpdateWithoutItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
+  administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCost?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1094,6 +1238,7 @@ export type SaleOrderUncheckedUpdateWithoutItemsInput = {
 export type SaleOrderCreateManyPickupPointInput = {
   id?: string
   clientId?: string | null
+  administratedById?: string | null
   type?: $Enums.BookingType
   deliveryAddress?: string | null
   deliveryCost?: number
@@ -1125,6 +1270,7 @@ export type SaleOrderUpdateWithoutPickupPointInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   client?: Prisma.UserUpdateOneWithoutSaleOrdersNestedInput
+  administratedBy?: Prisma.UserUpdateOneWithoutAdministratedSaleOrdersNestedInput
   items?: Prisma.SaleOrderItemUpdateManyWithoutSaleOrderNestedInput
   extraServices?: Prisma.ExtraServiceUpdateManyWithoutSaleOrdersNestedInput
 }
@@ -1132,6 +1278,7 @@ export type SaleOrderUpdateWithoutPickupPointInput = {
 export type SaleOrderUncheckedUpdateWithoutPickupPointInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCost?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1152,6 +1299,7 @@ export type SaleOrderUncheckedUpdateWithoutPickupPointInput = {
 export type SaleOrderUncheckedUpdateManyWithoutPickupPointInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCost?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1169,6 +1317,26 @@ export type SaleOrderUncheckedUpdateManyWithoutPickupPointInput = {
 
 export type SaleOrderCreateManyClientInput = {
   id?: string
+  pickupPointId: string
+  administratedById?: string | null
+  type?: $Enums.BookingType
+  deliveryAddress?: string | null
+  deliveryCost?: number
+  totalCost?: number
+  saleAmount?: number
+  saleTotalCost?: number
+  status?: $Enums.SaleOrderStatus
+  customerName?: string | null
+  customerPhone?: string | null
+  customerEmail?: string | null
+  comment?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SaleOrderCreateManyAdministratedByInput = {
+  id?: string
+  clientId?: string | null
   pickupPointId: string
   type?: $Enums.BookingType
   deliveryAddress?: string | null
@@ -1201,6 +1369,7 @@ export type SaleOrderUpdateWithoutClientInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pickupPoint?: Prisma.RentalPointUpdateOneRequiredWithoutSaleOrdersNestedInput
+  administratedBy?: Prisma.UserUpdateOneWithoutAdministratedSaleOrdersNestedInput
   items?: Prisma.SaleOrderItemUpdateManyWithoutSaleOrderNestedInput
   extraServices?: Prisma.ExtraServiceUpdateManyWithoutSaleOrdersNestedInput
 }
@@ -1208,6 +1377,7 @@ export type SaleOrderUpdateWithoutClientInput = {
 export type SaleOrderUncheckedUpdateWithoutClientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
+  administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCost?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1227,6 +1397,68 @@ export type SaleOrderUncheckedUpdateWithoutClientInput = {
 
 export type SaleOrderUncheckedUpdateManyWithoutClientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
+  administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryCost?: Prisma.IntFieldUpdateOperationsInput | number
+  totalCost?: Prisma.IntFieldUpdateOperationsInput | number
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumSaleOrderStatusFieldUpdateOperationsInput | $Enums.SaleOrderStatus
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SaleOrderUpdateWithoutAdministratedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryCost?: Prisma.IntFieldUpdateOperationsInput | number
+  totalCost?: Prisma.IntFieldUpdateOperationsInput | number
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumSaleOrderStatusFieldUpdateOperationsInput | $Enums.SaleOrderStatus
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  client?: Prisma.UserUpdateOneWithoutSaleOrdersNestedInput
+  pickupPoint?: Prisma.RentalPointUpdateOneRequiredWithoutSaleOrdersNestedInput
+  items?: Prisma.SaleOrderItemUpdateManyWithoutSaleOrderNestedInput
+  extraServices?: Prisma.ExtraServiceUpdateManyWithoutSaleOrdersNestedInput
+}
+
+export type SaleOrderUncheckedUpdateWithoutAdministratedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryCost?: Prisma.IntFieldUpdateOperationsInput | number
+  totalCost?: Prisma.IntFieldUpdateOperationsInput | number
+  saleAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  saleTotalCost?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumSaleOrderStatusFieldUpdateOperationsInput | $Enums.SaleOrderStatus
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.SaleOrderItemUncheckedUpdateManyWithoutSaleOrderNestedInput
+  extraServices?: Prisma.ExtraServiceUncheckedUpdateManyWithoutSaleOrdersNestedInput
+}
+
+export type SaleOrderUncheckedUpdateManyWithoutAdministratedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1260,6 +1492,7 @@ export type SaleOrderUpdateWithoutExtraServicesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   client?: Prisma.UserUpdateOneWithoutSaleOrdersNestedInput
   pickupPoint?: Prisma.RentalPointUpdateOneRequiredWithoutSaleOrdersNestedInput
+  administratedBy?: Prisma.UserUpdateOneWithoutAdministratedSaleOrdersNestedInput
   items?: Prisma.SaleOrderItemUpdateManyWithoutSaleOrderNestedInput
 }
 
@@ -1267,6 +1500,7 @@ export type SaleOrderUncheckedUpdateWithoutExtraServicesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
+  administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCost?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1287,6 +1521,7 @@ export type SaleOrderUncheckedUpdateManyWithoutExtraServicesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pickupPointId?: Prisma.StringFieldUpdateOperationsInput | string
+  administratedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumBookingTypeFieldUpdateOperationsInput | $Enums.BookingType
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCost?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1346,6 +1581,7 @@ export type SaleOrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   id?: boolean
   clientId?: boolean
   pickupPointId?: boolean
+  administratedById?: boolean
   type?: boolean
   deliveryAddress?: boolean
   deliveryCost?: boolean
@@ -1361,6 +1597,7 @@ export type SaleOrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   updatedAt?: boolean
   client?: boolean | Prisma.SaleOrder$clientArgs<ExtArgs>
   pickupPoint?: boolean | Prisma.RentalPointDefaultArgs<ExtArgs>
+  administratedBy?: boolean | Prisma.SaleOrder$administratedByArgs<ExtArgs>
   items?: boolean | Prisma.SaleOrder$itemsArgs<ExtArgs>
   extraServices?: boolean | Prisma.SaleOrder$extraServicesArgs<ExtArgs>
   _count?: boolean | Prisma.SaleOrderCountOutputTypeDefaultArgs<ExtArgs>
@@ -1370,6 +1607,7 @@ export type SaleOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   id?: boolean
   clientId?: boolean
   pickupPointId?: boolean
+  administratedById?: boolean
   type?: boolean
   deliveryAddress?: boolean
   deliveryCost?: boolean
@@ -1385,12 +1623,14 @@ export type SaleOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   updatedAt?: boolean
   client?: boolean | Prisma.SaleOrder$clientArgs<ExtArgs>
   pickupPoint?: boolean | Prisma.RentalPointDefaultArgs<ExtArgs>
+  administratedBy?: boolean | Prisma.SaleOrder$administratedByArgs<ExtArgs>
 }, ExtArgs["result"]["saleOrder"]>
 
 export type SaleOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   clientId?: boolean
   pickupPointId?: boolean
+  administratedById?: boolean
   type?: boolean
   deliveryAddress?: boolean
   deliveryCost?: boolean
@@ -1406,12 +1646,14 @@ export type SaleOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   updatedAt?: boolean
   client?: boolean | Prisma.SaleOrder$clientArgs<ExtArgs>
   pickupPoint?: boolean | Prisma.RentalPointDefaultArgs<ExtArgs>
+  administratedBy?: boolean | Prisma.SaleOrder$administratedByArgs<ExtArgs>
 }, ExtArgs["result"]["saleOrder"]>
 
 export type SaleOrderSelectScalar = {
   id?: boolean
   clientId?: boolean
   pickupPointId?: boolean
+  administratedById?: boolean
   type?: boolean
   deliveryAddress?: boolean
   deliveryCost?: boolean
@@ -1427,10 +1669,11 @@ export type SaleOrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SaleOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clientId" | "pickupPointId" | "type" | "deliveryAddress" | "deliveryCost" | "totalCost" | "saleAmount" | "saleTotalCost" | "status" | "customerName" | "customerPhone" | "customerEmail" | "comment" | "createdAt" | "updatedAt", ExtArgs["result"]["saleOrder"]>
+export type SaleOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clientId" | "pickupPointId" | "administratedById" | "type" | "deliveryAddress" | "deliveryCost" | "totalCost" | "saleAmount" | "saleTotalCost" | "status" | "customerName" | "customerPhone" | "customerEmail" | "comment" | "createdAt" | "updatedAt", ExtArgs["result"]["saleOrder"]>
 export type SaleOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   client?: boolean | Prisma.SaleOrder$clientArgs<ExtArgs>
   pickupPoint?: boolean | Prisma.RentalPointDefaultArgs<ExtArgs>
+  administratedBy?: boolean | Prisma.SaleOrder$administratedByArgs<ExtArgs>
   items?: boolean | Prisma.SaleOrder$itemsArgs<ExtArgs>
   extraServices?: boolean | Prisma.SaleOrder$extraServicesArgs<ExtArgs>
   _count?: boolean | Prisma.SaleOrderCountOutputTypeDefaultArgs<ExtArgs>
@@ -1438,10 +1681,12 @@ export type SaleOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type SaleOrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   client?: boolean | Prisma.SaleOrder$clientArgs<ExtArgs>
   pickupPoint?: boolean | Prisma.RentalPointDefaultArgs<ExtArgs>
+  administratedBy?: boolean | Prisma.SaleOrder$administratedByArgs<ExtArgs>
 }
 export type SaleOrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   client?: boolean | Prisma.SaleOrder$clientArgs<ExtArgs>
   pickupPoint?: boolean | Prisma.RentalPointDefaultArgs<ExtArgs>
+  administratedBy?: boolean | Prisma.SaleOrder$administratedByArgs<ExtArgs>
 }
 
 export type $SaleOrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1449,6 +1694,7 @@ export type $SaleOrderPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   objects: {
     client: Prisma.$UserPayload<ExtArgs> | null
     pickupPoint: Prisma.$RentalPointPayload<ExtArgs>
+    administratedBy: Prisma.$UserPayload<ExtArgs> | null
     items: Prisma.$SaleOrderItemPayload<ExtArgs>[]
     extraServices: Prisma.$ExtraServicePayload<ExtArgs>[]
   }
@@ -1456,6 +1702,7 @@ export type $SaleOrderPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     id: string
     clientId: string | null
     pickupPointId: string
+    administratedById: string | null
     type: $Enums.BookingType
     deliveryAddress: string | null
     deliveryCost: number
@@ -1865,6 +2112,7 @@ export interface Prisma__SaleOrderClient<T, Null = never, ExtArgs extends runtim
   readonly [Symbol.toStringTag]: "PrismaPromise"
   client<T extends Prisma.SaleOrder$clientArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SaleOrder$clientArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   pickupPoint<T extends Prisma.RentalPointDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RentalPointDefaultArgs<ExtArgs>>): Prisma.Prisma__RentalPointClient<runtime.Types.Result.GetResult<Prisma.$RentalPointPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  administratedBy<T extends Prisma.SaleOrder$administratedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SaleOrder$administratedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.SaleOrder$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SaleOrder$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SaleOrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   extraServices<T extends Prisma.SaleOrder$extraServicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SaleOrder$extraServicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExtraServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1899,6 +2147,7 @@ export interface SaleOrderFieldRefs {
   readonly id: Prisma.FieldRef<"SaleOrder", 'String'>
   readonly clientId: Prisma.FieldRef<"SaleOrder", 'String'>
   readonly pickupPointId: Prisma.FieldRef<"SaleOrder", 'String'>
+  readonly administratedById: Prisma.FieldRef<"SaleOrder", 'String'>
   readonly type: Prisma.FieldRef<"SaleOrder", 'BookingType'>
   readonly deliveryAddress: Prisma.FieldRef<"SaleOrder", 'String'>
   readonly deliveryCost: Prisma.FieldRef<"SaleOrder", 'Int'>
@@ -2314,6 +2563,25 @@ export type SaleOrderDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
  * SaleOrder.client
  */
 export type SaleOrder$clientArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * SaleOrder.administratedBy
+ */
+export type SaleOrder$administratedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the User
    */

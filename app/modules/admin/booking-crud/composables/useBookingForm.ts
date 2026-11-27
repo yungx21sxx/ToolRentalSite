@@ -17,12 +17,16 @@ interface UseBookingFormOptions {
   bookingFormStore: ReturnType<typeof useAdminBookingFormStore>
   isEditMode: () => boolean
   bookingId: () => string | undefined
+  returnDepositOnClose: () => boolean
+  depositCommentOnClose: () => string | null | undefined
 }
 
 export function useBookingForm({
   bookingFormStore,
   isEditMode,
-  bookingId
+  bookingId,
+  returnDepositOnClose,
+  depositCommentOnClose
 }: UseBookingFormOptions) {
   const createBooking = useCreateBooking()
   const updateBooking = useUpdateBooking()
@@ -72,7 +76,11 @@ export function useBookingForm({
           throw new Error('Booking ID is required in edit mode.')
         }
 
-        const payload = bookingFormStore.buildUpdatePayload(currentBookingId)
+        const payload = bookingFormStore.buildUpdatePayload(
+          currentBookingId,
+          returnDepositOnClose(),
+          depositCommentOnClose()
+        )
 
         await updateBooking.execute(payload)
         await navigateTo('/admin/bookings')

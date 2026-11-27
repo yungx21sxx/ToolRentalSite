@@ -6,6 +6,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     telegramBotToken: process.env.TELEGRAM_BOT_TOKEN,
     telegramChatId: process.env.TELEGRAM_CHAT_ID,
+    maxBotToken: process.env.MAX_BOT_TOKEN,
+    maxChatId: process.env.MAX_CHAT_ID,
     ymapsApiKey: process.env.YMAPS_API_KEY,
     orsApiKey: process.env.ORS_API_KEY,
   },

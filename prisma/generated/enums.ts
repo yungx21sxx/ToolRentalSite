@@ -81,3 +81,11 @@ export const ActivityEntityType = {
 } as const
 
 export type ActivityEntityType = (typeof ActivityEntityType)[keyof typeof ActivityEntityType]
+
+
+export const ProductSnapshotAction = {
+  Create: 'Create',
+  Update: 'Update'
+} as const
+
+export type ProductSnapshotAction = (typeof ProductSnapshotAction)[keyof typeof ProductSnapshotAction]

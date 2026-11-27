@@ -29,10 +29,19 @@ export function validateAdminSaleOrderForm(formState: AdminSaleOrderFormState): 
   )
   const deliveryAddressError = isSelfPickup
     ? null
-    : validateRequiredText(
-        formState.deliveryAddress,
-        'deliveryAddress',
-        'Укажите адрес доставки'
+    : (
+        formState.deliveryQuote
+          ? null
+          : formState.deliveryAddressDraft
+            ? {
+                name: 'deliveryAddress' as const,
+                message: 'Дождитесь расчёта доставки или выберите адрес из списка'
+              }
+            : validateRequiredText(
+                formState.deliveryAddress,
+                'deliveryAddress',
+                'Укажите адрес доставки'
+              )
       )
   const email = formState.customerEmail.trim()
   const phone = formState.customerPhone.trim()

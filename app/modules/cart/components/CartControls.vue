@@ -5,6 +5,7 @@ import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import { computed, ref } from 'vue'
 
 import DatePickerModal from '~/common/ui/date-pickers/DatePickerModal.vue'
+import YMapsModal from '~/common/ui/YMapsModal.vue'
 import { formatDateRange } from '~/common/utils/dates'
 
 const props = defineProps<{
@@ -23,6 +24,7 @@ const emit = defineEmits<{
 }>()
 
 const isDatePickerOpen = ref(false)
+const isMapOpen = ref(false)
 
 const orderTypeOptions: { label: string, value: OrderType }[] = [
   {
@@ -89,9 +91,6 @@ const selectedRentalPointModel = computed({
   }
 })
 
-const hasSelectedRentalPoint = computed(() => {
-  return Boolean(props.selectedRentalPointId)
-})
 </script>
 
 <template>
@@ -162,34 +161,32 @@ const hasSelectedRentalPoint = computed(() => {
           Пункт проката
         </p>
 
-        <div class="flex gap-2">
-          <USelect
-            v-model="selectedRentalPointModel"
-            :items="rentalPointOptions"
-            value-key="value"
-            label-key="label"
-            placeholder="Выберите пункт"
-            size="lg"
-            class="min-w-0 flex-1"
-          />
-
-          <UButton
-            v-if="hasSelectedRentalPoint"
-            color="neutral"
-            variant="outline"
-            size="lg"
-            square
-            icon="i-lucide-x"
-            class="shrink-0 rounded-2xl"
-            aria-label="Сбросить пункт проката"
-            @click="emit('updateRentalPoint', null)"
-          />
-        </div>
+        <USelect
+          v-model="selectedRentalPointModel"
+          :items="rentalPointOptions"
+          value-key="value"
+          label-key="label"
+          placeholder="Выберите пункт"
+          size="lg"
+          class="min-w-0 w-full"
+        />
+        <UButton
+          type="button"
+          color="neutral"
+          variant="link"
+          size="sm"
+          icon="i-lucide-map-pin"
+          class="mt-1 px-0"
+          @click="isMapOpen = true"
+        >
+          Посмотреть на карте
+        </UButton>
       </div>
     </div>
     <DatePickerModal
       v-model:open="isDatePickerOpen"
       v-model:dates="selectedDates"
     />
+    <YMapsModal v-model:open="isMapOpen" />
   </div>
 </template>

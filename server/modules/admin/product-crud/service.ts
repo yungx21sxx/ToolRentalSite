@@ -8,6 +8,7 @@ import type {
 } from '#shared/types/admin/product-crud'
 
 import { writeActivityLog } from '#server/modules/admin/activity-log/service'
+import { createProductSnapshot } from '#server/modules/admin/product-snapshot/service'
 import { prisma } from '#server/shared/prisma'
 
 async function loadFormOptions() {
@@ -241,6 +242,130 @@ function buildPhotoRows(payload: NormalizedAdminProductPayload) {
   }))
 }
 
+function formatLogMoney(value: number) {
+  return `${new Intl.NumberFormat('ru-RU').format(value)} ₽`
+}
+
+function textValue(value: string | null | undefined) {
+  return value?.trim() || '—'
+}
+
+function boolValue(value: boolean) {
+  return value ? 'Да' : 'Нет'
+}
+
+function describeHtml(value: string | null | undefined) {
+  const normalized = value?.replace(/\s+/g, ' ').trim() || ''
+
+  if (!normalized) {
+    return '—'
+  }
+
+  return normalized.length > 120 ? `${normalized.slice(0, 120)}…` : normalized
+}
+
+function describePhotos(photos: Array<{ id: string }>) {
+  if (!photos.length) {
+    return 'нет'
+  }
+
+  return `${photos.length} шт.: ${photos.map(photo => photo.id).join(', ')}`
+}
+
+function describeRentalPoints(
+  points: Array<{
+    label: string
+    stockQuantity: number
+    isActive: boolean
+    saleStock: number
+    saleActive: boolean
+  }>
+) {
+  if (!points.length) {
+    return '—'
+  }
+
+  return [...points]
+    .sort((left, right) => left.label.localeCompare(right.label, 'ru'))
+    .map((point) => {
+      const rentPart = `аренда ${point.stockQuantity}${point.isActive ? '' : ' выкл.'}`
+      const salePart = `продажа ${point.saleStock}${point.saleActive ? '' : ' выкл.'}`
+
+      return `${point.label} (${rentPart}, ${salePart})`
+    })
+    .join('; ')
+}
+
+function addFieldChange(changes: string[], label: string, from: string, to: string) {
+  if (from === to) {
+    return
+  }
+
+  changes.push(label)
+}
+
+function buildProductActivityChanges(
+  existing: {
+    name: string
+    SKU: string | null
+    InventoryNumber: string | null
+    subCategoryId: string
+    subCategoryLabel: string
+    descriptionHTML: string | null
+    deposit: number
+    dailyPrice: number
+    purchasePrice: number
+    forRent: boolean
+    forSale: boolean
+    salePrice: number
+    saleStock: number
+    slug: string | null
+    photos: Array<{ id: string }>
+    rentalPoints: Array<{
+      label: string
+      stockQuantity: number
+      isActive: boolean
+      saleStock: number
+      saleActive: boolean
+    }>
+  },
+  payload: NormalizedAdminEditProductPayload,
+  nextSubCategoryLabel: string,
+  rentalPointLabelById: Map<string, string>
+) {
+  const changes: string[] = []
+  const nextRentalPoints = payload.rentalPoints.map(point => ({
+    label: rentalPointLabelById.get(point.rentalPointId) || point.rentalPointId,
+    stockQuantity: point.stockQuantity,
+    isActive: point.isActive,
+    saleStock: point.saleStock,
+    saleActive: point.saleActive
+  }))
+
+  addFieldChange(changes, 'Название', textValue(existing.name), textValue(payload.name))
+  addFieldChange(changes, 'Артикул', textValue(existing.SKU), textValue(payload.SKU))
+  addFieldChange(changes, 'Инв. номер', textValue(existing.InventoryNumber), textValue(payload.InventoryNumber))
+  addFieldChange(changes, 'Подкатегория', textValue(existing.subCategoryLabel), textValue(nextSubCategoryLabel))
+  addFieldChange(changes, 'Описание', describeHtml(existing.descriptionHTML), describeHtml(payload.descriptionHTML))
+  addFieldChange(changes, 'Залог', formatLogMoney(existing.deposit), formatLogMoney(payload.deposit))
+  addFieldChange(changes, 'Суточная цена', formatLogMoney(existing.dailyPrice), formatLogMoney(payload.dailyPrice))
+  addFieldChange(changes, 'Закупочная цена', formatLogMoney(existing.purchasePrice), formatLogMoney(payload.purchasePrice))
+  addFieldChange(changes, 'Для аренды', boolValue(existing.forRent), boolValue(payload.forRent))
+  addFieldChange(changes, 'Для продажи', boolValue(existing.forSale), boolValue(payload.forSale))
+  addFieldChange(changes, 'Цена продажи', formatLogMoney(existing.salePrice), formatLogMoney(payload.salePrice))
+  addFieldChange(changes, 'Остаток продажи', String(existing.saleStock), String(payload.saleStock))
+  addFieldChange(changes, 'Slug', textValue(existing.slug), textValue(payload.slug))
+  addFieldChange(changes, 'Фото', describePhotos(existing.photos), describePhotos(payload.photos))
+  addFieldChange(
+    changes,
+    'Пункты проката',
+    describeRentalPoints(existing.rentalPoints),
+    describeRentalPoints(nextRentalPoints)
+  )
+
+  return changes
+}
+
 export async function getAdminProductFormData(productId?: string): Promise<AdminProductFormResponse> {
   const options = await loadFormOptions()
 
@@ -387,6 +512,12 @@ export async function createAdminProduct(
       summary: `Создан товар «${payload.name}»`
     })
 
+    await createProductSnapshot(tx, {
+      productId: createdProduct.id,
+      actorId,
+      action: 'Create'
+    })
+
     return createdProduct
   })
 
@@ -405,6 +536,133 @@ export async function updateAdminProduct(
   const coverPhoto = payload.photos[0] ?? null
 
   const product = await prisma.$transaction(async (tx) => {
+    const existing = await tx.product.findUnique({
+      where: {
+        id: payload.id
+      },
+      select: {
+        name: true,
+        SKU: true,
+        InventoryNumber: true,
+        subCategoryId: true,
+        descriptionHTML: true,
+        deposit: true,
+        dailyPrice: true,
+        purchasePrice: true,
+        forRent: true,
+        forSale: true,
+        salePrice: true,
+        saleStock: true,
+        slug: true,
+        subCategory: {
+          select: {
+            name: true,
+            category: {
+              select: {
+                name: true
+              }
+            }
+          }
+        },
+        photos: {
+          select: {
+            id: true
+          },
+          orderBy: [
+            {
+              position: 'asc'
+            },
+            {
+              id: 'asc'
+            }
+          ]
+        },
+        availableIn: {
+          select: {
+            rentalPointId: true,
+            stockQuantity: true,
+            isActive: true,
+            saleStock: true,
+            saleActive: true,
+            rentalPoint: {
+              select: {
+                label: true
+              }
+            }
+          }
+        }
+      }
+    })
+
+    if (!existing) {
+      throw createError({
+        statusCode: 404,
+        statusMessage: 'Товар не найден.'
+      })
+    }
+
+    const nextSubCategory = await tx.subCategory.findUnique({
+      where: {
+        id: payload.subCategoryId
+      },
+      select: {
+        name: true,
+        category: {
+          select: {
+            name: true
+          }
+        }
+      }
+    })
+
+    const rentalPointIds = [...new Set(payload.rentalPoints.map(point => point.rentalPointId))]
+    const rentalPoints = rentalPointIds.length
+      ? await tx.rentalPoint.findMany({
+          where: {
+            id: {
+              in: rentalPointIds
+            }
+          },
+          select: {
+            id: true,
+            label: true
+          }
+        })
+      : []
+    const rentalPointLabelById = new Map(rentalPoints.map(point => [point.id, point.label]))
+
+    const changes = buildProductActivityChanges(
+      {
+        name: existing.name,
+        SKU: existing.SKU,
+        InventoryNumber: existing.InventoryNumber,
+        subCategoryId: existing.subCategoryId,
+        subCategoryLabel: `${existing.subCategory.category.name} / ${existing.subCategory.name}`,
+        descriptionHTML: existing.descriptionHTML,
+        deposit: existing.deposit,
+        dailyPrice: existing.dailyPrice,
+        purchasePrice: existing.purchasePrice,
+        forRent: existing.forRent,
+        forSale: existing.forSale,
+        salePrice: existing.salePrice,
+        saleStock: existing.saleStock,
+        slug: existing.slug,
+        photos: existing.photos,
+        rentalPoints: existing.availableIn.map(point => ({
+          label: point.rentalPoint.label,
+          stockQuantity: point.stockQuantity,
+          isActive: point.isActive,
+          saleStock: point.saleStock,
+          saleActive: point.saleActive
+        }))
+      },
+      payload,
+      nextSubCategory
+        ? `${nextSubCategory.category.name} / ${nextSubCategory.name}`
+        : payload.subCategoryId,
+      rentalPointLabelById
+    )
+
     const detachedPhotos = await tx.photo.findMany({
       where: {
         productId: payload.id,
@@ -479,7 +737,15 @@ export async function updateAdminProduct(
       entityType: 'Product',
       entityId: payload.id,
       entityLabel: payload.name,
-      summary: `Изменён товар «${payload.name}»`
+      summary: changes.length
+        ? `Изменены поля: ${changes.join(', ')}`
+        : `Изменён товар «${payload.name}»: поля не менялись`
+    })
+
+    await createProductSnapshot(tx, {
+      productId: payload.id,
+      actorId,
+      action: 'Update'
     })
 
     return updatedProduct

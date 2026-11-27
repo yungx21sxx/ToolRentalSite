@@ -10,6 +10,7 @@ import type {
 } from '#shared/types/admin/booking-crud'
 import type { BookingStatus as PrismaBookingStatus } from '../../../../prisma/generated/client'
 import { formatActivityStatusChange, writeActivityLog } from '#server/modules/admin/activity-log/service'
+import { markBookingDepositReturned, recordBookingDeposit, setBookingDepositComment } from '#server/modules/admin/booking-deposit/service'
 import { calculateDeliveryCost } from '#server/modules/ymaps/service'
 import { prisma } from '#server/shared/prisma'
 
@@ -25,7 +26,7 @@ function formatDateForInput(value: Date | null) {
 }
 
 async function loadFormOptions() {
-  const [subCategories, rentalPoints] = await Promise.all([
+  const [subCategories, rentalPoints, extraServices] = await Promise.all([
     prisma.subCategory.findMany({
       select: {
         id: true,
@@ -59,6 +60,16 @@ async function loadFormOptions() {
       orderBy: {
         label: 'asc'
       }
+    }),
+    prisma.extraService.findMany({
+      select: {
+        id: true,
+        name: true,
+        price: true
+      },
+      orderBy: {
+        name: 'asc'
+      }
     })
   ])
 
@@ -76,6 +87,12 @@ async function loadFormOptions() {
       value: rentalPoint.id,
       label: rentalPoint.label,
       address: rentalPoint.address
+    })),
+    extraServices: extraServices.map(service => ({
+      id: service.id,
+      name: service.name,
+      price: service.price,
+      label: `${service.name} — ${service.price} ₽`
     }))
   }
 }
@@ -207,7 +224,7 @@ async function resolveBookingDelivery(
     return {
       pickupPointId: quote.rentalPointId,
       deliveryAddress: payload.deliveryAddress,
-      deliveryCost: Math.round(quote.cost)
+      deliveryCost: payload.deliveryCost
     }
   }
 
@@ -223,8 +240,7 @@ async function resolveBookingDelivery(
       id: bookingId
     },
     select: {
-      pickupPointId: true,
-      deliveryCost: true
+      pickupPointId: true
     }
   })
 
@@ -238,7 +254,7 @@ async function resolveBookingDelivery(
   return {
     pickupPointId: existingBooking.pickupPointId,
     deliveryAddress: payload.deliveryAddress,
-    deliveryCost: existingBooking.deliveryCost
+    deliveryCost: payload.deliveryCost
   }
 }
 
@@ -416,6 +432,7 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
       comment: true,
       extraServices: {
         select: {
+          id: true,
           name: true,
           price: true
         },
@@ -481,6 +498,7 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
       saleTotalCost: booking.saleTotalCost,
       deposit: booking.deposit,
       extraServices: booking.extraServices.map(service => ({
+        id: service.id,
         name: service.name,
         price: service.price
       })),
@@ -507,6 +525,36 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
   }
 }
 
+function sameBookingItems(
+  current: Array<{ productId: string, quantity: number }>,
+  next: Array<{ productId: string, quantity: number }>
+) {
+  const key = (items: Array<{ productId: string, quantity: number }>) => {
+    return items
+      .map(item => `${item.productId}:${item.quantity}`)
+      .sort()
+      .join('|')
+  }
+
+  return key(current) === key(next)
+}
+
+function depositItemsFromPayload(
+  payload: NormalizedAdminBookingPayload,
+  productMap: Awaited<ReturnType<typeof resolveProductsForBooking>>
+) {
+  return payload.items.map((item) => {
+    const product = productMap.get(item.productId)
+
+    return {
+      productId: item.productId,
+      productName: product?.name || 'Товар',
+      quantity: item.quantity,
+      amount: (product?.deposit ?? 0) * item.quantity
+    }
+  })
+}
+
 export async function createAdminBooking(
   payload: NormalizedAdminBookingPayload,
   sessionUserId: string | null
@@ -516,13 +564,14 @@ export async function createAdminBooking(
   await validateBookingTarget(delivery.pickupPointId)
 
   const extraServices = await resolveExtraServiceIds(payload.extraServices)
-  const [clientData, , administratedById] = await Promise.all([
+  const [clientData, productMap, administratedById] = await Promise.all([
     resolveBookingClientData(payload),
     resolveProductsForBooking(payload),
     resolveAdministratedByIdForCreate(payload, sessionUserId)
   ])
 
   const bookingLabel = clientData.customerName || clientData.customerPhone || 'Аренда'
+
   const booking = await prisma.$transaction(async (tx) => {
     const created = await tx.booking.create({
       data: {
@@ -564,6 +613,16 @@ export async function createAdminBooking(
       entityLabel: bookingLabel,
       summary: `Создана аренда «${bookingLabel}»`
     })
+
+    if (payload.status === BookingStatus.InProgress) {
+      await recordBookingDeposit(tx, {
+        bookingId: created.id,
+        actorId: sessionUserId,
+        amount: payload.deposit,
+        label: bookingLabel,
+        items: depositItemsFromPayload(payload, productMap)
+      })
+    }
 
     return created
   })
@@ -612,7 +671,7 @@ function addFieldChange(changes: string[], label: string, from: string, to: stri
     return
   }
 
-  changes.push(`${label}: ${from} → ${to}`)
+  changes.push(label)
 }
 
 function describeBookingLines(lines: string[]) {
@@ -635,6 +694,48 @@ export async function updateAdminBooking(
   ])
 
   const bookingLabel = clientData.customerName || clientData.customerPhone || payload.id
+  const existingBooking = await prisma.booking.findUnique({
+    where: {
+      id: payload.id
+    },
+    select: {
+      status: true,
+      items: {
+        select: {
+          productId: true,
+          quantity: true
+        }
+      }
+    }
+  })
+  const openDeposit = await prisma.deposit.findFirst({
+    where: {
+      bookingId: payload.id,
+      returnedAt: null
+    },
+    select: {
+      id: true
+    }
+  })
+  const entersInProgress = payload.status === BookingStatus.InProgress
+    && existingBooking?.status !== BookingStatus.InProgress
+  const shouldRecordDeposit = entersInProgress && !openDeposit
+  const shouldReturnDeposit = payload.returnDeposit
+    && payload.status === BookingStatus.Closed
+    && Boolean(openDeposit)
+
+  if (
+    openDeposit
+    && !shouldReturnDeposit
+    && existingBooking
+    && !sameBookingItems(existingBooking.items, payload.items)
+  ) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Сначала верните залог.'
+    })
+  }
+
   const booking = await prisma.$transaction(async (tx) => {
     const existing = await tx.booking.findUnique({
       where: {
@@ -702,6 +803,16 @@ export async function updateAdminBooking(
     if (existing) {
       if (existing.status !== payload.status) {
         changes.push(formatActivityStatusChange('Booking', existing.status, payload.status))
+      }
+
+      if (
+        existing.status !== BookingStatus.InProgress
+        && payload.status === BookingStatus.InProgress
+      ) {
+        const rentalAmount = payload.saleTotalCost > 0 ? payload.saleTotalCost : payload.totalCost
+        changes.push(
+          `Взял залог: ${formatLogMoney(payload.deposit)} · аренда: ${formatLogMoney(rentalAmount)}`
+        )
       }
 
       if (!sameDate(existing.startDate, payload.parsedStartDate)) {
@@ -775,7 +886,13 @@ export async function updateAdminBooking(
       addFieldChange(changes, 'Доп. услуги', previousServices, nextServices)
     }
 
-    const statusOnly = changes.length === 1 && changes[0]?.startsWith('Статус аренды:')
+    const statusChanged = existing != null && existing.status !== payload.status
+    const statusOnly = statusChanged
+      && changes.length > 0
+      && changes.every(change => (
+        change.startsWith('Статус аренды:')
+        || change.startsWith('Взял залог:')
+      ))
     const updated = await tx.booking.update({
       where: {
         id: payload.id
@@ -811,7 +928,52 @@ export async function updateAdminBooking(
         id: true
       }
     })
-    const statusChanged = existing != null && existing.status !== payload.status
+
+    if (shouldRecordDeposit) {
+      await recordBookingDeposit(tx, {
+        bookingId: updated.id,
+        actorId: sessionUserId,
+        amount: payload.deposit,
+        label: bookingLabel,
+        items: depositItemsFromPayload(payload, productMap)
+      })
+    }
+
+    if (shouldReturnDeposit) {
+      await markBookingDepositReturned(tx, {
+        bookingId: updated.id,
+        actorId: sessionUserId,
+        label: bookingLabel,
+        amount: payload.deposit,
+        comment: payload.depositComment
+      })
+    } else if (payload.depositComment !== undefined) {
+      const saved = await setBookingDepositComment(tx, updated.id, payload.depositComment)
+
+      if (!saved && payload.depositComment && payload.deposit >= 1) {
+        await recordBookingDeposit(tx, {
+          bookingId: updated.id,
+          actorId: sessionUserId,
+          amount: payload.deposit,
+          label: bookingLabel,
+          comment: payload.depositComment,
+          items: depositItemsFromPayload(payload, productMap)
+        })
+      }
+    }
+
+    const specialChanges = changes.filter(change => (
+      change.startsWith('Статус аренды:')
+      || change.startsWith('Взял залог:')
+    ))
+    const fieldChanges = changes.filter(change => (
+      !change.startsWith('Статус аренды:')
+      && !change.startsWith('Взял залог:')
+    ))
+    const summaryParts = [
+      ...specialChanges,
+      ...(fieldChanges.length ? [`Изменены поля: ${fieldChanges.join(', ')}`] : [])
+    ]
 
     await writeActivityLog(tx, {
       actorId: sessionUserId,
@@ -821,8 +983,8 @@ export async function updateAdminBooking(
       entityLabel: bookingLabel,
       previousStatus: statusChanged ? existing?.status : null,
       nextStatus: statusChanged ? payload.status : null,
-      summary: changes.length
-        ? changes.join('\n')
+      summary: summaryParts.length
+        ? summaryParts.join('\n')
         : `Изменена аренда «${bookingLabel}»: поля не менялись`
     })
 

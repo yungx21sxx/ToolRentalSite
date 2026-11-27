@@ -102,6 +102,19 @@ function normalizeNonNegativeInteger(value: number | null | undefined, label: st
   return Math.max(0, Math.floor(value))
 }
 
+function normalizePositiveDeposit(value: number | null | undefined) {
+  const deposit = normalizeNonNegativeInteger(value, 'Залог')
+
+  if (deposit < 1) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Залог должен быть больше нуля.'
+    })
+  }
+
+  return deposit
+}
+
 function normalizeSalePercent(value: number | null | undefined) {
   const saleAmount = normalizeNonNegativeInteger(value, 'Скидка')
 
@@ -230,6 +243,9 @@ function normalizeAdminBookingPayload(dto: AdminCreateBookingDto): NormalizedAdm
   const deliveryAddress = normalizeNullableString(dto.deliveryAddress)
   const deliveryLongitude = normalizeCoordinate(dto.deliveryLongitude)
   const deliveryLatitude = normalizeCoordinate(dto.deliveryLatitude)
+  const deliveryCost = orderType === 'delivery'
+    ? normalizeNonNegativeInteger(dto.deliveryCost, 'Стоимость доставки')
+    : 0
 
   if (endDate.parsed <= startDate.parsed) {
     throw createError({
@@ -299,6 +315,7 @@ function normalizeAdminBookingPayload(dto: AdminCreateBookingDto): NormalizedAdm
     deliveryAddress,
     deliveryLongitude,
     deliveryLatitude,
+    deliveryCost,
     parsedStartDate: startDate.parsed,
     parsedEndDate: endDate.parsed,
     parsedCloseDate: closeDate.parsed,
@@ -306,7 +323,7 @@ function normalizeAdminBookingPayload(dto: AdminCreateBookingDto): NormalizedAdm
     saleAmount,
     totalCost,
     saleTotalCost,
-    deposit: normalizeNonNegativeInteger(dto.deposit, 'Залог'),
+    deposit: normalizePositiveDeposit(dto.deposit),
     clientId,
     customerName,
     customerPhone,
@@ -324,6 +341,10 @@ export function normalizeAdminCreateBookingPayload(dto: AdminCreateBookingDto): 
 export function normalizeAdminEditBookingPayload(dto: AdminEditBookingDto): NormalizedAdminEditBookingPayload {
   return {
     id: normalizeRequiredString(dto.id, 'Идентификатор брони'),
+    returnDeposit: dto.returnDeposit === true,
+    depositComment: dto.depositComment === undefined
+      ? undefined
+      : normalizeNullableString(dto.depositComment),
     ...normalizeAdminBookingPayload(dto)
   }
 }

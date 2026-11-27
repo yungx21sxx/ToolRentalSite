@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
-import { mainPageHighlights } from '~/modules/main-page/highlights'
+import { useSiteStore } from '~/common/stores/site'
+import { buildMainPageHighlights } from '~/modules/main-page/highlights'
+
+const siteStore = useSiteStore()
 
 const REVIEWS_WIDGET_URL = 'https://yandex.ru/maps-reviews-widget/196335323632?comments'
 const REVIEWS_WIDGET_LINK = 'https://yandex.ru/maps/org/duck_prokat/196335323632/'
@@ -25,13 +28,15 @@ const advantageCardStyles = [
   }
 ] as const
 
-const advantages = mainPageHighlights.map((highlight, index) => ({
-  title: highlight.label,
-  description: highlight.description,
-  icon: highlight.icon,
-  glow: advantageCardStyles[index]?.glow ?? advantageCardStyles[0].glow,
-  accent: advantageCardStyles[index]?.accent ?? advantageCardStyles[0].accent
-}))
+const advantages = computed(() => {
+  return buildMainPageHighlights(siteStore.deliverySettings).map((highlight, index) => ({
+    title: highlight.label,
+    description: highlight.description,
+    icon: highlight.icon,
+    glow: advantageCardStyles[index]?.glow ?? advantageCardStyles[0].glow,
+    accent: advantageCardStyles[index]?.accent ?? advantageCardStyles[0].accent
+  }))
+})
 
 const reviewsRootElement = ref<HTMLElement | null>(null)
 const shouldLoadReviews = ref(false)

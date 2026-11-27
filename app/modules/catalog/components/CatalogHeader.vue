@@ -7,6 +7,7 @@ import { useRoute } from '#app'
 
 import { useSiteStore } from '~/common/stores/site'
 import DatePickerModal from '~/common/ui/date-pickers/DatePickerModal.vue'
+import YMapsModal from '~/common/ui/YMapsModal.vue'
 import { formatDateRange } from '~/common/utils/dates'
 import { useCatalogSelection } from '../composables/useCatalogSelection'
 import { useCatalogStore } from '../stores/catalog'
@@ -23,6 +24,7 @@ const { filters, pagination, rentalPointId } = storeToRefs(catalogStore)
 const { rentalPointOptions } = storeToRefs(siteStore)
 const { breadcrumbTrail, pageTitle } = useCatalogSelection()
 const isDatePickerOpen = ref(false)
+const isMapOpen = ref(false)
 
 const selectedDates = computed({
   get() {
@@ -286,14 +288,26 @@ function resetAllFilters() {
             </span>
           </div>
 
-          <div class="flex gap-2">
-            <USelect v-model="selectedRentalPointModel" :items="rentalPointOptions" value-key="value" label-key="label"
-              placeholder="Выберите пункт" size="lg" class="min-w-0 flex-1" />
-
-            <UButton v-if="hasSelectedRentalPoint" color="neutral" variant="outline" size="lg" square icon="i-lucide-x"
-              class="shrink-0 rounded-2xl" aria-label="Сбросить пункт проката"
-              @click="catalogStore.updateRentalPoint(null)" />
-          </div>
+          <USelect
+            v-model="selectedRentalPointModel"
+            :items="rentalPointOptions"
+            value-key="value"
+            label-key="label"
+            placeholder="Выберите пункт"
+            size="lg"
+            class="min-w-0 w-full"
+          />
+          <UButton
+            type="button"
+            color="neutral"
+            variant="link"
+            size="sm"
+            icon="i-lucide-map-pin"
+            class="px-0"
+            @click="isMapOpen = true"
+          >
+            Посмотреть на карте
+          </UButton>
         </div>
 
       </div>
@@ -319,5 +333,6 @@ function resetAllFilters() {
     </UContainer>
 
     <DatePickerModal v-model:open="isDatePickerOpen" v-model:dates="selectedDates" />
+    <YMapsModal v-model:open="isMapOpen" />
   </div>
 </template>

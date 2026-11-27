@@ -6,6 +6,7 @@ import type { ShopCartResponseSummary } from '#shared/types/client/response/shop
 
 import { computed } from 'vue'
 import { formatPrice } from '~/common/utils/prices'
+import { useNotificationStore } from '~/common/notifications/useNotifications'
 
 const props = defineProps<{
   mode?: 'rent' | 'sale'
@@ -13,7 +14,11 @@ const props = defineProps<{
   summary: CartResponseSummary | ShopCartResponseSummary
   selectedRentalPoint?: RentalPoint | null
   canCheckout: boolean
+  hasPointMismatch?: boolean
+  hasHardPointBlock?: boolean
 }>()
+
+const notifications = useNotificationStore()
 
 const isSale = computed(() => props.mode === 'sale')
 const isSelfPickup = computed(() => {
@@ -26,6 +31,15 @@ const orderTypeLabel = computed(() => {
 })
 
 const checkoutTo = computed(() => isSale.value ? '/shop/checkout' : '/checkout')
+
+function onCheckoutClick() {
+  if (!isSale.value && props.hasPointMismatch) {
+    notifications.warning(
+      'Товары недоступны в выбранном пункте',
+      'Часть товаров нет в данном пункте выдачи, но вы можете забрать их в разных пунктах.'
+    )
+  }
+}
 </script>
 
 <template>
@@ -118,6 +132,7 @@ const checkoutTo = computed(() => isSale.value ? '/shop/checkout' : '/checkout')
         icon="i-lucide-receipt-text"
         class="w-full justify-center rounded-2xl"
         :disabled="!canCheckout"
+        @click="onCheckoutClick"
       >
         Оформить заказ
       </UButton>
@@ -131,12 +146,21 @@ const checkoutTo = computed(() => isSale.value ? '/shop/checkout' : '/checkout')
       />
 
       <UAlert
-        v-if="!isSale && (isSelfPickup ? selectedRentalPoint : true) && !canCheckout"
+        v-if="!isSale && hasHardPointBlock && (isSelfPickup ? selectedRentalPoint : true)"
         class="mt-4"
         variant="subtle"
         icon="i-lucide-circle-alert"
-        title="Некоторые товары не доступны!"
-        :description="isSelfPickup ? 'Пожалуйста, измените пункт выдачи или даты.' : 'Пожалуйста, измените даты аренды.'"
+        title="Товары недоступны в выбранном пункте"
+        :description="isSelfPickup ? 'Выберите другой пункт выдачи или измените состав корзины.' : 'Пожалуйста, измените даты аренды.'"
+      />
+
+      <UAlert
+        v-if="!isSale && !hasHardPointBlock && !canCheckout && (isSelfPickup ? selectedRentalPoint : true)"
+        class="mt-4"
+        variant="subtle"
+        icon="i-lucide-circle-alert"
+        title="Не хватает данных для оформления"
+        description="Выберите даты аренды."
       />
 
       <UAlert

@@ -1,32 +1,26 @@
 <script lang="ts" setup>
 import type { AdminProductSearchItemResponse } from '#shared/types/admin/response/product-search.response'
-import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 
 import { storeToRefs } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import ProductSearchModal from '~/common/admin/ProductSearchModal.vue'
-import DeliveryQuoteField from '~/common/ui/delivery/DeliveryQuoteField.vue'
 import { formatPrice } from '~/common/utils/prices'
 import { useAdminBookingFormStore } from '../stores/booking-form'
 
 const bookingFormStore = useAdminBookingFormStore()
 const {
   isSelfPickup,
-  rentalPoints,
+  extraServices,
   state
 } = storeToRefs(bookingFormStore)
 
-const orderTypeOptions: Array<{ label: string, value: OrderType }> = [
-  {
-    label: 'Самовывоз',
-    value: 'self-pickup'
-  },
-  {
-    label: 'Доставка',
-    value: 'delivery'
-  }
-]
+const extraServiceItems = computed(() => {
+  return extraServices.value.map(service => ({
+    id: service.id,
+    label: `${service.name} — ${formatPrice(service.price)} ₽`
+  }))
+})
 
 const isProductSearchOpen = ref(false)
 const itemSelectionError = ref('')
@@ -52,77 +46,20 @@ function removeProduct(productId: string) {
   itemSelectionError.value = ''
   bookingFormStore.removeProduct(productId)
 }
-
-function addExtraService() {
-  bookingFormStore.addExtraService()
-}
-
-function removeExtraService(index: number) {
-  bookingFormStore.removeExtraService(index)
-}
 </script>
 
 <template>
   <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
     <div class="space-y-2">
       <h3 class="text-lg font-semibold text-highlighted">
-        Товары в брони
+        Состав
       </h3>
       <p class="text-sm text-muted">
-        Добавляйте товары через поиск. Для самовывоза можно ограничить результаты конкретным пунктом проката.
+        Товары и дополнительные услуги.
       </p>
     </div>
 
-    <div class="mt-6 space-y-4">
-      <UFormField
-        label="Тип заказа"
-        name="orderType"
-        required
-      >
-        <div class="grid grid-cols-2 gap-2">
-          <UButton
-            v-for="option in orderTypeOptions"
-            :key="option.value"
-            color="primary"
-            :variant="state.orderType === option.value ? 'solid' : 'outline'"
-            size="lg"
-            class="justify-center rounded-2xl"
-            @click="bookingFormStore.setOrderType(option.value)"
-          >
-            {{ option.label }}
-          </UButton>
-        </div>
-      </UFormField>
-
-      <UFormField
-        v-if="isSelfPickup"
-        label="Пункт выдачи"
-        name="pickupPointId"
-        required
-      >
-        <USelect
-          v-model="state.pickupPointId"
-          :items="rentalPoints"
-          value-key="value"
-          label-key="label"
-          placeholder="Выберите пункт выдачи"
-          size="lg"
-          class="w-full"
-        />
-      </UFormField>
-      <DeliveryQuoteField
-        v-else
-        v-model="state.deliveryQuote"
-        v-model:address-draft="state.deliveryAddressDraft"
-        variant="admin"
-        name="deliveryAddress"
-        required
-        :saved-address="state.deliveryAddress"
-        :saved-cost="state.deliveryCost"
-      />
-    </div>
-
-    <div class="mt-5 grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+    <div class="mt-5">
       <div class="flex items-end">
         <UButton
           type="button"
@@ -216,7 +153,7 @@ function removeExtraService(index: number) {
             Доп. услуги
           </h4>
           <p class="text-sm text-muted">
-            Простые услуги, которые входят в бронь. Укажите название и стоимость.
+            Из списка или новая услуга.
           </p>
         </div>
 
@@ -225,17 +162,32 @@ function removeExtraService(index: number) {
           color="neutral"
           variant="soft"
           icon="i-lucide-plus"
-          @click="addExtraService"
+          @click="bookingFormStore.addNewExtraService()"
         >
           Добавить услугу
         </UButton>
       </div>
 
+      <UFormField
+        name="extraServiceIds"
+        label="Уже созданные"
+      >
+        <USelectMenu
+          v-model="state.extraServiceIds"
+          :items="extraServiceItems"
+          value-key="id"
+          label-key="label"
+          multiple
+          placeholder="Выберите услуги"
+          class="w-full"
+        />
+      </UFormField>
+
       <div
-        v-if="!state.extraServices.length"
+        v-if="!state.newExtraServices.length"
         class="rounded-2xl border border-dashed border-default p-5 text-sm text-muted"
       >
-        Доп. услуги пока не добавлены.
+        Новые доп. услуги пока не добавлены.
       </div>
 
       <div
@@ -243,13 +195,13 @@ function removeExtraService(index: number) {
         class="space-y-3"
       >
         <div
-          v-for="(service, index) in state.extraServices"
+          v-for="(service, index) in state.newExtraServices"
           :key="`extra-service-${index}`"
-          class="rounded-2xl border border-default p-4"
+          class="rounded-2xl p-4 sm:border sm:border-default"
         >
           <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_200px_auto] lg:items-end">
             <UFormField
-              :name="`extraServices.${index}.name`"
+              :name="`newExtraServices.${index}.name`"
               label="Название услуги"
             >
               <UInput
@@ -261,7 +213,7 @@ function removeExtraService(index: number) {
             </UFormField>
 
             <UFormField
-              :name="`extraServices.${index}.price`"
+              :name="`newExtraServices.${index}.price`"
               label="Стоимость"
             >
               <UInputNumber
@@ -277,7 +229,7 @@ function removeExtraService(index: number) {
               color="error"
               variant="ghost"
               icon="i-lucide-trash-2"
-              @click="removeExtraService(index)"
+              @click="bookingFormStore.removeNewExtraService(index)"
             >
               Удалить
             </UButton>

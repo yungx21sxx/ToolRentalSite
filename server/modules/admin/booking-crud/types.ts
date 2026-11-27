@@ -42,6 +42,7 @@ export interface NormalizedAdminBookingPayload extends Omit<
   deliveryAddress: string | null
   deliveryLongitude: number | null
   deliveryLatitude: number | null
+  deliveryCost: number
   parsedStartDate: Date
   parsedEndDate: Date
   parsedCloseDate: Date | null
@@ -61,6 +62,8 @@ export interface NormalizedAdminBookingPayload extends Omit<
 
 export interface NormalizedAdminEditBookingPayload extends NormalizedAdminBookingPayload {
   id: string
+  returnDeposit: boolean
+  depositComment?: string | null
 }
 
 export type AdminBookingFormData = AdminBookingFormResponse

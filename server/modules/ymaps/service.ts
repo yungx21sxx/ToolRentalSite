@@ -1,10 +1,5 @@
 import { prisma } from '#server/shared/prisma'
-
-const FREE_DELIVERY_DISTANCE_KM = 5
-const MAX_DELIVERY_DISTANCE_KM = 30
-const DELIVERY_PRICE_PER_KM = 200
-const CITY_SPEED_KMH = 15
-const TRAFFIC_PRICE_PER_MINUTE = 15
+import { getDeliverySettings } from '#server/modules/delivery-settings/service'
 
 export interface DeliveryPoint {
   longitude: number
@@ -39,18 +34,21 @@ export async function calculateDeliveryCost(destination: DeliveryPoint): Promise
   assertCoordinate(destination.longitude, 'Долгота')
   assertCoordinate(destination.latitude, 'Широта')
 
-  const rentalPoints = await prisma.rentalPoint.findMany({
-    where: {
-      lat: { not: null },
-      lng: { not: null }
-    },
-    select: {
-      id: true,
-      label: true,
-      lat: true,
-      lng: true
-    }
-  })
+  const [settings, rentalPoints] = await Promise.all([
+    getDeliverySettings(),
+    prisma.rentalPoint.findMany({
+      where: {
+        lat: { not: null },
+        lng: { not: null }
+      },
+      select: {
+        id: true,
+        label: true,
+        lat: true,
+        lng: true
+      }
+    })
+  ])
 
   let nearest: DeliveryCost | null = null
 
@@ -72,7 +70,7 @@ export async function calculateDeliveryCost(destination: DeliveryPoint): Promise
     }
 
     if (!nearest || route.distanceKm < nearest.distanceKm) {
-      const parts = quoteDeliveryParts(route)
+      const parts = quoteDeliveryParts(route, settings.freeDistanceKm, settings.pricePerKm)
 
       nearest = {
         rentalPointId: rentalPoint.id,
@@ -93,10 +91,10 @@ export async function calculateDeliveryCost(destination: DeliveryPoint): Promise
     })
   }
 
-  if (nearest.distanceKm > MAX_DELIVERY_DISTANCE_KM) {
+  if (nearest.distanceKm > settings.maxDistanceKm) {
     throw createError({
       statusCode: 422,
-      statusMessage: `Доставка дальше ${MAX_DELIVERY_DISTANCE_KM} км не выполняется.`
+      statusMessage: `Доставка дальше ${settings.maxDistanceKm} км не выполняется.`
     })
   }
 
@@ -112,8 +110,8 @@ function assertCoordinate(value: number, label: string) {
   }
 }
 
-function quoteDeliveryParts(route: DrivingRoute) {
-  if (route.distanceKm <= FREE_DELIVERY_DISTANCE_KM) {
+function quoteDeliveryParts(route: DrivingRoute, freeDistanceKm: number, pricePerKm: number) {
+  if (route.distanceKm <= freeDistanceKm) {
     return {
       distanceCost: 0,
       trafficCost: 0,
@@ -121,16 +119,12 @@ function quoteDeliveryParts(route: DrivingRoute) {
     }
   }
 
-  const paidKm = Math.ceil(route.distanceKm - FREE_DELIVERY_DISTANCE_KM)
-  const normalMinutes = route.distanceKm / CITY_SPEED_KMH * 60
-  const delayMinutes = Math.max(0, route.durationMinutes - normalMinutes)
-  const distanceCost = paidKm * DELIVERY_PRICE_PER_KM
-  const trafficCost = Math.ceil(delayMinutes) * TRAFFIC_PRICE_PER_MINUTE
+  const distanceCost = Math.ceil(route.distanceKm - freeDistanceKm) * pricePerKm
 
   return {
     distanceCost,
-    trafficCost,
-    cost: distanceCost + trafficCost
+    trafficCost: 0,
+    cost: distanceCost
   }
 }
 
@@ -144,7 +138,7 @@ async function fetchDrivingRoute(origin: DeliveryPoint, destination: DeliveryPoi
     })
   }
 
-  const response = await fetch('https://api.openrouteservice.org/v2/directions/driving-car', {
+  const response = await fetch('https://api.heigit.org/openrouteservice/v2/directions/driving-car', {
     method: 'POST',
     headers: {
       'Authorization': apiKey,

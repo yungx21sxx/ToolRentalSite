@@ -1,8 +1,9 @@
 import type { SiteInitResponse } from '#shared/types/client/response/categories-init.response'
+import { getDeliverySettings } from '#server/modules/delivery-settings/service'
 import { prisma } from '#server/shared/prisma'
 
 export default defineEventHandler(async (): Promise<SiteInitResponse> => {
-  const [categories, rentalPoints, rentCounts, saleCounts] = await Promise.all([
+  const [categories, rentalPoints, rentCounts, saleCounts, deliverySettings] = await Promise.all([
     prisma.category.findMany({
       select: {
         id: true,
@@ -33,7 +34,8 @@ export default defineEventHandler(async (): Promise<SiteInitResponse> => {
       by: ['subCategoryId'],
       where: { forSale: true },
       _count: { _all: true }
-    })
+    }),
+    getDeliverySettings()
   ])
 
   const rentBySubCategory = new Map(rentCounts.map(row => [row.subCategoryId, row._count._all]))
@@ -41,6 +43,7 @@ export default defineEventHandler(async (): Promise<SiteInitResponse> => {
 
   return {
     rentalPoints,
+    deliverySettings,
     categories: categories
       .map((category) => {
         const subCategories = category.subCategories

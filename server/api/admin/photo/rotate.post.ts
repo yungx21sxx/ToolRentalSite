@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
+import { recordProductSnapshot } from '~~/server/modules/admin/product-snapshot/service'
 import { prisma } from '~~/server/shared/prisma'
 
 interface RotateDto {
@@ -40,7 +41,8 @@ export default defineEventHandler(async (event) => {
       id: true,
       urlFull: true,
       urlMin: true,
-      rotation: true
+      rotation: true,
+      productId: true
     }
   })
 
@@ -81,6 +83,14 @@ export default defineEventHandler(async (event) => {
       rotation: newRotation
     }
   })
+
+  if (photo.productId) {
+    await recordProductSnapshot({
+      productId: photo.productId,
+      actorId: event.context.user?.id ?? null,
+      action: 'Update'
+    })
+  }
 
   return {
     id: photo.id,

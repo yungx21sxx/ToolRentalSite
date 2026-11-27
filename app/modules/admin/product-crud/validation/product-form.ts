@@ -51,16 +51,6 @@ export function validateAdminProductForm(formState: AdminProductFormState): Admi
     'subCategoryId',
     'Выберите подкатегорию'
   )
-  const dailyPriceError = validateNonNegativeInteger(
-    formState.dailyPrice,
-    'dailyPrice',
-    'Цена за сутки должна быть неотрицательной'
-  )
-  const depositError = validateNonNegativeInteger(
-    formState.deposit,
-    'deposit',
-    'Залог должен быть неотрицательным'
-  )
   const purchasePriceError = validateNonNegativeInteger(
     formState.purchasePrice,
     'purchasePrice',
@@ -71,8 +61,6 @@ export function validateAdminProductForm(formState: AdminProductFormState): Admi
     nameError,
     categoryError,
     subCategoryError,
-    dailyPriceError,
-    depositError,
     purchasePriceError
   ]) {
     if (error) {
@@ -85,6 +73,22 @@ export function validateAdminProductForm(formState: AdminProductFormState): Admi
       name: 'forSale',
       message: 'Включите аренду или продажу'
     })
+  }
+
+  if (formState.forRent) {
+    if (!Number.isFinite(formState.dailyPrice) || formState.dailyPrice <= 0) {
+      errors.push({
+        name: 'dailyPrice',
+        message: 'Укажите цену за сутки'
+      })
+    }
+
+    if (!Number.isFinite(formState.deposit) || formState.deposit <= 0) {
+      errors.push({
+        name: 'deposit',
+        message: 'Укажите залог'
+      })
+    }
   }
 
   if (formState.forSale && (!Number.isFinite(formState.salePrice) || formState.salePrice <= 0)) {
@@ -111,14 +115,28 @@ export function validateAdminProductForm(formState: AdminProductFormState): Admi
       })
     }
 
-    if (!Number.isFinite(rentalPoint.stockQuantity) || rentalPoint.stockQuantity < 0) {
+    if (formState.forRent && rentalPoint.isActive) {
+      if (!Number.isFinite(rentalPoint.stockQuantity) || rentalPoint.stockQuantity <= 0) {
+        errors.push({
+          name: `rentalPoints.${rentalPoint.rentalPointId}.stockQuantity`,
+          message: `Остаток аренды для «${rentalPoint.rentalPointLabel}» должен быть больше 0`
+        })
+      }
+    } else if (!Number.isFinite(rentalPoint.stockQuantity) || rentalPoint.stockQuantity < 0) {
       errors.push({
         name: `rentalPoints.${rentalPoint.rentalPointId}.stockQuantity`,
         message: `Остаток аренды для «${rentalPoint.rentalPointLabel}» должен быть неотрицательным`
       })
     }
 
-    if (!Number.isFinite(rentalPoint.saleStock) || rentalPoint.saleStock < 0) {
+    if (formState.forSale && rentalPoint.saleActive) {
+      if (!Number.isFinite(rentalPoint.saleStock) || rentalPoint.saleStock <= 0) {
+        errors.push({
+          name: `rentalPoints.${rentalPoint.rentalPointId}.saleStock`,
+          message: `Остаток продажи для «${rentalPoint.rentalPointLabel}» должен быть больше 0`
+        })
+      }
+    } else if (!Number.isFinite(rentalPoint.saleStock) || rentalPoint.saleStock < 0) {
       errors.push({
         name: `rentalPoints.${rentalPoint.rentalPointId}.saleStock`,
         message: `Остаток продажи для «${rentalPoint.rentalPointLabel}» должен быть неотрицательным`

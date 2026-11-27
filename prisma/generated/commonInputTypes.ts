@@ -200,6 +200,23 @@ export type BoolWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
+export type EnumProductSnapshotActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProductSnapshotAction | Prisma.EnumProductSnapshotActionFieldRefInput<$PrismaModel>
+  in?: $Enums.ProductSnapshotAction[]
+  notIn?: $Enums.ProductSnapshotAction[]
+  not?: Prisma.NestedEnumProductSnapshotActionFilter<$PrismaModel> | $Enums.ProductSnapshotAction
+}
+
+export type EnumProductSnapshotActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProductSnapshotAction | Prisma.EnumProductSnapshotActionFieldRefInput<$PrismaModel>
+  in?: $Enums.ProductSnapshotAction[]
+  notIn?: $Enums.ProductSnapshotAction[]
+  not?: Prisma.NestedEnumProductSnapshotActionWithAggregatesFilter<$PrismaModel> | $Enums.ProductSnapshotAction
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProductSnapshotActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProductSnapshotActionFilter<$PrismaModel>
+}
+
 export type EnumUserRoleFilter<$PrismaModel = never> = {
   equals?: $Enums.UserRole | Prisma.EnumUserRoleFieldRefInput<$PrismaModel>
   in?: $Enums.UserRole[]
@@ -551,6 +568,23 @@ export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedBoolFilter<$PrismaModel>
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
+export type NestedEnumProductSnapshotActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProductSnapshotAction | Prisma.EnumProductSnapshotActionFieldRefInput<$PrismaModel>
+  in?: $Enums.ProductSnapshotAction[]
+  notIn?: $Enums.ProductSnapshotAction[]
+  not?: Prisma.NestedEnumProductSnapshotActionFilter<$PrismaModel> | $Enums.ProductSnapshotAction
+}
+
+export type NestedEnumProductSnapshotActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProductSnapshotAction | Prisma.EnumProductSnapshotActionFieldRefInput<$PrismaModel>
+  in?: $Enums.ProductSnapshotAction[]
+  notIn?: $Enums.ProductSnapshotAction[]
+  not?: Prisma.NestedEnumProductSnapshotActionWithAggregatesFilter<$PrismaModel> | $Enums.ProductSnapshotAction
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProductSnapshotActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProductSnapshotActionFilter<$PrismaModel>
 }
 
 export type NestedEnumUserRoleFilter<$PrismaModel = never> = {

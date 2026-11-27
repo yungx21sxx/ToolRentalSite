@@ -6,6 +6,7 @@ import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { ApiError, apiFetch } from '~/common/api/client'
+import { useNotificationStore } from '~/common/notifications/useNotifications'
 import { useCartStore } from '~/common/stores/cart'
 import { useShopCartStore } from '~/common/stores/shop-cart'
 import { useSiteStore } from '~/common/stores/site'
@@ -20,6 +21,7 @@ import CartSummaryCard from './CartSummaryCard.vue'
 const cartStore = useCartStore()
 const shopCartStore = useShopCartStore()
 const siteStore = useSiteStore()
+const notifications = useNotificationStore()
 
 const { endDate, items: storedItems, orderType, startDate } = storeToRefs(cartStore)
 const { items: shopItems } = storeToRefs(shopCartStore)
@@ -27,6 +29,7 @@ const { mode, rentalPointOptions, selectedRentalPoint, selectedRentalPointId } =
 
 const isHydrated = ref(false)
 const isLoading = ref(false)
+const pendingPointMismatchToast = ref(false)
 const errorMessage = ref<string | null>(null)
 const missingProductIds = ref<string[]>([])
 const cartItems = ref<CartResponseItem[]>([])
@@ -96,17 +99,29 @@ const hasUnavailableItems = computed(() => {
   return visibleItems.value.some(item => !item.isAvailable)
 })
 
+const hasPartialPointMismatch = computed(() => {
+  if (isSale.value || visibleItems.value.length < 2) {
+    return false
+  }
+
+  return hasUnavailableItems.value && visibleItems.value.some(item => item.isAvailable)
+})
+
 const isSelfPickup = computed(() => {
   return orderType.value === 'self-pickup'
 })
 
 const canCheckout = computed(() => {
-  if (visibleItems.value.length === 0 || hasUnavailableItems.value) {
+  if (visibleItems.value.length === 0) {
     return false
   }
 
   if (isSale.value) {
-    return true
+    return !hasUnavailableItems.value
+  }
+
+  if (hasUnavailableItems.value && !hasPartialPointMismatch.value) {
+    return false
   }
 
   return Boolean(startDate.value && endDate.value && (isSelfPickup.value ? selectedRentalPointId.value : true))
@@ -245,11 +260,24 @@ async function loadCart() {
     cartItems.value = response.items
     summary.value = response.summary
     missingProductIds.value = response.missingProductIds
+
+    if (pendingPointMismatchToast.value) {
+      const hasUnavailable = response.items.some(item => !item.isAvailable)
+      const hasAvailable = response.items.some(item => item.isAvailable)
+
+      if (response.items.length >= 2 && hasUnavailable && hasAvailable) {
+        notifications.warning(
+          'Товары недоступны в выбранном пункте',
+          'Часть товаров нет в данном пункте выдачи, но вы можете забрать их в разных пунктах.'
+        )
+      }
+    }
   } catch (error) {
     errorMessage.value = error instanceof ApiError
       ? error.statusMessage
       : 'Не удалось загрузить корзину'
   } finally {
+    pendingPointMismatchToast.value = false
     isLoading.value = false
   }
 }
@@ -263,6 +291,7 @@ function updateOrderType(value: 'delivery' | 'self-pickup') {
 }
 
 function updateRentalPoint(value: string | null) {
+  pendingPointMismatchToast.value = true
   siteStore.setSelectedRentalPoint(value)
 }
 
@@ -410,6 +439,8 @@ watch(
             :summary="summary"
             :selected-rental-point="isSelfPickup ? selectedRentalPoint : null"
             :can-checkout="canCheckout"
+            :has-point-mismatch="hasPartialPointMismatch"
+            :has-hard-point-block="hasUnavailableItems && !hasPartialPointMismatch"
           />
         </aside>
       </div>

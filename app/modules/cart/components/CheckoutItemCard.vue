@@ -87,7 +87,7 @@ const productLink = computed(() => {
               >
                 <span class="size-2 rounded-full bg-current" />
                 <span class="font-medium">
-                  {{ item.isAvailable ? (isSale ? 'В наличии' : 'Доступен для заявки') : (isSale ? 'Нет в наличии' : 'Недоступен для заявки') }}
+                  {{ item.isAvailable ? (isSale ? 'В наличии' : 'Есть в выбранном пункте') : (isSale ? 'Нет в наличии' : 'Нет в выбранном пункте') }}
                 </span>
               </span>
 

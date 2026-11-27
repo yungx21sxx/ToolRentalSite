@@ -40,6 +40,7 @@ export interface AdminSaleOrderFormOrder {
   orderType: OrderType
   pickupPointId: string
   deliveryAddress: string
+  deliveryCost: number
   status: SaleOrderStatus
   clientId: string
   clientFullName: string
@@ -60,6 +61,7 @@ export interface AdminCreateSaleOrderDto {
   orderType: OrderType
   pickupPointId: string | null
   deliveryAddress: string | null
+  deliveryCost: number
   status: SaleOrderStatus
   clientId: string | null
   customerName: string | null

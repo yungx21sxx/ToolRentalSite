@@ -58,7 +58,7 @@ const availabilityLabel = computed(() => {
     return props.item.isAvailable ? 'В наличии' : 'Нет в наличии'
   }
 
-  return props.item.isAvailable ? 'Доступен для заявки' : 'Недоступен для заявки'
+  return props.item.isAvailable ? 'Есть в выбранном пункте' : 'Нет в выбранном пункте'
 })
 
 function handleUpdateAmount(value: number | null | undefined) {

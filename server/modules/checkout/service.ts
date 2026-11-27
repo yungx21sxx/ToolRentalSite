@@ -5,7 +5,7 @@ import type {
 } from '#server/modules/checkout/types'
 
 import { buildCustomerName, normalizeCheckoutPayload } from '#server/modules/checkout/normalize'
-import { sendTelegramBookingNotification } from '#server/modules/telegram/service'
+import { notifyBookingCreated } from '#server/modules/notifications/dispatch'
 import { calculateDeliveryCost } from '#server/modules/ymaps/service'
 import { prisma } from '#server/shared/prisma'
 
@@ -98,10 +98,6 @@ export async function createCheckoutBooking({
     deliveryCost = Math.round(quote.cost)
   }
 
-  const availabilityRentalPointId = payload.orderType === 'self-pickup'
-    ? bookingPickupPointId
-    : null
-
   if (!bookingPickupPointId) {
     throw createError({
       statusCode: 400,
@@ -146,8 +142,7 @@ export async function createCheckoutBooking({
       deposit: true,
       availableIn: {
         where: {
-          isActive: true,
-          ...(availabilityRentalPointId ? { rentalPointId: availabilityRentalPointId } : {})
+          isActive: true
         },
         select: {
           stockQuantity: true
@@ -166,16 +161,16 @@ export async function createCheckoutBooking({
     })
   }
 
-  const unavailableProducts = payload.items.filter((item) => {
+  const inactiveProducts = payload.items.filter((item) => {
     const product = productMap.get(item.uuid)
 
     return !product || product.availableIn.length === 0
   })
 
-  if (unavailableProducts.length) {
+  if (inactiveProducts.length) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Часть товаров недоступна в выбранном пункте проката или для доставки. Проверьте корзину перед оформлением.'
+      statusMessage: 'Часть товаров сейчас недоступна для аренды. Проверьте корзину перед оформлением.'
     })
   }
 
@@ -228,35 +223,31 @@ export async function createCheckoutBooking({
     }
   })
 
-  try {
-    await sendTelegramBookingNotification({
-      bookingId: booking.id,
-      customerName: buildCustomerName(payload.name, payload.surname) || payload.name,
-      email: payload.email,
-      phone: payload.phone,
-      startDate: payload.parsedStartDate,
-      endDate: payload.parsedEndDate,
-      orderType: payload.orderType,
-      deliveryAddress: payload.deliveryAddress,
-      rentalPointAddress: rentalPoint.label,
-      totalCost,
-      totalDeposit,
-      comment: payload.comment,
-      items: payload.items.map((item) => {
-        const product = productMap.get(item.uuid)
+  await notifyBookingCreated({
+    bookingId: booking.id,
+    customerName: buildCustomerName(payload.name, payload.surname) || payload.name,
+    email: payload.email,
+    phone: payload.phone,
+    startDate: payload.parsedStartDate,
+    endDate: payload.parsedEndDate,
+    orderType: payload.orderType,
+    deliveryAddress: payload.deliveryAddress,
+    rentalPointAddress: rentalPoint.label,
+    totalCost,
+    totalDeposit,
+    comment: payload.comment,
+    items: payload.items.map((item) => {
+      const product = productMap.get(item.uuid)
 
-        return {
-          name: product?.name ?? item.uuid,
-          sku: product?.SKU ?? item.uuid,
-          quantity: item.amount,
-          dailyPrice: product?.dailyPrice ?? 0,
-          deposit: product?.deposit ?? 0
-        }
-      })
+      return {
+        name: product?.name ?? item.uuid,
+        sku: product?.SKU ?? item.uuid,
+        quantity: item.amount,
+        dailyPrice: product?.dailyPrice ?? 0,
+        deposit: product?.deposit ?? 0
+      }
     })
-  } catch (error) {
-    console.error('[telegram] Failed to send booking notification', error)
-  }
+  })
 
   return {
     bookingId: booking.id,

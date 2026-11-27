@@ -38,6 +38,21 @@ export type SubCategory = Prisma.SubCategoryModel
  */
 export type Product = Prisma.ProductModel
 /**
+ * Model ProductSnapshot
+ * 
+ */
+export type ProductSnapshot = Prisma.ProductSnapshotModel
+/**
+ * Model ProductSnapshotRentalPoint
+ * 
+ */
+export type ProductSnapshotRentalPoint = Prisma.ProductSnapshotRentalPointModel
+/**
+ * Model ProductSnapshotPhoto
+ * 
+ */
+export type ProductSnapshotPhoto = Prisma.ProductSnapshotPhotoModel
+/**
  * Model Photo
  * 
  */
@@ -72,6 +87,16 @@ export type ExtraService = Prisma.ExtraServiceModel
  * 
  */
 export type Booking = Prisma.BookingModel
+/**
+ * Model Deposit
+ * 
+ */
+export type Deposit = Prisma.DepositModel
+/**
+ * Model DepositItem
+ * 
+ */
+export type DepositItem = Prisma.DepositItemModel
 /**
  * Model SaleOrder
  * 
@@ -112,3 +137,8 @@ export type EmployeeRentalPoint = Prisma.EmployeeRentalPointModel
  * 
  */
 export type Shift = Prisma.ShiftModel
+/**
+ * Model DeliverySettings
+ * 
+ */
+export type DeliverySettings = Prisma.DeliverySettingsModel

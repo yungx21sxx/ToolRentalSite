@@ -35,10 +35,13 @@ export interface AdminBookingPayload {
 export interface AdminCreateBookingDto extends AdminBookingPayload {
   deliveryLongitude: number | null
   deliveryLatitude: number | null
+  deliveryCost: number
 }
 
 export interface AdminEditBookingDto extends AdminCreateBookingDto {
   id: string
+  returnDeposit?: boolean
+  depositComment?: string | null
 }
 
 export interface AdminBookingSubCategoryOption {
@@ -67,8 +70,16 @@ export interface AdminBookingFormItemValue {
 }
 
 export interface AdminBookingFormExtraServiceValue {
+  id: string
   name: string
   price: number
+}
+
+export interface AdminBookingExtraServiceOption {
+  id: string
+  name: string
+  price: number
+  label: string
 }
 
 export interface AdminBookingFormUserValue {
@@ -88,6 +99,7 @@ export interface AdminBookingFormResponse {
   booking: AdminBookingFormValue | null
   subCategories: AdminBookingSubCategoryOption[]
   rentalPoints: AdminBookingRentalPointOption[]
+  extraServices: AdminBookingExtraServiceOption[]
 }
 
 export interface AdminBookingUpsertResponse {

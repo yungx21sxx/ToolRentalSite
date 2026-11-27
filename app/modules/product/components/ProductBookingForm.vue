@@ -9,6 +9,7 @@ import { useFavoritesStore } from '~/common/stores/favorites'
 import { useSiteStore } from '~/common/stores/site'
 import DatePickerModal from '~/common/ui/date-pickers/DatePickerModal.vue'
 import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'
+import YMapsModal from '~/common/ui/YMapsModal.vue'
 import { formatDateRange } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
 import { useProductStore } from '~/modules/product/stores/product'
@@ -32,6 +33,7 @@ const { rentalPointOptions } = storeToRefs(siteStore)
 
 const isDatePickerOpen = ref(false)
 const isConfirmOperationOpen = ref(false)
+const isMapOpen = ref(false)
 
 const orderTypeOptions: { label: string, value: OrderType }[] = [
   {
@@ -349,29 +351,26 @@ function handleCartAmountUpdate(value: number | null | undefined) {
             </span>
           </div>
 
-          <div class="flex gap-2">
-            <USelect
-              v-model="selectedRentalPointModel"
-              :items="rentalPointOptions"
-              value-key="value"
-              label-key="label"
-              placeholder="Выберите пункт"
-              size="lg"
-              class="min-w-0 flex-1"
-            />
-
-            <UButton
-              v-if="hasSelectedRentalPoint"
-              color="neutral"
-              variant="outline"
-              size="lg"
-              square
-              icon="i-lucide-x"
-              class="shrink-0 rounded-2xl"
-              aria-label="Сбросить пункт проката"
-              @click="productStore.setBookingQuery({ rentalPointId: null })"
-            />
-          </div>
+          <USelect
+            v-model="selectedRentalPointModel"
+            :items="rentalPointOptions"
+            value-key="value"
+            label-key="label"
+            placeholder="Выберите пункт"
+            size="lg"
+            class="min-w-0 w-full"
+          />
+          <UButton
+            type="button"
+            color="neutral"
+            variant="link"
+            size="sm"
+            icon="i-lucide-map-pin"
+            class="mt-1 px-0"
+            @click="isMapOpen = true"
+          >
+            Посмотреть на карте
+          </UButton>
         </div>
       </div>
 
@@ -545,6 +544,8 @@ function handleCartAmountUpdate(value: number | null | undefined) {
       v-model:open="isDatePickerOpen"
       v-model:dates="selectedDates"
     />
+
+    <YMapsModal v-model:open="isMapOpen" />
 
     <ConfirmOperationModal
       v-model:open="isConfirmOperationOpen"

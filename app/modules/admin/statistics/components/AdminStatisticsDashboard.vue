@@ -2,8 +2,7 @@
 import type {
   AdminStatisticsPickupPointItem,
   AdminStatisticsResponse,
-  AdminStatisticsStatusItem,
-  AdminStatisticsUserProfitItem
+  AdminStatisticsStatusItem
 } from '#shared/types/admin/response/statistics.response'
 
 import { computed, ref } from 'vue'
@@ -15,11 +14,13 @@ import { buildGroupedChartLabel, groupSequentialItemsByLimit } from '~/common/ut
 import { formatDateRange } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
 import { fetchAdminStatistics } from '../api/statistics.api'
+import AdminStatisticsUserKpi from './AdminStatisticsUserKpi.vue'
 
 const { isMobile } = useDevice()
 const isDatePickerOpen = ref(false)
 const startDateFilter = ref<Date | null>(null)
 const endDateFilter = ref<Date | null>(null)
+const pickupPointIdFilter = ref<string | null>(null)
 
 const selectedDates = computed({
   get() {
@@ -50,7 +51,8 @@ const formattedSelectedDates = computed(() => {
 
 const statisticsQuery = computed(() => ({
   startDate: startDateFilter.value?.toISOString() ?? null,
-  endDate: endDateFilter.value?.toISOString() ?? null
+  endDate: endDateFilter.value?.toISOString() ?? null,
+  pickupPointId: pickupPointIdFilter.value
 }))
 
 const {
@@ -62,7 +64,7 @@ const {
   'admin-statistics',
   () => fetchAdminStatistics(statisticsQuery.value),
   {
-    watch: [startDateFilter, endDateFilter]
+    watch: [startDateFilter, endDateFilter, pickupPointIdFilter]
   }
 )
 
@@ -76,6 +78,10 @@ const chartCategories = {
   salesRevenue: {
     name: 'Продажи',
     color: '#22c55e'
+  },
+  deposits: {
+    name: 'Залоги',
+    color: '#3b82f6'
   }
 }
 
@@ -146,6 +152,7 @@ const primaryMetrics = computed(() => {
 
   const totalRevenue = overview.totalRevenue + overview.totalSalesRevenue
   const netProfit = totalRevenue - overview.totalExpenses
+  const turnover = totalRevenue + overview.heldDeposits - overview.totalExpenses
   const growth = overview.revenueGrowth
 
   return [
@@ -176,18 +183,40 @@ const primaryMetrics = computed(() => {
     {
       label: hasSelectedDates.value ? 'Прибыль за период' : 'Прибыль',
       value: money(netProfit),
-      hint: 'Аренда и продажи минус расходы',
+      hint: 'Выручка − расходы, без залогов',
       icon: 'i-lucide-scale',
       accent: netProfit < 0 ? 'bg-error/10 text-error' : 'bg-success/10 text-success',
       badge: null,
       badgeClass: ''
     },
     {
+      label: hasSelectedDates.value ? 'Залоги за период' : 'Залоги',
+      value: money(overview.totalDeposits),
+      hint: hasSelectedDates.value
+        ? 'Принятые за выбранный период'
+        : 'Приняты и ещё не возвращены',
+      icon: 'i-lucide-shield',
+      accent: 'bg-info/10 text-info',
+      badge: null,
+      badgeClass: ''
+    },
+    {
+      label: hasSelectedDates.value ? 'Оборот за период' : 'Оборот',
+      value: money(turnover),
+      hint: hasSelectedDates.value
+        ? 'Выручка + невозвращённые залоги периода − расходы'
+        : 'Выручка + залоги − расходы',
+      icon: 'i-lucide-banknote',
+      accent: turnover < 0 ? 'bg-error/10 text-error' : 'bg-warning/10 text-warning',
+      badge: null,
+      badgeClass: ''
+    },
+    {
       label: 'Средний чек',
       value: money(overview.averageCheck),
-      hint: `Залоги ${money(overview.totalDeposits)}`,
+      hint: 'Средняя выручка аренды',
       icon: 'i-lucide-receipt',
-      accent: 'bg-info/10 text-info',
+      accent: 'bg-neutral-500/10 text-muted',
       badge: null,
       badgeClass: ''
     }
@@ -277,7 +306,8 @@ const revenueChartData = computed(() => {
       revenue: items.reduce((total, item) => total + item.revenue, 0),
       salesRevenue: items.reduce((total, item) => total + item.salesRevenue, 0),
       bookings: items.reduce((total, item) => total + item.bookings, 0),
-      sales: items.reduce((total, item) => total + item.sales, 0)
+      sales: items.reduce((total, item) => total + item.sales, 0),
+      deposits: items.reduce((total, item) => total + item.deposits, 0)
     }
   })
 })
@@ -341,16 +371,27 @@ const pickupPoints = computed<AdminStatisticsPickupPointItem[]>(() => {
   return statistics.value?.pickupPoints.slice(0, 6) ?? []
 })
 
-const userProfits = computed<AdminStatisticsUserProfitItem[]>(() => {
-  return statistics.value?.userProfits ?? []
+const rentalPointSelectItems = computed(() => {
+  return [
+    { label: 'Все пункты', value: 'all' },
+    ...(statistics.value?.rentalPointOptions ?? []).map(point => ({
+      label: point.label,
+      value: point.id
+    }))
+  ]
+})
+
+const pickupPointModel = computed({
+  get() {
+    return pickupPointIdFilter.value ?? 'all'
+  },
+  set(value: string | number | null) {
+    pickupPointIdFilter.value = typeof value === 'string' && value !== 'all' ? value : null
+  }
 })
 
 const maxPickupRevenue = computed(() => {
   return Math.max(0, ...pickupPoints.value.map(point => point.revenue))
-})
-
-const maxUserRevenue = computed(() => {
-  return Math.max(0, ...userProfits.value.map(user => user.revenue))
 })
 
 const totalStatuses = computed(() => {
@@ -401,13 +442,18 @@ const revenueChartTitle = computed(() => {
 
 const revenueChartDescription = computed(() => {
   return hasSelectedDates.value
-    ? `Интервалы внутри периода ${formattedSelectedDates.value}`
-    : 'Последние 12 месяцев: аренда и проданные заказы'
+    ? `Интервалы внутри периода ${formattedSelectedDates.value}: аренда, продажи и залоги`
+    : 'Последние 12 месяцев: аренда, продажи и принятые залоги'
 })
 
 function clearDateRange() {
   startDateFilter.value = null
   endDateFilter.value = null
+}
+
+function clearFilters() {
+  clearDateRange()
+  pickupPointIdFilter.value = null
 }
 
 function categoryColor(label: string) {
@@ -480,7 +526,7 @@ function formatXAxisTick(value: number | Date) {
           Обзор аренд
         </h2>
         <p class="text-sm leading-6 text-muted">
-          Выручка считается по активным, завершённым и просроченным броням. Период фильтрует данные по дате создания брони.
+          Выручка считается по активным, завершённым и просроченным броням. Фильтры: дата создания и пункт проката.
         </p>
       </div>
 
@@ -495,13 +541,22 @@ function formatXAxisTick(value: number | Date) {
           {{ formattedSelectedDates }}
         </UButton>
 
+        <USelect
+          v-model="pickupPointModel"
+          :items="rentalPointSelectItems"
+          value-key="value"
+          label-key="label"
+          placeholder="Пункт проката"
+          class="w-56 rounded-xl"
+        />
+
         <UButton
-          v-if="hasSelectedDates"
+          v-if="hasSelectedDates || pickupPointIdFilter"
           color="neutral"
           variant="ghost"
           icon="i-lucide-x"
           class="rounded-xl"
-          @click="clearDateRange"
+          @click="clearFilters"
         >
           Сбросить
         </UButton>
@@ -576,7 +631,7 @@ function formatXAxisTick(value: number | Date) {
     </div>
 
     <template v-else-if="statistics">
-      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <article
           v-for="card in primaryMetrics"
           :key="card.label"
@@ -874,7 +929,8 @@ function formatXAxisTick(value: number | Date) {
             :items="categoryRevenueItems"
             :unmount-on-hide="false"
             :ui="{
-              item: 'border-b border-default last:border-b-0',
+              root: 'grid gap-3 lg:grid-cols-2',
+              item: 'rounded-2xl border border-default px-3',
               header: 'm-0',
               trigger: 'w-full items-start gap-3 py-3',
               body: 'pb-3 pt-0'
@@ -953,111 +1009,62 @@ function formatXAxisTick(value: number | Date) {
         </div>
       </article>
 
-      <div class="grid gap-4 xl:grid-cols-2">
-        <article class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-          <div class="mb-2 space-y-1">
-            <h3 class="text-base font-semibold text-highlighted">
-              Точки проката
-            </h3>
-            <p class="text-sm text-muted">
-              Топ по выручке. Так видно самые загруженные точки.
-            </p>
-          </div>
+      <article class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+        <div class="mb-2 space-y-1">
+          <h3 class="text-base font-semibold text-highlighted">
+            Точки проката
+          </h3>
+          <p class="text-sm text-muted">
+            Топ по выручке. Так видно самые загруженные точки.
+          </p>
+        </div>
 
+        <div
+          v-if="pickupPoints.length"
+          class="grid gap-x-6 divide-y divide-default sm:grid-cols-2 sm:divide-y-0"
+        >
           <div
-            v-if="pickupPoints.length"
-            class="divide-y divide-default"
+            v-for="(point, index) in pickupPoints"
+            :key="point.id"
+            class="flex items-start gap-3 py-4 sm:border-b sm:border-default"
           >
-            <div
-              v-for="(point, index) in pickupPoints"
-              :key="point.id"
-              class="flex items-start gap-3 py-4"
-            >
-              <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-elevated text-xs font-semibold tabular-nums text-muted">
-                {{ index + 1 }}
-              </span>
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                  <p class="min-w-0 break-words font-medium text-highlighted">
-                    {{ point.label }}
-                  </p>
-                  <p class="shrink-0 text-sm font-semibold tabular-nums text-highlighted">
-                    {{ formatPrice(point.revenue) }} ₽
-                  </p>
-                </div>
-                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-elevated">
-                  <div
-                    class="h-full rounded-full bg-primary"
-                    :style="{ width: `${percentOfMax(point.revenue, maxPickupRevenue)}%` }"
-                  />
-                </div>
-                <p class="mt-1.5 text-xs text-muted">
-                  Броней {{ point.bookings }} · активных {{ point.activeBookings }}
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-elevated text-xs font-semibold tabular-nums text-muted">
+              {{ index + 1 }}
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                <p class="min-w-0 break-words font-medium text-highlighted">
+                  {{ point.label }}
+                </p>
+                <p class="shrink-0 text-sm font-semibold tabular-nums text-highlighted">
+                  {{ formatPrice(point.revenue) }} ₽
                 </p>
               </div>
-            </div>
-          </div>
-
-          <div
-            v-else
-            class="mt-4 rounded-2xl border border-dashed border-default p-6 text-sm text-muted"
-          >
-            Пока нет данных по точкам проката.
-          </div>
-        </article>
-
-        <article class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
-          <div class="mb-2 space-y-1">
-            <h3 class="text-base font-semibold text-highlighted">
-              Прибыль по сотрудникам
-            </h3>
-            <p class="text-sm text-muted">
-              Ответственные сотрудники, отсортированные по выручке их броней.
-            </p>
-          </div>
-
-          <div
-            v-if="userProfits.length"
-            class="divide-y divide-default"
-          >
-            <div
-              v-for="(user, index) in userProfits"
-              :key="user.id"
-              class="flex items-start gap-3 py-4"
-            >
-              <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-elevated text-xs font-semibold tabular-nums text-muted">
-                {{ index + 1 }}
-              </span>
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                  <p class="min-w-0 break-words font-medium text-highlighted">
-                    {{ user.label }}
-                  </p>
-                  <p class="shrink-0 text-sm font-semibold tabular-nums text-highlighted">
-                    {{ formatPrice(user.revenue) }} ₽
-                  </p>
-                </div>
-                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-elevated">
-                  <div
-                    class="h-full rounded-full bg-success"
-                    :style="{ width: `${percentOfMax(user.revenue, maxUserRevenue)}%` }"
-                  />
-                </div>
-                <p class="mt-1.5 text-xs text-muted">
-                  Броней {{ user.bookings }}
-                </p>
+              <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-elevated">
+                <div
+                  class="h-full rounded-full bg-primary"
+                  :style="{ width: `${percentOfMax(point.revenue, maxPickupRevenue)}%` }"
+                />
               </div>
+              <p class="mt-1.5 text-xs text-muted">
+                Броней {{ point.bookings }} · активных {{ point.activeBookings }}
+              </p>
             </div>
           </div>
+        </div>
 
-          <div
-            v-else
-            class="mt-4 rounded-2xl border border-dashed border-default p-6 text-sm text-muted"
-          >
-            Пока нет данных по сотрудникам.
-          </div>
-        </article>
-      </div>
+        <div
+          v-else
+          class="mt-4 rounded-2xl border border-dashed border-default p-6 text-sm text-muted"
+        >
+          Пока нет данных по точкам проката.
+        </div>
+      </article>
+
+      <AdminStatisticsUserKpi
+        :start-date="startDateFilter"
+        :end-date="endDateFilter"
+      />
     </template>
 
     <DatePickerModal
