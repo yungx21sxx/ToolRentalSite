@@ -19,7 +19,7 @@ const {
 
 <template>
   <aside class="hidden w-72 shrink-0 md:block">
-    <div class="sticky top-28 rounded-3xl border border-default bg-default p-3">
+    <div class="sticky top-28 rounded-2xl border border-default bg-default p-3">
       <div class="border-b border-default px-3 pb-3">
         <h2 class="mt-1 text-lg font-semibold text-highlighted">
           Категории

@@ -26,7 +26,7 @@ definePageMeta({
         v-for="item in adminNavigationItems"
         :key="item.to"
         :to="item.to"
-        class="group rounded-3xl border border-default bg-default p-5 shadow-sm transition hover:border-primary/30 hover:bg-primary/5"
+        class="group rounded-2xl border border-default bg-default p-5 shadow-sm transition hover:border-primary/30 hover:bg-primary/5"
       >
         <div class="space-y-4">
           <div class="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">

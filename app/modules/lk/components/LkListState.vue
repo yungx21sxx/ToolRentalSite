@@ -24,7 +24,7 @@ const emit = defineEmits<{
     <div
       v-for="index in 3"
       :key="index"
-      class="rounded-3xl border border-default bg-default p-5 shadow-sm"
+      class="rounded-2xl border border-default bg-default p-5 shadow-sm"
     >
       <div
         v-if="detailedSkeleton"
@@ -53,7 +53,7 @@ const emit = defineEmits<{
 
   <div
     v-else-if="hasError"
-    class="rounded-3xl border border-error/30 bg-error/5 p-5"
+    class="rounded-2xl border border-error/30 bg-error/5 p-5"
   >
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="space-y-1">
@@ -78,7 +78,7 @@ const emit = defineEmits<{
 
   <div
     v-else-if="!hasItems"
-    class="rounded-3xl border border-dashed border-default bg-default p-8 text-center"
+    class="rounded-2xl border border-dashed border-default bg-default p-8 text-center"
   >
     <h2 class="text-xl font-semibold text-highlighted">
       {{ emptyTitle }}

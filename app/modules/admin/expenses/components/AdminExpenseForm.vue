@@ -152,7 +152,7 @@ await initializeForm()
 
     <div
       v-if="isLoading && !isInitialized"
-      class="h-[420px] animate-pulse rounded-3xl border border-default bg-elevated/40"
+      class="h-[420px] animate-pulse rounded-2xl border border-default bg-elevated/40"
     />
 
     <UForm
@@ -161,7 +161,7 @@ await initializeForm()
       :validate="validateAdminExpenseForm"
       :class="props.inModal
         ? 'space-y-6'
-        : 'rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6'"
+        : 'rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6'"
       @submit="submit"
     >
       <div class="grid gap-4 lg:grid-cols-2">

@@ -53,7 +53,7 @@ await siteStore.load()
         class="grid gap-2 md:gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         <NuxtLink v-for="category in categories" :key="category.id"
           :to="mode === 'sale' ? `/shop/catalog/${category.slug}` : `/catalog/${category.slug}`"
-          class="group flex h-full flex-col items-center justify-center rounded-3xl border border-default bg-white px-4 py-5 text-center transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
+          class="group flex h-full flex-col items-center justify-center rounded-2xl border border-default bg-white px-4 py-5 text-center transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
           <div class="relative">
             <div
               class="flex size-16 items-center justify-center rounded-2xl border border-default/70 bg-primary/5 transition group-hover:border-primary/20 group-hover:bg-primary/10">

@@ -141,7 +141,7 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
       </div>
     </div>
 
-    <div v-if="error" class="rounded-3xl border border-error/30 bg-error/5 p-5">
+    <div v-if="error" class="rounded-2xl border border-error/30 bg-error/5 p-5">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="space-y-1">
           <h3 class="text-lg font-semibold text-highlighted">
@@ -158,7 +158,7 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
       </div>
     </div>
 
-    <div v-else class="rounded-3xl border border-default bg-default shadow-sm">
+    <div v-else class="rounded-2xl border border-default bg-default shadow-sm">
       <UTable v-model:sorting="sortingModel" :data="rows" :columns="adminSaleOrdersTableColumns" :loading="pending"
         :sorting-options="{ manualSorting: true }" empty="Продажи не найдены" class="w-full">
         <template #createdAt-cell="{ row }">

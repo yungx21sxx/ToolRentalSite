@@ -92,7 +92,7 @@ useSeoMeta({
         <article
           v-for="section in sections"
           :key="section.title"
-          class="rounded-3xl border border-default bg-default p-5 sm:p-6"
+          class="rounded-2xl border border-default bg-default p-5 sm:p-6"
         >
           <div class="space-y-4">
             <h2 class="text-xl font-semibold text-highlighted">

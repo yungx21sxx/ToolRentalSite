@@ -16,7 +16,7 @@ function formatDate(value: string) {
 </script>
 
 <template>
-  <div class="rounded-3xl border border-default bg-default shadow-sm">
+  <div class="rounded-2xl border border-default bg-default shadow-sm">
     <div class="flex items-center justify-between gap-3 border-b border-default px-5 py-4">
       <h3 class="text-base font-semibold text-highlighted">
         Последние 10 заказов

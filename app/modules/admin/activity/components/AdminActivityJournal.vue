@@ -208,7 +208,7 @@ function resetFilters() {
       </p>
     </div>
 
-    <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+    <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
       <div class="grid gap-4 lg:grid-cols-3">
         <UFormField label="Тип операции">
           <USelectMenu
@@ -270,7 +270,7 @@ function resetFilters() {
       <div
         v-for="card in summaryCards"
         :key="card.label"
-        class="rounded-3xl border border-default bg-default p-5 shadow-sm"
+        class="rounded-2xl border border-default bg-default p-5 shadow-sm"
       >
         <div class="flex items-start justify-between gap-3">
           <p class="text-sm text-muted">
@@ -294,7 +294,7 @@ function resetFilters() {
 
     <div
       v-if="error"
-      class="rounded-3xl border border-error/30 bg-error/5 p-5"
+      class="rounded-2xl border border-error/30 bg-error/5 p-5"
     >
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="space-y-1">
@@ -318,7 +318,7 @@ function resetFilters() {
 
     <div
       v-else
-      class="rounded-3xl border border-default bg-default shadow-sm"
+      class="rounded-2xl border border-default bg-default shadow-sm"
     >
       <UTable
         :data="rows"

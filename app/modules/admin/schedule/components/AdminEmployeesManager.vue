@@ -184,7 +184,7 @@ onMounted(() => {
 <template>
   <div
     v-if="isLoading && !employees.length && !rentalPoints.length"
-    class="h-80 animate-pulse rounded-3xl bg-elevated/40"
+    class="h-80 animate-pulse rounded-2xl bg-elevated/40"
   />
 
   <div

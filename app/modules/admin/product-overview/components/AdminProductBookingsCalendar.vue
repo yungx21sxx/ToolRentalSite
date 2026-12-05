@@ -89,7 +89,7 @@ function onPages(pages: CalendarPage[]) {
 </script>
 
 <template>
-  <section class="rounded-3xl border border-default bg-default p-4 shadow-sm sm:p-5">
+  <section class="rounded-2xl border border-default bg-default p-4 shadow-sm sm:p-5">
     <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
       <div>
         <h3 class="text-sm font-semibold text-highlighted">

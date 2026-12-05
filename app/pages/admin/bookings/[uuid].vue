@@ -29,7 +29,7 @@ const canOpenBooking = computed(() => {
 
   <section
     v-else
-    class="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-3xl border border-default bg-default p-8 text-center shadow-sm"
+    class="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-2xl border border-default bg-default p-8 text-center shadow-sm"
   >
     <div class="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
       <UIcon

@@ -146,7 +146,7 @@ useSchemaOrg([
         <article
           v-for="(step, index) in steps"
           :key="step.title"
-          class="rounded-3xl border border-default bg-default p-5 sm:p-6"
+          class="rounded-2xl border border-default bg-default p-5 sm:p-6"
         >
           <div class="flex items-start gap-4">
             <div class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/8 text-sm font-semibold text-primary">
@@ -180,7 +180,7 @@ useSchemaOrg([
         </article>
       </div>
 
-      <div class="rounded-3xl border border-default bg-default p-5 sm:p-6">
+      <div class="rounded-2xl border border-default bg-default p-5 sm:p-6">
         <div class="space-y-3">
           <h2 class="text-2xl font-semibold text-highlighted">
             Преимущества аренды с нами
@@ -199,7 +199,7 @@ useSchemaOrg([
         </div>
       </div>
 
-      <div class="rounded-3xl bg-primary/6 p-6 sm:p-8">
+      <div class="rounded-2xl bg-primary/6 p-6 sm:p-8">
         <p class="max-w-3xl text-sm leading-6 text-highlighted sm:text-base">
           Получите качественное оборудование в аренду с помощью компании Время Проката, и вы сможете легко и эффективно решать любые задачи. Обратитесь к нам уже сегодня и узнайте, как просто арендовать нужное оборудование.
         </p>

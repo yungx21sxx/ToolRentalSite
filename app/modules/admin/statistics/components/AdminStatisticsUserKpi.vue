@@ -69,7 +69,7 @@ function daysLabel(value: number | null) {
 </script>
 
 <template>
-  <article class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+  <article class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
     <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
       <div class="space-y-1">
         <h3 class="text-base font-semibold text-highlighted">

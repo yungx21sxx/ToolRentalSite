@@ -90,7 +90,7 @@ const statItems = computed(() => {
       </button>
     </div>
 
-    <div class="rounded-3xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
+    <div class="rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="space-y-1">
           <p class="text-xs font-medium uppercase tracking-wide text-primary">

@@ -98,7 +98,7 @@ function boolLabel(value: boolean) {
   <section class="space-y-5">
     <div
       v-if="formError"
-      class="rounded-3xl border border-error/30 bg-error/5 p-5 text-sm text-error"
+      class="rounded-2xl border border-error/30 bg-error/5 p-5 text-sm text-error"
     >
       {{ formError.message || 'Не удалось загрузить товар.' }}
     </div>
@@ -135,7 +135,7 @@ function boolLabel(value: boolean) {
         </div>
       </div>
 
-      <article class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+      <article class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
         <div class="grid gap-6 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
           <div class="space-y-2">
             <div class="flex flex-wrap gap-2">
@@ -298,7 +298,7 @@ function boolLabel(value: boolean) {
         <div
           v-for="item in statItems"
           :key="item.label"
-          class="rounded-3xl border border-default bg-default px-4 py-3 shadow-sm"
+          class="rounded-2xl border border-default bg-default px-4 py-3 shadow-sm"
         >
           <p class="text-xs font-medium uppercase tracking-wide text-muted">
             {{ item.label }}
@@ -326,8 +326,8 @@ function boolLabel(value: boolean) {
       class="space-y-4"
     >
       <USkeleton class="h-10 w-64 rounded-xl" />
-      <USkeleton class="h-48 w-full rounded-3xl" />
-      <USkeleton class="h-64 w-full rounded-3xl" />
+      <USkeleton class="h-48 w-full rounded-2xl" />
+      <USkeleton class="h-64 w-full rounded-2xl" />
     </div>
   </section>
 </template>

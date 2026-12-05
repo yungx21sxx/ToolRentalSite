@@ -153,7 +153,7 @@ const returnOperation = computed(() => ({
 </script>
 
 <template>
-  <section class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+  <section class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
     <div class="flex flex-col gap-5">
       <div class="min-w-0 flex-1 space-y-3">
         <div>

@@ -67,7 +67,7 @@ onMounted(async () => {
 
         <div
           v-else
-          class="rounded-3xl border border-dashed border-default bg-elevated/30 p-8 text-center"
+          class="rounded-2xl border border-dashed border-default bg-elevated/30 p-8 text-center"
         >
           <p class="text-base font-medium text-highlighted">
             Сейчас на витрине нет товаров для продажи

@@ -142,7 +142,7 @@ const isMapOpen = ref(false)
             size="sm"
             color="neutral"
             variant="outline"
-            icon="i-lucide-map-pin"
+            leading-icon="i-lucide-map-pin"
             class="rounded-full"
             @click="isMapOpen = true"
           >
@@ -152,7 +152,7 @@ const isMapOpen = ref(false)
             size="sm"
             color="neutral"
             variant="outline"
-            icon="i-lucide-phone"
+            leading-icon="i-lucide-phone"
             class="rounded-full"
             @click="isMapOpen = true"
           >

@@ -4,7 +4,7 @@
       <div
         v-for="index in 3"
         :key="index"
-        class="rounded-3xl border border-default bg-default p-5 shadow-sm"
+        class="rounded-2xl border border-default bg-default p-5 shadow-sm"
       >
         <div class="animate-pulse space-y-4">
           <div class="h-28 rounded-2xl bg-elevated/50" />
@@ -14,7 +14,7 @@
       </div>
     </div>
 
-    <div class="rounded-3xl border border-default bg-default p-5 shadow-sm">
+    <div class="rounded-2xl border border-default bg-default p-5 shadow-sm">
       <div class="animate-pulse space-y-4">
         <div class="h-7 w-1/2 rounded-xl bg-elevated/60" />
         <div class="h-5 rounded-xl bg-elevated/50" />

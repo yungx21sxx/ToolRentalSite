@@ -58,14 +58,14 @@ const {
 
       <div
         v-if="errorMessage"
-        class="rounded-3xl border border-error/30 bg-error/5 p-4 text-sm text-error"
+        class="rounded-2xl border border-error/30 bg-error/5 p-4 text-sm text-error"
       >
         {{ errorMessage }}
       </div>
 
       <div
         v-if="missingProductIds.length"
-        class="rounded-3xl border border-warning/30 bg-warning/5 p-4"
+        class="rounded-2xl border border-warning/30 bg-warning/5 p-4"
       >
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p class="text-sm text-highlighted">
@@ -106,7 +106,7 @@ const {
 
       <div
         v-else-if="!savedIds.length"
-        class="rounded-3xl border border-dashed border-default bg-default p-8 text-center"
+        class="rounded-2xl border border-dashed border-default bg-default p-8 text-center"
       >
         <h2 class="text-xl font-semibold text-highlighted">
           В избранном пока пусто

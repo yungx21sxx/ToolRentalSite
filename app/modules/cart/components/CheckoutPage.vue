@@ -537,28 +537,28 @@ watch(
 
       <div
         v-if="errorMessage"
-        class="rounded-3xl border border-error/30 bg-error/5 p-4 text-sm text-error"
+        class="rounded-2xl border border-error/30 bg-error/5 p-4 text-sm text-error"
       >
         {{ errorMessage }}
       </div>
 
       <div
         v-if="missingProductIds.length"
-        class="rounded-3xl border border-warning/30 bg-warning/5 p-4 text-sm text-highlighted"
+        class="rounded-2xl border border-warning/30 bg-warning/5 p-4 text-sm text-highlighted"
       >
         В корзине есть товары, которые больше недоступны. Для корректировки состава заказа вернитесь в корзину.
       </div>
 
       <div
         v-if="!canSubmit && activeStoredItems.length > 0 && !isLoading"
-        class="rounded-3xl border border-warning/30 bg-warning/5 p-4 text-sm text-highlighted"
+        class="rounded-2xl border border-warning/30 bg-warning/5 p-4 text-sm text-highlighted"
       >
         {{ checkoutBlockMessage }}
       </div>
 
       <div
         v-if="checkoutSuccess"
-        class="rounded-3xl border border-success/30 bg-success/5 p-6 shadow-sm sm:p-8"
+        class="rounded-2xl border border-success/30 bg-success/5 p-6 shadow-sm sm:p-8"
       >
         <div class="mx-auto max-w-2xl space-y-5 text-center">
           <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-success/12 text-success">
@@ -686,7 +686,7 @@ watch(
         <div class="space-y-6">
           <div
             v-if="isSale"
-            class="rounded-3xl border border-default bg-default p-5 shadow-sm"
+            class="rounded-2xl border border-default bg-default p-5 shadow-sm"
           >
             <div class="space-y-4">
               <div class="space-y-1">

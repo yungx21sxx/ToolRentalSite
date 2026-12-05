@@ -100,7 +100,7 @@ function clearSelectedDates() {
 <template>
   <div
     v-if="rentProduct"
-    class="rounded-3xl border border-default bg-default p-5 sm:p-6"
+    class="rounded-2xl border border-default bg-default p-5 sm:p-6"
   >
     <div class="flex flex-col gap-2 border-b border-default pb-4">
       <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">
@@ -293,7 +293,7 @@ function clearSelectedDates() {
 
   <div
     v-else-if="saleProduct"
-    class="rounded-3xl border border-default bg-default p-5 sm:p-6"
+    class="rounded-2xl border border-default bg-default p-5 sm:p-6"
   >
     <div class="flex flex-col gap-2">
       <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">

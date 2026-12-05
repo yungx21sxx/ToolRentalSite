@@ -26,7 +26,7 @@ const orderTypeOptions: Array<{ label: string, value: OrderType }> = [
 </script>
 
 <template>
-  <section class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+  <section class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
     <h3 class="text-lg font-semibold text-highlighted">
       Выдача
     </h3>

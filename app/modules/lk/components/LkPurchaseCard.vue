@@ -11,7 +11,7 @@ defineProps<{
 </script>
 
 <template>
-  <article class="rounded-3xl border border-default bg-default p-4 shadow-sm sm:p-5">
+  <article class="rounded-2xl border border-default bg-default p-4 shadow-sm sm:p-5">
     <div class="flex items-center justify-between gap-3">
       <div class="flex min-w-0 items-center gap-2">
         <span

@@ -122,7 +122,7 @@ watch(
 
     <UEmpty
       v-else-if="isEmpty"
-      class="rounded-3xl"
+      class="rounded-2xl"
       icon="i-lucide-package-search"
       :title="emptyState.title"
       :description="emptyState.description"

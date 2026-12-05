@@ -259,7 +259,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <article class="rounded-3xl border border-default bg-default p-4 shadow-sm sm:p-5">
+  <article class="rounded-2xl border border-default bg-default p-4 shadow-sm sm:p-5">
     <div class="space-y-1">
       <h2 class="text-lg font-semibold text-highlighted">
         Данные профиля

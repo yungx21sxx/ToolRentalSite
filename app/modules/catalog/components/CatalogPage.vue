@@ -25,7 +25,7 @@ await useCatalogRouteSync()
 <template>
   <div>
     <CatalogHeader />
-    <section class="bg-neutral-50 py-6 sm:py-6">
+    <section class="py-6 sm:py-6">
       <UContainer class="space-y-6">
         <div class="xl:hidden">
           <UButton

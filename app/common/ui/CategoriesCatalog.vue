@@ -376,7 +376,7 @@ await siteStore.load()
 
       <div
         v-if="!isLoading && !filteredCategories.length"
-        class="rounded-3xl border border-dashed border-default bg-elevated/30 p-8 text-center"
+        class="rounded-2xl border border-dashed border-default bg-elevated/30 p-8 text-center"
       >
         <p class="text-base font-medium text-highlighted">
           Ничего не найдено

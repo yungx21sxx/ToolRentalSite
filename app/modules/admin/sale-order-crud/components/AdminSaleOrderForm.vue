@@ -371,16 +371,16 @@ await initializeForm()
 
     <div v-if="isLoading && !isInitialized" class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div class="space-y-4">
-        <div class="h-44 animate-pulse rounded-3xl border border-default bg-elevated/40" />
-        <div class="h-56 animate-pulse rounded-3xl border border-default bg-elevated/40" />
-        <div class="h-64 animate-pulse rounded-3xl border border-default bg-elevated/40" />
+        <div class="h-44 animate-pulse rounded-2xl border border-default bg-elevated/40" />
+        <div class="h-56 animate-pulse rounded-2xl border border-default bg-elevated/40" />
+        <div class="h-64 animate-pulse rounded-2xl border border-default bg-elevated/40" />
       </div>
-      <div class="h-72 animate-pulse rounded-3xl border border-default bg-elevated/40" />
+      <div class="h-72 animate-pulse rounded-2xl border border-default bg-elevated/40" />
     </div>
 
     <template v-else-if="isInitialized">
       <div v-if="submitError || formErrors.length" ref="errorSummaryRef" role="alert" tabindex="-1"
-        class="rounded-3xl border border-error/30 bg-error/5 px-5 py-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-error/40">
+        class="rounded-2xl border border-error/30 bg-error/5 px-5 py-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-error/40">
         <p class="font-medium text-highlighted">
           Проверьте форму
         </p>
@@ -396,7 +396,7 @@ await initializeForm()
 
       <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="min-w-0 space-y-4">
-          <section class="rounded-3xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
+          <section class="rounded-2xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
             <div class="flex items-start gap-3">
               <div class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-elevated text-muted"
                 aria-hidden="true">
@@ -464,7 +464,7 @@ await initializeForm()
             </UFormField>
           </section>
 
-          <section class="rounded-3xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
+          <section class="rounded-2xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
             <div class="flex items-start gap-3">
               <div class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-elevated text-muted"
                 aria-hidden="true">
@@ -518,7 +518,7 @@ await initializeForm()
             </div>
           </section>
 
-          <section class="rounded-3xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
+          <section class="rounded-2xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div class="flex items-start gap-3">
                 <div class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-elevated text-muted"
@@ -657,7 +657,7 @@ await initializeForm()
             </div>
           </section>
 
-          <section class="rounded-3xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
+          <section class="rounded-2xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
             <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
               <UFormField label="Сумма" name="totalCost"
                 description="Стоимость продажи до скидки. Подставляется по товарам и доп. услугам.">
@@ -697,7 +697,7 @@ await initializeForm()
         </div>
 
         <aside class="min-w-0 xl:sticky xl:top-4">
-          <section class="overflow-hidden rounded-3xl bg-default sm:border sm:border-default sm:shadow-sm">
+          <section class="overflow-hidden rounded-2xl bg-default sm:border sm:border-default sm:shadow-sm">
             <div class="border-b border-default px-5 py-5">
               <p class="text-xs font-medium tracking-wide text-muted uppercase">
                 Чек

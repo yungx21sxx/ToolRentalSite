@@ -43,7 +43,7 @@ function onCheckoutClick() {
 </script>
 
 <template>
-  <div class="rounded-3xl border border-default bg-default p-5 shadow-sm">
+  <div class="rounded-2xl border border-default bg-default p-5">
     <div class="space-y-4">
       <div class="space-y-1">
         <h2 class="text-xl font-semibold text-highlighted">

@@ -31,7 +31,7 @@ const hasProductDescription = computed(() => {
 </script>
 
 <template>
-  <div class="rounded-3xl border border-default bg-default p-5 sm:p-6">
+  <div class="rounded-2xl border border-default bg-default p-5 sm:p-6">
     <div class="space-y-2">
       <h2 class="text-xl font-semibold text-highlighted">
         Описание

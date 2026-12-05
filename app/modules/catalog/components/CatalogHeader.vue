@@ -235,7 +235,7 @@ function resetAllFilters() {
       </div>
 
       <div v-if="!isSale" class="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        <div class="space-y-2 lg:rounded-2xl lg:bg-neutral-50 lg:p-3">
+        <div class="space-y-2 ">
           <div class="flex items-center justify-between gap-2">
             <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
               Тип заказа
@@ -254,7 +254,7 @@ function resetAllFilters() {
           </div>
         </div>
 
-        <div class="space-y-2 lg:rounded-2xl lg:bg-neutral-50 lg:p-3">
+        <div class="space-y-2">
           <div class="flex items-center justify-between gap-2">
             <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
               Даты аренды
@@ -278,7 +278,7 @@ function resetAllFilters() {
           </div>
         </div>
 
-        <div v-if="isSelfPickup" class="space-y-2 lg:rounded-2xl lg:bg-neutral-50 lg:p-3">
+        <div v-if="isSelfPickup" class="space-y-2">
           <div class="flex items-center justify-between gap-2">
             <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
               Пункт проката

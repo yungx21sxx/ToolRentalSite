@@ -112,11 +112,11 @@ async function openFullscreen(index = currentIndex.value) {
       ref="carousel"
       :items="galleryPhotos"
       arrows
-      :prev="{ color: 'primary', variant: 'solid', class: 'z-10 rounded-full shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
-      :next="{ color: 'primary', variant: 'solid', class: 'z-10 rounded-full shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
+      :prev="{ color: 'primary', variant: 'solid', class: 'z-10 size-11 shrink-0 justify-center rounded-full p-0 shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
+      :next="{ color: 'primary', variant: 'solid', class: 'z-10 size-11 shrink-0 justify-center rounded-full p-0 shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
       :ui="{
-        root: 'rounded-3xl border border-default bg-default',
-        viewport: 'overflow-hidden rounded-3xl',
+        root: 'rounded-2xl border border-default bg-default',
+        viewport: 'overflow-hidden rounded-2xl',
         container: '',
         item: 'basis-full ps-0 md:h-[400px]',
         prev: 'start-3 sm:start-3 top-1/2 -translate-y-1/2',
@@ -181,11 +181,11 @@ async function openFullscreen(index = currentIndex.value) {
             :items="galleryPhotos"
             arrows
             :duration="30"
-            :prev="{ color: 'primary', variant: 'solid', class: 'z-10 rounded-full shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
-            :next="{ color: 'primary', variant: 'solid', class: 'z-10 rounded-full shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
+            :prev="{ color: 'primary', variant: 'solid', class: 'z-10 size-11 shrink-0 justify-center rounded-full p-0 shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
+            :next="{ color: 'primary', variant: 'solid', class: 'z-10 size-11 shrink-0 justify-center rounded-full p-0 shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
             :ui="{
               root: 'h-full',
-              viewport: 'h-full overflow-hidden rounded-3xl',
+              viewport: 'h-full overflow-hidden rounded-2xl',
               container: 'h-full',
               item: 'basis-full ps-0 h-full',
               prev: 'start-3 sm:start-3 top-1/2 -translate-y-1/2',

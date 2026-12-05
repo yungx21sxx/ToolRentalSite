@@ -35,7 +35,7 @@ function handleUserCreated(user: AdminCreatedUser) {
 </script>
 
 <template>
-  <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+  <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div class="space-y-2">
         <h3 class="text-lg font-semibold text-highlighted">

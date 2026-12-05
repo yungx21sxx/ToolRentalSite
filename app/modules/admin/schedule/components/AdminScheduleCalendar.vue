@@ -354,7 +354,7 @@ watch([anchor, rentalPointId], () => {
     </div>
 
     <div v-if="loadError"
-      class="flex flex-col gap-3 rounded-3xl border border-error/30 bg-error/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      class="flex flex-col gap-3 rounded-2xl border border-error/30 bg-error/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <p class="text-sm text-error">
         {{ loadError }}
       </p>
@@ -363,10 +363,10 @@ watch([anchor, rentalPointId], () => {
       </UButton>
     </div>
 
-    <div v-if="isLoading && !week" class="h-96 animate-pulse rounded-3xl border border-default bg-elevated/40" />
+    <div v-if="isLoading && !week" class="h-96 animate-pulse rounded-2xl border border-default bg-elevated/40" />
 
     <div v-else-if="week && !week.employees.length"
-      class="rounded-3xl border border-dashed border-default px-6 py-16 text-center">
+      class="rounded-2xl border border-dashed border-default px-6 py-16 text-center">
       <p class="text-base font-medium text-highlighted">
         Нет сотрудников для этой недели
       </p>
@@ -378,7 +378,7 @@ watch([anchor, rentalPointId], () => {
       </UButton>
     </div>
 
-    <div v-else-if="week" class="overflow-x-auto rounded-3xl border border-default bg-default"
+    <div v-else-if="week" class="overflow-x-auto rounded-2xl border border-default bg-default"
       :class="isLoading ? 'opacity-60' : ''">
       <table class="min-w-[960px] w-full border-collapse text-left">
         <thead>

@@ -52,7 +52,7 @@ onBeforeUnmount(() => {
   <div
     ref="rootElement"
     class="w-full overflow-hidden bg-white"
-    :class="fill ? 'h-full' : 'rounded-[28px] border border-default shadow-sm'"
+    :class="fill ? 'h-full' : 'rounded-[28px] border border-default'"
   >
     <div
       class="w-full"

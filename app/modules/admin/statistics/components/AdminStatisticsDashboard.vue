@@ -589,7 +589,7 @@ function formatXAxisTick(value: number | Date) {
         <div
           v-for="item in 4"
           :key="item"
-          class="rounded-3xl border border-default bg-default p-5 shadow-sm"
+          class="rounded-2xl border border-default bg-default p-5 shadow-sm"
         >
           <USkeleton class="mb-6 h-10 w-10 rounded-2xl" />
           <USkeleton class="mb-3 h-3 w-24" />
@@ -597,16 +597,16 @@ function formatXAxisTick(value: number | Date) {
           <USkeleton class="h-4 w-full max-w-40" />
         </div>
       </div>
-      <USkeleton class="h-28 w-full rounded-3xl" />
+      <USkeleton class="h-28 w-full rounded-2xl" />
       <div class="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.85fr)]">
-        <USkeleton class="h-[460px] rounded-3xl" />
-        <USkeleton class="h-[460px] rounded-3xl" />
+        <USkeleton class="h-[460px] rounded-2xl" />
+        <USkeleton class="h-[460px] rounded-2xl" />
       </div>
     </div>
 
     <div
       v-else-if="error"
-      class="rounded-3xl border border-error/20 bg-error/5 p-6 shadow-sm"
+      class="rounded-2xl border border-error/20 bg-error/5 p-6 shadow-sm"
     >
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="space-y-1">
@@ -635,7 +635,7 @@ function formatXAxisTick(value: number | Date) {
         <article
           v-for="card in primaryMetrics"
           :key="card.label"
-          class="rounded-3xl border border-default bg-default p-5 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
+          class="rounded-2xl border border-default bg-default p-5 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
         >
           <div class="flex items-start justify-between gap-3">
             <p class="text-xs font-medium uppercase tracking-wide text-muted">
@@ -672,7 +672,7 @@ function formatXAxisTick(value: number | Date) {
         </article>
       </div>
 
-      <div class="grid grid-cols-2 overflow-hidden rounded-3xl border border-default bg-default shadow-sm lg:grid-cols-4">
+      <div class="grid grid-cols-2 overflow-hidden rounded-2xl border border-default bg-default shadow-sm lg:grid-cols-4">
         <div
           v-for="(metric, index) in operationMetrics"
           :key="metric.label"
@@ -698,7 +698,7 @@ function formatXAxisTick(value: number | Date) {
         </div>
       </div>
 
-      <div class="grid grid-cols-2 overflow-hidden rounded-3xl border border-default bg-default shadow-sm lg:grid-cols-4">
+      <div class="grid grid-cols-2 overflow-hidden rounded-2xl border border-default bg-default shadow-sm lg:grid-cols-4">
         <div
           v-for="(metric, index) in salesMetrics"
           :key="metric.label"
@@ -725,7 +725,7 @@ function formatXAxisTick(value: number | Date) {
       </div>
 
       <div class="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.85fr)]">
-        <article class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+        <article class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
           <div class="mb-4 space-y-1">
             <h3 class="text-base font-semibold text-highlighted">
               {{ revenueChartTitle }}
@@ -804,7 +804,7 @@ function formatXAxisTick(value: number | Date) {
           </div>
         </article>
 
-        <article class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+        <article class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
           <div class="mb-5 space-y-1">
             <h3 class="text-base font-semibold text-highlighted">
               Статусы броней
@@ -881,7 +881,7 @@ function formatXAxisTick(value: number | Date) {
         </article>
       </div>
 
-      <article class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+      <article class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
         <div class="mb-5 space-y-1">
           <h3 class="text-base font-semibold text-highlighted">
             Выручка по категориям
@@ -1009,7 +1009,7 @@ function formatXAxisTick(value: number | Date) {
         </div>
       </article>
 
-      <article class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+      <article class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
         <div class="mb-2 space-y-1">
           <h3 class="text-base font-semibold text-highlighted">
             Точки проката

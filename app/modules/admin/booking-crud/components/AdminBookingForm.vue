@@ -402,15 +402,15 @@ syncDiscountFromSavedTotals()
       v-if="isLoading && !isInitialized"
       class="space-y-4"
     >
-      <div class="h-32 animate-pulse rounded-3xl border border-default bg-elevated/40" />
-      <div class="h-72 animate-pulse rounded-3xl border border-default bg-elevated/40" />
-      <div class="h-80 animate-pulse rounded-3xl border border-default bg-elevated/40" />
+      <div class="h-32 animate-pulse rounded-2xl border border-default bg-elevated/40" />
+      <div class="h-72 animate-pulse rounded-2xl border border-default bg-elevated/40" />
+      <div class="h-80 animate-pulse rounded-2xl border border-default bg-elevated/40" />
     </div>
 
     <template v-else-if="isInitialized">
       <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div class="space-y-6">
-          <section class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+          <section class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
             <h3 class="text-lg font-semibold text-highlighted">
               Срок
             </h3>
@@ -437,7 +437,7 @@ syncDiscountFromSavedTotals()
         </div>
 
         <div class="space-y-4 xl:sticky xl:top-20 xl:self-start">
-          <section class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+          <section class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
             <h3 class="text-lg font-semibold text-highlighted">
               Статус
             </h3>
@@ -461,7 +461,7 @@ syncDiscountFromSavedTotals()
             </p>
           </section>
 
-          <section class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+          <section class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
             <div class="flex items-baseline justify-between gap-3">
               <h3 class="text-lg font-semibold text-highlighted">
                 Счёт
@@ -573,7 +573,7 @@ syncDiscountFromSavedTotals()
             @answer-deposit-return="answerDepositReturn"
           />
 
-          <section class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+          <section class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
             <AdminBookingDateTimeField
               v-model="state.closeDate"
               label="Дата закрытия"

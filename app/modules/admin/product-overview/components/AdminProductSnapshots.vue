@@ -69,7 +69,7 @@ function onPageChange(nextPage: number) {
 </script>
 
 <template>
-  <section class="rounded-3xl border border-default bg-default shadow-sm">
+  <section class="rounded-2xl border border-default bg-default shadow-sm">
     <div class="border-b border-default px-5 py-4 sm:px-6">
       <h3 class="text-sm font-semibold text-highlighted">
         История изменений

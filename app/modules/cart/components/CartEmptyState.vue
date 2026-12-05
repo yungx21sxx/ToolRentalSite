@@ -5,7 +5,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="rounded-3xl border border-dashed border-default bg-default p-8 text-center">
+  <div class="rounded-2xl border border-dashed border-default bg-default p-8 text-center">
     <h2 class="text-xl font-semibold text-highlighted">
       Корзина пока пустая
     </h2>

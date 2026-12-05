@@ -79,7 +79,7 @@ const channelCard = computed(() => {
 </script>
 
 <template>
-  <section class="bg-neutral-50 py-6 sm:py-8">
+  <section class="py-6 sm:py-8">
     <UContainer class="space-y-6">
       <UBreadcrumb
         :items="breadcrumbItems"
@@ -101,7 +101,7 @@ const channelCard = computed(() => {
             />
             <div
               v-else
-              class="relative flex h-[150px] flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl border border-default bg-[#f7f4f2] xl:h-[190px]"
+              class="relative flex h-[150px] flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-default bg-[#f7f4f2] xl:h-[190px]"
             >
               <div class="absolute size-24 rounded-full bg-primary/15 blur-2xl" />
               <div

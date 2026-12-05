@@ -117,7 +117,7 @@ function toggleFavorite() {
 <template>
   <div
     v-if="product"
-    class="rounded-3xl border border-default bg-default p-4 shadow-sm sm:p-5"
+    class="rounded-2xl border border-default bg-default p-4 shadow-sm sm:p-5"
   >
     <div class="space-y-4">
       <div class="space-y-1">

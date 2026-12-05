@@ -31,13 +31,13 @@ const emit = defineEmits<{
 <template>
   <div class="min-w-0 space-y-4">
     <div v-if="!rows.length"
-      class="rounded-3xl border border-default bg-default p-8 text-center text-sm text-muted shadow-sm">
+      class="rounded-2xl border border-default bg-default p-8 text-center text-sm text-muted shadow-sm">
       Брони не найдены
     </div>
 
     <div v-else class="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
       <article v-for="booking in rows" :key="booking.id"
-        class="min-w-0 w-full overflow-hidden rounded-3xl border border-default bg-default p-4 shadow-sm sm:p-5">
+        class="min-w-0 w-full overflow-hidden rounded-2xl border border-default bg-default p-4 shadow-sm sm:p-5">
         <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div class="flex min-w-0 max-w-full items-center gap-2">
             <span
@@ -193,7 +193,7 @@ const emit = defineEmits<{
     </div>
 
     <div
-      class="flex min-w-0 flex-col gap-3 rounded-3xl border border-default bg-default px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      class="flex min-w-0 flex-col gap-3 rounded-2xl border border-default bg-default px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
       <p class="text-sm text-muted">
         Страница {{ meta.page }} из {{ meta.pageCount }}
       </p>

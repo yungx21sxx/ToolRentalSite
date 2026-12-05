@@ -286,7 +286,7 @@ function onClientSearchTypeChange(value: string | number) {
 
     <div
       v-if="error"
-      class="rounded-3xl border border-error/30 bg-error/5 p-5"
+      class="rounded-2xl border border-error/30 bg-error/5 p-5"
     >
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="space-y-1">

@@ -231,14 +231,14 @@ await initializeUser()
       v-if="isLoading && !isInitialized"
       class="space-y-4"
     >
-      <div class="h-36 animate-pulse rounded-3xl border border-default bg-elevated/40" />
-      <div class="h-44 animate-pulse rounded-3xl border border-default bg-elevated/40" />
-      <div class="h-64 animate-pulse rounded-3xl border border-default bg-elevated/40" />
+      <div class="h-36 animate-pulse rounded-2xl border border-default bg-elevated/40" />
+      <div class="h-44 animate-pulse rounded-2xl border border-default bg-elevated/40" />
+      <div class="h-64 animate-pulse rounded-2xl border border-default bg-elevated/40" />
     </div>
 
     <template v-else-if="user">
       <div class="grid gap-4 md:grid-cols-3">
-        <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+        <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
           <p class="text-sm text-muted">
             Всего броней
           </p>
@@ -247,7 +247,7 @@ await initializeUser()
           </p>
         </div>
 
-        <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+        <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
           <p class="text-sm text-muted">
             Активных и ожидающих
           </p>
@@ -256,7 +256,7 @@ await initializeUser()
           </p>
         </div>
 
-        <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+        <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
           <p class="text-sm text-muted">
             Сумма просроченных долгов
           </p>
@@ -267,7 +267,7 @@ await initializeUser()
       </div>
 
       <div class="grid gap-6 xl:grid-cols-2">
-        <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+        <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
           <div class="space-y-2">
             <h3 class="text-lg font-semibold text-highlighted">
               Профиль
@@ -293,7 +293,7 @@ await initializeUser()
           </div>
         </div>
 
-        <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+        <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
           <div class="space-y-2">
             <h3 class="text-lg font-semibold text-highlighted">
               Контакты
@@ -319,7 +319,7 @@ await initializeUser()
           </div>
         </div>
 
-        <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+        <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
           <div class="space-y-2">
             <h3 class="text-lg font-semibold text-highlighted">
               Персональные данные
@@ -345,7 +345,7 @@ await initializeUser()
           </div>
         </div>
 
-        <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+        <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
           <div class="space-y-2">
             <h3 class="text-lg font-semibold text-highlighted">
               Паспорт
@@ -372,7 +372,7 @@ await initializeUser()
         </div>
       </div>
 
-      <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+      <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
         <div class="space-y-2">
           <h3 class="text-lg font-semibold text-highlighted">
             Брони пользователя

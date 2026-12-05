@@ -19,7 +19,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="rounded-3xl border border-default bg-default p-4 shadow-sm sm:p-5">
+  <div class="rounded-2xl border border-default bg-default p-4 shadow-sm sm:p-5">
     <div class="space-y-4">
       <div class="flex items-start gap-3">
         <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">

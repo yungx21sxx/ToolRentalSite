@@ -154,7 +154,7 @@ watch(
           icon="i-lucide-arrow-left"
           aria-label="Прокрутить похожие товары назад"
           :disabled="!canScrollPrev"
-          class="rounded-full"
+          class="rounded-full size-10 p-0 justify-center"
           @click="scrollPrev"
         />
 
@@ -164,7 +164,7 @@ watch(
           icon="i-lucide-arrow-right"
           aria-label="Прокрутить похожие товары вперед"
           :disabled="!canScrollNext"
-          class="rounded-full"
+          class="rounded-full size-10 p-0 justify-center"
           @click="scrollNext"
         />
       </div>

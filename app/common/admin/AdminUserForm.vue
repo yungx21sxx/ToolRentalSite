@@ -217,12 +217,12 @@ await initializeForm()
       v-if="isLoading && !isInitialized"
       class="space-y-4"
     >
-      <div class="h-28 animate-pulse rounded-3xl border border-default bg-elevated/40" />
-      <div class="h-[520px] animate-pulse rounded-3xl border border-default bg-elevated/40" />
+      <div class="h-28 animate-pulse rounded-2xl border border-default bg-elevated/40" />
+      <div class="h-[520px] animate-pulse rounded-2xl border border-default bg-elevated/40" />
     </div>
 
     <template v-else-if="isInitialized">
-      <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+      <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
         <div class="grid gap-4 lg:grid-cols-2">
           <UFormField
             label="Роль"
@@ -339,7 +339,7 @@ await initializeForm()
         </div>
       </div>
 
-      <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+      <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
         <div class="mb-4 space-y-1">
           <h3 class="text-lg font-semibold text-highlighted">
             Паспортные данные

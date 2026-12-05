@@ -359,7 +359,7 @@ function formatExpenseXAxisTick(value: number | Date) {
 <template>
   <section class="space-y-6">
     <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,320px)]">
-      <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+      <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
         <div class="grid gap-4 md:grid-cols-2">
           <UFormField label="Группа расходов">
             <USelect v-model="categoryModel" :items="categoryOptions" value-key="value" label-key="label"
@@ -398,7 +398,7 @@ function formatExpenseXAxisTick(value: number | Date) {
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-        <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+        <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
           <p class="text-sm text-muted">
             Сумма расходов
           </p>
@@ -410,7 +410,7 @@ function formatExpenseXAxisTick(value: number | Date) {
           </p>
         </div>
 
-        <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+        <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
           <p class="text-sm text-muted">
             Период
           </p>
@@ -424,7 +424,7 @@ function formatExpenseXAxisTick(value: number | Date) {
       </div>
     </div>
 
-    <div v-if="error" class="rounded-3xl border border-error/30 bg-error/5 p-5">
+    <div v-if="error" class="rounded-2xl border border-error/30 bg-error/5 p-5">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="space-y-1">
           <h3 class="text-lg font-semibold text-highlighted">
@@ -442,7 +442,7 @@ function formatExpenseXAxisTick(value: number | Date) {
     </div>
 
     <div v-else class="space-y-4">
-      <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+      <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
         <div class="mb-5 space-y-1">
           <h3 class="text-lg font-semibold text-highlighted">
             {{ expenseChartTitle }}
@@ -470,7 +470,7 @@ function formatExpenseXAxisTick(value: number | Date) {
         </div>
       </div>
 
-      <div class="rounded-3xl border border-default bg-default p-5 shadow-sm sm:p-6">
+      <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
         <div class="space-y-2">
           <h3 class="text-lg font-semibold text-highlighted">
             Сводка по расходам
@@ -520,7 +520,7 @@ function formatExpenseXAxisTick(value: number | Date) {
         </div>
       </div>
 
-      <div class="rounded-3xl border border-default bg-default shadow-sm">
+      <div class="rounded-2xl border border-default bg-default shadow-sm">
         <UTable :data="rows" :columns="columns" :loading="pending" empty="Расходы не найдены" class="w-full">
           <template #expenseDate-cell="{ row }">
             <div class="min-w-[120px] text-sm text-highlighted">
