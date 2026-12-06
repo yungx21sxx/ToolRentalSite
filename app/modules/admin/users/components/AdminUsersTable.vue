@@ -94,24 +94,34 @@ function onSearchTypeChange(value: string | number) {
         </p>
       </div>
 
-      <UButton to="/admin/users/create" icon="i-lucide-plus" class="shrink-0 rounded-xl"
-        aria-label="Создать пользователя">
+      <UButton
+        to="/admin/users/create" icon="i-lucide-plus" class="shrink-0 rounded-xl"
+        aria-label="Создать пользователя"
+      >
         <span class="hidden sm:inline">Создать пользователя</span>
       </UButton>
     </div>
 
     <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
       <div class="flex min-w-0 flex-1 items-center gap-2">
-        <USelect :model-value="searchType" :items="searchTypeOptions" value-key="value" label-key="label" size="lg"
-          class="w-36 shrink-0" aria-label="Тип поиска" @update:model-value="onSearchTypeChange" />
-        <UInput :model-value="rawSearchQuery" :placeholder="searchType === 'phone' ? 'Введите телефон' : 'Введите ФИО'"
-          icon="i-lucide-search" size="lg" class="min-w-0 flex-1" @update:model-value="onSearchInput" />
-        <UButton color="neutral" variant="ghost" icon="i-lucide-refresh-cw" size="lg" class="shrink-0 rounded-xl"
-          aria-label="Обновить" :loading="pending" @click="refresh()" />
+        <USelect
+          :model-value="searchType" :items="searchTypeOptions" value-key="value" label-key="label" size="lg"
+          class="w-36 shrink-0" aria-label="Тип поиска" @update:model-value="onSearchTypeChange"
+        />
+        <UInput
+          :model-value="rawSearchQuery" :placeholder="searchType === 'phone' ? 'Введите телефон' : 'Введите ФИО'"
+          icon="i-lucide-search" size="lg" class="min-w-0 flex-1" @update:model-value="onSearchInput"
+        />
+        <UButton
+          color="neutral" variant="ghost" icon="i-lucide-refresh-cw" size="lg" class="shrink-0 rounded-xl"
+          aria-label="Обновить" :loading="pending" @click="refresh()"
+        />
       </div>
 
-      <UButton icon="i-lucide-sliders-horizontal" size="lg"
-        class="w-full justify-center rounded-xl sm:w-auto sm:shrink-0" @click="isFiltersOpen = true">
+      <UButton
+        icon="i-lucide-sliders-horizontal" size="lg"
+        class="w-full justify-center rounded-xl sm:w-auto sm:shrink-0" @click="isFiltersOpen = true"
+      >
         Фильтры
       </UButton>
     </div>
@@ -134,8 +144,10 @@ function onSearchTypeChange(value: string | number) {
     </div>
 
     <div v-else>
-      <UTable v-model:sorting="sortingModel" :data="rows" :columns="columns" :loading="pending"
-        :sorting-options="{ manualSorting: true }" empty="Пользователи не найдены" class="w-full">
+      <UTable
+        v-model:sorting="sortingModel" :data="rows" :columns="columns" :loading="pending"
+        :sorting-options="{ manualSorting: true }" empty="Пользователи не найдены" class="w-full"
+      >
         <template #createdAt-cell="{ row }">
           <div class="min-w-[140px] text-sm text-highlighted">
             {{ formatCreatedAt(row.original.createdAt) }}
@@ -144,8 +156,10 @@ function onSearchTypeChange(value: string | number) {
 
         <template #fullName-cell="{ row }">
           <div class="min-w-[220px]">
-            <NuxtLink :to="`/admin/users/${row.original.id}`"
-              class="font-medium text-highlighted transition-colors hover:text-primary">
+            <NuxtLink
+              :to="`/admin/users/${row.original.id}`"
+              class="font-medium text-highlighted transition-colors hover:text-primary"
+            >
               {{ row.original.fullName }}
             </NuxtLink>
             <p class="text-xs text-muted">
@@ -185,9 +199,11 @@ function onSearchTypeChange(value: string | number) {
         </template>
 
         <template #currentBookingStatus-cell="{ row }">
-          <span v-if="row.original.currentBookingStatus"
+          <span
+            v-if="row.original.currentBookingStatus"
             class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
-            :class="bookingStatusMap[row.original.currentBookingStatus].className">
+            :class="bookingStatusMap[row.original.currentBookingStatus].className"
+          >
             {{ bookingStatusMap[row.original.currentBookingStatus].label }}
           </span>
           <span v-else class="text-sm text-muted">
@@ -215,8 +231,10 @@ function onSearchTypeChange(value: string | number) {
           Страница {{ meta.page }} из {{ meta.pageCount }}
         </p>
 
-        <UPagination :page="page" :items-per-page="meta.pageSize" :total="meta.total"
-          @update:page="usersTableStore.setPage" />
+        <UPagination
+          :page="page" :items-per-page="meta.pageSize" :total="meta.total"
+          @update:page="usersTableStore.setPage"
+        />
       </div>
     </div>
 
@@ -232,21 +250,27 @@ function onSearchTypeChange(value: string | number) {
           </UFormField>
 
           <UFormField label="Статус клиента">
-            <USelect v-model="clientStatusModel" :items="clientStatusOptions" value-key="value" label-key="label"
-              class="w-full" />
+            <USelect
+              v-model="clientStatusModel" :items="clientStatusOptions" value-key="value" label-key="label"
+              class="w-full"
+            />
           </UFormField>
 
           <UFormField label="На странице">
-            <USelect v-model="pageSizeModel" :items="pageSizeOptions" value-key="value" label-key="label"
-              class="w-full" />
+            <USelect
+              v-model="pageSizeModel" :items="pageSizeOptions" value-key="value" label-key="label"
+              class="w-full"
+            />
           </UFormField>
 
           <div class="flex gap-2">
             <UButton class="flex-1 justify-center" @click="isFiltersOpen = false">
               Применить
             </UButton>
-            <UButton color="neutral" variant="outline" class="flex-1 justify-center" :disabled="!hasActiveFilters"
-              @click="usersTableStore.resetFilters">
+            <UButton
+              color="neutral" variant="outline" class="flex-1 justify-center" :disabled="!hasActiveFilters"
+              @click="usersTableStore.resetFilters"
+            >
               Сбросить
             </UButton>
           </div>

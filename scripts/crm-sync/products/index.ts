@@ -3,8 +3,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { fetchInventoryItem, fetchInventoryPage } from '../api.js'
-import { prisma } from '../prisma.js'
 import { rentalPointsCompare } from '../consts.js'
+import { prisma } from '../prisma.js'
 import {
   catalogKey,
   loadExternalIdAliases,
@@ -35,14 +35,17 @@ interface PendingProduct {
 
 function toInt(value: unknown) {
   const number = Number(value)
-  if (!Number.isFinite(number)) return 0
+  if (!Number.isFinite(number))
+    return 0
   return Math.round(number)
 }
 
 function toDate(value: string | undefined | null) {
-  if (!value) return null
+  if (!value)
+    return null
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return null
+  if (Number.isNaN(date.getTime()))
+    return null
   return date
 }
 
@@ -61,7 +64,8 @@ async function loadInventoryList() {
     console.log(`Fetched inventory page ${page}/${lastPage}`)
 
     for (const item of response.data) {
-      if (item.is_group || !item.id) continue
+      if (item.is_group || !item.id)
+        continue
       items.push({
         title: item.title,
         id: item.id
@@ -102,8 +106,10 @@ async function loadCatalogProducts() {
 
   for (const product of products) {
     const key = catalogKey(product.name, product.SKU)
-    if (!productIdByCatalogKey.has(key)) productIdByCatalogKey.set(key, product.id)
-    if (product.externalId != null) productIdByExternalId.set(product.externalId, product.id)
+    if (!productIdByCatalogKey.has(key))
+      productIdByCatalogKey.set(key, product.id)
+    if (product.externalId != null)
+      productIdByExternalId.set(product.externalId, product.id)
   }
 
   return { productIdByCatalogKey, productIdByExternalId }
@@ -123,7 +129,8 @@ function rememberProduct(
   aliases: Map<number, string>
 ) {
   productIdByCatalogKey.set(catalogKey(name, sku), productId)
-  if (!productIdByExternalId.has(externalId)) productIdByExternalId.set(externalId, productId)
+  if (!productIdByExternalId.has(externalId))
+    productIdByExternalId.set(externalId, productId)
   aliases.set(externalId, productId)
 }
 
@@ -173,7 +180,8 @@ async function applyStock(
 
   for (const [productId, seenPoints] of seenPointsByProduct) {
     for (const rentalPointId of rentalPointIds) {
-      if (seenPoints.has(rentalPointId)) continue
+      if (seenPoints.has(rentalPointId))
+        continue
 
       await prisma.productRentalPoint.updateMany({
         where: { productId, rentalPointId },
@@ -222,7 +230,8 @@ async function importProducts() {
   const seenPointsByProduct = new Map<string, Set<string>>()
 
   for (const [externalId, productId] of aliases) {
-    if (!productIdByExternalId.has(externalId)) productIdByExternalId.set(externalId, productId)
+    if (!productIdByExternalId.has(externalId))
+      productIdByExternalId.set(externalId, productId)
   }
 
   const subcategories = await prisma.subCategory.findMany({
@@ -246,126 +255,90 @@ async function importProducts() {
   console.log(`Syncing ${items.length} items`)
 
   for (const item of items) {
-      try {
-        const response = await fetchInventoryItem(item.id)
-        const product = response.data
-        const externalPointId = product.point?.id
-        const rentalPointId = externalPointId == null
-          ? undefined
-          : rentalPointIdByExternalId.get(externalPointId)
+    try {
+      const response = await fetchInventoryItem(item.id)
+      const product = response.data
+      const externalPointId = product.point?.id
+      const rentalPointId = externalPointId == null
+        ? undefined
+        : rentalPointIdByExternalId.get(externalPointId)
 
-        if (!rentalPointId || !rentalPointIds.has(rentalPointId)) {
-          console.warn(`Skip ${item.id}: rental point not mapped (${externalPointId})`)
+      if (!rentalPointId || !rentalPointIds.has(rentalPointId)) {
+        console.warn(`Skip ${item.id}: rental point not mapped (${externalPointId})`)
+        skipped++
+        continue
+      }
+
+      const name = product.title || item.title
+      const sku = normalizeSku(product.article_number) ? product.article_number.trim() : null
+      const key = catalogKey(name, sku)
+      const assignedName = assignments.get(key)?.trim()
+      const subcategoryId = assignedName
+        ? subcategoryIdByName.get(assignedName.toLowerCase()) ?? null
+        : null
+      const existingProductId = productIdByExternalId.get(product.id)
+        ?? aliases.get(product.id)
+        ?? productIdByCatalogKey.get(key)
+
+      const dailyPrice = toInt(product.prices[0]?.values[0]?.value)
+      const photos = (product.media ?? [])
+        .filter(media => media.sizes?.md && media.sizes?.xl)
+        .map((media, index) => ({
+          urlMin: media.sizes.md,
+          urlFull: media.sizes.xl,
+          position: media.order_id ?? index
+        }))
+      const createdAt = toDate(product.created_at)
+      const fields = {
+        name,
+        SKU: sku,
+        InventoryNumber: product.rent_number,
+        descriptionHTML: typeof product.description === 'string' ? product.description : null,
+        deposit: toInt(product.cash_deposit),
+        dailyPrice,
+        purchasePrice: toInt(product.buy_price),
+        photo: product.avatar || null
+      }
+
+      if (existingProductId) {
+        const current = await prisma.product.findUnique({
+          where: { id: existingProductId },
+          select: { externalId: true, createdAt: true }
+        })
+
+        if (!current) {
+          console.warn(`Skip ${item.id}: local product missing (${existingProductId})`)
           skipped++
           continue
         }
 
-        const name = product.title || item.title
-        const sku = normalizeSku(product.article_number) ? product.article_number.trim() : null
-        const key = catalogKey(name, sku)
-        const assignedName = assignments.get(key)?.trim()
-        const subcategoryId = assignedName
-          ? subcategoryIdByName.get(assignedName.toLowerCase()) ?? null
-          : null
-        const existingProductId = productIdByExternalId.get(product.id)
-          ?? aliases.get(product.id)
-          ?? productIdByCatalogKey.get(key)
+        const externalIdTaken = productIdByExternalId.get(product.id)
+        const externalId = current.externalId == null && (!externalIdTaken || externalIdTaken === existingProductId)
+          ? product.id
+          : undefined
 
-        const dailyPrice = toInt(product.prices[0]?.values[0]?.value)
-        const photos = (product.media ?? [])
-          .filter(media => media.sizes?.md && media.sizes?.xl)
-          .map((media, index) => ({
-            urlMin: media.sizes.md,
-            urlFull: media.sizes.xl,
-            position: media.order_id ?? index
-          }))
-        const createdAt = toDate(product.created_at)
-        const fields = {
-          name,
-          SKU: sku,
-          InventoryNumber: product.rent_number,
-          descriptionHTML: typeof product.description === 'string' ? product.description : null,
-          deposit: toInt(product.cash_deposit),
-          dailyPrice,
-          purchasePrice: toInt(product.buy_price),
-          photo: product.avatar || null
-        }
-
-        if (existingProductId) {
-          const current = await prisma.product.findUnique({
-            where: { id: existingProductId },
-            select: { externalId: true, createdAt: true }
-          })
-
-          if (!current) {
-            console.warn(`Skip ${item.id}: local product missing (${existingProductId})`)
-            skipped++
-            continue
-          }
-
-          const externalIdTaken = productIdByExternalId.get(product.id)
-          const externalId = current.externalId == null && (!externalIdTaken || externalIdTaken === existingProductId)
-            ? product.id
-            : undefined
-
-          await prisma.product.update({
-            where: { id: existingProductId },
-            data: {
-              ...fields,
-              ...(createdAt && createdAt < current.createdAt ? { createdAt } : {}),
-              ...(externalId != null ? { externalId } : {})
-            }
-          })
-
-          if (photos.length) {
-            await prisma.photo.deleteMany({ where: { productId: existingProductId } })
-            await prisma.photo.createMany({
-              data: photos.map(photo => ({
-                ...photo,
-                productId: existingProductId
-              }))
-            })
-          }
-
-          addStock(existingProductId, rentalPointId, stockByProductPoint, seenPointsByProduct)
-          rememberProduct(
-            existingProductId,
-            name,
-            sku,
-            product.id,
-            productIdByCatalogKey,
-            productIdByExternalId,
-            aliases
-          )
-          updated++
-          console.log(`Updated ${item.id}: ${name}`)
-          continue
-        }
-
-        if (!subcategoryId) {
-          if (assignedName) {
-            console.warn(`Skip ${item.id}: subcategory not found (${assignedName})`)
-          }
-          rememberPending(pendingByKey, name, sku)
-          skipped++
-          continue
-        }
-
-        const createdProduct = await prisma.product.create({
+        await prisma.product.update({
+          where: { id: existingProductId },
           data: {
             ...fields,
-            ...(createdAt ? { createdAt } : {}),
-            subCategoryId: subcategoryId,
-            externalId: product.id,
-            photos: {
-              create: photos
-            }
+            ...(createdAt && createdAt < current.createdAt ? { createdAt } : {}),
+            ...(externalId != null ? { externalId } : {})
           }
         })
 
-        addStock(createdProduct.id, rentalPointId, stockByProductPoint, seenPointsByProduct)
+        if (photos.length) {
+          await prisma.photo.deleteMany({ where: { productId: existingProductId } })
+          await prisma.photo.createMany({
+            data: photos.map(photo => ({
+              ...photo,
+              productId: existingProductId
+            }))
+          })
+        }
+
+        addStock(existingProductId, rentalPointId, stockByProductPoint, seenPointsByProduct)
         rememberProduct(
-          createdProduct.id,
+          existingProductId,
           name,
           sku,
           product.id,
@@ -373,12 +346,48 @@ async function importProducts() {
           productIdByExternalId,
           aliases
         )
-        created++
-        console.log(`Created ${item.id}: ${name}`)
-      } catch (error) {
-        failed++
-        console.error(`Failed ${item.id}: ${item.title}`)
-        console.error(error)
+        updated++
+        console.log(`Updated ${item.id}: ${name}`)
+        continue
+      }
+
+      if (!subcategoryId) {
+        if (assignedName) {
+          console.warn(`Skip ${item.id}: subcategory not found (${assignedName})`)
+        }
+        rememberPending(pendingByKey, name, sku)
+        skipped++
+        continue
+      }
+
+      const createdProduct = await prisma.product.create({
+        data: {
+          ...fields,
+          ...(createdAt ? { createdAt } : {}),
+          subCategoryId: subcategoryId,
+          externalId: product.id,
+          photos: {
+            create: photos
+          }
+        }
+      })
+
+      addStock(createdProduct.id, rentalPointId, stockByProductPoint, seenPointsByProduct)
+      rememberProduct(
+        createdProduct.id,
+        name,
+        sku,
+        product.id,
+        productIdByCatalogKey,
+        productIdByExternalId,
+        aliases
+      )
+      created++
+      console.log(`Created ${item.id}: ${name}`)
+    } catch (error) {
+      failed++
+      console.error(`Failed ${item.id}: ${item.title}`)
+      console.error(error)
     }
   }
 
@@ -386,11 +395,12 @@ async function importProducts() {
   await saveExternalIdAliases(aliases)
   const pending = await savePending(pendingByKey)
   console.log(`Done. created=${created}, updated=${updated}, skipped=${skipped}, failed=${failed}, pending=${pending}`)
-  if (pending) console.log(`Assign subcategories in ${ASSIGNMENTS_PATH}. Unassigned list: ${PENDING_PATH}`)
+  if (pending)
+    console.log(`Assign subcategories in ${ASSIGNMENTS_PATH}. Unassigned list: ${PENDING_PATH}`)
 }
 
 importProducts()
-  .catch(error => {
+  .catch((error) => {
     console.error(error)
     process.exitCode = 1
   })

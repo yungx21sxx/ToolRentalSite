@@ -1,17 +1,17 @@
+import type { BookingListResponse } from './types.js'
 import { fetchRentPage } from '../api.js'
 import { bookingStatusCompare, rentalPointsCompare } from '../consts.js'
 import { prisma } from '../prisma.js'
 import { loadExternalIdAliases } from '../remove-duplicate/catalog.js'
-import type { BookingListResponse } from './types.js'
 
 type RentBooking = BookingListResponse['data'][number]
-type BookingStatusName =
-  | 'SiteRequest'
-  | 'InProgress'
-  | 'Booked'
-  | 'Cancelled'
-  | 'Closed'
-  | 'Overdue'
+type BookingStatusName
+  = | 'SiteRequest'
+    | 'InProgress'
+    | 'Booked'
+    | 'Cancelled'
+    | 'Closed'
+    | 'Overdue'
 
 const rentalPointIdByExternalId = new Map(
   rentalPointsCompare.map(point => [point.externalId, point.ourId])
@@ -33,19 +33,23 @@ const userIdByExternalId = new Map<number, string>()
 
 function toInt(value: unknown) {
   const number = Number(value)
-  if (!Number.isFinite(number)) return 0
+  if (!Number.isFinite(number))
+    return 0
   return Math.round(number)
 }
 
 function toDate(value: string | undefined | null) {
-  if (!value) return null
+  if (!value)
+    return null
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return null
+  if (Number.isNaN(date.getTime()))
+    return null
   return date
 }
 
 function textOrNull(value: unknown) {
-  if (typeof value !== 'string') return null
+  if (typeof value !== 'string')
+    return null
   const text = value.trim()
   return text || null
 }
@@ -62,13 +66,15 @@ function customerNameOf(human: RentBooking['human'] | null | undefined) {
     .map(part => part?.trim())
     .filter((part): part is string => Boolean(part))
 
-  if (parts.length) return parts.join(' ')
+  if (parts.length)
+    return parts.join(' ')
   return textOrNull(person?.fio) ?? textOrNull(person?.short_fio)
 }
 
 function mapStatus(externalId: number): BookingStatusName | null {
   const status = bookingStatusByExternalId.get(externalId)
-  if (!status || !knownStatuses.has(status as BookingStatusName)) return null
+  if (!status || !knownStatuses.has(status as BookingStatusName))
+    return null
   return status as BookingStatusName
 }
 
@@ -154,10 +160,12 @@ async function refreshClient(
 }
 
 async function findOrCreateClient(human: RentBooking['human'] | null | undefined) {
-  if (!human?.id) return null
+  if (!human?.id)
+    return null
 
   const cachedId = userIdByExternalId.get(human.id)
-  if (cachedId) return cachedId
+  if (cachedId)
+    return cachedId
 
   const phones = phonesOf(human)
   const byExternalId = await prisma.user.findUnique({
@@ -173,9 +181,9 @@ async function findOrCreateClient(human: RentBooking['human'] | null | undefined
 
   const byPhone = phones.length
     ? await prisma.user.findFirst({
-      where: { phone: { in: phones } },
-      select: { id: true, externalId: true }
-    })
+        where: { phone: { in: phones } },
+        select: { id: true, externalId: true }
+      })
     : null
 
   if (byPhone) {
@@ -190,7 +198,8 @@ async function findOrCreateClient(human: RentBooking['human'] | null | undefined
   }
 
   const phone = phones[0]
-  if (!phone) return null
+  if (!phone)
+    return null
 
   const person = human.human
   try {
@@ -305,7 +314,8 @@ async function importRent(
     select: { id: true }
   })
 
-  if (updateOnly && !existing) return 'skipped' as const
+  if (updateOnly && !existing)
+    return 'skipped' as const
 
   const data = {
     startDate,
@@ -326,18 +336,18 @@ async function importRent(
     customerPhone: phone
   }
 
-  await prisma.$transaction(async tx => {
+  await prisma.$transaction(async (tx) => {
     const booking = existing
       ? await tx.booking.update({
-        where: { id: existing.id },
-        data
-      })
+          where: { id: existing.id },
+          data
+        })
       : await tx.booking.create({
-        data: {
-          ...data,
-          externalId: rent.id
-        }
-      })
+          data: {
+            ...data,
+            externalId: rent.id
+          }
+        })
 
     await tx.bookingItem.deleteMany({ where: { bookingId: booking.id } })
 
@@ -400,8 +410,10 @@ async function importBookings() {
     for (const rent of response.data) {
       try {
         const result = await importRent(rent, rentalPointIds, productIdByExternalId)
-        if (result === 'created') created++
-        else if (result === 'updated') updated++
+        if (result === 'created')
+          created++
+        else if (result === 'updated')
+          updated++
         else skipped++
       } catch (error) {
         failed++
@@ -451,7 +463,8 @@ async function actualizeBookingsByExternalId() {
 
       try {
         const result = await importRent(rent, rentalPointIds, productIdByExternalId, true)
-        if (result === 'updated') updated++
+        if (result === 'updated')
+          updated++
         else skipped++
       } catch (error) {
         failed++
@@ -469,7 +482,7 @@ const run = process.argv.includes('actualize')
   : importBookings
 
 run()
-  .catch(error => {
+  .catch((error) => {
     console.error(error)
     process.exitCode = 1
   })

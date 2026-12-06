@@ -246,9 +246,11 @@ function resetAllFilters() {
           </div>
 
           <div class="grid grid-cols-2 gap-2">
-            <UButton v-for="option in orderTypeOptions" :key="option.value" color="primary"
+            <UButton
+              v-for="option in orderTypeOptions" :key="option.value" color="primary"
               :variant="selectedOrderTypeModel === option.value ? 'solid' : 'outline'" size="lg"
-              class="justify-center rounded-2xl" @click="selectedOrderTypeModel = option.value">
+              class="justify-center rounded-2xl" @click="selectedOrderTypeModel = option.value"
+            >
               {{ option.label }}
             </UButton>
           </div>
@@ -265,16 +267,20 @@ function resetAllFilters() {
           </div>
 
           <div class="flex gap-2">
-            <UButton color="neutral" variant="outline" size="lg" icon="i-lucide-calendar-days"
-              class="min-w-0 flex-1 justify-start rounded-2xl" @click="isDatePickerOpen = true">
+            <UButton
+              color="neutral" variant="outline" size="lg" icon="i-lucide-calendar-days"
+              class="min-w-0 flex-1 justify-start rounded-2xl" @click="isDatePickerOpen = true"
+            >
               <span class="truncate">
                 {{ formattedDates }}
               </span>
             </UButton>
 
-            <UButton v-if="hasSelectedDates" color="neutral" variant="outline" size="lg" square icon="i-lucide-x"
+            <UButton
+              v-if="hasSelectedDates" color="neutral" variant="outline" size="lg" square icon="i-lucide-x"
               class="shrink-0 rounded-2xl" aria-label="Сбросить даты"
-              @click="catalogStore.updateFilters({ startDate: null, endDate: null })" />
+              @click="catalogStore.updateFilters({ startDate: null, endDate: null })"
+            />
           </div>
         </div>
 
@@ -309,24 +315,33 @@ function resetAllFilters() {
             Посмотреть на карте
           </UButton>
         </div>
-
       </div>
 
       <div v-if="hasActiveFilters" class="flex flex-wrap items-center gap-2">
-        <CatalogActiveFilterChip v-if="hasCustomOrderType" icon="i-lucide-truck" :label="selectedOrderTypeLabel"
-          @click="catalogStore.updateFilters({ orderType: 'self-pickup' })" />
+        <CatalogActiveFilterChip
+          v-if="hasCustomOrderType" icon="i-lucide-truck" :label="selectedOrderTypeLabel"
+          @click="catalogStore.updateFilters({ orderType: 'self-pickup' })"
+        />
 
-        <CatalogActiveFilterChip v-if="hasSelectedDates" icon="i-lucide-calendar-days" :label="formattedDates"
-          @click="catalogStore.updateFilters({ startDate: null, endDate: null })" />
+        <CatalogActiveFilterChip
+          v-if="hasSelectedDates" icon="i-lucide-calendar-days" :label="formattedDates"
+          @click="catalogStore.updateFilters({ startDate: null, endDate: null })"
+        />
 
-        <CatalogActiveFilterChip v-if="hasSelectedRentalPoint" icon="i-lucide-map-pinned"
-          :label="selectedRentalPointLabel" @click="catalogStore.updateRentalPoint(null)" />
+        <CatalogActiveFilterChip
+          v-if="hasSelectedRentalPoint" icon="i-lucide-map-pinned"
+          :label="selectedRentalPointLabel" @click="catalogStore.updateRentalPoint(null)"
+        />
 
-        <CatalogActiveFilterChip v-if="hasCustomSort" icon="i-lucide-arrow-up-down" :label="selectedSortLabel"
-          @click="catalogStore.updateFilters({ sortBy: 'default' })" />
+        <CatalogActiveFilterChip
+          v-if="hasCustomSort" icon="i-lucide-arrow-up-down" :label="selectedSortLabel"
+          @click="catalogStore.updateFilters({ sortBy: 'default' })"
+        />
 
-        <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-rotate-ccw" class="rounded-full"
-          @click="resetAllFilters">
+        <UButton
+          color="neutral" variant="ghost" size="sm" icon="i-lucide-rotate-ccw" class="rounded-full"
+          @click="resetAllFilters"
+        >
           Сбросить всё
         </UButton>
       </div>

@@ -69,41 +69,53 @@ function toggleFavorite() {
 
 <template>
   <article
-    class="group flex h-full flex-col overflow-hidden rounded-2xl border border-default bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+    class="group flex h-full flex-col overflow-hidden rounded-2xl border border-default bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+  >
     <div class="relative">
       <NuxtLink :to="productHref" class="block overflow-hidden">
         <div class="relative">
-          <img v-if="imageSrc" :src="imageSrc" :alt="product.name"
+          <img
+            v-if="imageSrc" :src="imageSrc" :alt="product.name"
             class="h-[142px] w-full object-contain transition-transform duration-500 group-hover:scale-[1.04] sm:h-[150px] xl:h-[190px]"
-            loading="lazy">
-          <div v-else
-            class="relative flex h-[142px] w-full flex-col items-center justify-center gap-2 overflow-hidden bg-[#f7f4f2] sm:h-[150px] xl:h-[190px]">
+            loading="lazy"
+          >
+          <div
+            v-else
+            class="relative flex h-[142px] w-full flex-col items-center justify-center gap-2 overflow-hidden bg-[#f7f4f2] sm:h-[150px] xl:h-[190px]"
+          >
             <div class="absolute size-24 rounded-full bg-primary/15 blur-2xl" />
             <div
-              class="relative flex size-14 items-center justify-center rounded-2xl border border-primary/15 bg-white/90 shadow-sm">
+              class="relative flex size-14 items-center justify-center rounded-2xl border border-primary/15 bg-white/90 shadow-sm"
+            >
               <UIcon name="i-lucide-image" class="size-7 text-primary" />
             </div>
             <span class="relative text-xs font-medium text-muted">нет фото</span>
           </div>
 
-          <div v-if="imageSrc"
-            class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 via-black/10 to-transparent" />
+          <div
+            v-if="imageSrc"
+            class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 via-black/10 to-transparent"
+          />
         </div>
       </NuxtLink>
 
       <div class="absolute left-2 top-2">
-        <span class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-medium backdrop-blur-sm"
-          :class="availabilityClasses">
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-medium backdrop-blur-sm"
+          :class="availabilityClasses"
+        >
           <span class="size-1.5 rounded-full bg-current" />
           {{ availabilityLabel }}
         </span>
       </div>
 
-      <UButton :color="isFavorite ? 'primary' : 'neutral'" :variant="isFavorite ? 'soft' : 'outline'" square
+      <UButton
+        :color="isFavorite ? 'primary' : 'neutral'" :variant="isFavorite ? 'soft' : 'outline'" square
         :icon="isFavorite ? 'i-lucide-heart-off' : 'i-lucide-heart'"
         class="absolute right-2 top-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-sm md:h-9 md:w-9"
         :aria-label="isFavorite ? 'Удалить из избранного' : 'Добавить в избранное'"
-        @click.stop.prevent="toggleFavorite" />
+        @click.stop.prevent="toggleFavorite"
+      />
     </div>
 
     <div class="flex flex-1 flex-col p-3 md:p-3">
@@ -113,7 +125,8 @@ function toggleFavorite() {
 
       <NuxtLink :to="productHref" class="mt-1">
         <h3
-          class="line-clamp-2 text-sm font-semibold leading-5 text-highlighted transition-colors group-hover:text-primary md:text-[16px] md:leading-6">
+          class="line-clamp-2 text-sm font-semibold leading-5 text-highlighted transition-colors group-hover:text-primary md:text-[16px] md:leading-6"
+        >
           {{ product.name }}
         </h3>
       </NuxtLink>
@@ -127,12 +140,14 @@ function toggleFavorite() {
             <p class="mt-1 text-base font-semibold leading-none text-highlighted md:text-[17px]">
               {{ formatPrice(price) }}
               <span class="text-xs font-medium text-muted md:text-sm">{{ priceUnit === 'item' ? 'руб' : 'руб/сут'
-                }}</span>
+              }}</span>
             </p>
           </div>
 
-          <UIcon name="i-lucide-arrow-up-right"
-            class="size-4 shrink-0 text-dimmed transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+          <UIcon
+            name="i-lucide-arrow-up-right"
+            class="size-4 shrink-0 text-dimmed transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+          />
         </div>
 
         <p v-if="showTotalPrice" class="mt-2 text-xs text-muted md:text-sm">
@@ -140,8 +155,10 @@ function toggleFavorite() {
         </p>
       </div>
 
-      <NuxtLink :to="productHref"
-        class="mt-2 h-[30px] inline-flex items-center justify-center rounded-xl bg-primary px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 md:mt-4">
+      <NuxtLink
+        :to="productHref"
+        class="mt-2 h-[30px] inline-flex items-center justify-center rounded-xl bg-primary px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 md:mt-4"
+      >
         {{ isSale ? 'Купить' : 'Подробнее' }}
       </NuxtLink>
     </div>

@@ -3,9 +3,9 @@ useHead({
   script: [
     {
       src: 'https://code.jivo.ru/widget/817M7aabv5',
-      async: true,
-    },
-  ],
+      async: true
+    }
+  ]
 })
 
 function openChat() {

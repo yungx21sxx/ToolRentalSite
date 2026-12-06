@@ -362,13 +362,17 @@ function formatExpenseXAxisTick(value: number | Date) {
       <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
         <div class="grid gap-4 md:grid-cols-2">
           <UFormField label="Группа расходов">
-            <USelect v-model="categoryModel" :items="categoryOptions" value-key="value" label-key="label"
-              class="w-full" />
+            <USelect
+              v-model="categoryModel" :items="categoryOptions" value-key="value" label-key="label"
+              class="w-full"
+            />
           </UFormField>
 
           <UFormField label="Диапазон дат">
-            <UButton color="neutral" variant="outline" class="w-full justify-between rounded-xl"
-              @click="isDatePickerOpen = true">
+            <UButton
+              color="neutral" variant="outline" class="w-full justify-between rounded-xl"
+              @click="isDatePickerOpen = true"
+            >
               <span class="truncate">{{ formattedSelectedDates }}</span>
               <UIcon name="i-lucide-calendar-range" class="size-4 shrink-0" />
             </UButton>
@@ -389,8 +393,10 @@ function formatExpenseXAxisTick(value: number | Date) {
               Сбросить даты
             </UButton>
 
-            <UButton color="neutral" variant="ghost" :disabled="!hasActiveFilters"
-              @click="expensesTableStore.resetFilters">
+            <UButton
+              color="neutral" variant="ghost" :disabled="!hasActiveFilters"
+              @click="expensesTableStore.resetFilters"
+            >
               Сбросить всё
             </UButton>
           </div>
@@ -454,10 +460,12 @@ function formatExpenseXAxisTick(value: number | Date) {
 
         <div v-if="expenseChartData.length" class="rounded-2xl border border-default/80 bg-neutral-50/60 p-3 sm:p-4">
           <ClientOnly>
-            <LineChart :data="expenseChartData" :categories="chartCategories" :height="isMobile ? 280 : 360"
+            <LineChart
+              :data="expenseChartData" :categories="chartCategories" :height="isMobile ? 280 : 360"
               :x-explicit-ticks="expenseChartTicks" :y-num-ticks="6" :x-formatter="formatExpenseXAxisTick"
               :y-formatter="formatExpenseYAxisTick" :line-width="3" :hide-legend="true" :x-grid-line="false"
-              :y-grid-line="true" />
+              :y-grid-line="true"
+            />
 
             <template #fallback>
               <USkeleton class="h-[280px] w-full rounded-2xl sm:h-[360px]" />
@@ -484,17 +492,21 @@ function formatExpenseXAxisTick(value: number | Date) {
           <UProgressGroup :max="Math.max(summary.totalAmount, 1)" :items="items" class="w-full" />
 
           <div class="grid gap-3 lg:grid-cols-2">
-            <div v-for="item in summaryLegendItems" :key="item.label"
-              class="flex items-center justify-between gap-3 rounded-2xl border border-default/80 bg-neutral-50/50 px-4 py-3">
+            <div
+              v-for="item in summaryLegendItems" :key="item.label"
+              class="flex items-center justify-between gap-3 rounded-2xl border border-default/80 bg-neutral-50/50 px-4 py-3"
+            >
               <div class="flex min-w-0 items-center gap-3">
-                <span class="flex size-9 shrink-0 items-center justify-center rounded-xl" :class="{
-                  'bg-error/10 text-error': item.color === 'error',
-                  'bg-warning/10 text-warning': item.color === 'warning',
-                  'bg-success/10 text-success': item.color === 'success',
-                  'bg-primary/10 text-primary': item.color === 'primary',
-                  'bg-secondary/10 text-secondary': item.color === 'secondary',
-                  'bg-neutral-100 text-muted': item.color === 'neutral'
-                }">
+                <span
+                  class="flex size-9 shrink-0 items-center justify-center rounded-xl" :class="{
+                    'bg-error/10 text-error': item.color === 'error',
+                    'bg-warning/10 text-warning': item.color === 'warning',
+                    'bg-success/10 text-success': item.color === 'success',
+                    'bg-primary/10 text-primary': item.color === 'primary',
+                    'bg-secondary/10 text-secondary': item.color === 'secondary',
+                    'bg-neutral-100 text-muted': item.color === 'neutral'
+                  }"
+                >
                   <UIcon :name="item.icon" class="size-4" />
                 </span>
 
@@ -541,7 +553,8 @@ function formatExpenseXAxisTick(value: number | Date) {
 
           <template #categoryName-cell="{ row }">
             <span
-              class="inline-flex rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
+              class="inline-flex rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-xs font-medium text-primary"
+            >
               {{ row.original.categoryName }}
             </span>
           </template>

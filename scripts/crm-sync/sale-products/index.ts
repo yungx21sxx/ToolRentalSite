@@ -44,44 +44,82 @@ function toNumber(value: unknown) {
 function subCategoryName(title: string) {
   const name = title.toLowerCase().replaceAll('ё', 'е')
 
-  if (name.includes('алмаз')) return 'Алмазные диски и круги'
-  if (name.includes('нержав')) return 'Отрезные круги по нержавеющей стали'
-  if (name.includes('отрезн') && name.includes('камн')) return 'Отрезные круги по камню'
-  if (name.includes('отрезн') && name.includes('металл')) return 'Отрезные круги по металлу'
-  if (name.includes('лент') && name.includes('шлиф')) return 'Шлифовальные ленты'
-  if (name.includes('клеевой') || (name.includes('шлифован') && name.includes('металл'))) return 'Шлифовальные круги'
-  if (name.includes('бумаг')) return 'Шлифовальная бумага'
-  if (name.includes('треугольн')) return 'Абразивы треугольные'
-  if (name.includes('шерст') && name.includes('круг')) return 'Полировальные круги (шерстяные)'
-  if (name.includes('полировальн')) return 'Полировальные насадки и губки'
-  if (name.includes('франкфурт') || name.includes('камень шлифовальн')) return 'Франкфурты и шлифовальные камни'
-  if (name.includes('лобзик')) return 'Пилки для электролобзика'
-  if (name.includes('сабельн')) return 'Пилки для сабельной пилы'
-  if (name.includes('цеп')) return 'Цепи пильные (бензопильные)'
-  if (name.includes('нож')) return 'Ножи (трапециевидные и сегментированные)'
-  if (name.includes('кафел')) return 'Сверла по кафелю'
-  if (name.includes('сверл')) return 'Сверла по металлу'
-  if (name.includes('бур')) return 'Буры'
-  if (name.includes('пассатиж')) return 'Пассатижи'
-  if (name.includes('бокорез')) return 'Бокорезы'
-  if (name.includes('тонкогуб')) return 'Тонкогубцы (в т.ч. изогнутые и диэлектрические)'
-  if (name.includes('отверт')) return 'Отвертки'
-  if (name.includes('шестигран')) return 'Наборы ключей (шестигранные)'
-  if (name.includes('рулетк')) return 'Рулетки'
-  if (name.includes('электрод')) return 'Сварочные электроды'
-  if (name.includes('проволок')) return 'Сварочная проволока'
-  if (name.includes('эндоскоп') || name.includes('эдоскоп')) return 'Видеоэндоскопы'
-  if (name.includes('накачиван')) return 'Пистолеты для накачивания шин'
-  if (name.includes('поливоч')) return 'Поливочные пистолеты-распылители'
-  if (name.includes('отпаривател')) return 'Отпариватели'
-  if (name.includes('пьезо')) return 'Пьезоподжиги'
-  if (name.includes('щет') && name.includes('дрел')) return 'Наборы щёток для дрели'
-  if (name.includes('хими')) return 'Химия для пылесосов'
-  if (name.includes('трактор')) return 'Прочие диски (тракторные)'
-  if (name.includes('гвозд')) return 'Гвозди для монтажного пистолета'
-  if (name.includes('мешк')) return 'Мешки для пылесосов'
-  if (name.includes('горелк') || name.includes('насадка на газовый')) return 'Газовые горелки'
-  if (name.includes('баллон')) return 'Газовые баллоны'
+  if (name.includes('алмаз'))
+    return 'Алмазные диски и круги'
+  if (name.includes('нержав'))
+    return 'Отрезные круги по нержавеющей стали'
+  if (name.includes('отрезн') && name.includes('камн'))
+    return 'Отрезные круги по камню'
+  if (name.includes('отрезн') && name.includes('металл'))
+    return 'Отрезные круги по металлу'
+  if (name.includes('лент') && name.includes('шлиф'))
+    return 'Шлифовальные ленты'
+  if (name.includes('клеевой') || (name.includes('шлифован') && name.includes('металл')))
+    return 'Шлифовальные круги'
+  if (name.includes('бумаг'))
+    return 'Шлифовальная бумага'
+  if (name.includes('треугольн'))
+    return 'Абразивы треугольные'
+  if (name.includes('шерст') && name.includes('круг'))
+    return 'Полировальные круги (шерстяные)'
+  if (name.includes('полировальн'))
+    return 'Полировальные насадки и губки'
+  if (name.includes('франкфурт') || name.includes('камень шлифовальн'))
+    return 'Франкфурты и шлифовальные камни'
+  if (name.includes('лобзик'))
+    return 'Пилки для электролобзика'
+  if (name.includes('сабельн'))
+    return 'Пилки для сабельной пилы'
+  if (name.includes('цеп'))
+    return 'Цепи пильные (бензопильные)'
+  if (name.includes('нож'))
+    return 'Ножи (трапециевидные и сегментированные)'
+  if (name.includes('кафел'))
+    return 'Сверла по кафелю'
+  if (name.includes('сверл'))
+    return 'Сверла по металлу'
+  if (name.includes('бур'))
+    return 'Буры'
+  if (name.includes('пассатиж'))
+    return 'Пассатижи'
+  if (name.includes('бокорез'))
+    return 'Бокорезы'
+  if (name.includes('тонкогуб'))
+    return 'Тонкогубцы (в т.ч. изогнутые и диэлектрические)'
+  if (name.includes('отверт'))
+    return 'Отвертки'
+  if (name.includes('шестигран'))
+    return 'Наборы ключей (шестигранные)'
+  if (name.includes('рулетк'))
+    return 'Рулетки'
+  if (name.includes('электрод'))
+    return 'Сварочные электроды'
+  if (name.includes('проволок'))
+    return 'Сварочная проволока'
+  if (name.includes('эндоскоп') || name.includes('эдоскоп'))
+    return 'Видеоэндоскопы'
+  if (name.includes('накачиван'))
+    return 'Пистолеты для накачивания шин'
+  if (name.includes('поливоч'))
+    return 'Поливочные пистолеты-распылители'
+  if (name.includes('отпаривател'))
+    return 'Отпариватели'
+  if (name.includes('пьезо'))
+    return 'Пьезоподжиги'
+  if (name.includes('щет') && name.includes('дрел'))
+    return 'Наборы щёток для дрели'
+  if (name.includes('хими'))
+    return 'Химия для пылесосов'
+  if (name.includes('трактор'))
+    return 'Прочие диски (тракторные)'
+  if (name.includes('гвозд'))
+    return 'Гвозди для монтажного пистолета'
+  if (name.includes('мешк'))
+    return 'Мешки для пылесосов'
+  if (name.includes('горелк') || name.includes('насадка на газовый'))
+    return 'Газовые горелки'
+  if (name.includes('баллон'))
+    return 'Газовые баллоны'
 
   throw new Error(`Subcategory not matched: ${title}`)
 }
@@ -116,7 +154,8 @@ async function exportProducts() {
       const categoryName = subCategoryName(product.title)
       const subCategoryId = subCategoryIds.get(categoryName)
 
-      if (!subCategoryId) throw new Error(`Subcategory id not found: ${categoryName}`)
+      if (!subCategoryId)
+        throw new Error(`Subcategory id not found: ${categoryName}`)
 
       products.push({
         externalId: product.id,
@@ -151,7 +190,7 @@ async function exportProducts() {
 }
 
 exportProducts()
-  .catch(error => {
+  .catch((error) => {
     console.error(error)
     process.exitCode = 1
   })

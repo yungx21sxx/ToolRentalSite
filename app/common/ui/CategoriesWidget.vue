@@ -23,7 +23,8 @@ await siteStore.load()
     <UContainer class="space-y-6">
       <div class="flex items-center gap-4">
         <div
-          class="flex size-9 shrink-0 items-center justify-center rounded-2xl border border-default bg-primary/10 text-primary">
+          class="flex size-9 shrink-0 items-center justify-center rounded-2xl border border-default bg-primary/10 text-primary"
+        >
           <UIcon name="i-lucide-flame" class="size-5" />
         </div>
 
@@ -38,31 +39,44 @@ await siteStore.load()
 
         <div class="hidden h-px flex-1 bg-linear-to-r from-primary/20 via-primary/5 to-transparent md:block" />
 
-        <UButton :to="allCategoriesTo" color="neutral" variant="ghost" icon="i-lucide-arrow-right" trailing
-          class="hidden rounded-full md:inline-flex">
+        <UButton
+          :to="allCategoriesTo" color="neutral" variant="ghost" icon="i-lucide-arrow-right" trailing
+          class="hidden rounded-full md:inline-flex"
+        >
           Смотреть все категории
         </UButton>
       </div>
 
-      <UButton :to="allCategoriesTo" color="primary" variant="outline" icon="i-lucide-arrow-right" trailing
-        class="w-full justify-center rounded-xl md:hidden">
+      <UButton
+        :to="allCategoriesTo" color="primary" variant="outline" icon="i-lucide-arrow-right" trailing
+        class="w-full justify-center rounded-xl md:hidden"
+      >
         Смотреть все категории
       </UButton>
 
-      <div v-if="categories.length"
-        class="grid gap-2 md:gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-        <NuxtLink v-for="category in categories" :key="category.id"
+      <div
+        v-if="categories.length"
+        class="grid gap-2 md:gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+      >
+        <NuxtLink
+          v-for="category in categories" :key="category.id"
           :to="mode === 'sale' ? `/shop/catalog/${category.slug}` : `/catalog/${category.slug}`"
-          class="group flex h-full flex-col items-center justify-center rounded-2xl border border-default bg-white px-4 py-5 text-center transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
+          class="group flex h-full flex-col items-center justify-center rounded-2xl border border-default bg-white px-4 py-5 text-center transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+        >
           <div class="relative">
             <div
-              class="flex size-16 items-center justify-center rounded-2xl border border-default/70 bg-primary/5 transition group-hover:border-primary/20 group-hover:bg-primary/10">
-              <img :src="`/categories-icons/${category.slug}.svg`" :alt="category.name" class="size-10 object-contain"
-                loading="lazy">
+              class="flex size-16 items-center justify-center rounded-2xl border border-default/70 bg-primary/5 transition group-hover:border-primary/20 group-hover:bg-primary/10"
+            >
+              <img
+                :src="`/categories-icons/${category.slug}.svg`" :alt="category.name" class="size-10 object-contain"
+                loading="lazy"
+              >
             </div>
 
-            <UBadge color="error" variant="solid" size="sm"
-              class="absolute -right-1 -top-1 min-w-5 rounded-full justify-center px-1">
+            <UBadge
+              color="error" variant="solid" size="sm"
+              class="absolute -right-1 -top-1 min-w-5 rounded-full justify-center px-1"
+            >
               {{ category.productCount[mode] }}
             </UBadge>
           </div>

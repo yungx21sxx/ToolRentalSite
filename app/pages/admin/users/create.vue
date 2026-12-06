@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { AdminCreatedUser } from '#shared/types/admin/user-crud'
 
-import { SCOPES } from '#shared/auth/scopes'
 import { navigateTo } from '#app'
+import { SCOPES } from '#shared/auth/scopes'
 
 import AdminUserForm from '~/common/admin/AdminUserForm.vue'
 

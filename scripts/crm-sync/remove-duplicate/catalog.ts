@@ -13,7 +13,8 @@ export function normalizeName(value: string | null | undefined) {
 
 export function normalizeSku(value: string | null | undefined) {
   const sku = (value ?? '').trim()
-  if (!sku || sku === '-') return ''
+  if (!sku || sku === '-')
+    return ''
   return sku.toLowerCase()
 }
 

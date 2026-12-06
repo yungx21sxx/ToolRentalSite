@@ -6,7 +6,7 @@ import {
   saveExternalIdAliases
 } from './catalog.js'
 
-type CatalogProduct = {
+interface CatalogProduct {
   id: string
   name: string
   SKU: string | null
@@ -25,11 +25,13 @@ type CatalogProduct = {
 function pickKeeper(products: CatalogProduct[]) {
   return [...products].sort((left, right) => {
     const bookings = right._count.bookingItems - left._count.bookingItems
-    if (bookings) return bookings
+    if (bookings)
+      return bookings
 
     const photos = Number(Boolean(right.photo || right._count.photos))
       - Number(Boolean(left.photo || left._count.photos))
-    if (photos) return photos
+    if (photos)
+      return photos
 
     return left.createdAt.getTime() - right.createdAt.getTime()
   })[0]
@@ -39,7 +41,7 @@ async function mergeDuplicate(
   keeper: CatalogProduct,
   duplicate: CatalogProduct
 ) {
-  await prisma.$transaction(async tx => {
+  await prisma.$transaction(async (tx) => {
     const bookingItems = await tx.bookingItem.findMany({
       where: { productId: duplicate.id }
     })
@@ -181,7 +183,8 @@ async function collapseCatalogDuplicates() {
   let removed = 0
 
   for (const group of groups.values()) {
-    if (group.length < 2) continue
+    if (group.length < 2)
+      continue
 
     const keeper = pickKeeper(group)
     const duplicates = group.filter(product => product.id !== keeper.id)
@@ -194,7 +197,8 @@ async function collapseCatalogDuplicates() {
     }
 
     for (const duplicate of duplicates) {
-      if (duplicate.externalId != null) aliases.set(duplicate.externalId, keeper.id)
+      if (duplicate.externalId != null)
+        aliases.set(duplicate.externalId, keeper.id)
       await mergeDuplicate(keeper, duplicate)
       removed++
       console.log(`Merged ${duplicate.externalId ?? duplicate.id} into ${keeper.name}`)
@@ -228,7 +232,7 @@ async function collapseCatalogDuplicates() {
 }
 
 collapseCatalogDuplicates()
-  .catch(error => {
+  .catch((error) => {
     console.error(error)
     process.exitCode = 1
   })

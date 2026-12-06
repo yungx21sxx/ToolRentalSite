@@ -4,7 +4,8 @@ import { prisma } from '../prisma.js'
 const PRELOADER = 'https://media.rentinhand.ru/prod/public/preloader.png'
 
 function isReal(url: string | undefined | null) {
-  if (!url?.trim()) return false
+  if (!url?.trim())
+    return false
   return url.trim() !== PRELOADER
 }
 
@@ -78,7 +79,7 @@ async function importPhotos() {
 }
 
 importPhotos()
-  .catch(error => {
+  .catch((error) => {
     console.error(error)
     process.exitCode = 1
   })

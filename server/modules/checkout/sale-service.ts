@@ -186,7 +186,7 @@ export async function createCheckoutSaleOrder({
     where: {
       id: pickupPointId
     },
-      select: {
+    select: {
       id: true,
       label: true
     }

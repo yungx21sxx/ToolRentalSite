@@ -33,11 +33,13 @@ function handleCreated() {
 
     <AdminExpensesTable :refresh-version="refreshVersion" />
 
-    <UModal v-model:open="isCreateExpenseModalOpen" title="Создание расхода"
+    <UModal
+      v-model:open="isCreateExpenseModalOpen" title="Создание расхода"
       description="Заполните запись, выберите существующую группу или создайте новую прямо в форме." :ui="{
         content: 'sm:max-w-3xl',
         body: 'p-5 sm:p-6'
-      }">
+      }"
+    >
       <template #body>
         <AdminExpenseForm in-modal @created="handleCreated" @cancel="isCreateExpenseModalOpen = false" />
       </template>

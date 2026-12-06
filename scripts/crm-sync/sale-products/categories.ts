@@ -120,8 +120,10 @@ async function ensureCategory(name: string, create: boolean, takenSlugs: Set<str
     select: { id: true, name: true }
   })
 
-  if (existing) return { category: existing, created: false }
-  if (!create) throw new Error(`Category not found: ${name}`)
+  if (existing)
+    return { category: existing, created: false }
+  if (!create)
+    throw new Error(`Category not found: ${name}`)
 
   const category = await prisma.category.create({
     data: {
@@ -144,7 +146,8 @@ async function ensureSubCategory(
     select: { id: true, name: true }
   })
 
-  if (existing) return { subCategory: existing, created: false }
+  if (existing)
+    return { subCategory: existing, created: false }
 
   const subCategory = await prisma.subCategory.create({
     data: {
@@ -178,13 +181,15 @@ async function createSaleCategories() {
       Boolean(group.create),
       takenSlugs
     )
-    if (categoryCreated) createdCategories++
+    if (categoryCreated)
+      createdCategories++
 
     const subCategoryList: CreatedSubCategory[] = []
 
     for (const subCategory of group.subCategories) {
       const saved = await ensureSubCategory(category.id, subCategory.name, takenSlugs)
-      if (saved.created) createdSubCategories++
+      if (saved.created)
+        createdSubCategories++
 
       subCategoryList.push({
         id: saved.subCategory.id,
@@ -206,7 +211,7 @@ async function createSaleCategories() {
 }
 
 createSaleCategories()
-  .catch(error => {
+  .catch((error) => {
     console.error(error)
     process.exitCode = 1
   })

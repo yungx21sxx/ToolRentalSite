@@ -26,10 +26,10 @@ const advantageCardStyles = [
 ] as const
 
 const advantages = saleAdvantages.map((highlight, index) => ({
-    title: highlight.label,
-    description: highlight.description,
-    icon: highlight.icon,
-    glow: advantageCardStyles[index]?.glow ?? advantageCardStyles[0].glow,
+  title: highlight.label,
+  description: highlight.description,
+  icon: highlight.icon,
+  glow: advantageCardStyles[index]?.glow ?? advantageCardStyles[0].glow,
   accent: advantageCardStyles[index]?.accent ?? advantageCardStyles[0].accent
 }))
 

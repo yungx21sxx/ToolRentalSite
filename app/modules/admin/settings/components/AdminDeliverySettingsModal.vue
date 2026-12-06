@@ -73,8 +73,8 @@ const { isMobile } = useDevice()
 
 <template>
   <UModal
-  :fullscreen="isMobile"
     v-model:open="open"
+    :fullscreen="isMobile"
     title="Настройки доставки"
     description="Бесплатный радиус, цена за километр и максимальная дистанция."
   >
@@ -86,7 +86,7 @@ const { isMobile } = useDevice()
         >
           <UInput
             v-model.number="form.freeDistanceKm"
-          
+
             type="number"
             min="0"
             step="1"

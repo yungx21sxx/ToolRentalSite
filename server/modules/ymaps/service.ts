@@ -1,5 +1,5 @@
-import { prisma } from '#server/shared/prisma'
 import { getDeliverySettings } from '#server/modules/delivery-settings/service'
+import { prisma } from '#server/shared/prisma'
 
 export interface DeliveryPoint {
   longitude: number

@@ -410,8 +410,10 @@ await initializeForm()
 </script>
 
 <template>
-  <UForm id="admin-product-form" v-slot="{ errors }" :state="state" :validate="validateAdminProductForm"
-    class="mx-auto flex w-full min-w-0 flex-col gap-6" @error="onFormError" @submit="submit">
+  <UForm
+    id="admin-product-form" v-slot="{ errors }" :state="state" :validate="validateAdminProductForm"
+    class="mx-auto flex w-full min-w-0 flex-col gap-6" @error="onFormError" @submit="submit"
+  >
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div class="space-y-1">
         <h2 class="text-2xl font-semibold text-highlighted">
@@ -424,32 +426,40 @@ await initializeForm()
 
       <div v-if="isEditMode" class="flex flex-wrap gap-2">
         <AdminProductSnapshotHistory v-if="productId" :product-id="productId" />
-        <UButton type="button" color="error" variant="ghost" icon="i-lucide-trash-2" class="justify-center"
-          :disabled="isSubmitting" @click="isDeleteModalOpen = true">
+        <UButton
+          type="button" color="error" variant="ghost" icon="i-lucide-trash-2" class="justify-center"
+          :disabled="isSubmitting" @click="isDeleteModalOpen = true"
+        >
           Удалить товар
         </UButton>
       </div>
     </div>
 
-    <div v-if="errors.length" ref="errorSummaryRef" role="alert" tabindex="-1"
+    <div
+      v-if="errors.length" ref="errorSummaryRef" role="alert" tabindex="-1"
       class="scroll-mb-24 rounded-2xl bg-error/10 p-4 outline-none ring ring-error/30"
-      aria-labelledby="product-form-errors-title">
+      aria-labelledby="product-form-errors-title"
+    >
       <h3 id="product-form-errors-title" class="text-sm font-semibold text-highlighted">
         Проверьте поля
       </h3>
       <ul class="mt-2 space-y-1">
         <li v-for="(error, index) in errors" :key="`${error.name ?? 'form'}-${index}`">
-          <button type="button"
+          <button
+            type="button"
             class="text-left text-sm text-highlighted underline decoration-error/40 underline-offset-2"
-            @click="focusField(error)">
+            @click="focusField(error)"
+          >
             {{ error.message }}
           </button>
         </li>
       </ul>
     </div>
 
-    <UAlert v-if="submitError" color="error" variant="soft" icon="i-lucide-circle-alert" role="alert"
-      :description="submitError" />
+    <UAlert
+      v-if="submitError" color="error" variant="soft" icon="i-lucide-circle-alert" role="alert"
+      :description="submitError"
+    />
 
     <div v-if="isLoading && !isInitialized" class="space-y-4">
       <div class="h-32 animate-pulse rounded-2xl bg-elevated/40" />
@@ -469,16 +479,20 @@ await initializeForm()
                 Название, артикул и категория на сайте.
               </p>
             </div>
-            <UButton to="/admin/settings/categories" color="neutral" variant="ghost" icon="i-lucide-settings"
-              class="justify-center" :disabled="isSubmitting">
+            <UButton
+              to="/admin/settings/categories" color="neutral" variant="ghost" icon="i-lucide-settings"
+              class="justify-center" :disabled="isSubmitting"
+            >
               Категории
             </UButton>
           </div>
 
           <div class="grid gap-4 lg:grid-cols-2">
             <UFormField label="Название" name="name" class="lg:col-span-2">
-              <UInput v-model="state.name" placeholder="Например, Перфоратор Makita HR2470" size="lg"
-                class="w-full" />
+              <UInput
+                v-model="state.name" placeholder="Например, Перфоратор Makita HR2470" size="lg"
+                class="w-full"
+              />
             </UFormField>
             <UFormField label="Артикул" name="SKU">
               <UInput v-model="state.SKU" placeholder="MAKITA-HR2470" size="lg" class="w-full" />
@@ -487,18 +501,24 @@ await initializeForm()
               <UInput v-model="state.InventoryNumber" placeholder="INV-0001" size="lg" class="w-full" />
             </UFormField>
             <UFormField label="Категория" name="categoryId">
-              <USelect v-model="categoryModel" :items="categories" value-key="value" label-key="label"
-                placeholder="Выберите категорию" size="lg" class="w-full" />
+              <USelect
+                v-model="categoryModel" :items="categories" value-key="value" label-key="label"
+                placeholder="Выберите категорию" size="lg" class="w-full"
+              />
             </UFormField>
             <UFormField label="Подкатегория" name="subCategoryId">
-              <USelect v-model="subCategoryModel" :items="subCategoryOptions" value-key="value" label-key="label"
-                :disabled="!state.categoryId" placeholder="Выберите подкатегорию" size="lg" class="w-full" />
+              <USelect
+                v-model="subCategoryModel" :items="subCategoryOptions" value-key="value" label-key="label"
+                :disabled="!state.categoryId" placeholder="Выберите подкатегорию" size="lg" class="w-full"
+              />
             </UFormField>
           </div>
         </section>
 
-        <section id="product-description"
-          class="min-w-0 scroll-mb-24 space-y-4 rounded-2xl bg-elevated/40 p-4 sm:p-5">
+        <section
+          id="product-description"
+          class="min-w-0 scroll-mb-24 space-y-4 rounded-2xl bg-elevated/40 p-4 sm:p-5"
+        >
           <div class="space-y-1">
             <h3 class="text-base font-semibold text-highlighted">
               Описание
@@ -513,16 +533,20 @@ await initializeForm()
               <AdminProductDescriptionEditor v-model="state.descriptionHTML" />
 
               <template #fallback>
-                <UTextarea :model-value="state.descriptionHTML" autoresize :rows="8" class="w-full"
-                  placeholder="Загрузка редактора..." disabled />
+                <UTextarea
+                  :model-value="state.descriptionHTML" autoresize :rows="8" class="w-full"
+                  placeholder="Загрузка редактора..." disabled
+                />
               </template>
             </ClientOnly>
           </UFormField>
         </section>
 
         <section id="product-photos" class="min-w-0 scroll-mb-24 rounded-2xl bg-elevated/40 p-4 sm:p-5">
-          <FileUploader v-model="state.photos" :product-id="props.productId" :disabled="uploaderDisabled"
-            :disabled-reason="uploaderDisabledReason" />
+          <FileUploader
+            v-model="state.photos" :product-id="props.productId" :disabled="uploaderDisabled"
+            :disabled-reason="uploaderDisabledReason"
+          />
         </section>
 
         <section id="product-channels" class="min-w-0 scroll-mb-24 space-y-4 rounded-2xl bg-elevated/40 p-4 sm:p-5">
@@ -591,8 +615,10 @@ await initializeForm()
 
           <UFormField name="rentalPoints">
             <div class="grid gap-3">
-              <div v-for="rentalPoint in state.rentalPoints" :key="rentalPoint.rentalPointId"
-                class="rounded-xl bg-default p-4">
+              <div
+                v-for="rentalPoint in state.rentalPoints" :key="rentalPoint.rentalPointId"
+                class="rounded-xl bg-default p-4"
+              >
                 <div class="flex items-start justify-between gap-3">
                   <div v-if="editingRentalPointId !== rentalPoint.rentalPointId" class="min-w-0 space-y-1">
                     <p class="font-medium text-highlighted">
@@ -608,45 +634,63 @@ await initializeForm()
 
                   <div v-else class="grid min-w-0 flex-1 gap-3 sm:grid-cols-2">
                     <UFormField label="Короткое название">
-                      <UInput v-model="rentalPointDraft.label" size="lg" class="w-full"
-                        :disabled="savingRentalPointId === rentalPoint.rentalPointId" />
+                      <UInput
+                        v-model="rentalPointDraft.label" size="lg" class="w-full"
+                        :disabled="savingRentalPointId === rentalPoint.rentalPointId"
+                      />
                     </UFormField>
                     <UFormField label="Полный адрес">
-                      <UInput v-model="rentalPointDraft.address" size="lg" class="w-full"
-                        :disabled="savingRentalPointId === rentalPoint.rentalPointId" />
+                      <UInput
+                        v-model="rentalPointDraft.address" size="lg" class="w-full"
+                        :disabled="savingRentalPointId === rentalPoint.rentalPointId"
+                      />
                     </UFormField>
                     <UFormField label="Широта">
-                      <UInput v-model="rentalPointDraft.lat" placeholder="45.231847" size="lg" class="w-full"
-                        :disabled="savingRentalPointId === rentalPoint.rentalPointId" />
+                      <UInput
+                        v-model="rentalPointDraft.lat" placeholder="45.231847" size="lg" class="w-full"
+                        :disabled="savingRentalPointId === rentalPoint.rentalPointId"
+                      />
                     </UFormField>
                     <UFormField label="Долгота">
-                      <UInput v-model="rentalPointDraft.lng" placeholder="38.998182" size="lg" class="w-full"
-                        :disabled="savingRentalPointId === rentalPoint.rentalPointId" />
+                      <UInput
+                        v-model="rentalPointDraft.lng" placeholder="38.998182" size="lg" class="w-full"
+                        :disabled="savingRentalPointId === rentalPoint.rentalPointId"
+                      />
                     </UFormField>
                   </div>
 
                   <div class="flex shrink-0 gap-1">
-                    <UButton v-if="editingRentalPointId !== rentalPoint.rentalPointId" type="button" color="neutral"
+                    <UButton
+                      v-if="editingRentalPointId !== rentalPoint.rentalPointId" type="button" color="neutral"
                       variant="ghost" icon="i-lucide-pencil" size="lg" square aria-label="Изменить пункт проката"
-                      :disabled="isSubmitting" @click="startRentalPointEdit(rentalPoint)" />
-                    <UButton type="button" color="neutral" variant="ghost" icon="i-lucide-trash-2" size="lg" square
+                      :disabled="isSubmitting" @click="startRentalPointEdit(rentalPoint)"
+                    />
+                    <UButton
+                      type="button" color="neutral" variant="ghost" icon="i-lucide-trash-2" size="lg" square
                       aria-label="Удалить пункт проката" :loading="isDeletingRentalPoint(rentalPoint.rentalPointId)"
                       :disabled="isSubmitting || savingRentalPointId === rentalPoint.rentalPointId"
-                      @click="askDeleteRentalPoint(rentalPoint.rentalPointId, rentalPoint.rentalPointLabel)" />
+                      @click="askDeleteRentalPoint(rentalPoint.rentalPointId, rentalPoint.rentalPointLabel)"
+                    />
                   </div>
                 </div>
 
-                <UAlert v-if="editingRentalPointId === rentalPoint.rentalPointId && rentalPointEditError"
+                <UAlert
+                  v-if="editingRentalPointId === rentalPoint.rentalPointId && rentalPointEditError"
                   color="error" variant="soft" icon="i-lucide-circle-alert" class="mt-3"
-                  :description="rentalPointEditError" />
+                  :description="rentalPointEditError"
+                />
 
                 <div v-if="editingRentalPointId === rentalPoint.rentalPointId" class="mt-3 flex flex-wrap gap-2">
-                  <UButton type="button" color="primary" size="lg" class="rounded-2xl"
-                    :loading="savingRentalPointId === rentalPoint.rentalPointId" @click="saveRentalPointEdit">
+                  <UButton
+                    type="button" color="primary" size="lg" class="rounded-2xl"
+                    :loading="savingRentalPointId === rentalPoint.rentalPointId" @click="saveRentalPointEdit"
+                  >
                     Сохранить точку
                   </UButton>
-                  <UButton type="button" color="neutral" variant="ghost" size="lg" class="rounded-2xl"
-                    :disabled="savingRentalPointId === rentalPoint.rentalPointId" @click="cancelRentalPointEdit">
+                  <UButton
+                    type="button" color="neutral" variant="ghost" size="lg" class="rounded-2xl"
+                    :disabled="savingRentalPointId === rentalPoint.rentalPointId" @click="cancelRentalPointEdit"
+                  >
                     Отмена
                   </UButton>
                 </div>

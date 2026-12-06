@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import { SCOPES } from '#shared/auth/scopes'
-
 import { computed, ref } from 'vue'
 
-import { useAuth } from '~/common/auth/useAuth'
+import { SCOPES } from '#shared/auth/scopes'
+
 import { adminSettingsItems } from '~/common/admin/navigation'
+import { useAuth } from '~/common/auth/useAuth'
 import AdminDeliverySettingsModal from '~/modules/admin/settings/components/AdminDeliverySettingsModal.vue'
 
 definePageMeta({

@@ -8,9 +8,39 @@ const SRC_DIR = path.dirname(fileURLToPath(import.meta.url))
 const PRODUCTS_PATH = path.join(SRC_DIR, 'products.json')
 
 const TRANSLIT: Record<string, string> = {
-  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y',
-  к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f',
-  х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya'
+  а: 'a',
+  б: 'b',
+  в: 'v',
+  г: 'g',
+  д: 'd',
+  е: 'e',
+  ё: 'e',
+  ж: 'zh',
+  з: 'z',
+  и: 'i',
+  й: 'y',
+  к: 'k',
+  л: 'l',
+  м: 'm',
+  н: 'n',
+  о: 'o',
+  п: 'p',
+  р: 'r',
+  с: 's',
+  т: 't',
+  у: 'u',
+  ф: 'f',
+  х: 'h',
+  ц: 'ts',
+  ч: 'ch',
+  ш: 'sh',
+  щ: 'sch',
+  ъ: '',
+  ы: 'y',
+  ь: '',
+  э: 'e',
+  ю: 'yu',
+  я: 'ya'
 }
 
 interface SaleProductJson {
@@ -28,7 +58,8 @@ interface SaleProductJson {
 
 function toInt(value: number) {
   const number = Number(value)
-  if (!Number.isFinite(number)) return 0
+  if (!Number.isFinite(number))
+    return 0
   return Math.max(0, Math.round(number))
 }
 
@@ -47,7 +78,8 @@ function slugify(value: string) {
 
 function toDate(value: string) {
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return null
+  if (Number.isNaN(date.getTime()))
+    return null
   return date
 }
 
@@ -80,7 +112,8 @@ async function importSaleProducts() {
     }
 
     let slug = slugify(product.title)
-    if (slugs.has(slug)) slug = `${slug}-${product.externalId}`
+    if (slugs.has(slug))
+      slug = `${slug}-${product.externalId}`
     slugs.add(slug)
 
     const count = toInt(product.count)
@@ -124,14 +157,15 @@ async function importSaleProducts() {
     })
 
     created++
-    if (!product.rentalPointId) withoutPoint++
+    if (!product.rentalPointId)
+      withoutPoint++
   }
 
   console.log(`Created ${created}, skipped ${skipped}, withoutPoint ${withoutPoint}`)
 }
 
 importSaleProducts()
-  .catch(error => {
+  .catch((error) => {
     console.error(error)
     process.exitCode = 1
   })

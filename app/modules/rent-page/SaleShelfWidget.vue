@@ -12,8 +12,7 @@ onMounted(async () => {
   try {
     const response = await $fetch<ShopHomeProductsResponse>('/api/shop/home-products')
     categories.value = response.categories
-  }
-  finally {
+  } finally {
     pending.value = false
   }
 })

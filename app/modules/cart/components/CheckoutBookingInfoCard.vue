@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { RentalPoint } from '#shared/types/client/response/categories-init.response'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
+import type { RentalPoint } from '#shared/types/client/response/categories-init.response'
 
 import { computed } from 'vue'
 import { formatDateRange } from '~/common/utils/dates'

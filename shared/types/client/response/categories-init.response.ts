@@ -15,7 +15,7 @@ export interface CatalogInitCategoryResponse {
   subCategories: CatalogInitSubCategoryResponse[]
 }
 
-export type Count = { rent: number, sale: number }
+export interface Count { rent: number, sale: number }
 
 export type CategoriesInitResponse = CatalogInitCategoryResponse[]
 

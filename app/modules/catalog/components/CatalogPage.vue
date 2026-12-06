@@ -2,9 +2,9 @@
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 
-import { useCatalogStore } from '../stores/catalog'
 import { useCatalogRouteSync } from '../composables/useCatalogRouteSync'
 import { useCatalogSeo } from '../composables/useCatalogSeo'
+import { useCatalogStore } from '../stores/catalog'
 import CatalogHeader from './CatalogHeader.vue'
 import CatalogSubcategoryChips from './CatalogSubcategoryChips.vue'
 import DesktopCategoriesSidebar from './DesktopCategoriesSidebar.vue'

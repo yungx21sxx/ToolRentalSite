@@ -1,8 +1,8 @@
-import { parseArgs } from 'node:util'
-
 import type { BookingListResponse } from './bookings/types.js'
+
 import type { CRMInventoryItemResponse, CRMInventoryPageResponse } from './products/types.js'
 import type { CRMProductPageResponse } from './sale-products/types.js'
+import { parseArgs } from 'node:util'
 
 const BASE_URL = 'https://api.rentinhand.ru'
 

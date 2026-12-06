@@ -9,9 +9,7 @@ export const rentalPointsCompare = [
   }
 ]
 
-
-
-//это просто маппинг по назначению текстовых статусов енамам к нам в бд
+// это просто маппинг по назначению текстовых статусов енамам к нам в бд
 export const bookingStatusCompare = [
   {
     statusEnum: 'InProgress',
@@ -32,5 +30,5 @@ export const bookingStatusCompare = [
   {
     statusEnum: 'Overdue',
     externalId: 6
-  },
+  }
 ]

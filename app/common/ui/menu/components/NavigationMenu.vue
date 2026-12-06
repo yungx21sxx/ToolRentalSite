@@ -104,23 +104,28 @@ function openAuthModal() {
 
 <template>
   <header
-    class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-[0_1px_0_rgba(15,23,42,0.04)] backdrop-blur-xl">
+    class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-[0_1px_0_rgba(15,23,42,0.04)] backdrop-blur-xl"
+  >
     <div class="border-b border-slate-200 text-slate-700">
       <UContainer class="hidden min-h-12 items-center justify-between gap-4 lg:flex">
         <SiteModeSwitch />
 
         <nav aria-label="Основная навигация" class="hidden items-center gap-1 lg:flex">
-          <UButton v-for="item in navigationItems" :key="item.to" :to="item.to" :icon="item.icon" color="neutral"
+          <UButton
+            v-for="item in navigationItems" :key="item.to" :to="item.to" :icon="item.icon" color="neutral"
             variant="ghost" :class="isActiveLink(item.to)
               ? 'text-primary'
-              : 'h-9 rounded-full text-slate-500 hover:bg-white hover:text-slate-950'">
+              : 'h-9 rounded-full text-slate-500 hover:bg-white hover:text-slate-950'"
+          >
             {{ item.label }}
           </UButton>
         </nav>
 
         <div class="hidden items-center gap-3 text-sm md:flex">
-          <UButton href="tel:+79892005153" color="neutral" size="md" variant="ghost" icon="i-lucide-phone"
-            class="h-9 rounded-full bg-white px-4 text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-100">
+          <UButton
+            href="tel:+79892005153" color="neutral" size="md" variant="ghost" icon="i-lucide-phone"
+            class="h-9 rounded-full bg-white px-4 text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-100"
+          >
             +7 (989) 200-51-53
           </UButton>
         </div>
@@ -129,9 +134,11 @@ function openAuthModal() {
 
     <div>
       <UContainer class="flex items-center gap-3 py-3">
-        <UButton icon="i-lucide-menu" color="neutral" variant="ghost" square
+        <UButton
+          icon="i-lucide-menu" color="neutral" variant="ghost" square
           class="rounded-full text-slate-700 transition hover:bg-slate-100 lg:hidden" aria-label="Открыть меню"
-          @click="isMobileMenuOpen = true" />
+          @click="isMobileMenuOpen = true"
+        />
 
         <NuxtLink to="/" class="mr-auto mr-4 flex min-w-0 items-center gap-3">
           <img src="/logo.webp" alt="logo" class="h-11 w-11 rounded-2xl ring-1 ring-slate-200">
@@ -144,15 +151,19 @@ function openAuthModal() {
         </NuxtLink>
 
         <div class="hidden flex-1 items-center gap-3 lg:flex">
-          <UButton :to="isSale ? '/shop/catalog' : '/categories'" icon="i-lucide-layout-grid" color="neutral"
+          <UButton
+            :to="isSale ? '/shop/catalog' : '/categories'" icon="i-lucide-layout-grid" color="neutral"
             variant="solid"
-            class="h-10 rounded-full bg-primary-500 px-4 text-white shadow-sm transition hover:bg-primary-400">
+            class="h-10 rounded-full bg-primary-500 px-4 text-white shadow-sm transition hover:bg-primary-400"
+          >
             Каталог
           </UButton>
 
-          <button type="button"
+          <button
+            type="button"
             class="flex h-11 flex-1 items-center justify-between rounded-full border border-slate-200 bg-white px-2 text-left text-sm text-slate-500 transition hover:border-primary/30 hover:text-slate-900 hover:shadow-md"
-            aria-label="Открыть поиск" @click="isSearchOpen = true">
+            aria-label="Открыть поиск" @click="isSearchOpen = true"
+          >
             <div class="flex min-w-0 items-center gap-3">
               <span class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500">
                 <UIcon name="i-lucide-search" class="size-4 shrink-0" />
@@ -163,83 +174,111 @@ function openAuthModal() {
         </div>
 
         <div class="hidden items-center gap-1 md:flex">
-          <UButton :to="favoritesTo" color="neutral" variant="ghost" icon="i-lucide-heart"
-            class="h-9 rounded-full px-3 text-slate-600 transition hover:bg-white hover:text-slate-950">
+          <UButton
+            :to="favoritesTo" color="neutral" variant="ghost" icon="i-lucide-heart"
+            class="h-9 rounded-full px-3 text-slate-600 transition hover:bg-white hover:text-slate-950"
+          >
             Избранное
             <UBadge size="sm" color="neutral" variant="subtle" class="rounded-full">
               {{ favoriteCount }}
             </UBadge>
           </UButton>
 
-          <UButton :to="cartTo" color="neutral" variant="ghost" icon="i-lucide-shopping-cart"
-            class="h-9 rounded-full px-3 text-slate-600 transition hover:bg-white hover:text-slate-950">
+          <UButton
+            :to="cartTo" color="neutral" variant="ghost" icon="i-lucide-shopping-cart"
+            class="h-9 rounded-full px-3 text-slate-600 transition hover:bg-white hover:text-slate-950"
+          >
             Корзина
             <UBadge size="sm" color="primary" variant="soft" class="rounded-full">
               {{ cartCount }}
             </UBadge>
           </UButton>
 
-          <UDropdownMenu v-if="authStore.isAuth" :items="accountMenuItems" :content="{
-            align: 'end',
-            sideOffset: 8
-          }" :ui="{
-            content: 'min-w-56 rounded-2xl'
-          }">
-            <UButton color="neutral" variant="ghost" icon="i-lucide-user-round" trailing-icon="i-lucide-chevron-down"
-              class="h-9 rounded-full px-3 text-slate-600 transition hover:bg-white hover:text-slate-950">
+          <UDropdownMenu
+            v-if="authStore.isAuth" :items="accountMenuItems" :content="{
+              align: 'end',
+              sideOffset: 8
+            }" :ui="{
+              content: 'min-w-56 rounded-2xl'
+            }"
+          >
+            <UButton
+              color="neutral" variant="ghost" icon="i-lucide-user-round" trailing-icon="i-lucide-chevron-down"
+              class="h-9 rounded-full px-3 text-slate-600 transition hover:bg-white hover:text-slate-950"
+            >
               {{ accountButtonLabel }}
             </UButton>
           </UDropdownMenu>
 
-          <UButton v-else color="neutral" variant="ghost" icon="i-lucide-user-round"
+          <UButton
+            v-else color="neutral" variant="ghost" icon="i-lucide-user-round"
             class="h-9 rounded-full px-3 text-slate-600 transition hover:bg-white hover:text-slate-950"
-            @click="openAuthModal">
+            @click="openAuthModal"
+          >
             Войти
           </UButton>
         </div>
 
         <div class="flex items-center gap-2 md:hidden">
-          <UButton :to="favoritesTo" color="neutral" variant="ghost" icon="i-lucide-heart" square
-            class="relative rounded-full text-slate-700" aria-label="Избранное">
-            <UBadge size="sm" color="primary" variant="solid"
-              class="pointer-events-none absolute -right-1 -top-1 size-5 rounded-full justify-center p-0 shadow-sm">
+          <UButton
+            :to="favoritesTo" color="neutral" variant="ghost" icon="i-lucide-heart" square
+            class="relative rounded-full text-slate-700" aria-label="Избранное"
+          >
+            <UBadge
+              size="sm" color="primary" variant="solid"
+              class="pointer-events-none absolute -right-1 -top-1 size-5 rounded-full justify-center p-0 shadow-sm"
+            >
               {{ favoriteCount }}
             </UBadge>
           </UButton>
-          <UButton :to="cartTo" color="neutral" variant="ghost" icon="i-lucide-shopping-cart" square
-            class="relative rounded-full text-slate-700" aria-label="Корзина">
-            <UBadge size="sm" color="primary" variant="solid"
-              class="pointer-events-none absolute -right-1 -top-1 size-5 rounded-full justify-center p-0 shadow-sm">
+          <UButton
+            :to="cartTo" color="neutral" variant="ghost" icon="i-lucide-shopping-cart" square
+            class="relative rounded-full text-slate-700" aria-label="Корзина"
+          >
+            <UBadge
+              size="sm" color="primary" variant="solid"
+              class="pointer-events-none absolute -right-1 -top-1 size-5 rounded-full justify-center p-0 shadow-sm"
+            >
               {{ cartCount }}
             </UBadge>
           </UButton>
 
-          <UDropdownMenu v-if="authStore.isAuth" :items="accountMenuItems" :content="{
-            align: 'end',
-            sideOffset: 8
-          }" :ui="{
-            content: 'min-w-56 rounded-2xl'
-          }">
-            <UButton color="neutral" variant="ghost" icon="i-lucide-user-round" class="rounded-full text-slate-700"
-              aria-label="Кабинет" />
+          <UDropdownMenu
+            v-if="authStore.isAuth" :items="accountMenuItems" :content="{
+              align: 'end',
+              sideOffset: 8
+            }" :ui="{
+              content: 'min-w-56 rounded-2xl'
+            }"
+          >
+            <UButton
+              color="neutral" variant="ghost" icon="i-lucide-user-round" class="rounded-full text-slate-700"
+              aria-label="Кабинет"
+            />
           </UDropdownMenu>
 
-          <UButton v-else color="neutral" variant="ghost" icon="i-lucide-user-round" class="rounded-full text-slate-700"
-            aria-label="Войти" @click="openAuthModal" />
+          <UButton
+            v-else color="neutral" variant="ghost" icon="i-lucide-user-round" class="rounded-full text-slate-700"
+            aria-label="Войти" @click="openAuthModal"
+          />
         </div>
       </UContainer>
     </div>
 
     <div class="lg:hidden">
       <UContainer class="flex items-center gap-2 pb-2 pt-0">
-        <UButton :to="isSale ? '/shop/catalog' : '/categories'" icon="i-lucide-layout-grid" color="neutral"
-          class="rounded-full bg-primary-500 text-white shadow-sm active:bg-primary-400">
+        <UButton
+          :to="isSale ? '/shop/catalog' : '/categories'" icon="i-lucide-layout-grid" color="neutral"
+          class="rounded-full bg-primary-500 text-white shadow-sm active:bg-primary-400"
+        >
           Каталог
         </UButton>
 
-        <button type="button"
+        <button
+          type="button"
           class="flex h-10 flex-1 items-center justify-between rounded-full border border-slate-200 bg-white px-4 text-left text-sm text-slate-500"
-          aria-label="Открыть поиск" @click="isSearchOpen = true">
+          aria-label="Открыть поиск" @click="isSearchOpen = true"
+        >
           <div class="flex min-w-0 items-center gap-2">
             <UIcon name="i-lucide-search" class="size-4 shrink-0 text-slate-400" />
             <span>Поиск по товарам</span>
@@ -250,7 +289,9 @@ function openAuthModal() {
 
     <SearchProductsModal v-model:open="isSearchOpen" />
 
-    <MobileMenuSlideover v-model:open="isMobileMenuOpen" :current-path="route.path"
-      :navigation-items="navigationItems" />
+    <MobileMenuSlideover
+      v-model:open="isMobileMenuOpen" :current-path="route.path"
+      :navigation-items="navigationItems"
+    />
   </header>
 </template>

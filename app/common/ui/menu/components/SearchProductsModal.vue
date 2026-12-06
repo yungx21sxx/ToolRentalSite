@@ -620,52 +620,52 @@ const overlayUi = computed(() => {
               </div>
 
               <div class="divide-y divide-default">
-              <button
-                v-for="item in items"
-                :key="item.id"
-                type="button"
-                class="flex w-full items-center gap-3 py-3 text-left transition first:pt-1 hover:bg-elevated/40"
-                @click="handleProductClick(item.id)"
-              >
-                <div class="size-16 shrink-0 overflow-hidden rounded-2xl bg-[#f7f4f2]">
-                  <img
-                    v-if="item.photo"
-                    :src="item.photo"
-                    :alt="item.name"
-                    class="size-full aspect-square object-cover"
-                    loading="lazy"
-                  >
-                  <div
-                    v-else
-                    class="relative flex size-full flex-col items-center justify-center gap-1 bg-[#f7f4f2]"
-                  >
-                    <div class="absolute size-10 rounded-full bg-primary/15 blur-xl" />
-                    <div class="relative flex size-8 items-center justify-center rounded-xl border border-primary/15 bg-white/90 shadow-sm">
-                      <UIcon name="i-lucide-image" class="size-4 text-primary" />
+                <button
+                  v-for="item in items"
+                  :key="item.id"
+                  type="button"
+                  class="flex w-full items-center gap-3 py-3 text-left transition first:pt-1 hover:bg-elevated/40"
+                  @click="handleProductClick(item.id)"
+                >
+                  <div class="size-16 shrink-0 overflow-hidden rounded-2xl bg-[#f7f4f2]">
+                    <img
+                      v-if="item.photo"
+                      :src="item.photo"
+                      :alt="item.name"
+                      class="size-full aspect-square object-cover"
+                      loading="lazy"
+                    >
+                    <div
+                      v-else
+                      class="relative flex size-full flex-col items-center justify-center gap-1 bg-[#f7f4f2]"
+                    >
+                      <div class="absolute size-10 rounded-full bg-primary/15 blur-xl" />
+                      <div class="relative flex size-8 items-center justify-center rounded-xl border border-primary/15 bg-white/90 shadow-sm">
+                        <UIcon name="i-lucide-image" class="size-4 text-primary" />
+                      </div>
+                      <span class="relative text-[10px] font-medium leading-none text-muted">нет фото</span>
                     </div>
-                    <span class="relative text-[10px] font-medium leading-none text-muted">нет фото</span>
                   </div>
-                </div>
 
-                <div class="min-w-0 flex-1">
-                  <p class="truncate text-[11px] uppercase tracking-[0.06em] text-muted">
-                    {{ item.categoryName }}
-                  </p>
-                  <p class="mt-1 line-clamp-2 text-sm font-semibold leading-5 text-highlighted">
-                    {{ item.name }}
-                  </p>
-                </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-[11px] uppercase tracking-[0.06em] text-muted">
+                      {{ item.categoryName }}
+                    </p>
+                    <p class="mt-1 line-clamp-2 text-sm font-semibold leading-5 text-highlighted">
+                      {{ item.name }}
+                    </p>
+                  </div>
 
-                <div class="shrink-0 text-right">
-                  <p class="text-[10px] uppercase tracking-[0.06em] text-muted">
-                    {{ mode === 'sale' ? 'Цена' : 'Сутки' }}
-                  </p>
-                  <p class="mt-1 text-sm font-semibold leading-none text-primary">
-                    {{ new Intl.NumberFormat('ru-RU').format(item.dailyPrice) }}
-                    <span class="text-xs font-medium text-muted">руб</span>
-                  </p>
-                </div>
-              </button>
+                  <div class="shrink-0 text-right">
+                    <p class="text-[10px] uppercase tracking-[0.06em] text-muted">
+                      {{ mode === 'sale' ? 'Цена' : 'Сутки' }}
+                    </p>
+                    <p class="mt-1 text-sm font-semibold leading-none text-primary">
+                      {{ new Intl.NumberFormat('ru-RU').format(item.dailyPrice) }}
+                      <span class="text-xs font-medium text-muted">руб</span>
+                    </p>
+                  </div>
+                </button>
               </div>
 
               <div

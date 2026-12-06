@@ -110,7 +110,7 @@ function searchUsersByFullName<T extends {
   if (!terms.length) {
     const needle = normalizeSearchText(query)
 
-    return users.filter(user => {
+    return users.filter((user) => {
       return [user.name, user.surname, user.patronymic]
         .some(part => normalizeSearchText(part).includes(needle))
     })

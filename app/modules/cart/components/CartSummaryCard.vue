@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import type { RentalPoint } from '#shared/types/client/response/categories-init.response'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { CartResponseSummary } from '#shared/types/client/response/cart.response'
+import type { RentalPoint } from '#shared/types/client/response/categories-init.response'
 import type { ShopCartResponseSummary } from '#shared/types/client/response/shop-cart.response'
 
 import { computed } from 'vue'
-import { formatPrice } from '~/common/utils/prices'
 import { useNotificationStore } from '~/common/notifications/useNotifications'
+import { formatPrice } from '~/common/utils/prices'
 
 const props = defineProps<{
   mode?: 'rent' | 'sale'

@@ -91,11 +91,11 @@ const commandGroups = computed<CommandPaletteGroup[]>(() => {
         return actionPaths.has(item.to)
           ? []
           : [{
-            label: item.label,
-            description: item.description,
-            icon: item.icon,
-            to: item.to
-          }]
+              label: item.label,
+              description: item.description,
+              icon: item.icon,
+              to: item.to
+            }]
       }
 
       return item.children
@@ -212,11 +212,13 @@ watch(
 <template>
   <UApp>
     <div class="flex min-h-screen flex-1" :class="!isMobile && 'bg-neutral-50'">
-      <USlideover v-if="isMobile" v-model:open="open" side="left" :ui="{
-        content: 'max-w-sm bg-neutral-50',
-        header: 'bg-neutral-50',
-        body: 'bg-neutral-50 p-4'
-      }">
+      <USlideover
+        v-if="isMobile" v-model:open="open" side="left" :ui="{
+          content: 'max-w-sm bg-neutral-50',
+          header: 'bg-neutral-50',
+          body: 'bg-neutral-50 p-4'
+        }"
+      >
         <template #header>
           <div class="flex min-w-0 items-center w-full justify-between gap-3">
             <NuxtLink to="/admin" class="flex min-w-0 items-center gap-3">
@@ -227,28 +229,36 @@ watch(
               </div>
             </NuxtLink>
 
-            <UButton color="neutral" variant="ghost" icon="i-lucide-x" square class="rounded-full"
-              aria-label="Закрыть меню" @click="closeSidebar" />
+            <UButton
+              color="neutral" variant="ghost" icon="i-lucide-x" square class="rounded-full"
+              aria-label="Закрыть меню" @click="closeSidebar"
+            />
           </div>
         </template>
 
         <template #body>
           <div class="flex h-full flex-col gap-4">
             <div v-if="auth.user" class="rounded-xl border border-default bg-white px-2.5 py-2">
-              <UUser :name="userName" :description="userMeta" :avatar="{ text: userInitials }" size="md" :ui="{
-                root: 'min-w-0',
-                wrapper: 'min-w-0',
-                name: 'truncate',
-                description: 'truncate'
-              }" />
+              <UUser
+                :name="userName" :description="userMeta" :avatar="{ text: userInitials }" size="md" :ui="{
+                  root: 'min-w-0',
+                  wrapper: 'min-w-0',
+                  name: 'truncate',
+                  description: 'truncate'
+                }"
+              />
             </div>
 
-            <UNavigationMenu :items="items" orientation="vertical"
-              :ui="{ link: 'p-2 overflow-hidden rounded-xl', separator: 'hidden' }" />
+            <UNavigationMenu
+              :items="items" orientation="vertical"
+              :ui="{ link: 'p-2 overflow-hidden rounded-xl', separator: 'hidden' }"
+            />
 
             <div class="mt-auto">
-              <UButton to="/" color="neutral" variant="outline" icon="i-lucide-house" block
-                class="justify-center rounded-xl" @click="closeSidebar">
+              <UButton
+                to="/" color="neutral" variant="outline" icon="i-lucide-house" block
+                class="justify-center rounded-xl" @click="closeSidebar"
+              >
                 На сайт
               </UButton>
             </div>
@@ -256,9 +266,11 @@ watch(
         </template>
       </USlideover>
 
-      <USidebar v-else v-model:open="open" variant="inset" collapsible="offcanvas" side="left" :ui="{
-        container: 'h-full'
-      }">
+      <USidebar
+        v-else v-model:open="open" variant="inset" collapsible="offcanvas" side="left" :ui="{
+          container: 'h-full'
+        }"
+      >
         <template #header>
           <NuxtLink to="/admin" class="flex min-w-0 items-center gap-3">
             <img src="/logo.webp" alt="logo" class="h-11 w-11">
@@ -269,12 +281,16 @@ watch(
           </NuxtLink>
         </template>
 
-        <UNavigationMenu :items="items" orientation="vertical"
-          :ui="{ link: 'px-1.5 overflow-hidden rounded-xl', separator: 'hidden' }" />
+        <UNavigationMenu
+          :items="items" orientation="vertical"
+          :ui="{ link: 'px-1.5 overflow-hidden rounded-xl', separator: 'hidden' }"
+        />
 
         <template #footer>
-          <UButton to="/" color="neutral" variant="outline" icon="i-lucide-house" block
-            class="w-full justify-center rounded-xl">
+          <UButton
+            to="/" color="neutral" variant="outline" icon="i-lucide-house" block
+            class="w-full justify-center rounded-xl"
+          >
             На сайт
           </UButton>
         </template>
@@ -283,10 +299,13 @@ watch(
       <div class="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-white">
         <div
           class="fixed top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-neutral-200 bg-white px-4"
-          :class="!isMobile && open ? 'right-0 left-64' : 'inset-x-0'">
+          :class="!isMobile && open ? 'right-0 left-64' : 'inset-x-0'"
+        >
           <div class="flex min-w-0 items-center gap-3">
-            <UButton icon="i-lucide-panel-left" color="neutral" :variant="isMobile ? 'soft' : 'ghost'"
-              class="rounded-full" aria-label="Открыть меню" @click="open = !open" />
+            <UButton
+              icon="i-lucide-panel-left" color="neutral" :variant="isMobile ? 'soft' : 'ghost'"
+              class="rounded-full" aria-label="Открыть меню" @click="open = !open"
+            />
 
             <div class="min-w-0">
               <p class="text-xs font-medium uppercase tracking-wide text-muted">
@@ -299,9 +318,11 @@ watch(
           </div>
 
           <div class="flex shrink-0 items-center gap-1">
-            <button type="button"
+            <button
+              type="button"
               class="inline-flex xl:w-[400px] items-center justify-center xl:justify-start gap-2 rounded-full bg-neutral-100 text-sm text-muted transition hover:bg-neutral-200/80 hover:text-highlighted"
-              :class="isMobile ? 'size-9' : 'h-9 ps-3 pe-2'" aria-label="Команды" @click="searchOpen = true">
+              :class="isMobile ? 'size-9' : 'h-9 ps-3 pe-2'" aria-label="Команды" @click="searchOpen = true"
+            >
               <UIcon name="i-lucide-search" class="size-4 shrink-0" />
               <span v-if="!isMobile">Команды</span>
               <span v-if="!isMobile" class="ms-1 flex items-center gap-0.5">
@@ -310,13 +331,17 @@ watch(
               </span>
             </button>
 
-            <UButton to="/" color="neutral" variant="ghost" trailing-icon="i-lucide-arrow-up-right"
-              class="hidden rounded-full px-2.5 text-muted sm:inline-flex">
+            <UButton
+              to="/" color="neutral" variant="ghost" trailing-icon="i-lucide-arrow-up-right"
+              class="hidden rounded-full px-2.5 text-muted sm:inline-flex"
+            >
               На сайт
             </UButton>
 
-            <div v-if="!isMobile && auth.user"
-              class="ms-2 flex min-w-0 items-center gap-2.5 border-s border-default ps-3">
+            <div
+              v-if="!isMobile && auth.user"
+              class="ms-2 flex min-w-0 items-center gap-2.5 border-s border-default ps-3"
+            >
               <UAvatar :text="userInitials" size="sm" color="primary" />
               <div class="min-w-0 leading-tight">
                 <p class="max-w-40 truncate text-sm font-medium text-highlighted">
@@ -336,8 +361,10 @@ watch(
       </div>
     </div>
 
-    <UDashboardSearch v-model:open="searchOpen" :groups="commandGroups" :color-mode="false" preserve-group-order
-      placeholder="Страница или действие..." title="Команды" description="Переходы по разделам и быстрые действия" />
+    <UDashboardSearch
+      v-model:open="searchOpen" :groups="commandGroups" :color-mode="false" preserve-group-order
+      placeholder="Страница или действие..." title="Команды" description="Переходы по разделам и быстрые действия"
+    />
     <AuthModal />
   </UApp>
 </template>

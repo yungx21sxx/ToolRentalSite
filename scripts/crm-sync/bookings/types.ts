@@ -1,11 +1,11 @@
-export type BookingListResponse = {
+export interface BookingListResponse {
   data: Array<{
     id: number
-    //итоговая сумма, записывай в totalCost
+    // итоговая сумма, записывай в totalCost
     sum: number
-    //итоговая сумма со скидкой, пиши ее в saleTotalCost
+    // итоговая сумма со скидкой, пиши ее в saleTotalCost
     sum_real: number
-    //сумма самой скидки, пиши ее в saleAmount
+    // сумма самой скидки, пиши ее в saleAmount
     sum_discount: number
     sum_additional_service: number
     sum_inventory: number
@@ -44,9 +44,9 @@ export type BookingListResponse = {
       is_accepted: boolean
       is_returned: boolean
     }
-      //пользователь генерируй и линкуй к брони сразу по данным из этой сущности
+    // пользователь генерируй и линкуй к брони сразу по данным из этой сущности
     human: {
-       //этот id записывай в externalId
+      // этот id записывай в externalId
       id: number
       number: number
       address: any
@@ -66,7 +66,7 @@ export type BookingListResponse = {
         guid: string
         male: any
         fio: string
-        //ФИО это 3 поля снизу
+        // ФИО это 3 поля снизу
         name: string
         surname: string
         patro?: string
@@ -76,7 +76,7 @@ export type BookingListResponse = {
       company: any
       contacts: Array<{
         id: number
-        //тут лежит номер телефона пользователя, бери его от сюда
+        // тут лежит номер телефона пользователя, бери его от сюда
         value: string
         contact_type: {
           id: number
@@ -113,7 +113,7 @@ export type BookingListResponse = {
     currency: any
     inventories: Array<{
       id: number
-      //этот id соответвует externalId у нас на товара, прилинковывай товары к брони по нему
+      // этот id соответвует externalId у нас на товара, прилинковывай товары к брони по нему
       inventory_id: number
       count: number
       is_group: boolean
@@ -151,12 +151,12 @@ export type BookingListResponse = {
       brokens: Array<any>
     }>
     kits: Array<any>
-    //это наша таблица extraServices, пиши в нее данные от сюда, их id игнорируй
+    // это наша таблица extraServices, пиши в нее данные от сюда, их id игнорируй
     additional_services: Array<{
       id: number
       additional_service: {
         id: number
-        //тупо эти 2 поля записывай
+        // тупо эти 2 поля записывай
         title: string
         price: number
       }
@@ -214,7 +214,7 @@ export type BookingListResponse = {
   meta: {
     current_page: number
     from: number
-    //бери от сюда последнюю страницу и перебирай их по очереди
+    // бери от сюда последнюю страницу и перебирай их по очереди
     last_page: number
     links: Array<{
       url?: string

@@ -109,7 +109,7 @@ export async function createCheckoutBooking({
     where: {
       id: bookingPickupPointId
     },
-      select: {
+    select: {
       id: true,
       label: true
     }

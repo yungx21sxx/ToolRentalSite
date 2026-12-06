@@ -98,28 +98,38 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
     <div>
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <UFormField label="Категория">
-          <USelect v-model="categoryModel" :items="categoryOptions" value-key="value" label-key="label"
-            class="w-full" />
+          <USelect
+            v-model="categoryModel" :items="categoryOptions" value-key="value" label-key="label"
+            class="w-full"
+          />
         </UFormField>
 
         <UFormField label="Подкатегория">
-          <USelect v-model="subcategoryModel" :items="subcategoryOptions" value-key="value" label-key="label"
-            class="w-full" :disabled="subcategoryOptions.length <= 1" />
+          <USelect
+            v-model="subcategoryModel" :items="subcategoryOptions" value-key="value" label-key="label"
+            class="w-full" :disabled="subcategoryOptions.length <= 1"
+          />
         </UFormField>
 
         <UFormField label="Пункт выдачи">
-          <USelect v-model="rentalPointModel" :items="rentalPointOptions" value-key="value" label-key="label"
-            class="w-full" />
+          <USelect
+            v-model="rentalPointModel" :items="rentalPointOptions" value-key="value" label-key="label"
+            class="w-full"
+          />
         </UFormField>
 
         <UFormField label="Статус">
-          <USelect v-model="statusModel" :items="saleOrderStatusOptions" value-key="value" label-key="label"
-            class="w-full" />
+          <USelect
+            v-model="statusModel" :items="saleOrderStatusOptions" value-key="value" label-key="label"
+            class="w-full"
+          />
         </UFormField>
 
         <UFormField label="На странице">
-          <USelect v-model="pageSizeModel" :items="pageSizeOptions" value-key="value" label-key="label"
-            class="w-full" />
+          <USelect
+            v-model="pageSizeModel" :items="pageSizeOptions" value-key="value" label-key="label"
+            class="w-full"
+          />
         </UFormField>
       </div>
 
@@ -133,8 +143,10 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
             Обновить
           </UButton>
 
-          <UButton color="neutral" variant="ghost" :disabled="!hasActiveFilters"
-            @click="saleOrdersTableStore.resetFilters">
+          <UButton
+            color="neutral" variant="ghost" :disabled="!hasActiveFilters"
+            @click="saleOrdersTableStore.resetFilters"
+          >
             Сбросить
           </UButton>
         </div>
@@ -159,8 +171,10 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
     </div>
 
     <div v-else class="rounded-2xl border border-default bg-default shadow-sm">
-      <UTable v-model:sorting="sortingModel" :data="rows" :columns="adminSaleOrdersTableColumns" :loading="pending"
-        :sorting-options="{ manualSorting: true }" empty="Продажи не найдены" class="w-full">
+      <UTable
+        v-model:sorting="sortingModel" :data="rows" :columns="adminSaleOrdersTableColumns" :loading="pending"
+        :sorting-options="{ manualSorting: true }" empty="Продажи не найдены" class="w-full"
+      >
         <template #createdAt-cell="{ row }">
           <div class="min-w-[140px] text-sm text-highlighted">
             {{ formatDate(row.original.createdAt) }}
@@ -169,8 +183,10 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
 
         <template #userFullName-cell="{ row }">
           <div class="min-w-[220px]">
-            <NuxtLink v-if="row.original.userId" :to="`/admin/users/${row.original.userId}`"
-              class="font-medium text-primary hover:underline">
+            <NuxtLink
+              v-if="row.original.userId" :to="`/admin/users/${row.original.userId}`"
+              class="font-medium text-primary hover:underline"
+            >
               {{ row.original.userFullName }}
             </NuxtLink>
             <span v-else class="font-medium text-highlighted">
@@ -194,8 +210,8 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
         <template #pickupPointLabel-cell="{ row }">
           <div class="min-w-[240px] space-y-1">
             <div class="text-sm font-medium text-highlighted">
-              {{ row.original.type === 'Delivery' ? (row.original.deliveryAddress || 'Адрес не указан') :
-                row.original.pickupPointLabel }}
+              {{ row.original.type === 'Delivery' ? (row.original.deliveryAddress || 'Адрес не указан')
+                : row.original.pickupPointLabel }}
             </div>
             <div class="text-xs text-muted">
               {{ row.original.type === 'Delivery' ? 'Адрес доставки' : 'Пункт выдачи' }}
@@ -204,8 +220,10 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
         </template>
 
         <template #status-cell="{ row }">
-          <span class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
-            :class="saleOrderStatusMap[row.original.status].className">
+          <span
+            class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
+            :class="saleOrderStatusMap[row.original.status].className"
+          >
             {{ saleOrderStatusMap[row.original.status].label }}
           </span>
         </template>
@@ -259,8 +277,10 @@ function getTypeLabel(type: 'Delivery' | 'SelfPickup') {
           Страница {{ meta.page }} из {{ meta.pageCount }}
         </p>
 
-        <UPagination :page="page" :items-per-page="meta.pageSize" :total="meta.total"
-          @update:page="saleOrdersTableStore.setPage" />
+        <UPagination
+          :page="page" :items-per-page="meta.pageSize" :total="meta.total"
+          @update:page="saleOrdersTableStore.setPage"
+        />
       </div>
     </div>
   </section>

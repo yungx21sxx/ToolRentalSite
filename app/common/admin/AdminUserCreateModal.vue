@@ -9,13 +9,13 @@ withDefaults(defineProps<{
   linkExistingLabel: 'Привязать к брони'
 })
 
-const open = defineModel<boolean>('open', {
-  default: false
-})
-
 const emit = defineEmits<{
   success: [user: AdminCreatedUser]
 }>()
+
+const open = defineModel<boolean>('open', {
+  default: false
+})
 
 function onSuccess(user: AdminCreatedUser) {
   open.value = false

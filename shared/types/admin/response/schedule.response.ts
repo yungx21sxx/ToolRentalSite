@@ -48,4 +48,3 @@ export interface AdminScheduleEmployeesResponse {
 export interface AdminScheduleUpsertResponse {
   id: string
 }
-

@@ -86,69 +86,69 @@ async function submit() {
       </p>
 
       <div class="grid gap-4 lg:grid-cols-2">
-      <UFormField label="Короткое название">
-        <UInput
-          v-model="state.label"
-          placeholder="Например, Широкая 23/1А"
-          size="lg"
-          class="w-full"
-          :disabled="isSubmitting"
-        />
-      </UFormField>
+        <UFormField label="Короткое название">
+          <UInput
+            v-model="state.label"
+            placeholder="Например, Широкая 23/1А"
+            size="lg"
+            class="w-full"
+            :disabled="isSubmitting"
+          />
+        </UFormField>
 
-      <UFormField label="Полный адрес">
-        <UInput
-          v-model="state.address"
-          placeholder="Станица Новотитаровская, Широкая улица, 23/1А"
-          size="lg"
-          class="w-full"
-          :disabled="isSubmitting"
-        />
-      </UFormField>
+        <UFormField label="Полный адрес">
+          <UInput
+            v-model="state.address"
+            placeholder="Станица Новотитаровская, Широкая улица, 23/1А"
+            size="lg"
+            class="w-full"
+            :disabled="isSubmitting"
+          />
+        </UFormField>
 
-      <UFormField label="Широта">
-        <UInput
-          v-model="state.lat"
-          placeholder="45.231847"
-          size="lg"
-          class="w-full"
-          :disabled="isSubmitting"
-        />
-      </UFormField>
+        <UFormField label="Широта">
+          <UInput
+            v-model="state.lat"
+            placeholder="45.231847"
+            size="lg"
+            class="w-full"
+            :disabled="isSubmitting"
+          />
+        </UFormField>
 
-      <UFormField label="Долгота">
-        <UInput
-          v-model="state.lng"
-          placeholder="38.998182"
-          size="lg"
-          class="w-full"
-          :disabled="isSubmitting"
-        />
-      </UFormField>
-    </div>
+        <UFormField label="Долгота">
+          <UInput
+            v-model="state.lng"
+            placeholder="38.998182"
+            size="lg"
+            class="w-full"
+            :disabled="isSubmitting"
+          />
+        </UFormField>
+      </div>
 
-    <UAlert
-      v-if="submitError"
-      color="error"
-      variant="soft"
-      icon="i-lucide-circle-alert"
-      class="mt-4"
-      :description="submitError"
-    />
-
-    <div class="mt-4 flex flex-wrap gap-3">
-      <UButton
-        type="button"
-        color="primary"
+      <UAlert
+        v-if="submitError"
+        color="error"
         variant="soft"
-        icon="i-lucide-plus"
-        class="rounded-2xl"
-        :loading="isSubmitting"
-        @click="submit"
-      >
-        Создать пункт проката
-      </UButton>
-    </div>
+        icon="i-lucide-circle-alert"
+        class="mt-4"
+        :description="submitError"
+      />
+
+      <div class="mt-4 flex flex-wrap gap-3">
+        <UButton
+          type="button"
+          color="primary"
+          variant="soft"
+          icon="i-lucide-plus"
+          class="rounded-2xl"
+          :loading="isSubmitting"
+          @click="submit"
+        >
+          Создать пункт проката
+        </UButton>
+      </div>
     </template>
   </UAccordion>
 </template>

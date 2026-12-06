@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { AdminCreatedUser } from '#shared/types/admin/user-crud'
 import type { AdminUserSearchItemResponse } from '#shared/types/admin/response/user-search-response'
+import type { AdminCreatedUser } from '#shared/types/admin/user-crud'
 
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'

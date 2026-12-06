@@ -90,7 +90,6 @@ export interface CRMInventoryPageResponse {
   }
 }
 
-
 export interface CRMInventoryItemResponse {
   data: {
     id: number

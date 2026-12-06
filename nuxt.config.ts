@@ -9,7 +9,7 @@ export default defineNuxtConfig({
     maxBotToken: process.env.MAX_BOT_TOKEN,
     maxChatId: process.env.MAX_CHAT_ID,
     ymapsApiKey: process.env.YMAPS_API_KEY,
-    orsApiKey: process.env.ORS_API_KEY,
+    orsApiKey: process.env.ORS_API_KEY
   },
   modules: [
     '@nuxt/ui',
@@ -20,10 +20,10 @@ export default defineNuxtConfig({
     '@nuxtjs/google-fonts',
     'nuxt-charts',
     '@nuxtjs/seo',
-    'vue-yandex-maps/nuxt',
+    'vue-yandex-maps/nuxt'
   ],
   yandexMaps: {
-    apikey: process.env.YMAPS_API_KEY,
+    apikey: process.env.YMAPS_API_KEY
   },
   site: {
     url: SITE_URL,

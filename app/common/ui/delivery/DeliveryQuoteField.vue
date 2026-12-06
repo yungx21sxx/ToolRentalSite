@@ -52,9 +52,12 @@ const savedAddressText = computed(() => {
 })
 
 const fieldError = computed(() => {
-  if (quoteError.value) return quoteError.value
-  if (props.error) return props.error
-  if (model.value) return false
+  if (quoteError.value)
+    return quoteError.value
+  if (props.error)
+    return props.error
+  if (model.value)
+    return false
   return undefined
 })
 

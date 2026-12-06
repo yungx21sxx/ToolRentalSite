@@ -1,8 +1,4 @@
 <script lang="ts">
-const lastCreatedShiftTimes = {
-  startTime: '09:00',
-  endTime: '18:00'
-}
 </script>
 
 <script lang="ts" setup>
@@ -24,17 +20,6 @@ import {
   timeToMinutes
 } from '../utils/schedule-time'
 
-interface FormError {
-  name: 'rentalPointId' | 'startTime' | 'endTime'
-  message: string
-}
-
-interface ShiftFormState {
-  rentalPointId: string
-  startTime: string
-  endTime: string
-}
-
 const props = defineProps<{
   employeeId: string
   date: string
@@ -48,6 +33,22 @@ const emit = defineEmits<{
   saved: []
   cancel: []
 }>()
+
+const lastCreatedShiftTimes = {
+  startTime: '09:00',
+  endTime: '18:00'
+}
+
+interface FormError {
+  name: 'rentalPointId' | 'startTime' | 'endTime'
+  message: string
+}
+
+interface ShiftFormState {
+  rentalPointId: string
+  startTime: string
+  endTime: string
+}
 
 const pointOptions = computed(() => {
   const allowed = new Set(props.allowedPointIds)

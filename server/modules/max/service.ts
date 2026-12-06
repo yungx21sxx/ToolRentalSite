@@ -3,12 +3,12 @@ import type {
   OverdueBookingNotificationParams,
   SaleOrderNotificationParams
 } from '#server/modules/notifications/messages'
+import { maxFetch } from '#server/modules/max/client'
 import {
   buildBookingNotificationMessage,
   buildOverdueBookingNotificationMessage,
   buildSaleOrderNotificationMessage
 } from '#server/modules/notifications/messages'
-import { maxFetch } from '#server/modules/max/client'
 
 async function sendMaxMessage(text: string) {
   const config = useRuntimeConfig()

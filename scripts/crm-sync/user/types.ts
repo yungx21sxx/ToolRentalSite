@@ -1,4 +1,4 @@
-export type UserListResponse = {
+export interface UserListResponse {
   data: Array<{
     id: number
     number: number

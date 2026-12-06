@@ -98,273 +98,273 @@ function defaultVisibleColumnIds(saleOnly: boolean) {
 
 function createAdminProductsTableStore(storeId: string, saleOnly = false) {
   return defineStore(storeId, () => {
-  const page = ref(DEFAULT_PAGE)
-  const pageSize = ref(DEFAULT_PAGE_SIZE)
-  const rawSearchQuery = ref('')
-  const debouncedSearchQuery = ref('')
-  const categoryUUID = ref<string | null>(null)
-  const subcategoryUUID = ref<string | null>(null)
-  const rentPointUUIDs = ref<string[]>([])
-  const forRent = ref(false)
-  const forSale = ref(saleOnly)
-  const isFiltersOpen = ref(false)
-  const visibleColumnIds = ref(defaultVisibleColumnIds(saleOnly))
-  const sortBy = ref<AdminProductsSortBy>('default')
-  const filterOptions = ref<AdminProductTableFiltersResponse>({
-    categories: [],
-    rentalPoints: []
-  })
+    const page = ref(DEFAULT_PAGE)
+    const pageSize = ref(DEFAULT_PAGE_SIZE)
+    const rawSearchQuery = ref('')
+    const debouncedSearchQuery = ref('')
+    const categoryUUID = ref<string | null>(null)
+    const subcategoryUUID = ref<string | null>(null)
+    const rentPointUUIDs = ref<string[]>([])
+    const forRent = ref(false)
+    const forSale = ref(saleOnly)
+    const isFiltersOpen = ref(false)
+    const visibleColumnIds = ref(defaultVisibleColumnIds(saleOnly))
+    const sortBy = ref<AdminProductsSortBy>('default')
+    const filterOptions = ref<AdminProductTableFiltersResponse>({
+      categories: [],
+      rentalPoints: []
+    })
 
-  let searchTimeoutId: ReturnType<typeof setTimeout> | null = null
+    let searchTimeoutId: ReturnType<typeof setTimeout> | null = null
 
-  const categoryOptions = computed(() => {
-    return [
-      { label: 'Все категории', value: 'all' },
-      ...filterOptions.value.categories.map(category => ({
-        label: category.name,
-        value: category.id
+    const categoryOptions = computed(() => {
+      return [
+        { label: 'Все категории', value: 'all' },
+        ...filterOptions.value.categories.map(category => ({
+          label: category.name,
+          value: category.id
+        }))
+      ]
+    })
+
+    const availableSubcategories = computed(() => {
+      if (!categoryUUID.value) {
+        return []
+      }
+
+      return filterOptions.value.categories.find(category => category.id === categoryUUID.value)?.subcategories ?? []
+    })
+
+    const subcategoryOptions = computed(() => {
+      return [
+        { label: 'Все подкатегории', value: 'all' },
+        ...availableSubcategories.value.map(subcategory => ({
+          label: subcategory.name,
+          value: subcategory.id
+        }))
+      ]
+    })
+
+    const rentalPointOptions = computed(() => {
+      return filterOptions.value.rentalPoints.map(point => ({
+        label: point.label,
+        value: point.id
       }))
-    ]
-  })
+    })
 
-  const availableSubcategories = computed(() => {
-    if (!categoryUUID.value) {
-      return []
+    const categoryModel = computed({
+      get: () => categoryUUID.value ?? 'all',
+      set: (value: string | number | null) => {
+        categoryUUID.value = typeof value === 'string' && value !== 'all' ? value : null
+
+        const hasSelectedSubcategory = availableSubcategories.value.some(
+          subcategory => subcategory.id === subcategoryUUID.value
+        )
+
+        if (!hasSelectedSubcategory) {
+          subcategoryUUID.value = null
+        }
+
+        page.value = DEFAULT_PAGE
+      }
+    })
+
+    const subcategoryModel = computed({
+      get: () => subcategoryUUID.value ?? 'all',
+      set: (value: string | number | null) => {
+        subcategoryUUID.value = typeof value === 'string' && value !== 'all' ? value : null
+        page.value = DEFAULT_PAGE
+      }
+    })
+
+    function toggleRentalPoint(id: string) {
+      rentPointUUIDs.value = rentPointUUIDs.value.includes(id)
+        ? rentPointUUIDs.value.filter(pointId => pointId !== id)
+        : [...rentPointUUIDs.value, id]
+      page.value = DEFAULT_PAGE
     }
 
-    return filterOptions.value.categories.find(category => category.id === categoryUUID.value)?.subcategories ?? []
-  })
+    function setForRent(value: boolean) {
+      if (saleOnly) {
+        return
+      }
 
-  const subcategoryOptions = computed(() => {
-    return [
-      { label: 'Все подкатегории', value: 'all' },
-      ...availableSubcategories.value.map(subcategory => ({
-        label: subcategory.name,
-        value: subcategory.id
-      }))
-    ]
-  })
+      forRent.value = value
+      page.value = DEFAULT_PAGE
+    }
 
-  const rentalPointOptions = computed(() => {
-    return filterOptions.value.rentalPoints.map(point => ({
-      label: point.label,
-      value: point.id
+    function setForSale(value: boolean) {
+      if (saleOnly) {
+        return
+      }
+
+      forSale.value = value
+      page.value = DEFAULT_PAGE
+    }
+
+    function toggleColumn(id: string) {
+      visibleColumnIds.value = visibleColumnIds.value.includes(id)
+        ? visibleColumnIds.value.filter(columnId => columnId !== id)
+        : [...visibleColumnIds.value, id]
+    }
+
+    const sortingModel = computed<SortingState>({
+      get: () => mapSortByToSortingState(sortBy.value),
+      set: (value) => {
+        sortBy.value = mapSortingStateToSortBy(value)
+        page.value = DEFAULT_PAGE
+      }
+    })
+
+    const pageSizeModel = computed({
+      get: () => pageSize.value,
+      set: (value: string | number | null) => {
+        pageSize.value = typeof value === 'number' ? value : DEFAULT_PAGE_SIZE
+        page.value = DEFAULT_PAGE
+      }
+    })
+
+    const requestBody = computed<ProductTableFetchDto>(() => ({
+      page: page.value,
+      pageSize: pageSize.value,
+      search: debouncedSearchQuery.value || null,
+      filters: {
+        categoryUUID: categoryUUID.value,
+        subcategoryUUID: subcategoryUUID.value,
+        rentPointUUIDs: rentPointUUIDs.value,
+        forRent: forRent.value,
+        forSale: forSale.value,
+        sortBy: sortBy.value
+      }
     }))
-  })
 
-  const categoryModel = computed({
-    get: () => categoryUUID.value ?? 'all',
-    set: (value: string | number | null) => {
-      categoryUUID.value = typeof value === 'string' && value !== 'all' ? value : null
+    const hasHiddenColumns = computed(() => {
+      const defaultColumnIds = defaultVisibleColumnIds(saleOnly)
 
-      const hasSelectedSubcategory = availableSubcategories.value.some(
-        subcategory => subcategory.id === subcategoryUUID.value
+      return defaultColumnIds.length !== visibleColumnIds.value.length
+        || defaultColumnIds.some(columnId => !visibleColumnIds.value.includes(columnId))
+    })
+
+    const hasActiveFilters = computed(() => {
+      return Boolean(
+        debouncedSearchQuery.value
+        || categoryUUID.value
+        || subcategoryUUID.value
+        || rentPointUUIDs.value.length
+        || (!saleOnly && forRent.value)
+        || (!saleOnly && forSale.value)
+        || hasHiddenColumns.value
+        || sortBy.value !== 'default'
+        || pageSize.value !== DEFAULT_PAGE_SIZE
+      )
+    })
+
+    function updateFilterOptions(options: AdminProductTableFiltersResponse) {
+      filterOptions.value = options
+
+      const categoryStillExists = filterOptions.value.categories.some(
+        category => category.id === categoryUUID.value
       )
 
-      if (!hasSelectedSubcategory) {
+      if (!categoryStillExists) {
+        categoryUUID.value = null
         subcategoryUUID.value = null
       }
 
-      page.value = DEFAULT_PAGE
-    }
-  })
+      const subcategoryStillExists = availableSubcategories.value.some(
+        subcategory => subcategory.id === subcategoryUUID.value
+      )
 
-  const subcategoryModel = computed({
-    get: () => subcategoryUUID.value ?? 'all',
-    set: (value: string | number | null) => {
-      subcategoryUUID.value = typeof value === 'string' && value !== 'all' ? value : null
-      page.value = DEFAULT_PAGE
-    }
-  })
+      if (!subcategoryStillExists) {
+        subcategoryUUID.value = null
+      }
 
-  function toggleRentalPoint(id: string) {
-    rentPointUUIDs.value = rentPointUUIDs.value.includes(id)
-      ? rentPointUUIDs.value.filter(pointId => pointId !== id)
-      : [...rentPointUUIDs.value, id]
-    page.value = DEFAULT_PAGE
-  }
+      const nextRentPointUUIDs = rentPointUUIDs.value.filter((id) => {
+        return filterOptions.value.rentalPoints.some(point => point.id === id)
+      })
+      const rentalPointsChanged = nextRentPointUUIDs.length !== rentPointUUIDs.value.length
+        || nextRentPointUUIDs.some((id, index) => id !== rentPointUUIDs.value[index])
 
-  function setForRent(value: boolean) {
-    if (saleOnly) {
-      return
+      if (rentalPointsChanged) {
+        rentPointUUIDs.value = nextRentPointUUIDs
+      }
     }
 
-    forRent.value = value
-    page.value = DEFAULT_PAGE
-  }
+    function applySearchQuery(value: string) {
+      rawSearchQuery.value = value
 
-  function setForSale(value: boolean) {
-    if (saleOnly) {
-      return
+      if (searchTimeoutId) {
+        clearTimeout(searchTimeoutId)
+      }
+
+      searchTimeoutId = setTimeout(() => {
+        debouncedSearchQuery.value = value.trim()
+        page.value = DEFAULT_PAGE
+      }, SEARCH_DEBOUNCE_MS)
     }
 
-    forSale.value = value
-    page.value = DEFAULT_PAGE
-  }
-
-  function toggleColumn(id: string) {
-    visibleColumnIds.value = visibleColumnIds.value.includes(id)
-      ? visibleColumnIds.value.filter(columnId => columnId !== id)
-      : [...visibleColumnIds.value, id]
-  }
-
-  const sortingModel = computed<SortingState>({
-    get: () => mapSortByToSortingState(sortBy.value),
-    set: (value) => {
-      sortBy.value = mapSortingStateToSortBy(value)
-      page.value = DEFAULT_PAGE
+    function setPage(nextPage: number) {
+      page.value = Math.max(DEFAULT_PAGE, nextPage)
     }
-  })
 
-  const pageSizeModel = computed({
-    get: () => pageSize.value,
-    set: (value: string | number | null) => {
-      pageSize.value = typeof value === 'number' ? value : DEFAULT_PAGE_SIZE
-      page.value = DEFAULT_PAGE
+    function syncPageWithinBounds(pageCount: number) {
+      page.value = Math.min(page.value, Math.max(DEFAULT_PAGE, pageCount))
     }
-  })
 
-  const requestBody = computed<ProductTableFetchDto>(() => ({
-    page: page.value,
-    pageSize: pageSize.value,
-    search: debouncedSearchQuery.value || null,
-    filters: {
-      categoryUUID: categoryUUID.value,
-      subcategoryUUID: subcategoryUUID.value,
-      rentPointUUIDs: rentPointUUIDs.value,
-      forRent: forRent.value,
-      forSale: forSale.value,
-      sortBy: sortBy.value
-    }
-  }))
-
-  const hasHiddenColumns = computed(() => {
-    const defaultColumnIds = defaultVisibleColumnIds(saleOnly)
-
-    return defaultColumnIds.length !== visibleColumnIds.value.length
-      || defaultColumnIds.some(columnId => !visibleColumnIds.value.includes(columnId))
-  })
-
-  const hasActiveFilters = computed(() => {
-    return Boolean(
-      debouncedSearchQuery.value
-      || categoryUUID.value
-      || subcategoryUUID.value
-      || rentPointUUIDs.value.length
-      || (!saleOnly && forRent.value)
-      || (!saleOnly && forSale.value)
-      || hasHiddenColumns.value
-      || sortBy.value !== 'default'
-      || pageSize.value !== DEFAULT_PAGE_SIZE
-    )
-  })
-
-  function updateFilterOptions(options: AdminProductTableFiltersResponse) {
-    filterOptions.value = options
-
-    const categoryStillExists = filterOptions.value.categories.some(
-      category => category.id === categoryUUID.value
-    )
-
-    if (!categoryStillExists) {
+    function resetFilters() {
+      rawSearchQuery.value = ''
+      debouncedSearchQuery.value = ''
       categoryUUID.value = null
       subcategoryUUID.value = null
-    }
-
-    const subcategoryStillExists = availableSubcategories.value.some(
-      subcategory => subcategory.id === subcategoryUUID.value
-    )
-
-    if (!subcategoryStillExists) {
-      subcategoryUUID.value = null
-    }
-
-    const nextRentPointUUIDs = rentPointUUIDs.value.filter(id => {
-      return filterOptions.value.rentalPoints.some(point => point.id === id)
-    })
-    const rentalPointsChanged = nextRentPointUUIDs.length !== rentPointUUIDs.value.length
-      || nextRentPointUUIDs.some((id, index) => id !== rentPointUUIDs.value[index])
-
-    if (rentalPointsChanged) {
-      rentPointUUIDs.value = nextRentPointUUIDs
-    }
-  }
-
-  function applySearchQuery(value: string) {
-    rawSearchQuery.value = value
-
-    if (searchTimeoutId) {
-      clearTimeout(searchTimeoutId)
-    }
-
-    searchTimeoutId = setTimeout(() => {
-      debouncedSearchQuery.value = value.trim()
+      rentPointUUIDs.value = []
+      forRent.value = false
+      forSale.value = saleOnly
+      visibleColumnIds.value = defaultVisibleColumnIds(saleOnly)
+      sortBy.value = 'default'
+      pageSize.value = DEFAULT_PAGE_SIZE
       page.value = DEFAULT_PAGE
-    }, SEARCH_DEBOUNCE_MS)
-  }
 
-  function setPage(nextPage: number) {
-    page.value = Math.max(DEFAULT_PAGE, nextPage)
-  }
-
-  function syncPageWithinBounds(pageCount: number) {
-    page.value = Math.min(page.value, Math.max(DEFAULT_PAGE, pageCount))
-  }
-
-  function resetFilters() {
-    rawSearchQuery.value = ''
-    debouncedSearchQuery.value = ''
-    categoryUUID.value = null
-    subcategoryUUID.value = null
-    rentPointUUIDs.value = []
-    forRent.value = false
-    forSale.value = saleOnly
-    visibleColumnIds.value = defaultVisibleColumnIds(saleOnly)
-    sortBy.value = 'default'
-    pageSize.value = DEFAULT_PAGE_SIZE
-    page.value = DEFAULT_PAGE
-
-    if (searchTimeoutId) {
-      clearTimeout(searchTimeoutId)
-      searchTimeoutId = null
+      if (searchTimeoutId) {
+        clearTimeout(searchTimeoutId)
+        searchTimeoutId = null
+      }
     }
-  }
 
-  function dispose() {
-    if (searchTimeoutId) {
-      clearTimeout(searchTimeoutId)
-      searchTimeoutId = null
+    function dispose() {
+      if (searchTimeoutId) {
+        clearTimeout(searchTimeoutId)
+        searchTimeoutId = null
+      }
     }
-  }
 
-  return {
-    page,
-    rawSearchQuery,
-    requestBody,
-    hasActiveFilters,
-    categoryOptions,
-    subcategoryOptions,
-    rentalPointOptions,
-    rentPointUUIDs,
-    forRent,
-    forSale,
-    isFiltersOpen,
-    visibleColumnIds,
-    categoryModel,
-    subcategoryModel,
-    sortingModel,
-    pageSizeModel,
-    updateFilterOptions,
-    toggleRentalPoint,
-    setForRent,
-    setForSale,
-    toggleColumn,
-    applySearchQuery,
-    setPage,
-    syncPageWithinBounds,
-    resetFilters,
-    dispose
-  }
+    return {
+      page,
+      rawSearchQuery,
+      requestBody,
+      hasActiveFilters,
+      categoryOptions,
+      subcategoryOptions,
+      rentalPointOptions,
+      rentPointUUIDs,
+      forRent,
+      forSale,
+      isFiltersOpen,
+      visibleColumnIds,
+      categoryModel,
+      subcategoryModel,
+      sortingModel,
+      pageSizeModel,
+      updateFilterOptions,
+      toggleRentalPoint,
+      setForRent,
+      setForSale,
+      toggleColumn,
+      applySearchQuery,
+      setPage,
+      syncPageWithinBounds,
+      resetFilters,
+      dispose
+    }
   })
 }
 

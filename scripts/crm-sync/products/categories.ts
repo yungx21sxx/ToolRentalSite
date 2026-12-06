@@ -197,7 +197,8 @@ async function addMissingCategories() {
         select: { id: true, name: true }
       })
 
-    if (!existingCategory) createdCategories++
+    if (!existingCategory)
+      createdCategories++
 
     for (const subCategory of addition.subCategories) {
       const existing = await prisma.subCategory.findFirst({
@@ -211,7 +212,8 @@ async function addMissingCategories() {
         select: { id: true }
       })
 
-      if (existing) continue
+      if (existing)
+        continue
 
       await prisma.subCategory.create({
         data: {
@@ -235,7 +237,8 @@ async function findCategory(name: string) {
     select: { id: true, name: true }
   })
 
-  if (!category) throw new Error(`Category not found: ${name}`)
+  if (!category)
+    throw new Error(`Category not found: ${name}`)
   return category
 }
 
@@ -245,7 +248,8 @@ async function findSubCategory(categoryId: string, name: string) {
     select: { id: true, name: true }
   })
 
-  if (!subCategory) throw new Error(`Subcategory not found: ${name}`)
+  if (!subCategory)
+    throw new Error(`Subcategory not found: ${name}`)
   return subCategory
 }
 

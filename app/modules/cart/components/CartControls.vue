@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { RentalPointOption } from '#shared/types/client/response/categories-init.response'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
+import type { RentalPointOption } from '#shared/types/client/response/categories-init.response'
 
 import { computed, ref } from 'vue'
 
@@ -90,7 +90,6 @@ const selectedRentalPointModel = computed({
     emit('updateRentalPoint', value)
   }
 })
-
 </script>
 
 <template>

@@ -74,7 +74,8 @@ watch(
   <section>
     <div class="mb-4 md:mb-6 flex items-center gap-3">
       <div
-        class="flex md:size-10 size-9 shrink-0 items-center justify-center rounded-2xl border border-default bg-primary/10">
+        class="flex md:size-10 size-9 shrink-0 items-center justify-center rounded-2xl border border-default bg-primary/10"
+      >
         <img :src="`/categories-icons/${category.slug}.svg`" :alt="category.name" class="size-6 object-contain">
       </div>
 
@@ -88,8 +89,10 @@ watch(
     <div class="overflow-hidden">
       <div ref="emblaRef" class="overflow-hidden">
         <div class="flex gap-4">
-          <div v-for="item in category.items" :key="item.id"
-            class="min-w-0 flex-[0_0_50%] sm:flex-[0_0_calc(50%-0.5rem)] lg:flex-[0_0_calc(33.333%-0.75rem)] xl:flex-[0_0_calc(20%-0.75rem)]">
+          <div
+            v-for="item in category.items" :key="item.id"
+            class="min-w-0 flex-[0_0_50%] sm:flex-[0_0_calc(50%-0.5rem)] lg:flex-[0_0_calc(33.333%-0.75rem)] xl:flex-[0_0_calc(20%-0.75rem)]"
+          >
             <ProductCard :product="item" price-unit="item" />
           </div>
         </div>
@@ -98,20 +101,24 @@ watch(
 
     <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-3">
-        <UButton color="neutral" variant="outline" icon="i-lucide-arrow-left" square
+        <UButton
+          color="neutral" variant="outline" icon="i-lucide-arrow-left" square
           :aria-label="`Прокрутить ${category.name} назад`" :disabled="!canScrollPrev"
-          class="size-10 shrink-0 justify-center rounded-full p-0" @click="scrollPrev" />
+          class="size-10 shrink-0 justify-center rounded-full p-0" @click="scrollPrev"
+        />
 
-        <UButton color="neutral" variant="outline" icon="i-lucide-arrow-right" square
+        <UButton
+          color="neutral" variant="outline" icon="i-lucide-arrow-right" square
           :aria-label="`Прокрутить ${category.name} вперед`" :disabled="!canScrollNext"
-          class="size-10 shrink-0 justify-center rounded-full p-0" @click="scrollNext" />
-        <UButton color="primary" variant="soft" trailing-icon="i-lucide-arrow-right" :to="catalogTo"
-          class="justify-center rounded-full">
+          class="size-10 shrink-0 justify-center rounded-full p-0" @click="scrollNext"
+        />
+        <UButton
+          color="primary" variant="soft" trailing-icon="i-lucide-arrow-right" :to="catalogTo"
+          class="justify-center rounded-full"
+        >
           Смотреть все {{ category.totalCount }} товаров
         </UButton>
       </div>
-
-
     </div>
   </section>
 </template>

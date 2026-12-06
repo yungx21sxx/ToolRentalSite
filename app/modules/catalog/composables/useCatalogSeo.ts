@@ -3,8 +3,8 @@ import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
 import { useRoute } from '#app'
 
-import { useSiteStore } from '~/common/stores/site'
 import { DEFAULT_OG_IMAGE, SITE_URL, withSiteUrl } from '#shared/config/seo'
+import { useSiteStore } from '~/common/stores/site'
 import { isShopCatalogPath } from '../utils/catalog-dto'
 
 export function useCatalogSeo() {

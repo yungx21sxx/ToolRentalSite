@@ -1,5 +1,3 @@
-shellEmulator: true
-
 allowBuilds:
   '@parcel/watcher': false
   '@prisma/engines': true
@@ -14,3 +12,5 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@iconify-json/lucide@1.2.147'
+shellEmulator: true
+trustPolicy: no-downgrade

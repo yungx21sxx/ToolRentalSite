@@ -66,16 +66,15 @@ const modalUi = computed(() => {
                 <p class="min-w-0 truncate text-sm font-semibold leading-5 text-highlighted">
                   {{ item.label }}
                 </p>
-               
               </div>
               <span class="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary">
-                  Контакты
-                  <UIcon
-                    name="i-lucide-chevron-down"
-                    class="size-3.5"
-                    aria-hidden="true"
-                  />
-                </span>
+                Контакты
+                <UIcon
+                  name="i-lucide-chevron-down"
+                  class="size-3.5"
+                  aria-hidden="true"
+                />
+              </span>
             </template>
             <template #body="{ item }">
               <p class="text-xs font-medium uppercase tracking-[0.12em] text-muted">

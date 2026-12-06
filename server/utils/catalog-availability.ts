@@ -1,5 +1,6 @@
 import type { Prisma } from '../../prisma/generated/client'
 import type { CatalogCategoriesFetchDto } from '../../shared/types/client/dto/catalog-fetch.dto'
+
 export function getCatalogInventoryWhere(dto: CatalogCategoriesFetchDto): Prisma.ProductRentalPointWhereInput {
   const rentalPointId = dto.rentalPointId?.trim()
 

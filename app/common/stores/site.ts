@@ -5,9 +5,9 @@ import type {
   SiteInitResponse
 } from '#shared/types/client/response/categories-init.response'
 import type { DeliverySettings } from '#shared/types/delivery-settings'
-import { navigateTo, useRouter } from '#app'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
+import { navigateTo, useRouter } from '#app'
 import { apiFetch } from '../api/client'
 
 const defaultDeliverySettings: DeliverySettings = {
