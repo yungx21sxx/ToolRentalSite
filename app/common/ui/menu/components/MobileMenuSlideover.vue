@@ -85,13 +85,11 @@ async function logout() {
 </script>
 
 <template>
-  <USlideover
+  <UDrawer
     v-model:open="isOpen"
-    side="left"
-    class="max-w-sm"
     :ui="{
-      overlay: 'bg-black/28 backdrop-blur-[2px] data-[state=open]:animate-[fade-in_260ms_ease-out] data-[state=closed]:animate-[fade-out_180ms_ease-in]',
-      content: 'data-[state=open]:animate-[slide-in-from-left_420ms_cubic-bezier(0.16,1,0.3,1)] data-[state=closed]:animate-[slide-out-to-left_200ms_cubic-bezier(0.4,0,1,1)]'
+      content: 'flex h-[92dvh] max-h-[92dvh] flex-col',
+      body: 'flex min-h-0 flex-1 flex-col overflow-y-auto'
     }"
   >
     <template #header>
@@ -299,5 +297,5 @@ async function logout() {
         </UButton>
       </div>
     </template>
-  </USlideover>
+  </UDrawer>
 </template>

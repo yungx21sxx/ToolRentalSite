@@ -229,14 +229,14 @@ function onClientSearchTypeChange(value: string | number) {
           label="Товар"
           class="min-w-0 flex-1"
         >
-          <div class="flex min-w-0 items-center gap-2">
+          <div class="flex min-w-0 max-md:flex-col max-md:items-start items-center gap-2">
             <USelect
               :model-value="productSearchType"
               :items="productSearchTypeOptions"
               value-key="value"
               label-key="label"
               size="md"
-              class="w-36 shrink-0"
+              class="w-36 shrink-0 max-md:w-full"
               aria-label="Тип поиска товара"
               @update:model-value="onProductSearchTypeChange"
             />
@@ -273,14 +273,14 @@ function onClientSearchTypeChange(value: string | number) {
       </div>
 
       <UFormField label="Клиент">
-        <div class="flex min-w-0 items-center gap-2">
+        <div class="flex min-w-0 max-md:flex-col max-md:items-start items-center gap-2">
           <USelect
             :model-value="clientSearchType"
             :items="clientSearchTypeOptions"
             value-key="value"
             label-key="label"
             size="md"
-            class="w-36 shrink-0"
+            class="w-36 shrink-0 max-md:w-full"
             aria-label="Тип поиска клиента"
             @update:model-value="onClientSearchTypeChange"
           />
@@ -289,7 +289,7 @@ function onClientSearchTypeChange(value: string | number) {
             :placeholder="clientSearchPlaceholder"
             icon="i-lucide-user-round-search"
             size="md"
-            class="min-w-0 flex-1"
+            class="min-w-0 flex-1 max-md:w-full"
             @update:model-value="onClientSearchInput"
           />
         </div>

@@ -27,6 +27,7 @@ export const useCatalogStore = defineStore('catalog', () => {
   const categoryItems = ref<CategoriesInitResponse>([])
   const isCategoriesLoading = ref(false)
   const loadedCategoriesKey = ref<string | null>(null)
+  const initializedPath = ref<string | null>(null)
   const categoriesDto = computed<CatalogCategoriesFetchDto>(() => ({
     mode: mode.value,
     orderType: filters.value.orderType ?? 'self-pickup',
@@ -152,9 +153,13 @@ export const useCatalogStore = defineStore('catalog', () => {
     isLoadingMore.value = false
     isLoaded.value = false
     loadedState.value = null
+    initializedPath.value = null
   }
 
   return {
+    categoryItems,
+    loadedCategoriesKey,
+    initializedPath,
     categories,
     isCategoriesLoading,
     isCategoriesLoaded,

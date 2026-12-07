@@ -44,19 +44,28 @@ function syncSiteRentalPoint() {
   siteStore.setSelectedRentalPoint(catalogStore.rentalPointId)
 }
 
-applyRoute()
-syncSiteRentalPoint()
+if (catalogStore.initializedPath !== route.path) {
+  applyRoute()
+  syncSiteRentalPoint()
+}
 
 const catalogPending = useAsyncData(() => `catalog:${route.path}`, async () => {
+  if (catalogStore.initializedPath === route.path) {
+    return true
+  }
+
   applyRoute()
   await Promise.all([
     catalogStore.loadProducts(),
     catalogStore.loadCategories()
   ])
+  catalogStore.initializedPath = route.path
   return true
 }, {
   getCachedData: (key, nuxtApp) => {
-    return nuxtApp.isHydrating ? nuxtApp.payload.data[key] : undefined
+    if (nuxtApp.isHydrating || catalogStore.initializedPath === route.path) {
+      return nuxtApp.payload.data[key]
+    }
   }
 })
 

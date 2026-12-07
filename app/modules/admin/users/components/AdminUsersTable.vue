@@ -103,10 +103,10 @@ function onSearchTypeChange(value: string | number) {
     </div>
 
     <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-      <div class="flex min-w-0 flex-1 items-center gap-2">
+      <div class="flex min-w-0 flex-1 max-md:flex-col max-md:items-start items-center gap-2">
         <USelect
           :model-value="searchType" :items="searchTypeOptions" value-key="value" label-key="label" size="md"
-          class="w-36 shrink-0" aria-label="Тип поиска" @update:model-value="onSearchTypeChange"
+          class="w-36 shrink-0 max-md:w-full" aria-label="Тип поиска" @update:model-value="onSearchTypeChange"
         />
         <UInput
           :model-value="rawSearchQuery" :placeholder="searchType === 'phone' ? 'Введите телефон' : 'Введите ФИО'"
