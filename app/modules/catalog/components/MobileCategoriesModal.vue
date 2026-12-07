@@ -1,107 +1,92 @@
 <script lang="ts" setup>
+import type { CatalogNavCategory, CatalogNavSubcategory } from '../utils/catalog-view'
+
 import { computed, ref, watch } from 'vue'
 
-import { useCatalogCategoryNav } from '../composables/useCatalogCategoryNav'
 import CatalogSubcategoryLink from './CatalogSubcategoryLink.vue'
+
+const props = defineProps<{
+  categories: CatalogNavCategory[]
+  loading: boolean
+}>()
 
 const isOpen = defineModel<boolean>('open', {
   default: false
 })
 
-const {
-  categories,
-  mode,
-  categoryIconSrc,
-  categoryRoute,
-  filters,
-  isCategoriesLoading,
-  isCategoryActive,
-  isCategoryOnlyActive,
-  isSubCategoryActive,
-  orderedCategories,
-  selectCategory,
-  selectSubcategory,
-  subcategoryRoute
-} = useCatalogCategoryNav()
 const openedCategoryValues = ref<string[]>([])
 const searchQuery = ref('')
 
 const accordionItems = computed(() => {
   const query = searchQuery.value.toLowerCase().trim()
+  const items: Array<{
+    value: string
+    label: string
+    productCount: number
+    image: string
+    active: boolean
+    categoryOnlyActive: boolean
+    to: CatalogNavCategory['to']
+    subCategories: CatalogNavSubcategory[]
+  }> = []
 
-  return orderedCategories.value
-    .map((category) => {
-      // Ищем совпадения в названии категории или её подкатегориях
-      const isCategoryMatch = category.name.toLowerCase().includes(query)
-      const matchingSubCategories = category.subCategories.filter(sub =>
-        sub.name.toLowerCase().includes(query)
-      )
+  for (const category of props.categories) {
+    const isCategoryMatch = category.name.toLowerCase().includes(query)
+    const matchingSubCategories = category.subCategories.filter(subCategory =>
+      subCategory.name.toLowerCase().includes(query)
+    )
+    const isMatch = !query || isCategoryMatch || matchingSubCategories.length > 0
 
-      // Если есть запрос и он совпал с категорией или подкатегорией - оставляем
-      const isMatch = !query || isCategoryMatch || matchingSubCategories.length > 0
+    if (!isMatch) {
+      continue
+    }
 
-      return {
-        value: category.slug,
-        label: category.name,
-        productCount: category.productCount[mode.value],
-        image: categoryIconSrc(category.slug),
-        category: {
-          ...category,
-          // Если ищем по подкатегориям, показываем только совпавшие (если сама категория не совпала)
-          subCategories: (query && !isCategoryMatch) ? matchingSubCategories : category.subCategories
-        },
-        isMatch
-      }
+    items.push({
+      value: category.slug,
+      label: category.name,
+      productCount: category.productCount,
+      image: category.iconSrc,
+      active: category.active,
+      categoryOnlyActive: category.categoryOnlyActive,
+      to: category.to,
+      subCategories: query && !isCategoryMatch ? matchingSubCategories : category.subCategories
     })
-    .filter(item => item.isMatch)
+  }
+
+  return items
 })
 
 function syncOpenedCategories() {
-  const activeCategory = categories.value.find(category => isCategoryActive(category.slug))
+  const activeCategory = props.categories.find(category => category.active)
   openedCategoryValues.value = activeCategory ? [activeCategory.slug] : []
 }
 
-function navigateToSubCategory(categorySlug: string, subCategorySlug: string) {
+function closeModal() {
   isOpen.value = false
-  selectSubcategory(categorySlug, subCategorySlug)
 }
 
-function navigateToCategory(categorySlug: string) {
-  isOpen.value = false
-  selectCategory(categorySlug)
-}
-
-watch(
-  () => [categories.value, filters.value.category, filters.value.subcategory],
-  () => {
+watch(() => props.categories, () => {
+  if (!searchQuery.value.trim()) {
     syncOpenedCategories()
-  },
-  { immediate: true }
-)
-
-watch(
-  isOpen,
-  (value) => {
-    if (value) {
-      syncOpenedCategories()
-    } else {
-      // Очищаем поиск при закрытии модалки
-      searchQuery.value = ''
-    }
   }
-)
+})
 
-watch(
-  searchQuery,
-  (newQuery) => {
-    // Если ввели запрос, автоматически раскрываем все найденные категории
-    if (newQuery.trim()) {
-      openedCategoryValues.value = accordionItems.value.map(item => item.value)
-    } else {
-      syncOpenedCategories()
-    }
+watch(isOpen, (value) => {
+  if (value) {
+    syncOpenedCategories()
+  } else {
+    searchQuery.value = ''
   }
-)
+})
+
+watch(searchQuery, (nextQuery) => {
+  if (nextQuery.trim()) {
+    openedCategoryValues.value = accordionItems.value.map(item => item.value)
+    return
+  }
+
+  syncOpenedCategories()
+})
 </script>
 
 <template>
@@ -122,7 +107,7 @@ watch(
             icon="i-lucide-search"
             placeholder="Поиск по категориям..."
             variant="outline"
-            size="lg"
+            size="md"
             class="w-full"
             :ui="{ trailing: 'pointer-events-auto' }"
           >
@@ -143,7 +128,7 @@ watch(
         </div>
 
         <div class="min-h-0 flex-1 overflow-y-auto py-4">
-          <div v-if="isCategoriesLoading" class="flex justify-center py-12">
+          <div v-if="loading" class="flex justify-center py-12">
             <UIcon name="i-lucide-loader-circle" class="size-6 animate-spin text-muted" aria-label="Загрузка категорий" />
           </div>
           <div
@@ -177,22 +162,17 @@ watch(
           >
             <template #default="{ item }">
               <div class="flex min-w-0 items-center gap-3 text-left">
-                <div
-                  class="flex size-11 shrink-0 items-center justify-center rounded-2xl transition"
-                  :class="isCategoryActive(item.category.slug) ? 'bg-primary/12' : 'bg-elevated/70'"
+                <img
+                  :src="item.image"
+                  :alt="item.label"
+                  class="size-7 object-contain"
+                  loading="lazy"
                 >
-                  <img
-                    :src="item.image"
-                    :alt="item.label"
-                    class="size-7 object-contain"
-                    loading="lazy"
-                  >
-                </div>
 
                 <div class="min-w-0 flex-1">
                   <p
                     class="truncate text-sm font-semibold"
-                    :class="isCategoryActive(item.category.slug) ? 'text-primary' : 'text-highlighted'"
+                    :class="item.active ? 'text-primary' : 'text-highlighted'"
                   >
                     {{ item.label }}
                   </p>
@@ -206,23 +186,23 @@ watch(
             <template #body="{ item }">
               <div class="flex flex-col gap-2">
                 <CatalogSubcategoryLink
-                  :to="categoryRoute(item.category.slug)"
-                  :active="isCategoryOnlyActive(item.category.slug)"
+                  :to="item.to"
+                  :active="item.categoryOnlyActive"
                   label="Смотреть все"
                   :count="item.productCount"
                   variant="drawer"
-                  @click="navigateToCategory(item.category.slug)"
+                  @click="closeModal"
                 />
 
                 <CatalogSubcategoryLink
-                  v-for="subCategory in item.category.subCategories"
+                  v-for="subCategory in item.subCategories"
                   :key="subCategory.id"
-                  :to="subcategoryRoute(item.category.slug, subCategory.slug)"
-                  :active="isSubCategoryActive(item.category.slug, subCategory.slug)"
+                  :to="subCategory.to"
+                  :active="subCategory.active"
                   :label="subCategory.name"
-                  :count="subCategory.productCount[mode]"
+                  :count="subCategory.productCount"
                   variant="drawer"
-                  @click="navigateToSubCategory(item.category.slug, subCategory.slug)"
+                  @click="closeModal"
                 />
               </div>
             </template>

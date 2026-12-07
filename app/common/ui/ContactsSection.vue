@@ -6,31 +6,45 @@ import YMapsWidget from '~/common/ui/YMapsWidget.vue'
 const legalDetails = [
   {
     label: 'Индивидуальный предприниматель',
-    value: 'ИП Чернышев Юрий Андреевич'
+    value: 'ИП Чернышев Юрий Андреевич',
+    icon: 'i-lucide-badge-check',
+    wide: true
   },
   {
     label: 'ИНН',
-    value: '231143803796'
+    value: '231143803796',
+    icon: 'i-lucide-fingerprint',
+    wide: false
   },
   {
     label: 'ОГРНИП',
-    value: '326237500268638'
-  },
-  {
-    label: 'Р/С',
-    value: '40802810430740043541'
-  },
-  {
-    label: 'К/С',
-    value: '30101810100000000602'
+    value: '326237500268638',
+    icon: 'i-lucide-file-badge',
+    wide: false
   },
   {
     label: 'БИК',
-    value: '040349602'
+    value: '040349602',
+    icon: 'i-lucide-landmark',
+    wide: false
+  },
+  {
+    label: 'Р/С',
+    value: '40802810430740043541',
+    icon: 'i-lucide-wallet',
+    wide: false
+  },
+  {
+    label: 'К/С',
+    value: '30101810100000000602',
+    icon: 'i-lucide-arrow-left-right',
+    wide: false
   },
   {
     label: 'Банк',
-    value: 'Краснодарское отделение №8619 ПАО СберБанк'
+    value: 'Краснодарское отделение №8619 ПАО СберБанк',
+    icon: 'i-lucide-building-2',
+    wide: true
   }
 ] as const
 
@@ -70,7 +84,7 @@ const isMapOpen = ref(false)
           </p>
           <a
             :href="primaryPhone.href"
-            class="mt-2 inline-block whitespace-nowrap text-3xl lg:text-4xl font-semibold leading-tight tracking-[-0.045em] text-highlighted tabular-nums transition-colors hover:text-primary"
+            class="mt-2 inline-block whitespace-nowrap text-2xl lg:text-3xl font-semibold leading-tight tracking-[-0.045em] text-highlighted tabular-nums transition-colors hover:text-primary"
           >
             {{ primaryPhone.value }}
           </a>
@@ -160,28 +174,15 @@ const isMapOpen = ref(false)
 
         <div class="min-w-0">
           <YMapsWidget class="contacts-map" />
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <p class="flex items-center gap-2 text-xs leading-5 text-muted">
-              <UIcon name="i-lucide-map-pin" class="size-3.5 shrink-0" aria-hidden="true" />
-              Новотитаровская и Южный · Краснодарский край
-            </p>
-            <UButton
-              color="neutral"
-              variant="outline"
-              icon="i-lucide-map"
-              class="rounded-full"
-              @click="isMapOpen = true"
-            >
-              Открыть карту
-            </UButton>
-          </div>
-          <YMapsModal v-model:open="isMapOpen" />
         </div>
       </div>
 
       <div class="mt-8 grid gap-5 border-t border-default pt-7 sm:mt-10 lg:grid-cols-[minmax(0,0.35fr)_minmax(0,1fr)] lg:gap-12">
         <div>
-          <h3 class="text-lg font-semibold tracking-[-0.02em] text-highlighted">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            Документы
+          </p>
+          <h3 class="mt-3 text-lg font-semibold tracking-[-0.02em] text-highlighted">
             Реквизиты
           </h3>
           <p class="mt-2 max-w-xs text-sm leading-6 text-muted">
@@ -189,17 +190,22 @@ const isMapOpen = ref(false)
           </p>
         </div>
 
-        <dl class="grid min-w-0 gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
+        <dl class="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <div
-            v-for="(item, index) in legalDetails"
+            v-for="item in legalDetails"
             :key="item.label"
-            class="min-w-0 border-b border-default/70 py-3 first:pt-0"
-            :class="index === 0 || item.label === 'Банк' ? 'sm:col-span-2 xl:col-span-3' : ''"
+            class="min-w-0 rounded-2xl p-4 ring-1 ring-primary/15"
+            :class="item.wide
+              ? ' bg-white sm:col-span-2 xl:col-span-3'
+              : 'bg-white'"
           >
-            <dt class="text-xs leading-5 text-muted">
+            <dt class="flex items-center gap-2 text-xs font-medium text-primary">
+              <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                <UIcon :name="item.icon" class="size-3.5" aria-hidden="true" />
+              </span>
               {{ item.label }}
             </dt>
-            <dd class="mt-1 break-words text-sm font-medium leading-6 text-highlighted tabular-nums">
+            <dd class="mt-3 break-words text-sm font-semibold leading-6 text-highlighted tabular-nums">
               {{ item.value }}
             </dd>
           </div>

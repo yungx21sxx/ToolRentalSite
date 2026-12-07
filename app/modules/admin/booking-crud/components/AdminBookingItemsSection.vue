@@ -49,12 +49,12 @@ function removeProduct(productId: string) {
 </script>
 
 <template>
-  <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
-    <div class="space-y-2">
-      <h3 class="text-lg font-semibold text-highlighted">
+  <div class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
+    <div class="space-y-1.5">
+      <h3 class="text-lg font-semibold tracking-tight text-highlighted">
         Состав
       </h3>
-      <p class="text-sm text-muted">
+      <p class="text-sm leading-relaxed text-muted">
         Товары и дополнительные услуги.
       </p>
     </div>
@@ -89,19 +89,19 @@ function removeProduct(productId: string) {
     >
       <div
         v-if="!state.items.length"
-        class="rounded-2xl border border-dashed border-default p-5 text-sm text-muted"
+        class="border-t border-dashed border-default pt-4 text-sm leading-relaxed text-muted md:rounded-2xl md:border md:border-dashed md:border-default md:p-5 md:pt-5"
       >
         Пока в бронь не добавлен ни один товар.
       </div>
 
       <div
         v-else
-        class="space-y-3"
+        class="divide-y divide-default md:space-y-3 md:divide-y-0"
       >
         <div
           v-for="(item, index) in state.items"
           :key="item.productId"
-          class="rounded-2xl border border-default p-4"
+          class="py-4 first:pt-0 last:pb-0 md:rounded-2xl md:border md:border-default md:p-4 md:py-4"
         >
           <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div class="min-w-0 space-y-1">
@@ -126,7 +126,7 @@ function removeProduct(productId: string) {
                   v-model="item.quantity"
                   :min="1"
                   :step="1"
-                  size="lg"
+                  size="md"
                   class="w-full min-w-[140px]"
                 />
               </UFormField>
@@ -146,13 +146,13 @@ function removeProduct(productId: string) {
       </div>
     </UFormField>
 
-    <div class="mt-6 space-y-4">
+    <div class="mt-6 space-y-4 border-t border-default pt-6">
       <div class="flex items-center justify-between gap-4">
-        <div class="space-y-1">
-          <h4 class="text-base font-semibold text-highlighted">
+        <div class="space-y-1.5">
+          <h4 class="text-base font-semibold tracking-tight text-highlighted">
             Доп. услуги
           </h4>
-          <p class="text-sm text-muted">
+          <p class="text-sm leading-relaxed text-muted">
             Из списка или новая услуга.
           </p>
         </div>
@@ -185,19 +185,19 @@ function removeProduct(productId: string) {
 
       <div
         v-if="!state.newExtraServices.length"
-        class="rounded-2xl border border-dashed border-default p-5 text-sm text-muted"
+        class="border-t border-dashed border-default pt-4 text-sm leading-relaxed text-muted md:rounded-2xl md:border md:border-dashed md:border-default md:p-5 md:pt-5"
       >
         Новые доп. услуги пока не добавлены.
       </div>
 
       <div
         v-else
-        class="space-y-3"
+        class="divide-y divide-default md:space-y-3 md:divide-y-0"
       >
         <div
           v-for="(service, index) in state.newExtraServices"
           :key="`extra-service-${index}`"
-          class="rounded-2xl p-4 sm:border sm:border-default"
+          class="py-4 first:pt-0 last:pb-0 md:rounded-2xl md:border md:border-default md:p-4 md:py-4"
         >
           <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_200px_auto] lg:items-end">
             <UFormField
@@ -206,7 +206,7 @@ function removeProduct(productId: string) {
             >
               <UInput
                 v-model="service.name"
-                size="lg"
+                size="md"
                 class="w-full"
                 placeholder="Например, монтаж, расходники, выезд"
               />
@@ -219,7 +219,7 @@ function removeProduct(productId: string) {
               <UInputNumber
                 v-model="service.price"
                 :min="0"
-                size="lg"
+                size="md"
                 class="w-full"
               />
             </UFormField>

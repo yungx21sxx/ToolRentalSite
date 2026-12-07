@@ -367,7 +367,7 @@ const overlayUi = computed(() => {
             <div class="min-w-0">
               <p
                 class="font-semibold text-highlighted"
-                :class="isMobile ? 'text-base leading-tight' : 'text-sm'"
+                :class="isMobile ? 'text-base leading-tight' : 'text-[18px] mb-2'"
               >
                 Умный поиск по каталогу
               </p>
@@ -439,7 +439,7 @@ const overlayUi = computed(() => {
                 :key="category.id"
                 color="neutral"
                 variant="soft"
-                size="sm"
+                size="xs"
                 class="rounded-full"
                 @click="handleQuickCategoryClick(category.name)"
               >

@@ -31,15 +31,20 @@ const orderTypeLabel = computed(() => {
 </script>
 
 <template>
-  <div class="rounded-2xl border border-default bg-default p-5">
+  <div >
     <div class="space-y-4">
-      <div class="space-y-1">
-        <h2 class="text-xl font-semibold text-highlighted">
-          Параметры заказа
-        </h2>
-        <p class="text-sm text-muted">
-          На этом шаге параметры только для просмотра. Изменить их можно в корзине.
-        </p>
+      <div class="flex items-start gap-3">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+          <UIcon name="i-lucide-clipboard-list" class="size-5" />
+        </span>
+        <div class="space-y-1">
+          <h2 class="text-xl font-semibold text-highlighted">
+            Параметры заказа
+          </h2>
+          <p class="text-sm text-muted">
+            На этом шаге параметры только для просмотра. Изменить их можно в корзине.
+          </p>
+        </div>
       </div>
 
       <div class="rounded-2xl border border-default bg-neutral-50 p-4">

@@ -109,16 +109,16 @@ const isMapOpen = ref(false)
   <section class="relative overflow-hidden bg-white">
     <div class="pointer-events-none absolute inset-0 overflow-hidden">
       <div
-        class="absolute left-[-9rem] top-[-7rem] size-72 rounded-full bg-[radial-gradient(circle_at_center,_rgba(248,113,113,0.28),_rgba(248,113,113,0)_72%)] blur-3xl sm:left-[-6rem] sm:top-[-5rem] sm:size-96"
+        class="absolute left-[-9rem] top-[-7rem] size-72 rounded-full bg-[radial-gradient(circle_at_center,color-mix(in_srgb,var(--color-primary-400)_28%,transparent),transparent_72%)] blur-3xl sm:left-[-6rem] sm:top-[-5rem] sm:size-96"
       />
       <div
-        class="absolute right-[-8rem] top-[1rem] size-64 rounded-full bg-[radial-gradient(circle_at_center,_rgba(251,191,36,0.24),_rgba(251,191,36,0)_70%)] blur-3xl sm:right-[-4rem] sm:top-[0rem] sm:size-80"
+        class="absolute right-[-8rem] top-[1rem] size-64 rounded-full bg-[radial-gradient(circle_at_center,color-mix(in_srgb,var(--color-primary-300)_24%,transparent),transparent_70%)] blur-3xl sm:right-[-4rem] sm:top-[0rem] sm:size-80"
       />
       <div
-        class="absolute left-[20%] top-[8rem] size-60 rounded-full bg-[radial-gradient(circle_at_center,_rgba(59,130,246,0.12),_rgba(59,130,246,0)_72%)] blur-3xl sm:left-[28%] sm:top-[6rem] sm:size-80"
+        class="absolute left-[20%] top-[8rem] size-60 rounded-full bg-[radial-gradient(circle_at_center,color-mix(in_srgb,var(--color-primary-500)_12%,transparent),transparent_72%)] blur-3xl sm:left-[28%] sm:top-[6rem] sm:size-80"
       />
       <div
-        class="absolute bottom-[-9rem] right-[8%] size-72 rounded-full bg-[radial-gradient(circle_at_center,_rgba(239,68,68,0.18),_rgba(239,68,68,0)_72%)] blur-3xl sm:bottom-[-6rem] sm:right-[16%] sm:size-[26rem]"
+        class="absolute bottom-[-9rem] right-[8%] size-72 rounded-full bg-[radial-gradient(circle_at_center,color-mix(in_srgb,var(--color-primary-600)_18%,transparent),transparent_72%)] blur-3xl sm:bottom-[-6rem] sm:right-[16%] sm:size-[26rem]"
       />
       <div
         class="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.58),rgba(255,255,255,0.38)_38%,rgba(255,255,255,0.68))]"
@@ -147,7 +147,7 @@ const isMapOpen = ref(false)
 
         <div class="mb-4 flex flex-wrap gap-2">
           <UButton
-            size="sm"
+            size="xs"
             color="neutral"
             variant="outline"
             leading-icon="i-lucide-map-pin"
@@ -157,7 +157,7 @@ const isMapOpen = ref(false)
             Расположение
           </UButton>
           <UButton
-            size="sm"
+            size="xs"
             color="neutral"
             variant="outline"
             leading-icon="i-lucide-phone"
@@ -169,7 +169,7 @@ const isMapOpen = ref(false)
         </div>
 
         <h1 class="max-w-3xl text-4xl font-semibold sm:tracking-tight text-slate-800 sm:text-5xl">
-          Прокат <span class="text-primary">инструмента</span> в Краснодаре
+          Прокат <span class="text-primary-500">инструмента</span> в Краснодаре
         </h1>
 
         <p class="mt-5 max-w-2xl text-base leading-7 text-muted sm:text-lg">
@@ -182,14 +182,14 @@ const isMapOpen = ref(false)
             v-for="highlight in heroHighlights" :key="highlight.label" type="button"
             class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[14px] backdrop-blur-sm transition-colors sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
             :class="activeHighlightLabel === highlight.label
-              ? 'border-primary/25 bg-primary/10 text-primary'
+              ? 'border-primary/25 bg-primary/10 text-primary-600'
               : 'border-slate-200/80 bg-white/85 text-slate-700 hover:border-primary/20 hover:bg-primary/5 hover:text-primary'"
             @click="selectedHighlight = highlight.label"
           >
             <UIcon :name="highlight.icon" class="size-3 shrink-0 sm:size-4" />
             <span
               class="font-medium"
-              :class="activeHighlightLabel === highlight.label ? 'text-primary' : 'text-highlighted'"
+              :class="activeHighlightLabel === highlight.label ? 'text-primary-600' : 'text-highlighted'"
             >
               <span class="sm:hidden">{{ highlight.mobileLabel || highlight.label }}</span>
               <span class="hidden sm:inline">{{ highlight.label }}</span>
@@ -203,14 +203,14 @@ const isMapOpen = ref(false)
 
         <div class="mt-8 flex flex-wrap items-center gap-4">
           <UButton
-            size="lg" class="rounded-xl px-6 font-semibold max-md:w-full justify-center" icon="i-lucide-search"
+            class="rounded-xl px-6 font-semibold max-md:w-full justify-center" icon="i-lucide-search"
             @click="isSearchOpen = true"
           >
             Поиск по товарам
           </UButton>
 
           <UButton
-            to="/shop" variant="soft" color="primary" icon="i-lucide-shopping-bag" size="lg"
+            to="/shop" variant="outline" color="primary" icon="i-lucide-shopping-bag"
             class="rounded-xl px-6 font-medium max-md:w-full justify-center"
           >
             Купить инструмент

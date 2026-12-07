@@ -93,7 +93,7 @@ const selectedRentalPointModel = computed({
 </script>
 
 <template>
-  <div class="rounded-2xl border border-default bg-default p-4 sm:p-5">
+  <div>
     <div class="grid gap-6 lg:grid-cols-3">
       <div>
         <div class="mb-2 flex items-center justify-between gap-2">
@@ -111,7 +111,7 @@ const selectedRentalPointModel = computed({
             :key="option.value"
             color="primary"
             :variant="selectedOrderTypeModel === option.value ? 'solid' : 'outline'"
-            size="lg"
+
             class="justify-center rounded-2xl"
             @click="selectedOrderTypeModel = option.value"
           >
@@ -129,7 +129,7 @@ const selectedRentalPointModel = computed({
           <UButton
             color="neutral"
             variant="outline"
-            size="lg"
+
             icon="i-lucide-calendar-days"
             class="min-w-0 flex-1 justify-start rounded-2xl"
             @click="isDatePickerOpen = true"
@@ -143,7 +143,7 @@ const selectedRentalPointModel = computed({
             v-if="hasSelectedDates"
             color="neutral"
             variant="outline"
-            size="lg"
+
             square
             icon="i-lucide-x"
             class="shrink-0 rounded-2xl"
@@ -166,7 +166,7 @@ const selectedRentalPointModel = computed({
           value-key="value"
           label-key="label"
           placeholder="Выберите пункт"
-          size="lg"
+          size="md"
           class="min-w-0 w-full"
         />
         <UButton

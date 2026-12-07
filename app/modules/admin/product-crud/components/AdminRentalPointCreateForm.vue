@@ -90,7 +90,7 @@ async function submit() {
           <UInput
             v-model="state.label"
             placeholder="Например, Широкая 23/1А"
-            size="lg"
+            size="md"
             class="w-full"
             :disabled="isSubmitting"
           />
@@ -100,7 +100,7 @@ async function submit() {
           <UInput
             v-model="state.address"
             placeholder="Станица Новотитаровская, Широкая улица, 23/1А"
-            size="lg"
+            size="md"
             class="w-full"
             :disabled="isSubmitting"
           />
@@ -110,7 +110,7 @@ async function submit() {
           <UInput
             v-model="state.lat"
             placeholder="45.231847"
-            size="lg"
+            size="md"
             class="w-full"
             :disabled="isSubmitting"
           />
@@ -120,7 +120,7 @@ async function submit() {
           <UInput
             v-model="state.lng"
             placeholder="38.998182"
-            size="lg"
+            size="md"
             class="w-full"
             :disabled="isSubmitting"
           />

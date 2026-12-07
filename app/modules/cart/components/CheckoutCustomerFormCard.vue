@@ -1,17 +1,24 @@
 <script lang="ts" setup>
+import type { Form } from '@nuxt/ui'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
 import type { CheckoutCustomerFormState } from '../types/checkout-form'
 
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useAuth } from '~/common/auth/useAuth'
 import DeliveryQuoteField from '~/common/ui/delivery/DeliveryQuoteField.vue'
 import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
+
+interface FormError {
+  name?: string
+  message: string
+}
 
 const props = defineProps<{
   orderType: OrderType
 }>()
 
 const authStore = useAuth()
+const form = ref<Form<CheckoutCustomerFormState> | null>(null)
 const state = defineModel<CheckoutCustomerFormState>({
   required: true,
   default: () => ({
@@ -51,6 +58,71 @@ function fillFromAuthUser() {
   }
 }
 
+function validateForm(formState: CheckoutCustomerFormState): FormError[] {
+  const errors: FormError[] = []
+  const name = formState.name.trim()
+  const email = formState.email.trim()
+  const phoneDigits = formState.phone.replace(/\D/g, '')
+
+  if (props.orderType === 'delivery' && !formState.deliveryQuote) {
+    errors.push({
+      name: 'deliveryAddress',
+      message: 'Укажите адрес доставки'
+    })
+  }
+
+  if (!name) {
+    errors.push({
+      name: 'name',
+      message: 'Имя обязательно для заполнения'
+    })
+  }
+
+  if (!email) {
+    errors.push({
+      name: 'email',
+      message: 'Почта обязательна для заполнения'
+    })
+  } else if (!/^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/.test(email)) {
+    errors.push({
+      name: 'email',
+      message: 'Некорректный формат почты'
+    })
+  }
+
+  if (!phoneDigits) {
+    errors.push({
+      name: 'phone',
+      message: 'Телефон обязателен для заполнения'
+    })
+  } else if (phoneDigits.length < 11) {
+    errors.push({
+      name: 'phone',
+      message: 'Укажите телефон полностью'
+    })
+  }
+
+  if (!formState.agreeToPolicies) {
+    errors.push({
+      name: 'agreeToPolicies',
+      message: 'Нужно согласие с обработкой данных и пользовательским соглашением'
+    })
+  }
+
+  return errors
+}
+
+function validate() {
+  const errors = validateForm(state.value)
+  form.value?.setErrors(errors)
+
+  return errors.length === 0
+}
+
+defineExpose({
+  validate
+})
+
 watch(
   () => authStore.user,
   () => {
@@ -61,8 +133,14 @@ watch(
 </script>
 
 <template>
-  <div class="rounded-2xl border border-default bg-default p-5">
-    <div class="space-y-4">
+  <div >
+    <UForm
+      ref="form"
+      :state="state"
+      :validate="validateForm"
+      class="space-y-4"
+      @submit.prevent
+    >
       <DeliveryQuoteField
         v-if="isDelivery"
         v-model="state.deliveryQuote"
@@ -70,7 +148,10 @@ watch(
         name="deliveryAddress"
       />
 
-      <div class="space-y-1">
+      <div class="flex items-center gap-3">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+          <UIcon name="i-lucide-user-round" class="size-5" />
+        </span>
         <h2 class="text-xl font-semibold text-highlighted">
           Контактные данные
         </h2>
@@ -83,15 +164,6 @@ watch(
         icon="i-lucide-badge-check"
         description="Поля автоматически заполнены из профиля авторизованного пользователя."
       />
-
-      <UAlert
-        v-else
-        color="neutral"
-        variant="soft"
-        icon="i-lucide-info"
-        description="Вы не авторизованы, поэтому поля остались пустыми."
-      />
-
       <div class="grid gap-4 sm:grid-cols-2">
         <UFormField
           label="Имя"
@@ -100,7 +172,7 @@ watch(
           <UInput
             v-model="state.name"
             placeholder="Иван"
-            size="xl"
+            size="md"
             class="w-full"
           />
         </UFormField>
@@ -112,7 +184,7 @@ watch(
           <UInput
             v-model="state.surname"
             placeholder="Иванов"
-            size="xl"
+            size="md"
             class="w-full"
           />
         </UFormField>
@@ -125,7 +197,7 @@ watch(
             v-model="state.email"
             type="email"
             placeholder="you@example.com"
-            size="xl"
+            size="md"
             class="w-full"
           />
         </UFormField>
@@ -134,7 +206,7 @@ watch(
           v-model="state.phone"
           name="phone"
           label="Телефон"
-          size="xl"
+          size="md"
           autocomplete="tel"
         />
       </div>
@@ -147,11 +219,10 @@ watch(
         description="После ввода почты для вас будет создан личный кабинет. В нём можно будет отслеживать статус заказа."
       />
 
-      <div class="rounded-2xl border border-default bg-neutral-50 p-4">
-        <div class="flex items-start gap-3">
+      <UFormField name="agreeToPolicies">
+        <div class="flex items-start gap-3 rounded-2xl border border-default bg-neutral-50 p-4">
           <UCheckbox
             v-model="state.agreeToPolicies"
-            name="agreeToPolicies"
             class="pt-0.5"
           />
 
@@ -172,7 +243,7 @@ watch(
             </NuxtLink>.
           </p>
         </div>
-      </div>
+      </UFormField>
 
       <UFormField
         label="Комментарий к заявке"
@@ -187,6 +258,6 @@ watch(
           class="w-full"
         />
       </UFormField>
-    </div>
+    </UForm>
   </div>
 </template>

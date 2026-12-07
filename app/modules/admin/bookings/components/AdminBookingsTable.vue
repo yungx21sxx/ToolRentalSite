@@ -207,12 +207,17 @@ function onClientSearchTypeChange(value: string | number) {
       </UButton>
     </div>
 
-    <div class="flex flex-col gap-2">
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+    <div class="flex flex-col gap-3">
+      <p class="text-sm text-muted">
+        Поиск можно вести <span class="font-medium text-highlighted">по товару</span>
+        или <span class="font-medium text-highlighted">по клиенту</span> — поля независимы.
+      </p>
+
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
         <UButton
           color="neutral"
           variant="outline"
-          size="lg"
+          size="md"
           class="w-full justify-between rounded-xl sm:w-72 sm:shrink-0"
           @click="isDatePickerOpen = true"
         >
@@ -220,32 +225,37 @@ function onClientSearchTypeChange(value: string | number) {
           <UIcon name="i-lucide-calendar-range" class="size-4 shrink-0" />
         </UButton>
 
-        <div class="flex min-w-0 flex-1 items-center gap-2">
-          <USelect
-            :model-value="productSearchType"
-            :items="productSearchTypeOptions"
-            value-key="value"
-            label-key="label"
-            size="lg"
-            class="w-36 shrink-0"
-            aria-label="Тип поиска товара"
-            @update:model-value="onProductSearchTypeChange"
-          />
-          <UInput
-            :model-value="rawProductSearchQuery"
-            :placeholder="productSearchPlaceholder"
-            icon="i-lucide-search"
-            size="lg"
-            class="min-w-0 flex-1"
-            @update:model-value="onProductSearchInput"
-          />
-        </div>
+        <UFormField
+          label="Товар"
+          class="min-w-0 flex-1"
+        >
+          <div class="flex min-w-0 items-center gap-2">
+            <USelect
+              :model-value="productSearchType"
+              :items="productSearchTypeOptions"
+              value-key="value"
+              label-key="label"
+              size="md"
+              class="w-36 shrink-0"
+              aria-label="Тип поиска товара"
+              @update:model-value="onProductSearchTypeChange"
+            />
+            <UInput
+              :model-value="rawProductSearchQuery"
+              :placeholder="productSearchPlaceholder"
+              icon="i-lucide-package-search"
+              size="md"
+              class="min-w-0 flex-1"
+              @update:model-value="onProductSearchInput"
+            />
+          </div>
+        </UFormField>
 
         <UButton
           color="neutral"
           variant="ghost"
           icon="i-lucide-refresh-cw"
-          size="lg"
+          size="md"
           class="shrink-0 rounded-xl"
           aria-label="Обновить"
           :loading="pending"
@@ -254,7 +264,7 @@ function onClientSearchTypeChange(value: string | number) {
 
         <UButton
           icon="i-lucide-sliders-horizontal"
-          size="lg"
+          size="md"
           class="w-full justify-center rounded-xl sm:w-auto sm:shrink-0"
           @click="isFiltersOpen = true"
         >
@@ -262,26 +272,28 @@ function onClientSearchTypeChange(value: string | number) {
         </UButton>
       </div>
 
-      <div class="flex min-w-0 items-center gap-2">
-        <USelect
-          :model-value="clientSearchType"
-          :items="clientSearchTypeOptions"
-          value-key="value"
-          label-key="label"
-          size="lg"
-          class="w-36 shrink-0"
-          aria-label="Тип поиска клиента"
-          @update:model-value="onClientSearchTypeChange"
-        />
-        <UInput
-          :model-value="rawClientSearchQuery"
-          :placeholder="clientSearchPlaceholder"
-          icon="i-lucide-search"
-          size="lg"
-          class="min-w-0 flex-1"
-          @update:model-value="onClientSearchInput"
-        />
-      </div>
+      <UFormField label="Клиент">
+        <div class="flex min-w-0 items-center gap-2">
+          <USelect
+            :model-value="clientSearchType"
+            :items="clientSearchTypeOptions"
+            value-key="value"
+            label-key="label"
+            size="md"
+            class="w-36 shrink-0"
+            aria-label="Тип поиска клиента"
+            @update:model-value="onClientSearchTypeChange"
+          />
+          <UInput
+            :model-value="rawClientSearchQuery"
+            :placeholder="clientSearchPlaceholder"
+            icon="i-lucide-user-round-search"
+            size="md"
+            class="min-w-0 flex-1"
+            @update:model-value="onClientSearchInput"
+          />
+        </div>
+      </UFormField>
     </div>
 
     <div

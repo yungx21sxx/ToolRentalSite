@@ -113,7 +113,7 @@ watch(draftDateTime, (value) => {
         type="button"
         color="neutral"
         variant="outline"
-        size="lg"
+        size="md"
         icon="i-lucide-calendar-days"
         class="w-full justify-start"
         @click="isOpen = true"
@@ -140,7 +140,7 @@ watch(draftDateTime, (value) => {
                 v-model="draftDateTime"
                 mode="dateTime"
                 locale="ru"
-                color="red"
+                color="orange"
                 transparent
                 borderless
                 expanded

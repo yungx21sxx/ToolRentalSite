@@ -340,7 +340,7 @@ await loadCategories()
           <UInput
             v-model="newCategoryName"
             placeholder="Например, Сварочное оборудование"
-            size="lg"
+            size="md"
             class="w-full"
             @keydown.enter.prevent="createCategory"
           />
@@ -353,7 +353,7 @@ await loadCategories()
           <UButton
             type="button"
             color="primary"
-            size="lg"
+            size="md"
             icon="i-lucide-plus"
             class="justify-center"
             :loading="isCreatingCategory"
@@ -374,13 +374,13 @@ await loadCategories()
             value-key="value"
             label-key="label"
             placeholder="Выберите категорию"
-            size="lg"
+            size="md"
             class="w-full"
           />
           <UInput
             v-model="newSubCategoryName"
             placeholder="Например, Инверторные сварочники"
-            size="lg"
+            size="md"
             class="w-full"
             @keydown.enter.prevent="createSubCategory"
           />
@@ -393,7 +393,7 @@ await loadCategories()
           <UButton
             type="button"
             color="primary"
-            size="lg"
+            size="md"
             icon="i-lucide-plus"
             class="justify-center"
             :loading="isCreatingSubCategory"

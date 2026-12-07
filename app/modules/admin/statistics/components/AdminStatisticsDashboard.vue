@@ -724,8 +724,8 @@ function formatXAxisTick(value: number | Date) {
         </div>
       </div>
 
-      <div class="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.85fr)]">
-        <article class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
+      <div class="grid gap-8 mt-8 xl:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.85fr)]">
+        <article>
           <div class="mb-4 space-y-1">
             <h3 class="text-base font-semibold text-highlighted">
               {{ revenueChartTitle }}
@@ -804,7 +804,7 @@ function formatXAxisTick(value: number | Date) {
           </div>
         </article>
 
-        <article class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
+        <article>
           <div class="mb-5 space-y-1">
             <h3 class="text-base font-semibold text-highlighted">
               Статусы броней

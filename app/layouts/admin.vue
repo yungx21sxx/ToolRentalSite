@@ -355,7 +355,7 @@ watch(
           </div>
         </div>
 
-        <div class="flex-1 overflow-auto px-4 pt-20 pb-4 sm:px-6 sm:pb-6">
+        <div class="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pt-20 pb-4 sm:px-6 sm:pb-6">
           <slot />
         </div>
       </div>

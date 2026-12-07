@@ -23,6 +23,12 @@ const shopCartStore = useShopCartStore()
 const siteStore = useSiteStore()
 const notifications = useNotificationStore()
 
+useHead({
+  bodyAttrs: {
+    class: 'product-page-bg'
+  }
+})
+
 const { endDate, items: storedItems, orderType, startDate } = storeToRefs(cartStore)
 const { items: shopItems } = storeToRefs(shopCartStore)
 const { mode, rentalPointOptions, selectedRentalPoint, selectedRentalPointId } = storeToRefs(siteStore)
@@ -333,7 +339,7 @@ watch(
 </script>
 
 <template>
-  <section class="bg-neutral-50 py-6 sm:py-8">
+  <section class="bg-white py-6 sm:py-8">
     <UContainer class="space-y-6">
       <UBreadcrumb
         :items="breadcrumbItems"
@@ -355,7 +361,7 @@ watch(
           v-if="visibleItems.length"
           color="primary"
           variant="outline"
-          size="lg"
+
           icon="i-lucide-trash-2"
           class="rounded-2xl max-md:mt-6 md:ml-auto h-fit"
           @click="clearCart"
@@ -399,30 +405,32 @@ watch(
             @clear-missing="clearMissingItems"
           />
 
-          <template v-if="isSale">
-            <CartItemCard
-              v-for="item in saleCartItems"
-              :key="item.id"
-              mode="sale"
-              :item="item"
-              @update-amount="updateItemAmount(item.id, $event)"
-              @remove="removeItem(item.id)"
-            />
-          </template>
-          <template v-else>
-            <CartItemCard
-              v-for="item in cartItems"
-              :key="item.id"
-              mode="rent"
-              :item="item"
-              :order-type="orderType"
-              :start-date="startDate"
-              :end-date="endDate"
-              :rental-point-id="selectedRentalPointId"
-              @update-amount="updateItemAmount(item.id, $event)"
-              @remove="removeItem(item.id)"
-            />
-          </template>
+          <div class="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+            <template v-if="isSale">
+              <CartItemCard
+                v-for="item in saleCartItems"
+                :key="item.id"
+                mode="sale"
+                :item="item"
+                @update-amount="updateItemAmount(item.id, $event)"
+                @remove="removeItem(item.id)"
+              />
+            </template>
+            <template v-else>
+              <CartItemCard
+                v-for="item in cartItems"
+                :key="item.id"
+                mode="rent"
+                :item="item"
+                :order-type="orderType"
+                :start-date="startDate"
+                :end-date="endDate"
+                :rental-point-id="selectedRentalPointId"
+                @update-amount="updateItemAmount(item.id, $event)"
+                @remove="removeItem(item.id)"
+              />
+            </template>
+          </div>
         </div>
 
         <aside class="xl:sticky xl:top-6 xl:self-start">

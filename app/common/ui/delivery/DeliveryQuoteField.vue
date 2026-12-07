@@ -224,7 +224,7 @@ async function loadQuote(value: AddressSelectValue | null) {
           type="number"
           min="0"
           step="1"
-          size="lg"
+          size="md"
           class="w-full"
         >
           <template #trailing>
@@ -258,7 +258,7 @@ async function loadQuote(value: AddressSelectValue | null) {
           type="number"
           min="0"
           step="1"
-          size="lg"
+          size="md"
           class="w-full"
         >
           <template #trailing>

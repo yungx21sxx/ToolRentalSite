@@ -117,7 +117,7 @@ const {
         <div class="mt-5 flex justify-center">
           <UButton
             :to="catalogTo"
-            size="lg"
+            size="md"
             class="rounded-2xl"
           >
             {{ isSale ? 'Перейти в магазин' : 'Перейти в каталог' }}

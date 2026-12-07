@@ -165,7 +165,7 @@ function toggleFavorite() {
             :step="1"
             :disabled="!canBuy"
             orientation="horizontal"
-            size="lg"
+            size="md"
             class="w-full"
             @update:model-value="syncAmount"
           />
@@ -173,7 +173,7 @@ function toggleFavorite() {
 
         <UButton
           color="primary"
-          size="lg"
+          size="md"
           icon="i-lucide-shopping-cart"
           class="w-full justify-center rounded-2xl"
           :disabled="!canBuy"
@@ -225,7 +225,7 @@ function toggleFavorite() {
               :max="canBuy ? maxAmount : 1"
               :step="1"
               orientation="horizontal"
-              size="lg"
+              size="md"
               class="min-w-0 flex-1"
               @update:model-value="handleCartAmountUpdate"
             />
@@ -233,7 +233,7 @@ function toggleFavorite() {
             <UButton
               color="neutral"
               variant="outline"
-              size="lg"
+              size="md"
               square
               icon="i-lucide-trash-2"
               class="shrink-0 rounded-2xl"
@@ -246,7 +246,7 @@ function toggleFavorite() {
         <div class="grid gap-2 sm:grid-cols-2">
           <UButton
             color="primary"
-            size="lg"
+            size="md"
             class="w-full justify-center rounded-2xl"
             :disabled="!canBuy"
             to="/shop/cart"
@@ -257,7 +257,7 @@ function toggleFavorite() {
           <UButton
             color="primary"
             variant="outline"
-            size="lg"
+            size="md"
             class="w-full justify-center rounded-2xl"
             :disabled="!canBuy"
             to="/shop/checkout"
@@ -270,7 +270,7 @@ function toggleFavorite() {
       <UButton
         :color="isFavorite ? 'primary' : 'neutral'"
         :variant="isFavorite ? 'soft' : 'ghost'"
-        size="lg"
+        size="md"
         :icon="isFavorite ? 'i-lucide-heart-off' : 'i-lucide-heart'"
         class="w-full justify-center rounded-2xl"
         @click="toggleFavorite"

@@ -162,7 +162,7 @@ watch(
               v-model="searchQuery"
               icon="i-lucide-search"
               class="w-full"
-              size="lg"
+              size="md"
               :placeholder="searchType === 'phone' ? 'Введите номер телефона' : 'Введите имя фамилию отчество'"
               autofocus
             />

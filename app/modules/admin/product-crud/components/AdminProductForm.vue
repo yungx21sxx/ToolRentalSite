@@ -468,14 +468,14 @@ await initializeForm()
     </div>
 
     <template v-else-if="isInitialized">
-      <div class="min-w-0 space-y-6">
-        <section id="product-main" class="min-w-0 scroll-mb-24 space-y-4 rounded-2xl bg-elevated/40 p-4 sm:p-5">
+      <div class="min-w-0 divide-y divide-default md:divide-y-0 md:space-y-6">
+        <section id="product-main" class="min-w-0 scroll-mb-24 space-y-4 max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:bg-elevated/40 md:p-4 lg:p-5">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div class="space-y-1">
-              <h3 class="text-base font-semibold text-highlighted">
+            <div class="space-y-1.5">
+              <h3 class="text-lg font-semibold tracking-tight text-highlighted">
                 Карточка
               </h3>
-              <p class="text-sm text-muted">
+              <p class="text-sm leading-relaxed text-muted">
                 Название, артикул и категория на сайте.
               </p>
             </div>
@@ -490,26 +490,26 @@ await initializeForm()
           <div class="grid gap-4 lg:grid-cols-2">
             <UFormField label="Название" name="name" class="lg:col-span-2">
               <UInput
-                v-model="state.name" placeholder="Например, Перфоратор Makita HR2470" size="lg"
+                v-model="state.name" placeholder="Например, Перфоратор Makita HR2470" size="md"
                 class="w-full"
               />
             </UFormField>
             <UFormField label="Артикул" name="SKU">
-              <UInput v-model="state.SKU" placeholder="MAKITA-HR2470" size="lg" class="w-full" />
+              <UInput v-model="state.SKU" placeholder="MAKITA-HR2470" size="md" class="w-full" />
             </UFormField>
             <UFormField label="Инвентарный номер" name="InventoryNumber">
-              <UInput v-model="state.InventoryNumber" placeholder="INV-0001" size="lg" class="w-full" />
+              <UInput v-model="state.InventoryNumber" placeholder="INV-0001" size="md" class="w-full" />
             </UFormField>
             <UFormField label="Категория" name="categoryId">
               <USelect
                 v-model="categoryModel" :items="categories" value-key="value" label-key="label"
-                placeholder="Выберите категорию" size="lg" class="w-full"
+                placeholder="Выберите категорию" size="md" class="w-full"
               />
             </UFormField>
             <UFormField label="Подкатегория" name="subCategoryId">
               <USelect
                 v-model="subCategoryModel" :items="subCategoryOptions" value-key="value" label-key="label"
-                :disabled="!state.categoryId" placeholder="Выберите подкатегорию" size="lg" class="w-full"
+                :disabled="!state.categoryId" placeholder="Выберите подкатегорию" size="md" class="w-full"
               />
             </UFormField>
           </div>
@@ -517,13 +517,13 @@ await initializeForm()
 
         <section
           id="product-description"
-          class="min-w-0 scroll-mb-24 space-y-4 rounded-2xl bg-elevated/40 p-4 sm:p-5"
+          class="min-w-0 scroll-mb-24 space-y-4 max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:bg-elevated/40 md:p-4 lg:p-5"
         >
-          <div class="space-y-1">
-            <h3 class="text-base font-semibold text-highlighted">
+          <div class="space-y-1.5">
+            <h3 class="text-lg font-semibold tracking-tight text-highlighted">
               Описание
             </h3>
-            <p class="text-sm text-muted">
+            <p class="text-sm leading-relaxed text-muted">
               Текст карточки на сайте.
             </p>
           </div>
@@ -542,25 +542,25 @@ await initializeForm()
           </UFormField>
         </section>
 
-        <section id="product-photos" class="min-w-0 scroll-mb-24 rounded-2xl bg-elevated/40 p-4 sm:p-5">
+        <section id="product-photos" class="min-w-0 scroll-mb-24 max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:bg-elevated/40 md:p-4 lg:p-5">
           <FileUploader
             v-model="state.photos" :product-id="props.productId" :disabled="uploaderDisabled"
             :disabled-reason="uploaderDisabledReason"
           />
         </section>
 
-        <section id="product-channels" class="min-w-0 scroll-mb-24 space-y-4 rounded-2xl bg-elevated/40 p-4 sm:p-5">
-          <div class="space-y-1">
-            <h3 class="text-base font-semibold text-highlighted">
+        <section id="product-channels" class="min-w-0 scroll-mb-24 space-y-5 max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:bg-elevated/40 md:p-4 lg:p-5">
+          <div class="space-y-1.5">
+            <h3 class="text-lg font-semibold tracking-tight text-highlighted">
               Каналы
             </h3>
-            <p class="text-sm text-muted">
+            <p class="text-sm leading-relaxed text-muted">
               Аренда, продажа или оба. Себестоимость на сайт не попадает.
             </p>
           </div>
 
-          <div class="grid gap-4 lg:grid-cols-2">
-            <div class="space-y-3 rounded-xl bg-default p-4">
+          <div class="grid gap-0 divide-y divide-dashed divide-default lg:grid-cols-2 lg:gap-4 lg:divide-y-0">
+            <div class="space-y-3 py-4 first:pt-0 last:pb-0 md:rounded-xl md:bg-default md:p-4 md:py-4">
               <label class="flex items-center justify-between gap-3">
                 <span>
                   <span class="block text-sm font-medium text-highlighted">Аренда</span>
@@ -571,15 +571,15 @@ await initializeForm()
 
               <div v-show="state.forRent" class="grid gap-3 sm:grid-cols-2">
                 <UFormField label="Цена за сутки" name="dailyPrice">
-                  <UInputNumber v-model="state.dailyPrice" :min="0" size="lg" class="w-full" />
+                  <UInputNumber v-model="state.dailyPrice" :min="0" size="md" class="w-full" />
                 </UFormField>
                 <UFormField label="Залог" name="deposit">
-                  <UInputNumber v-model="state.deposit" :min="0" size="lg" class="w-full" />
+                  <UInputNumber v-model="state.deposit" :min="0" size="md" class="w-full" />
                 </UFormField>
               </div>
             </div>
 
-            <div class="space-y-3 rounded-xl bg-default p-4">
+            <div class="space-y-3 py-4 first:pt-0 last:pb-0 md:rounded-xl md:bg-default md:p-4 md:py-4">
               <label class="flex items-center justify-between gap-3">
                 <span>
                   <span class="block text-sm font-medium text-highlighted">Продажа</span>
@@ -590,23 +590,23 @@ await initializeForm()
 
               <div v-show="state.forSale" class="grid gap-3">
                 <UFormField label="Цена продажи" name="salePrice">
-                  <UInputNumber v-model="state.salePrice" :min="0" size="lg" class="w-full" />
+                  <UInputNumber v-model="state.salePrice" :min="0" size="md" class="w-full" />
                 </UFormField>
               </div>
             </div>
           </div>
 
           <UFormField label="Себестоимость" name="purchasePrice" description="Не показывается на сайте.">
-            <UInputNumber v-model="state.purchasePrice" :min="0" size="lg" class="w-full max-w-sm" />
+            <UInputNumber v-model="state.purchasePrice" :min="0" size="md" class="w-full max-w-sm" />
           </UFormField>
         </section>
 
-        <section id="product-stock" class="min-w-0 scroll-mb-24 space-y-4 rounded-2xl bg-elevated/40 p-4 sm:p-5">
-          <div class="space-y-1">
-            <h3 class="text-base font-semibold text-highlighted">
+        <section id="product-stock" class="min-w-0 scroll-mb-24 space-y-5 max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:bg-elevated/40 md:p-4 lg:p-5">
+          <div class="space-y-1.5">
+            <h3 class="text-lg font-semibold tracking-tight text-highlighted">
               Наличие
             </h3>
-            <p class="text-sm text-muted">
+            <p class="text-sm leading-relaxed text-muted">
               Аренда и продажа считаются отдельно. Точка может быть только в прокате, только в магазине или в обоих.
             </p>
           </div>
@@ -614,10 +614,10 @@ await initializeForm()
           <AdminRentalPointCreateForm @created="handleRentalPointCreated" />
 
           <UFormField name="rentalPoints">
-            <div class="grid gap-3">
+            <div class="grid divide-y divide-default md:gap-3 md:divide-y-0">
               <div
                 v-for="rentalPoint in state.rentalPoints" :key="rentalPoint.rentalPointId"
-                class="rounded-xl bg-default p-4"
+                class="py-4 first:pt-0 last:pb-0 md:rounded-xl md:bg-default md:p-4 md:py-4"
               >
                 <div class="flex items-start justify-between gap-3">
                   <div v-if="editingRentalPointId !== rentalPoint.rentalPointId" class="min-w-0 space-y-1">
@@ -635,25 +635,25 @@ await initializeForm()
                   <div v-else class="grid min-w-0 flex-1 gap-3 sm:grid-cols-2">
                     <UFormField label="Короткое название">
                       <UInput
-                        v-model="rentalPointDraft.label" size="lg" class="w-full"
+                        v-model="rentalPointDraft.label" size="md" class="w-full"
                         :disabled="savingRentalPointId === rentalPoint.rentalPointId"
                       />
                     </UFormField>
                     <UFormField label="Полный адрес">
                       <UInput
-                        v-model="rentalPointDraft.address" size="lg" class="w-full"
+                        v-model="rentalPointDraft.address" size="md" class="w-full"
                         :disabled="savingRentalPointId === rentalPoint.rentalPointId"
                       />
                     </UFormField>
                     <UFormField label="Широта">
                       <UInput
-                        v-model="rentalPointDraft.lat" placeholder="45.231847" size="lg" class="w-full"
+                        v-model="rentalPointDraft.lat" placeholder="45.231847" size="md" class="w-full"
                         :disabled="savingRentalPointId === rentalPoint.rentalPointId"
                       />
                     </UFormField>
                     <UFormField label="Долгота">
                       <UInput
-                        v-model="rentalPointDraft.lng" placeholder="38.998182" size="lg" class="w-full"
+                        v-model="rentalPointDraft.lng" placeholder="38.998182" size="md" class="w-full"
                         :disabled="savingRentalPointId === rentalPoint.rentalPointId"
                       />
                     </UFormField>
@@ -662,11 +662,11 @@ await initializeForm()
                   <div class="flex shrink-0 gap-1">
                     <UButton
                       v-if="editingRentalPointId !== rentalPoint.rentalPointId" type="button" color="neutral"
-                      variant="ghost" icon="i-lucide-pencil" size="lg" square aria-label="Изменить пункт проката"
+                      variant="ghost" icon="i-lucide-pencil" size="md" square aria-label="Изменить пункт проката"
                       :disabled="isSubmitting" @click="startRentalPointEdit(rentalPoint)"
                     />
                     <UButton
-                      type="button" color="neutral" variant="ghost" icon="i-lucide-trash-2" size="lg" square
+                      type="button" color="neutral" variant="ghost" icon="i-lucide-trash-2" size="md" square
                       aria-label="Удалить пункт проката" :loading="isDeletingRentalPoint(rentalPoint.rentalPointId)"
                       :disabled="isSubmitting || savingRentalPointId === rentalPoint.rentalPointId"
                       @click="askDeleteRentalPoint(rentalPoint.rentalPointId, rentalPoint.rentalPointLabel)"
@@ -682,13 +682,13 @@ await initializeForm()
 
                 <div v-if="editingRentalPointId === rentalPoint.rentalPointId" class="mt-3 flex flex-wrap gap-2">
                   <UButton
-                    type="button" color="primary" size="lg" class="rounded-2xl"
+                    type="button" color="primary" size="md" class="rounded-2xl"
                     :loading="savingRentalPointId === rentalPoint.rentalPointId" @click="saveRentalPointEdit"
                   >
                     Сохранить точку
                   </UButton>
                   <UButton
-                    type="button" color="neutral" variant="ghost" size="lg" class="rounded-2xl"
+                    type="button" color="neutral" variant="ghost" size="md" class="rounded-2xl"
                     :disabled="savingRentalPointId === rentalPoint.rentalPointId" @click="cancelRentalPointEdit"
                   >
                     Отмена
@@ -698,7 +698,7 @@ await initializeForm()
                 <div class="mt-4 grid gap-4">
                   <div v-if="state.forRent" class="grid gap-4 sm:grid-cols-[minmax(0,12rem)_auto] sm:items-end">
                     <UFormField label="Остаток аренды" :name="`rentalPoints.${rentalPoint.rentalPointId}.stockQuantity`">
-                      <UInputNumber v-model="rentalPoint.stockQuantity" :min="0" :step="1" size="lg" class="w-full" />
+                      <UInputNumber v-model="rentalPoint.stockQuantity" :min="0" :step="1" size="md" class="w-full" />
                     </UFormField>
 
                     <label class="flex items-center justify-between gap-3 sm:mb-2">
@@ -711,7 +711,7 @@ await initializeForm()
 
                   <div v-if="state.forSale" class="grid gap-4 sm:grid-cols-[minmax(0,12rem)_auto] sm:items-end">
                     <UFormField label="Остаток продажи" :name="`rentalPoints.${rentalPoint.rentalPointId}.saleStock`">
-                      <UInputNumber v-model="rentalPoint.saleStock" :min="0" :step="1" size="lg" class="w-full" />
+                      <UInputNumber v-model="rentalPoint.saleStock" :min="0" :step="1" size="md" class="w-full" />
                     </UFormField>
 
                     <label class="flex items-center justify-between gap-3 sm:mb-2">
@@ -739,11 +739,11 @@ await initializeForm()
           </p>
 
           <div class="grid min-w-0 grid-cols-1 gap-2 sm:flex">
-            <UButton type="submit" color="primary" size="lg" class="justify-center rounded-2xl" :loading="isSubmitting">
+            <UButton type="submit" color="primary" size="md" class="justify-center rounded-2xl" :loading="isSubmitting">
               {{ submitLabel }}
             </UButton>
 
-            <UButton to="/admin" color="neutral" variant="outline" size="lg" class="justify-center rounded-2xl">
+            <UButton to="/admin" color="neutral" variant="outline" size="md" class="justify-center rounded-2xl">
               В админку
             </UButton>
           </div>

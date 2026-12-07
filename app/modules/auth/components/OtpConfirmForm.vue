@@ -213,7 +213,7 @@ onBeforeUnmount(() => {
         type="number"
         otp
         autofocus
-        size="xl"
+        size="md"
         class="w-full"
       />
     </UFormField>
@@ -229,7 +229,7 @@ onBeforeUnmount(() => {
     <UButton
       type="submit"
       color="primary"
-      size="xl"
+      size="md"
       :loading="isLoading"
       :disabled="isResending"
       class="w-full justify-center rounded-2xl sm:w-auto"

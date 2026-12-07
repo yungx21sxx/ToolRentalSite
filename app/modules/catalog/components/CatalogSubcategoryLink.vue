@@ -8,10 +8,6 @@ defineProps<{
   count: number
   variant?: 'sidebar' | 'drawer'
 }>()
-
-const emit = defineEmits<{
-  click: []
-}>()
 </script>
 
 <template>
@@ -26,14 +22,13 @@ const emit = defineEmits<{
           ? 'bg-elevated/40 hover:bg-elevated/70'
           : 'hover:bg-elevated/70'
     ]"
-    @click.prevent="emit('click')"
   >
     <span class="min-w-0 break-words text-sm font-medium text-highlighted">
       {{ label }}
     </span>
 
     <UBadge
-      color="neutral"
+      color="primary"
       variant="subtle"
       size="sm"
       class="shrink-0"

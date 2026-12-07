@@ -354,7 +354,7 @@ watch([anchor, rentalPointId], () => {
       </div>
 
       <USelect
-        v-model="pointModel" :items="pointOptions" value-key="value" label-key="label" size="lg"
+        v-model="pointModel" :items="pointOptions" value-key="value" label-key="label" size="md"
         class="w-full xl:max-w-sm" aria-label="Пункт проката"
       />
     </div>

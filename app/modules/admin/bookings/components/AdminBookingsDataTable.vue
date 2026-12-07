@@ -27,7 +27,7 @@ const columns = computed(() => [...adminBookingsTableColumns])
 </script>
 
 <template>
-  <div class="overflow-hidden">
+  <div class="min-w-0">
     <UTable
       v-model:sorting="sorting"
       :data="rows"

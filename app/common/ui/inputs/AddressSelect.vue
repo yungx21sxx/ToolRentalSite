@@ -238,7 +238,7 @@ async function loadAddresses(query: string) {
       description-key="description"
       ignore-filter
       clear
-      size="xl"
+      size="md"
       icon="i-lucide-map-pin"
       :loading="isLoading"
       :placeholder="props.placeholder"

@@ -15,7 +15,6 @@ const props = defineProps<{
   deliveryAddress: string
   deliveryCost?: number | null
   selectedRentalPoint: RentalPoint | null
-  canSubmit: boolean
   isSubmitting?: boolean
   submitError?: string | null
   startDate: string | null
@@ -143,11 +142,10 @@ const orderTypeLabel = computed(() => {
 
       <UButton
         color="primary"
-        size="lg"
         icon="i-lucide-send"
         class="w-full justify-center rounded-2xl"
-        :disabled="!canSubmit"
         :loading="props.isSubmitting"
+        :disabled="props.isSubmitting"
         @click="emit('submit')"
       >
         Отправить заявку

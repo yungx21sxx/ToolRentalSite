@@ -21,7 +21,7 @@ definePageMeta({
       </p>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div class="grid gap-4 grid-cols-2 xl:grid-cols-3">
       <NuxtLink
         v-for="item in adminNavigationItems"
         :key="item.to"
@@ -47,7 +47,7 @@ definePageMeta({
               />
             </div>
 
-            <p class="text-sm text-muted">
+            <p class="text-sm max-md:hidden text-muted">
               {{ item.description }}
             </p>
           </div>

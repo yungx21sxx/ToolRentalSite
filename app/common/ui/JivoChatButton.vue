@@ -24,7 +24,7 @@ function openChat() {
     @click="openChat"
   >
     <UIcon name="i-lucide-message-circle" class="size-6" />
-    <span class="absolute top-0.5 right-0.5 size-3.5 rounded-full bg-red-500 ring-2 ring-white" aria-hidden="true" />
+    <span class="absolute top-0.5 right-0.5 size-3.5 rounded-full bg-primary-500 ring-2 ring-white" aria-hidden="true" />
   </button>
 </template>
 

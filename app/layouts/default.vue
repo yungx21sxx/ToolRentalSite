@@ -6,7 +6,7 @@ import AuthModal from '~/modules/auth/components/AuthModal.vue'
 </script>
 
 <template>
-  <NuxtLoadingIndicator color="red" />
+  <NuxtLoadingIndicator color="#ef6e07" />
   <UApp>
     <NavigationMenu />
     <AuthModal />

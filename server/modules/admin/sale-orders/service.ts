@@ -29,15 +29,123 @@ function truncateProductName(name: string, maxLength = 48) {
 function buildWhere(dto: NormalizedSaleOrdersTableFetchDto): Prisma.SaleOrderWhereInput {
   const filters: Prisma.SaleOrderWhereInput[] = []
 
+  if (dto.filters.startDate) {
+    filters.push({
+      createdAt: {
+        gte: new Date(dto.filters.startDate)
+      }
+    })
+  }
+
+  if (dto.filters.endDate) {
+    const endDate = new Date(dto.filters.endDate)
+    endDate.setHours(23, 59, 59, 999)
+    filters.push({
+      createdAt: {
+        lte: endDate
+      }
+    })
+  }
+
   if (dto.filters.status) {
     filters.push({
       status: dto.filters.status
     })
   }
 
+  if (dto.filters.type) {
+    filters.push({
+      type: dto.filters.type
+    })
+  }
+
   if (dto.filters.rentPointUUID) {
     filters.push({
       pickupPointId: dto.filters.rentPointUUID
+    })
+  }
+
+  if (dto.productSearch) {
+    filters.push({
+      items: {
+        some: {
+          product: dto.productSearch.type === 'sku'
+            ? {
+                SKU: {
+                  contains: dto.productSearch.query
+                }
+              }
+            : {
+                name: {
+                  contains: dto.productSearch.query
+                }
+              }
+        }
+      }
+    })
+  }
+
+  if (dto.clientSearch?.type === 'phone') {
+    const digits = dto.clientSearch.query.replace(/\D/g, '')
+    const national = digits.length === 11 && /^[78]/.test(digits) ? digits.slice(1) : digits
+    const variants = [...new Set([
+      dto.clientSearch.query.trim(),
+      digits,
+      national,
+      national ? `7${national}` : '',
+      national ? `8${national}` : ''
+    ].filter(Boolean))]
+
+    filters.push({
+      OR: variants.flatMap(value => [
+        {
+          customerPhone: {
+            contains: value
+          }
+        },
+        {
+          client: {
+            phone: {
+              contains: value
+            }
+          }
+        }
+      ])
+    })
+  }
+
+  if (dto.clientSearch?.type === 'full-name') {
+    const query = dto.clientSearch.query
+
+    filters.push({
+      OR: [
+        {
+          customerName: {
+            contains: query
+          }
+        },
+        {
+          client: {
+            name: {
+              contains: query
+            }
+          }
+        },
+        {
+          client: {
+            surname: {
+              contains: query
+            }
+          }
+        },
+        {
+          client: {
+            patronymic: {
+              contains: query
+            }
+          }
+        }
+      ]
     })
   }
 
@@ -72,6 +180,20 @@ function buildWhere(dto: NormalizedSaleOrdersTableFetchDto): Prisma.SaleOrderWhe
   return {
     AND: filters
   }
+}
+
+function buildOrderBy(dto: NormalizedSaleOrdersTableFetchDto): Prisma.SaleOrderOrderByWithRelationInput[] {
+  return dto.sorting.map((item) => {
+    if (item.field === 'saleTotalCost') {
+      return {
+        saleTotalCost: item.direction
+      }
+    }
+
+    return {
+      createdAt: item.direction
+    }
+  })
 }
 
 function mapProducts(items: Array<{ quantity: number, product: { id: string, name: string } }>): AdminSaleOrderTableProductResponse[] {
@@ -185,16 +307,14 @@ export async function getAdminSaleOrdersTable(
   dto: NormalizedSaleOrdersTableFetchDto
 ): Promise<AdminSaleOrderTableResponse> {
   const where = buildWhere(dto)
-  const direction = dto.sorting[0]?.direction === 'asc' ? 'asc' : 'desc'
+  const orderBy = buildOrderBy(dto)
   const skip = (dto.page - 1) * dto.pageSize
 
   const [total, orders, filters] = await Promise.all([
     prisma.saleOrder.count({ where }),
     prisma.saleOrder.findMany({
       where,
-      orderBy: {
-        createdAt: direction
-      },
+      orderBy,
       skip,
       take: dto.pageSize,
       select: {

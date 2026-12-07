@@ -167,7 +167,7 @@ await siteStore.load()
           <UInput
             v-model="searchQuery"
             icon="i-lucide-search"
-            size="xl"
+            size="md"
             placeholder="Поиск по категориям и подкатегориям"
             aria-label="Поиск по категориям и подкатегориям"
             :ui="{ base: 'rounded-2xl bg-white shadow-sm' }"
@@ -178,7 +178,7 @@ await siteStore.load()
             v-if="searchQuery"
             color="neutral"
             variant="ghost"
-            size="xl"
+            size="md"
             icon="i-lucide-x"
             class="shrink-0 justify-center rounded-2xl"
             @click="searchQuery = ''"

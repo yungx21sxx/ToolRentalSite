@@ -110,7 +110,7 @@ async function onAuthSuccess(_userResponse: AuthUserResponse) {
             :items="authTypeItems"
             color="primary"
             variant="pill"
-            size="lg"
+            size="md"
             :content="false"
             class="w-full"
             :ui="{

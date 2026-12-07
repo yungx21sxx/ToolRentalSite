@@ -6,6 +6,7 @@ import { useSiteStore } from '~/common/stores/site'
 import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'
 import ProductDescription from '~/common/ui/product/ProductDescription.vue'
 import ProductPhotoGallery from '~/common/ui/product/ProductPhotoGallery.vue'
+import ResponsiveBreadcrumbs from '~/common/ui/ResponsiveBreadcrumbs.vue'
 import { useProductPage } from '../composables/useProductPage'
 import { useProductSeo } from '../composables/useProductSeo'
 import { useProductStore } from '../stores/product'
@@ -13,7 +14,9 @@ import ProductAdmin from './ProductAdmin.vue'
 import ProductBookingForm from './ProductBookingForm.vue'
 import ProductBuyForm from './ProductBuyForm.vue'
 import ProductChannelCard from './ProductChannelCard.vue'
-import ProductOverviewCard from './ProductOverviewCard.vue'
+import ProductHeader from './ProductHeader.vue'
+import ProductRentOverview from './ProductRentOverview.vue'
+import ProductSaleOverview from './ProductSaleOverview.vue'
 import ProductSimilarCarousel from './ProductSimilarCarousel.vue'
 
 const { breadcrumbItems } = useProductSeo()
@@ -23,10 +26,42 @@ const {
   watchBookingQuery
 } = await useProductPage()
 
+useHead({
+  bodyAttrs: {
+    class: 'product-page-bg'
+  }
+})
+
 watchBookingQuery()
 const { isMobile } = useDevice()
 const { mode } = storeToRefs(useSiteStore())
-const { item: product } = storeToRefs(useProductStore())
+const productStore = useProductStore()
+const { item: product, bookingQuery } = storeToRefs(productStore)
+
+const rentProduct = computed(() => {
+  const value = product.value
+
+  if (mode.value !== 'rent' || !value || !('deposit' in value)) {
+    return null
+  }
+
+  return value
+})
+
+const saleProduct = computed(() => {
+  const value = product.value
+
+  if (mode.value !== 'sale' || !value || !('rentStock' in value)) {
+    return null
+  }
+
+  return value
+})
+
+const orderTypeLabel = computed(() => {
+  return bookingQuery.value.orderType === 'delivery' ? 'Доставка' : 'Самовывоз'
+})
+
 const hasPhotos = computed(() => {
   if (!product.value) {
     return false
@@ -79,11 +114,12 @@ const channelCard = computed(() => {
 </script>
 
 <template>
-  <section class="py-6 sm:py-8">
+  <section class="bg-white py-6 sm:py-8">
     <UContainer class="space-y-6">
-      <UBreadcrumb
+      <ResponsiveBreadcrumbs
         :items="breadcrumbItems"
         color="neutral"
+        class="mb-8"
       />
       <ProductAdmin />
 
@@ -93,6 +129,25 @@ const channelCard = computed(() => {
       >
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
           <div class="space-y-6">
+            <ProductHeader
+              v-if="rentProduct"
+              :name="rentProduct.name"
+              :sku="rentProduct.SKU"
+              :show-availability="rentProduct.forRent"
+              :is-available="rentProduct.isAvailable"
+              :category-name="rentProduct.subCategory.category.name"
+              :sub-category-name="rentProduct.subCategory.name"
+              :extra-label="rentProduct.forRent ? orderTypeLabel : undefined"
+            />
+            <ProductHeader
+              v-else-if="saleProduct"
+              :name="saleProduct.name"
+              :sku="saleProduct.SKU"
+              :show-availability="saleProduct.forSale"
+              :is-available="saleProduct.isAvailable"
+              :category-name="saleProduct.subCategory.category.name"
+              :sub-category-name="saleProduct.subCategory.name"
+            />
             <ProductPhotoGallery
               v-if="hasPhotos"
               :product-name="product.name"
@@ -111,7 +166,15 @@ const channelCard = computed(() => {
               </div>
               <span class="relative text-xs font-medium text-muted">нет фото</span>
             </div>
-            <ProductOverviewCard />
+            <ProductRentOverview
+              v-if="rentProduct?.forRent"
+              :product="rentProduct"
+              :order-type-label="orderTypeLabel"
+            />
+            <ProductSaleOverview
+              v-else-if="saleProduct"
+              :product="saleProduct"
+            />
             <ProductChannelCard
               v-if="isMobile && channelCard"
               v-bind="channelCard"

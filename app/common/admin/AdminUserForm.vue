@@ -222,217 +222,227 @@ await initializeForm()
     </div>
 
     <template v-else-if="isInitialized">
-      <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
-        <div class="grid gap-4 lg:grid-cols-2">
-          <UFormField
-            label="Роль"
-            name="role"
-          >
-            <USelect
-              v-model="state.role"
-              :items="adminUserRoleOptions"
-              value-key="value"
-              label-key="label"
-              class="w-full"
-              size="lg"
-            />
-          </UFormField>
+      <div class="divide-y divide-default md:divide-y-0 md:space-y-6">
+        <div class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
+          <div class="mb-5 space-y-1.5">
+            <h3 class="text-lg font-semibold tracking-tight text-highlighted">
+              Основные данные
+            </h3>
+            <p class="text-sm leading-relaxed text-muted">
+              Контакты и тип клиента.
+            </p>
+          </div>
+          <div class="grid gap-4 lg:grid-cols-2">
+            <UFormField
+              label="Роль"
+              name="role"
+            >
+              <USelect
+                v-model="state.role"
+                :items="adminUserRoleOptions"
+                value-key="value"
+                label-key="label"
+                class="w-full"
+                size="md"
+              />
+            </UFormField>
 
-          <UFormField
-            label="Имя"
-            name="name"
-            required
-          >
-            <UInput
-              v-model="state.name"
-              placeholder="Иван"
-              class="w-full"
-              size="lg"
-            />
-          </UFormField>
+            <UFormField
+              label="Имя"
+              name="name"
+              required
+            >
+              <UInput
+                v-model="state.name"
+                placeholder="Иван"
+                class="w-full"
+                size="md"
+              />
+            </UFormField>
 
-          <UFormField
-            label="Фамилия"
-            name="surname"
-          >
-            <UInput
-              v-model="state.surname"
-              placeholder="Иванов"
-              class="w-full"
-              size="lg"
-            />
-          </UFormField>
+            <UFormField
+              label="Фамилия"
+              name="surname"
+            >
+              <UInput
+                v-model="state.surname"
+                placeholder="Иванов"
+                class="w-full"
+                size="md"
+              />
+            </UFormField>
 
-          <UFormField
-            label="Отчество"
-            name="patronymic"
-          >
-            <UInput
-              v-model="state.patronymic"
-              placeholder="Иванович"
-              class="w-full"
-              size="lg"
-            />
-          </UFormField>
+            <UFormField
+              label="Отчество"
+              name="patronymic"
+            >
+              <UInput
+                v-model="state.patronymic"
+                placeholder="Иванович"
+                class="w-full"
+                size="md"
+              />
+            </UFormField>
 
-          <UFormField
-            label="Почта"
-            name="email"
-          >
-            <UInput
-              v-model="state.email"
-              type="email"
-              placeholder="user@example.com"
-              class="w-full"
-              size="lg"
-            />
-          </UFormField>
+            <UFormField
+              label="Почта"
+              name="email"
+            >
+              <UInput
+                v-model="state.email"
+                type="email"
+                placeholder="user@example.com"
+                class="w-full"
+                size="md"
+              />
+            </UFormField>
 
-          <PhoneInput
-            v-model="state.phone"
-            name="phone"
-            label="Телефон"
-            required
-            size="lg"
-            autocomplete="tel"
-          />
-
-          <UFormField
-            label="Тип клиента"
-            name="clientType"
-          >
-            <USelect
-              v-model="state.clientType"
-              :items="adminUserClientTypeOptions"
-              value-key="value"
-              label-key="label"
-              class="w-full"
-              size="lg"
+            <PhoneInput
+              v-model="state.phone"
+              name="phone"
+              label="Телефон"
+              required
+              size="md"
+              autocomplete="tel"
             />
-          </UFormField>
 
-          <UFormField
-            label="Адрес"
-            name="address"
-            class="lg:col-span-2"
-          >
-            <UTextarea
-              v-model="state.address"
-              :rows="3"
-              autoresize
-              class="w-full"
-            />
-          </UFormField>
+            <UFormField
+              label="Тип клиента"
+              name="clientType"
+            >
+              <USelect
+                v-model="state.clientType"
+                :items="adminUserClientTypeOptions"
+                value-key="value"
+                label-key="label"
+                class="w-full"
+                size="md"
+              />
+            </UFormField>
 
-          <UFormField
-            label="Комментарий"
-            name="comment"
-            class="lg:col-span-2"
-          >
-            <UTextarea
-              v-model="state.comment"
-              :rows="3"
-              autoresize
-              class="w-full"
-            />
-          </UFormField>
+            <UFormField
+              label="Адрес"
+              name="address"
+              class="lg:col-span-2"
+            >
+              <UTextarea
+                v-model="state.address"
+                :rows="3"
+                autoresize
+                class="w-full"
+              />
+            </UFormField>
+
+            <UFormField
+              label="Комментарий"
+              name="comment"
+              class="lg:col-span-2"
+            >
+              <UTextarea
+                v-model="state.comment"
+                :rows="3"
+                autoresize
+                class="w-full"
+              />
+            </UFormField>
+          </div>
         </div>
-      </div>
 
-      <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
-        <div class="mb-4 space-y-1">
-          <h3 class="text-lg font-semibold text-highlighted">
-            Паспортные данные
-          </h3>
-          <p class="text-sm text-muted">
-            Этот блок заполняется редко, поэтому вынесен отдельно и остаётся полностью необязательным.
-          </p>
-        </div>
+        <div class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
+          <div class="mb-5 space-y-1.5">
+            <h3 class="text-lg font-semibold tracking-tight text-highlighted">
+              Паспортные данные
+            </h3>
+            <p class="text-sm leading-relaxed text-muted">
+              Этот блок заполняется редко, поэтому вынесен отдельно и остаётся полностью необязательным.
+            </p>
+          </div>
 
-        <div class="grid gap-4 lg:grid-cols-2">
-          <UFormField
-            label="Дата рождения"
-            name="birthday"
-          >
-            <UInput
-              v-model="state.birthday"
-              type="date"
-              class="w-full"
-              size="lg"
-            />
-          </UFormField>
+          <div class="grid gap-4 lg:grid-cols-2">
+            <UFormField
+              label="Дата рождения"
+              name="birthday"
+            >
+              <UInput
+                v-model="state.birthday"
+                type="date"
+                class="w-full"
+                size="md"
+              />
+            </UFormField>
 
-          <UFormField
-            label="Дата выдачи паспорта"
-            name="passportIssuedAt"
-          >
-            <UInput
-              v-model="state.passportIssuedAt"
-              type="date"
-              class="w-full"
-              size="lg"
-            />
-          </UFormField>
+            <UFormField
+              label="Дата выдачи паспорта"
+              name="passportIssuedAt"
+            >
+              <UInput
+                v-model="state.passportIssuedAt"
+                type="date"
+                class="w-full"
+                size="md"
+              />
+            </UFormField>
 
-          <UFormField
-            label="Серия паспорта"
-            name="passportSeries"
-          >
-            <UInput
-              v-model="state.passportSeries"
-              placeholder="4510"
-              class="w-full"
-              size="lg"
-            />
-          </UFormField>
+            <UFormField
+              label="Серия паспорта"
+              name="passportSeries"
+            >
+              <UInput
+                v-model="state.passportSeries"
+                placeholder="4510"
+                class="w-full"
+                size="md"
+              />
+            </UFormField>
 
-          <UFormField
-            label="Номер паспорта"
-            name="passportNumber"
-          >
-            <UInput
-              v-model="state.passportNumber"
-              placeholder="123456"
-              class="w-full"
-              size="lg"
-            />
-          </UFormField>
+            <UFormField
+              label="Номер паспорта"
+              name="passportNumber"
+            >
+              <UInput
+                v-model="state.passportNumber"
+                placeholder="123456"
+                class="w-full"
+                size="md"
+              />
+            </UFormField>
 
-          <UFormField
-            label="Код подразделения"
-            name="passportDepartmentCode"
-          >
-            <UInput
-              v-model="state.passportDepartmentCode"
-              placeholder="770-001"
-              class="w-full"
-              size="lg"
-            />
-          </UFormField>
+            <UFormField
+              label="Код подразделения"
+              name="passportDepartmentCode"
+            >
+              <UInput
+                v-model="state.passportDepartmentCode"
+                placeholder="770-001"
+                class="w-full"
+                size="md"
+              />
+            </UFormField>
 
-          <UFormField
-            label="Место рождения"
-            name="birthPlace"
-          >
-            <UInput
-              v-model="state.birthPlace"
-              class="w-full"
-              size="lg"
-            />
-          </UFormField>
+            <UFormField
+              label="Место рождения"
+              name="birthPlace"
+            >
+              <UInput
+                v-model="state.birthPlace"
+                class="w-full"
+                size="md"
+              />
+            </UFormField>
 
-          <UFormField
-            label="Кем выдан паспорт"
-            name="passportIssuedBy"
-            class="lg:col-span-2"
-          >
-            <UTextarea
-              v-model="state.passportIssuedBy"
-              :rows="3"
-              autoresize
-              class="w-full"
-            />
-          </UFormField>
+            <UFormField
+              label="Кем выдан паспорт"
+              name="passportIssuedBy"
+              class="lg:col-span-2"
+            >
+              <UTextarea
+                v-model="state.passportIssuedBy"
+                :rows="3"
+                autoresize
+                class="w-full"
+              />
+            </UFormField>
+          </div>
         </div>
       </div>
 
@@ -446,7 +456,7 @@ await initializeForm()
 
       <div
         v-if="existingUser"
-        class="flex flex-col gap-3 rounded-2xl border border-default bg-elevated/30 p-4 sm:flex-row sm:items-center sm:justify-between"
+        class="flex flex-col gap-3 border-t border-default pt-5 sm:flex-row sm:items-center sm:justify-between md:rounded-2xl md:border md:border-default md:bg-elevated/30 md:p-4 md:pt-4"
       >
         <div class="min-w-0">
           <p class="font-medium text-highlighted">

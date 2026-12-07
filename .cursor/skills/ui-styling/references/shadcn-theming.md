@@ -281,7 +281,7 @@ const buttonVariants = cva(
 
 Usage:
 ```tsx
-<Button variant="gradient" size="xl">Custom Button</Button>
+<Button variant="gradient" size="md">Custom Button</Button>
 ```
 
 ### Customize Styles

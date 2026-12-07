@@ -286,7 +286,7 @@ onBeforeUnmount(() => {
             v-model="state.name"
             autocomplete="given-name"
             placeholder="Иван"
-            size="lg"
+            size="md"
             class="w-full"
           />
         </UFormField>
@@ -300,7 +300,7 @@ onBeforeUnmount(() => {
             v-model="state.surname"
             autocomplete="family-name"
             placeholder="Иванов"
-            size="lg"
+            size="md"
             class="w-full"
           />
         </UFormField>
@@ -313,7 +313,7 @@ onBeforeUnmount(() => {
             v-model="state.patronymic"
             autocomplete="additional-name"
             placeholder="Иванович"
-            size="lg"
+            size="md"
             class="w-full"
           />
         </UFormField>
@@ -322,7 +322,7 @@ onBeforeUnmount(() => {
           v-model="state.phone"
           name="phone"
           label="Номер телефона"
-          size="lg"
+          size="md"
           autocomplete="tel"
           required
         />
@@ -338,7 +338,7 @@ onBeforeUnmount(() => {
             type="email"
             autocomplete="email"
             placeholder="you@example.com"
-            size="lg"
+            size="md"
             class="w-full"
           />
         </UFormField>
@@ -355,7 +355,7 @@ onBeforeUnmount(() => {
       <UButton
         type="submit"
         color="primary"
-        size="lg"
+        size="md"
         :loading="isSaving"
         class="rounded-2xl"
       >
@@ -390,7 +390,7 @@ onBeforeUnmount(() => {
           type="number"
           otp
           autofocus
-          size="lg"
+          size="md"
         />
       </UFormField>
 
@@ -406,7 +406,7 @@ onBeforeUnmount(() => {
         <UButton
           type="submit"
           color="primary"
-          size="lg"
+          size="md"
           :loading="isConfirming"
           :disabled="code.length !== 6 || isResending"
           class="rounded-2xl"
@@ -418,7 +418,7 @@ onBeforeUnmount(() => {
           type="button"
           color="neutral"
           variant="ghost"
-          size="lg"
+          size="md"
           class="rounded-2xl"
           @click="backToForm"
         >

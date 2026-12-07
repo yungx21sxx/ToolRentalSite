@@ -112,8 +112,8 @@ async function openFullscreen(index = currentIndex.value) {
       ref="carousel"
       :items="galleryPhotos"
       arrows
-      :prev="{ color: 'primary', variant: 'solid', class: 'z-10 size-11 shrink-0 justify-center rounded-full p-0 shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
-      :next="{ color: 'primary', variant: 'solid', class: 'z-10 size-11 shrink-0 justify-center rounded-full p-0 shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
+      :prev="{ color: 'neutral', variant: 'ghost', class: 'z-10 size-9 shrink-0 justify-center rounded-full bg-white p-0 text-secondary-900 shadow-lg ring-1 ring-black/10 hover:bg-white active:bg-white disabled:opacity-40' }"
+      :next="{ color: 'neutral', variant: 'ghost', class: 'z-10 size-9 shrink-0 justify-center rounded-full bg-white p-0 text-secondary-900 shadow-lg ring-1 ring-black/10 hover:bg-white active:bg-white disabled:opacity-40' }"
       :ui="{
         root: 'rounded-2xl border border-default bg-default',
         viewport: 'overflow-hidden rounded-2xl',
@@ -181,13 +181,13 @@ async function openFullscreen(index = currentIndex.value) {
             :items="galleryPhotos"
             arrows
             :duration="30"
-            :prev="{ color: 'primary', variant: 'solid', class: 'z-10 size-11 shrink-0 justify-center rounded-full p-0 shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
-            :next="{ color: 'primary', variant: 'solid', class: 'z-10 size-11 shrink-0 justify-center rounded-full p-0 shadow-lg ring-1 ring-black/10 backdrop-blur disabled:opacity-40' }"
+            :prev="{ color: 'neutral', variant: 'ghost', class: 'z-10 size-11 shrink-0 justify-center rounded-full bg-white p-0 text-secondary-900 shadow-lg ring-1 ring-black/10 hover:bg-white active:bg-white disabled:opacity-40' }"
+            :next="{ color: 'neutral', variant: 'ghost', class: 'z-10 size-11 shrink-0 justify-center rounded-full bg-white p-0 text-secondary-900 shadow-lg ring-1 ring-black/10 hover:bg-white active:bg-white disabled:opacity-40' }"
             :ui="{
-              root: 'h-full',
+              root: 'h-full min-h-0',
               viewport: 'h-full overflow-hidden rounded-2xl',
-              container: 'h-full',
-              item: 'basis-full ps-0 h-full',
+              container: 'ms-0 h-full min-h-0',
+              item: 'h-full min-h-0 basis-full ps-0',
               prev: 'start-3 sm:start-3 top-1/2 -translate-y-1/2',
               next: 'end-3 sm:end-3 top-1/2 -translate-y-1/2'
             }"
@@ -195,11 +195,11 @@ async function openFullscreen(index = currentIndex.value) {
             @select="handleFullscreenCarouselSelect"
           >
             <template #default="{ item, index }">
-              <div class="flex h-full w-full items-center justify-center">
+              <div class="flex h-full w-full min-h-0 min-w-0 items-center justify-center">
                 <img
                   :src="item.urlFull"
                   :alt="`${productName} ${index + 1}`"
-                  class="max-h-full w-full select-none object-contain"
+                  class="max-h-full max-w-full min-h-0 min-w-0 object-contain select-none"
                   draggable="false"
                   loading="lazy"
                 >

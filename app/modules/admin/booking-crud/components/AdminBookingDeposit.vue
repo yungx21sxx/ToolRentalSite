@@ -153,14 +153,14 @@ const returnOperation = computed(() => ({
 </script>
 
 <template>
-  <section class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
+  <section class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
     <div class="flex flex-col gap-5">
       <div class="min-w-0 flex-1 space-y-3">
         <div>
-          <h3 class="text-base font-semibold text-highlighted">
+          <h3 class="text-lg font-semibold tracking-tight text-highlighted">
             Залог
           </h3>
-          <p class="mt-1 text-sm text-muted">
+          <p class="mt-1.5 text-sm leading-relaxed text-muted">
             Сумма считается по товарам. Её можно поправить до приёма денег.
           </p>
         </div>
@@ -173,7 +173,7 @@ const returnOperation = computed(() => ({
             v-model="bookingFormStore.state.deposit"
             :min="1"
             :disabled="depositLocked"
-            size="lg"
+            size="md"
             class="max-w-xs"
           />
         </UFormField>
@@ -259,7 +259,7 @@ const returnOperation = computed(() => ({
         <UInputNumber
           v-model="acceptAmount"
           :min="1"
-          size="lg"
+          size="md"
           class="w-full"
         />
       </UFormField>
@@ -275,7 +275,7 @@ const returnOperation = computed(() => ({
         <UInputNumber
           v-model="returnAmount"
           :min="1"
-          size="lg"
+          size="md"
           class="w-full"
         />
       </UFormField>

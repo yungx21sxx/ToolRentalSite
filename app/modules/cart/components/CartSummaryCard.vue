@@ -128,7 +128,7 @@ function onCheckoutClick() {
       <UButton
         :to="checkoutTo"
         color="primary"
-        size="lg"
+
         icon="i-lucide-receipt-text"
         class="w-full justify-center rounded-2xl"
         :disabled="!canCheckout"

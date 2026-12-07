@@ -65,7 +65,7 @@ await siteStore.load()
         >
           <div class="relative">
             <div
-              class="flex size-16 items-center justify-center rounded-2xl border border-default/70 bg-primary/5 transition group-hover:border-primary/20 group-hover:bg-primary/10"
+              class="flex size-16 items-center justify-center rounded-2xl border border-default/70 bg-neutral-50 transition group-hover:border-primary/20 group-hover:bg-primary/10"
             >
               <img
                 :src="`/categories-icons/${category.slug}.svg`" :alt="category.name" class="size-10 object-contain"
@@ -74,7 +74,7 @@ await siteStore.load()
             </div>
 
             <UBadge
-              color="error" variant="solid" size="sm"
+              color="primary" variant="solid" size="sm"
               class="absolute -right-1 -top-1 min-w-5 rounded-full justify-center px-1"
             >
               {{ category.productCount[mode] }}

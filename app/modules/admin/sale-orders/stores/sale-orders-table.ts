@@ -1,7 +1,11 @@
 import type { SaleOrderStatus } from '#shared/enums/sale-orders'
 import type {
+  SaleOrderClientSearchType,
+  SaleOrderProductSearchType,
   SaleOrdersTableFetchDto,
-  SaleOrdersTableSortingItemDto
+  SaleOrdersTableSortField,
+  SaleOrdersTableSortingItemDto,
+  SaleOrderTypeFilter
 } from '#shared/types/admin/dto/sale-orders-table-fetch.dto'
 import type { AdminSaleOrderTableFiltersResponse } from '#shared/types/admin/response/sale-order-table.response'
 
@@ -9,20 +13,55 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
 import { DEFAULT_SALE_ORDERS_TABLE_SORTING } from '#shared/types/admin/dto/sale-orders-table-fetch.dto'
-import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../constants/sale-order-table'
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE, SEARCH_DEBOUNCE_MS } from '../constants/sale-order-table'
 
 interface SortingStateItem {
-  id: 'createdAt'
+  id: SaleOrdersTableSortField
   desc: boolean
+}
+
+type SortingState = SortingStateItem[]
+
+const sortableFields = new Set<SaleOrdersTableSortField>(['createdAt', 'saleTotalCost'])
+
+function cloneDefaultSorting(): SaleOrdersTableSortingItemDto[] {
+  return DEFAULT_SALE_ORDERS_TABLE_SORTING.map(item => ({ ...item }))
+}
+
+function normalizeSortingState(sortingState?: SortingState): SaleOrdersTableSortingItemDto[] {
+  const nextSorting = sortingState?.reduce<SaleOrdersTableSortingItemDto[]>((acc, item) => {
+    if (!sortableFields.has(item.id)) {
+      return acc
+    }
+
+    acc.push({
+      field: item.id,
+      direction: item.desc ? 'desc' : 'asc'
+    })
+
+    return acc
+  }, []) ?? []
+
+  return nextSorting.length ? nextSorting : cloneDefaultSorting()
 }
 
 export const useAdminSaleOrdersTableStore = defineStore('admin-sale-orders-table', () => {
   const page = ref(DEFAULT_PAGE)
   const pageSize = ref(DEFAULT_PAGE_SIZE)
-  const sorting = ref<SaleOrdersTableSortingItemDto[]>(
-    DEFAULT_SALE_ORDERS_TABLE_SORTING.map(item => ({ ...item }))
-  )
+  const sorting = ref<SaleOrdersTableSortingItemDto[]>(cloneDefaultSorting())
+  const startDate = ref<string | null>(null)
+  const endDate = ref<string | null>(null)
+  const isFiltersOpen = ref(false)
+  const productSearchType = ref<SaleOrderProductSearchType>('name')
+  const rawProductSearchQuery = ref('')
+  const debouncedProductSearchQuery = ref('')
+  const clientSearchType = ref<SaleOrderClientSearchType>('full-name')
+  const rawClientSearchQuery = ref('')
+  const debouncedClientSearchQuery = ref('')
+  let productSearchTimeoutId: ReturnType<typeof setTimeout> | null = null
+  let clientSearchTimeoutId: ReturnType<typeof setTimeout> | null = null
   const statusFilter = ref<SaleOrderStatus | null>(null)
+  const typeFilter = ref<SaleOrderTypeFilter | null>(null)
   const categoryUUID = ref<string | null>(null)
   const subcategoryUUID = ref<string | null>(null)
   const rentPointUUID = ref<string | null>(null)
@@ -79,6 +118,16 @@ export const useAdminSaleOrdersTableStore = defineStore('admin-sale-orders-table
     }
   })
 
+  const typeModel = computed({
+    get: () => typeFilter.value ?? 'all',
+    set: (value: string | number | null) => {
+      typeFilter.value = typeof value === 'string' && value !== 'all'
+        ? value as SaleOrderTypeFilter
+        : null
+      page.value = DEFAULT_PAGE
+    }
+  })
+
   const categoryModel = computed({
     get: () => categoryUUID.value ?? 'all',
     set: (value: string | number | null) => {
@@ -120,17 +169,13 @@ export const useAdminSaleOrdersTableStore = defineStore('admin-sale-orders-table
     }
   })
 
-  const sortingModel = computed<SortingStateItem[]>({
+  const sortingModel = computed<SortingState>({
     get: () => sorting.value.map(item => ({
       id: item.field,
       desc: item.direction === 'desc'
     })),
     set: (value) => {
-      const item = value[0]
-
-      sorting.value = item?.id === 'createdAt'
-        ? [{ field: 'createdAt', direction: item.desc ? 'desc' : 'asc' }]
-        : DEFAULT_SALE_ORDERS_TABLE_SORTING.map(entry => ({ ...entry }))
+      sorting.value = normalizeSortingState(value)
       page.value = DEFAULT_PAGE
     }
   })
@@ -139,8 +184,27 @@ export const useAdminSaleOrdersTableStore = defineStore('admin-sale-orders-table
     page: page.value,
     pageSize: pageSize.value,
     sorting: sorting.value,
+    ...(debouncedProductSearchQuery.value
+      ? {
+          productSearch: {
+            type: productSearchType.value,
+            query: debouncedProductSearchQuery.value
+          }
+        }
+      : {}),
+    ...(debouncedClientSearchQuery.value
+      ? {
+          clientSearch: {
+            type: clientSearchType.value,
+            query: debouncedClientSearchQuery.value
+          }
+        }
+      : {}),
     filters: {
+      startDate: startDate.value,
+      endDate: endDate.value,
       status: statusFilter.value,
+      type: typeFilter.value,
       categoryUUID: categoryUUID.value,
       subcategoryUUID: subcategoryUUID.value,
       rentPointUUID: rentPointUUID.value
@@ -150,6 +214,7 @@ export const useAdminSaleOrdersTableStore = defineStore('admin-sale-orders-table
   const hasActiveFilters = computed(() => {
     return Boolean(
       statusFilter.value
+      || typeFilter.value
       || categoryUUID.value
       || subcategoryUUID.value
       || rentPointUUID.value
@@ -186,6 +251,16 @@ export const useAdminSaleOrdersTableStore = defineStore('admin-sale-orders-table
     }
   }
 
+  function setStartDate(value: string | null) {
+    startDate.value = value || null
+    page.value = DEFAULT_PAGE
+  }
+
+  function setEndDate(value: string | null) {
+    endDate.value = value || null
+    page.value = DEFAULT_PAGE
+  }
+
   function setPage(nextPage: number) {
     page.value = Math.max(DEFAULT_PAGE, nextPage)
   }
@@ -194,8 +269,45 @@ export const useAdminSaleOrdersTableStore = defineStore('admin-sale-orders-table
     page.value = Math.min(page.value, Math.max(DEFAULT_PAGE, pageCount))
   }
 
+  function applyProductSearchQuery(value: string) {
+    rawProductSearchQuery.value = value
+
+    if (productSearchTimeoutId) {
+      clearTimeout(productSearchTimeoutId)
+    }
+
+    productSearchTimeoutId = setTimeout(() => {
+      debouncedProductSearchQuery.value = value.trim()
+      page.value = DEFAULT_PAGE
+    }, SEARCH_DEBOUNCE_MS)
+  }
+
+  function setProductSearchType(value: SaleOrderProductSearchType) {
+    productSearchType.value = value
+    page.value = DEFAULT_PAGE
+  }
+
+  function applyClientSearchQuery(value: string) {
+    rawClientSearchQuery.value = value
+
+    if (clientSearchTimeoutId) {
+      clearTimeout(clientSearchTimeoutId)
+    }
+
+    clientSearchTimeoutId = setTimeout(() => {
+      debouncedClientSearchQuery.value = value.trim()
+      page.value = DEFAULT_PAGE
+    }, SEARCH_DEBOUNCE_MS)
+  }
+
+  function setClientSearchType(value: SaleOrderClientSearchType) {
+    clientSearchType.value = value
+    page.value = DEFAULT_PAGE
+  }
+
   function resetFilters() {
     statusFilter.value = null
+    typeFilter.value = null
     categoryUUID.value = null
     subcategoryUUID.value = null
     rentPointUUID.value = null
@@ -203,8 +315,27 @@ export const useAdminSaleOrdersTableStore = defineStore('admin-sale-orders-table
     page.value = DEFAULT_PAGE
   }
 
+  function dispose() {
+    if (productSearchTimeoutId) {
+      clearTimeout(productSearchTimeoutId)
+      productSearchTimeoutId = null
+    }
+
+    if (clientSearchTimeoutId) {
+      clearTimeout(clientSearchTimeoutId)
+      clientSearchTimeoutId = null
+    }
+  }
+
   return {
     page,
+    startDate,
+    endDate,
+    isFiltersOpen,
+    productSearchType,
+    rawProductSearchQuery,
+    clientSearchType,
+    rawClientSearchQuery,
     requestBody,
     hasActiveFilters,
     categoryOptions,
@@ -212,13 +343,21 @@ export const useAdminSaleOrdersTableStore = defineStore('admin-sale-orders-table
     rentalPointOptions,
     sortingModel,
     statusModel,
+    typeModel,
     categoryModel,
     subcategoryModel,
     rentalPointModel,
     pageSizeModel,
+    setStartDate,
+    setEndDate,
+    applyProductSearchQuery,
+    setProductSearchType,
+    applyClientSearchQuery,
+    setClientSearchType,
     updateFilterOptions,
     setPage,
     syncPageWithinBounds,
-    resetFilters
+    resetFilters,
+    dispose
   }
 })

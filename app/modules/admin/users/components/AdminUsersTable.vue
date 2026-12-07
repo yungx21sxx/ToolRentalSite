@@ -105,21 +105,21 @@ function onSearchTypeChange(value: string | number) {
     <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
       <div class="flex min-w-0 flex-1 items-center gap-2">
         <USelect
-          :model-value="searchType" :items="searchTypeOptions" value-key="value" label-key="label" size="lg"
+          :model-value="searchType" :items="searchTypeOptions" value-key="value" label-key="label" size="md"
           class="w-36 shrink-0" aria-label="Тип поиска" @update:model-value="onSearchTypeChange"
         />
         <UInput
           :model-value="rawSearchQuery" :placeholder="searchType === 'phone' ? 'Введите телефон' : 'Введите ФИО'"
-          icon="i-lucide-search" size="lg" class="min-w-0 flex-1" @update:model-value="onSearchInput"
+          icon="i-lucide-search" size="md" class="min-w-0 flex-1" @update:model-value="onSearchInput"
         />
         <UButton
-          color="neutral" variant="ghost" icon="i-lucide-refresh-cw" size="lg" class="shrink-0 rounded-xl"
+          color="neutral" variant="ghost" icon="i-lucide-refresh-cw" size="md" class="shrink-0 rounded-xl"
           aria-label="Обновить" :loading="pending" @click="refresh()"
         />
       </div>
 
       <UButton
-        icon="i-lucide-sliders-horizontal" size="lg"
+        icon="i-lucide-sliders-horizontal" size="md"
         class="w-full justify-center rounded-xl sm:w-auto sm:shrink-0" @click="isFiltersOpen = true"
       >
         Фильтры

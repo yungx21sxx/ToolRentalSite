@@ -14,3 +14,5 @@ minimumReleaseAgeExclude:
   - '@iconify-json/lucide@1.2.147'
 shellEmulator: true
 trustPolicy: no-downgrade
+trustPolicyExclude:
+  - semver@6.3.1

@@ -26,11 +26,11 @@ const orderTypeOptions: Array<{ label: string, value: OrderType }> = [
 </script>
 
 <template>
-  <section class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
-    <h3 class="text-lg font-semibold text-highlighted">
+  <section class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
+    <h3 class="text-lg font-semibold tracking-tight text-highlighted">
       Выдача
     </h3>
-    <p class="mt-1 text-sm text-muted">
+    <p class="mt-1.5 text-sm leading-relaxed text-muted">
       Самовывоз из пункта или доставка по адресу.
     </p>
 
@@ -46,7 +46,7 @@ const orderTypeOptions: Array<{ label: string, value: OrderType }> = [
             :key="option.value"
             color="primary"
             :variant="state.orderType === option.value ? 'solid' : 'outline'"
-            size="lg"
+            size="md"
             class="justify-center rounded-2xl"
             @click="bookingFormStore.setOrderType(option.value)"
           >
@@ -67,7 +67,7 @@ const orderTypeOptions: Array<{ label: string, value: OrderType }> = [
           value-key="value"
           label-key="label"
           placeholder="Выберите пункт выдачи"
-          size="lg"
+          size="md"
           class="w-full"
         />
       </UFormField>

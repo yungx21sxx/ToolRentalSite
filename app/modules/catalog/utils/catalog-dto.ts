@@ -202,3 +202,64 @@ export function isSameCatalogFilters(left: CatalogFilters, right: CatalogFilters
     && left.endDate === right.endDate
     && left.sortBy === right.sortBy
 }
+
+export interface CatalogStateSnapshot {
+  mode: CatalogMode
+  filters: CatalogFilters
+  page: number
+  rentalPointId: string | null
+}
+
+export interface CatalogRouteParams {
+  categorySlug?: string | string[]
+  subcategorySlug?: string | string[]
+}
+
+export function normalizeCatalogPage(value: number) {
+  if (!Number.isFinite(value) || value <= 0) {
+    return 1
+  }
+
+  return Math.floor(value)
+}
+
+export function isSameCatalogState(left: CatalogStateSnapshot | null, right: CatalogStateSnapshot) {
+  if (!left) {
+    return false
+  }
+
+  return left.mode === right.mode
+    && isSameCatalogFilters(left.filters, right.filters)
+    && left.page === right.page
+    && left.rentalPointId === right.rentalPointId
+}
+
+function routeParam(value: string | string[] | undefined) {
+  return typeof value === 'string' ? value : undefined
+}
+
+export function buildCatalogStateFromRoute(
+  path: string,
+  query: LocationQuery,
+  params: CatalogRouteParams
+): CatalogStateSnapshot {
+  const mode = catalogModeFromPath(path)
+  const routeFilters = buildCatalogFiltersFromRoute(query, {
+    categorySlug: routeParam(params.categorySlug),
+    subcategorySlug: routeParam(params.subcategorySlug)
+  })
+
+  return {
+    mode,
+    filters: mode === 'sale'
+      ? {
+          ...routeFilters,
+          orderType: 'self-pickup',
+          startDate: null,
+          endDate: null
+        }
+      : routeFilters,
+    page: 1,
+    rentalPointId: mode === 'sale' ? null : buildCatalogRentalPointIdFromRoute(query)
+  }
+}

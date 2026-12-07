@@ -165,6 +165,14 @@ function actionBadgeClass(action: ActivityActionName) {
   return 'border-warning/30 bg-warning/10 text-warning'
 }
 
+function previewLabel(value: string) {
+  if (value.length <= 50) {
+    return value
+  }
+
+  return `${value.slice(0, 50)}…`
+}
+
 function activityHref(item: ActivityLogItem) {
   if (item.action === 'Delete') {
     return null
@@ -318,7 +326,6 @@ function resetFilters() {
 
     <div
       v-else
-      class="rounded-2xl border border-default bg-default shadow-sm"
     >
       <UTable
         :data="rows"
@@ -350,15 +357,17 @@ function resetFilters() {
             <NuxtLink
               v-if="activityHref(row.original)"
               :to="activityHref(row.original)!"
-              class="truncate text-sm text-primary underline-offset-2 hover:underline"
+              :title="row.original.entityLabel"
+              class="block max-w-[280px] truncate text-sm text-primary underline-offset-2 hover:underline"
             >
-              {{ row.original.entityLabel }}
+              {{ previewLabel(row.original.entityLabel) }}
             </NuxtLink>
             <p
               v-else
-              class="truncate text-sm text-muted"
+              :title="row.original.entityLabel"
+              class="max-w-[280px] truncate text-sm text-muted"
             >
-              {{ row.original.entityLabel }}
+              {{ previewLabel(row.original.entityLabel) }}
             </p>
             <p
               v-if="row.original.expenseAmount != null"

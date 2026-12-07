@@ -89,7 +89,7 @@ const emit = defineEmits<{
     <div class="mt-5 flex justify-center">
       <UButton
         :to="emptyTo"
-        size="lg"
+        size="md"
         class="rounded-2xl"
       >
         {{ emptyAction }}

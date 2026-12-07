@@ -107,9 +107,9 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
           <NuxtLink
             to="/"
             aria-label="Duck Прокат — на главную"
-            class="inline-flex items-baseline gap-1 rounded-sm text-2xl tracking-tight text-slate-900 outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-red-400"
+            class="inline-flex items-baseline gap-1 rounded-sm text-2xl tracking-tight text-slate-900 outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-primary-400"
           >
-            <span class="font-bold text-red-600">Duck</span>
+            <span class="font-bold text-primary">Duck</span>
             <span class="font-light text-slate-500">/</span>
             <span class="font-medium">Прокат</span>
           </NuxtLink>
@@ -118,7 +118,7 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
           </p>
           <NuxtLink
             :to="catalogMode === 'sale' ? '/shop/purchase-rules' : '/rental-rules'"
-            class="mt-4 inline-flex items-center gap-2 rounded-sm text-sm text-slate-700 outline-none transition-colors hover:text-red-600 focus-visible:ring-2 focus-visible:ring-red-400"
+            class="mt-4 inline-flex items-center gap-2 rounded-sm text-sm text-slate-700 outline-none transition-colors hover:text-primary-600 focus-visible:ring-2 focus-visible:ring-primary-400"
           >
             {{ catalogMode === 'sale' ? 'Как купить' : 'Как арендовать' }}
             <UIcon name="i-lucide-arrow-up-right" class="size-4 text-slate-500" />
@@ -126,12 +126,12 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
         </div>
 
         <div>
-          <h2 class="text-xs font-medium uppercase tracking-widest text-red-600">
+          <h2 class="text-xs font-medium uppercase tracking-widest text-primary-600">
             На связи
           </h2>
           <a
             :href="primaryPhone.href"
-            class="mt-4 inline-flex rounded-sm text-xl font-semibold tracking-tight text-slate-900 outline-none transition-colors hover:text-red-600 focus-visible:ring-2 focus-visible:ring-red-400 sm:text-2xl"
+            class="mt-4 inline-flex rounded-sm text-xl font-semibold tracking-tight text-slate-900 outline-none transition-colors hover:text-primary-600 focus-visible:ring-2 focus-visible:ring-primary-400 sm:text-2xl"
           >
             {{ primaryPhone.value }}
           </a>
@@ -143,7 +143,7 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
               v-for="messenger in messengerLinks"
               :key="messenger.title"
               :href="messenger.href"
-              class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-700 outline-none transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-red-400"
+              class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-700 outline-none transition-colors hover:border-primary-200 hover:bg-primary-50 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-400"
             >
               <img
                 v-if="messenger.image"
@@ -163,7 +163,7 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
         </div>
 
         <div>
-          <h2 class="text-xs font-medium uppercase tracking-widest text-red-600">
+          <h2 class="text-xs font-medium uppercase tracking-widest text-primary-600">
             Где забрать инструмент
           </h2>
           <div class="mt-4 space-y-4">
@@ -172,7 +172,7 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
               :key="point.city"
               class="flex items-start gap-3"
             >
-              <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+              <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
                 <UIcon name="i-lucide-map-pin" class="size-4" />
               </span>
               <div>
@@ -190,12 +190,12 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
 
       <nav aria-label="Каталог в подвале сайта" class="border-t border-slate-200 py-8 sm:py-10">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
-          <h2 class="text-xs font-medium uppercase tracking-widest text-red-600">
+          <h2 class="text-xs font-medium uppercase tracking-widest text-primary-600">
             Каталог инструмента
           </h2>
           <NuxtLink
             :to="buildCatalogPath(null, null, catalogMode)"
-            class="inline-flex min-h-9 items-center gap-2 rounded-sm text-sm font-medium text-red-600 outline-none transition-colors hover:text-red-700 focus-visible:ring-2 focus-visible:ring-red-400"
+            class="inline-flex min-h-9 items-center gap-2 rounded-sm text-sm font-medium text-primary-600 outline-none transition-colors hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-400"
           >
             Весь каталог
             <UIcon name="i-lucide-arrow-up-right" class="size-4 text-slate-500" />
@@ -212,15 +212,15 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
           :items="accordionItems"
           :ui="{
             item: 'border-slate-200 last:border-b-0',
-            trigger: 'gap-3 py-4 text-sm font-medium text-slate-900 hover:text-red-600 data-[state=open]:text-red-600 hover:no-underline focus-visible:ring-2 focus-visible:ring-red-400',
-            trailingIcon: 'text-slate-500 group-data-[state=open]:text-red-600',
+            trigger: 'gap-3 py-4 text-sm font-medium text-slate-900 hover:text-primary-600 data-[state=open]:text-primary-600 hover:no-underline focus-visible:ring-2 focus-visible:ring-primary-400',
+            trailingIcon: 'text-slate-500 group-data-[state=open]:text-primary-600',
             body: 'pt-0 pb-4'
           }"
         >
           <template #body="{ item }">
             <NuxtLink
               :to="catalogPath(item.category.slug)"
-              class="mb-2 flex min-h-11 items-center justify-between gap-3 rounded-xl bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700 outline-none transition-colors hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-400"
+              class="mb-2 flex min-h-11 items-center justify-between gap-3 rounded-xl bg-primary-50 px-3 py-2.5 text-sm font-medium text-primary-700 outline-none transition-colors hover:bg-primary-100 focus-visible:ring-2 focus-visible:ring-primary-400"
             >
               Все в категории
               <UIcon name="i-lucide-arrow-up-right" class="size-4 shrink-0 text-slate-500" />
@@ -232,7 +232,7 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
               >
                 <NuxtLink
                   :to="catalogPath(item.category.slug, subCategory.slug)"
-                  class="flex min-h-11 items-center justify-between gap-4 rounded-xl px-3 py-2.5 text-sm text-slate-500 outline-none transition-colors hover:bg-slate-100 hover:text-red-600 focus-visible:ring-2 focus-visible:ring-red-400"
+                  class="flex min-h-11 items-center justify-between gap-4 rounded-xl px-3 py-2.5 text-sm text-slate-500 outline-none transition-colors hover:bg-slate-100 hover:text-primary-600 focus-visible:ring-2 focus-visible:ring-primary-400"
                 >
                   <span>{{ subCategory.name }}</span>
                   <span class="shrink-0 text-xs tabular-nums text-slate-500">
@@ -254,10 +254,10 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
               <h3>
                 <NuxtLink
                   :to="catalogPath(category.slug)"
-                  class="group inline-flex items-start gap-2 rounded-sm text-sm font-semibold leading-6 text-red-600 outline-none transition-colors hover:text-red-700 focus-visible:ring-2 focus-visible:ring-red-400"
+                  class="group inline-flex items-start gap-2 rounded-sm text-sm font-semibold leading-6 text-primary-600 outline-none transition-colors hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-400"
                 >
                   {{ category.name }}
-                  <UIcon name="i-lucide-arrow-up-right" class="mt-1 size-4 shrink-0 text-slate-400 transition-colors group-hover:text-red-600" />
+                  <UIcon name="i-lucide-arrow-up-right" class="mt-1 size-4 shrink-0 text-slate-400 transition-colors group-hover:text-primary-600" />
                 </NuxtLink>
               </h3>
 
@@ -268,10 +268,10 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
                 >
                   <NuxtLink
                     :to="catalogPath(category.slug, subCategory.slug)"
-                    class="group flex items-center justify-between gap-4 rounded-sm py-1.5 text-sm leading-5 text-slate-500 outline-none transition-colors hover:text-red-600 focus-visible:ring-2 focus-visible:ring-red-400"
+                    class="group flex items-center justify-between gap-4 rounded-sm py-1.5 text-sm leading-5 text-slate-500 outline-none transition-colors hover:text-primary-600 focus-visible:ring-2 focus-visible:ring-primary-400"
                   >
                     <span>{{ subCategory.name }}</span>
-                    <span class="shrink-0 text-xs tabular-nums text-slate-500 transition-colors group-hover:text-red-600">
+                    <span class="shrink-0 text-xs tabular-nums text-slate-500 transition-colors group-hover:text-primary-600">
                       {{ subCategory.productCount[catalogMode] }}
                     </span>
                   </NuxtLink>
@@ -283,7 +283,7 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
                 type="button"
                 :aria-expanded="isExpanded(category.id)"
                 :aria-controls="`footer-subcategories-${category.id}`"
-                class="mt-3 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm text-xs font-medium text-red-600 outline-none transition-colors hover:text-red-700 focus-visible:ring-2 focus-visible:ring-red-400"
+                class="mt-3 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm text-xs font-medium text-primary-600 outline-none transition-colors hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-400"
                 @click="toggleCategory(category.id)"
               >
                 {{ isExpanded(category.id) ? 'Свернуть' : `Показать ещё ${categorySubCategories(category).length - MAX_VISIBLE_SUBCATEGORIES}` }}
@@ -300,7 +300,7 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
             type="button"
             :aria-expanded="showAllCategories"
             aria-controls="footer-categories"
-            class="mt-7 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-red-100 bg-red-50 px-4 text-sm text-red-700 outline-none transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-red-400"
+            class="mt-7 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-primary-100 bg-primary-50 px-4 text-sm text-primary-700 outline-none transition-colors hover:border-primary-200 hover:bg-primary-50 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-400"
             @click="showAllCategories = !showAllCategories"
           >
             {{ showAllCategories ? 'Свернуть категории' : `Ещё категории · ${categories.length - MAX_VISIBLE_CATEGORIES}` }}
@@ -322,7 +322,7 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
               v-for="link in legalLinks"
               :key="link.to"
               :to="link.to"
-              class="w-fit rounded-sm text-xs leading-5 text-slate-500 outline-none transition-colors hover:text-red-600 focus-visible:ring-2 focus-visible:ring-red-400"
+              class="w-fit rounded-sm text-xs leading-5 text-slate-500 outline-none transition-colors hover:text-primary-600 focus-visible:ring-2 focus-visible:ring-primary-400"
             >
               {{ link.label }}
             </NuxtLink>

@@ -401,8 +401,8 @@ await initializeForm()
       </div>
 
       <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div class="min-w-0 space-y-4">
-          <section class="rounded-2xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
+        <div class="min-w-0 divide-y divide-default md:divide-y-0 md:space-y-4">
+          <section class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
             <div class="flex items-start gap-3">
               <div
                 class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-elevated text-muted"
@@ -411,10 +411,10 @@ await initializeForm()
                 <UIcon name="i-lucide-user-round" class="size-5" />
               </div>
               <div class="min-w-0">
-                <h3 class="text-base font-semibold text-highlighted">
+                <h3 class="text-lg font-semibold tracking-tight text-highlighted">
                   Клиент
                 </h3>
-                <p class="mt-0.5 text-sm text-muted">
+                <p class="mt-1.5 text-sm leading-relaxed text-muted">
                   Если телефон или почта уже есть, к продаже привяжется этот пользователь.
                 </p>
               </div>
@@ -423,7 +423,7 @@ await initializeForm()
             <UFormField name="clientId" class="mt-5">
               <div
                 v-if="hasLinkedUser"
-                class="flex flex-col gap-4 rounded-2xl bg-elevated/50 px-4 py-4 sm:flex-row sm:items-center"
+                class="flex flex-col gap-4 border-t border-dashed border-default pt-4 sm:flex-row sm:items-center md:rounded-2xl md:border-t-0 md:bg-elevated/50 md:px-4 md:pt-4 md:py-4"
               >
                 <div
                   class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
@@ -464,9 +464,9 @@ await initializeForm()
 
               <div
                 v-else
-                class="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-default px-4 py-8 text-center"
+                class="flex flex-col items-center gap-4 border-t border-dashed border-default pt-5 text-center md:rounded-2xl md:border md:border-dashed md:border-default md:px-4 md:py-8 md:pt-8"
               >
-                <p class="max-w-sm text-sm text-muted">
+                <p class="max-w-sm text-sm leading-relaxed text-muted">
                   Клиент не выбран. Найдите его в базе или создайте карточку прямо отсюда.
                 </p>
                 <div class="flex flex-wrap justify-center gap-2">
@@ -487,7 +487,7 @@ await initializeForm()
             </UFormField>
           </section>
 
-          <section class="rounded-2xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
+          <section class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
             <div class="flex items-start gap-3">
               <div
                 class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-elevated text-muted"
@@ -496,10 +496,10 @@ await initializeForm()
                 <UIcon name="i-lucide-map-pin" class="size-5" />
               </div>
               <div class="min-w-0">
-                <h3 class="text-base font-semibold text-highlighted">
+                <h3 class="text-lg font-semibold tracking-tight text-highlighted">
                   Получение
                 </h3>
-                <p class="mt-0.5 text-sm text-muted">
+                <p class="mt-1.5 text-sm leading-relaxed text-muted">
                   Самовывоз или доставка. Пункт выдачи нужен в обоих случаях.
                 </p>
               </div>
@@ -551,7 +551,7 @@ await initializeForm()
             </div>
           </section>
 
-          <section class="rounded-2xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
+          <section class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div class="flex items-start gap-3">
                 <div
@@ -561,10 +561,10 @@ await initializeForm()
                   <UIcon name="i-lucide-package" class="size-5" />
                 </div>
                 <div class="min-w-0">
-                  <h3 class="text-base font-semibold text-highlighted">
+                  <h3 class="text-lg font-semibold tracking-tight text-highlighted">
                     Товары
                   </h3>
-                  <p class="mt-0.5 text-sm text-muted">
+                  <p class="mt-1.5 text-sm leading-relaxed text-muted">
                     Количество ограничено остатком выбранного пункта выдачи.
                   </p>
                 </div>
@@ -585,7 +585,7 @@ await initializeForm()
             <UFormField name="items" class="mt-5">
               <button
                 v-if="!state.items.length" type="button"
-                class="flex w-full cursor-pointer flex-col items-center gap-3 rounded-2xl border border-dashed border-default px-4 py-10 text-center transition duration-200 hover:border-primary/40 hover:bg-primary/5 motion-reduce:transition-none"
+                class="flex w-full cursor-pointer flex-col items-center gap-3 border-t border-dashed border-default pt-5 text-center transition duration-200 motion-reduce:transition-none md:rounded-2xl md:border md:border-dashed md:border-default md:px-4 md:py-10 md:pt-10 md:hover:border-primary/40 md:hover:bg-primary/5"
                 @click="openProductSearch"
               >
                 <span
@@ -602,9 +602,9 @@ await initializeForm()
                 </span>
               </button>
 
-              <div v-else class="overflow-hidden sm:rounded-2xl sm:border sm:border-default">
+              <div v-else class="overflow-hidden md:rounded-2xl md:border md:border-default">
                 <div
-                  class="hidden grid-cols-[minmax(0,1fr)_8.5rem_7rem_6.5rem_2.5rem] gap-3 border-b border-default bg-elevated/50 px-4 py-2 text-xs font-medium text-muted sm:grid"
+                  class="hidden grid-cols-[minmax(0,1fr)_8.5rem_7rem_6.5rem_2.5rem] gap-3 border-b border-default bg-elevated/50 px-4 py-2 text-xs font-medium text-muted md:grid"
                 >
                   <span>Товар</span>
                   <span>Цена, ₽</span>
@@ -615,7 +615,7 @@ await initializeForm()
 
                 <div
                   v-for="(item, index) in state.items" :key="item.productId"
-                  class="grid items-center gap-3 border-b border-default px-4 py-3 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_8.5rem_7rem_6.5rem_2.5rem]"
+                  class="grid items-center gap-3 border-b border-default py-3 last:border-b-0 md:grid-cols-[minmax(0,1fr)_8.5rem_7rem_6.5rem_2.5rem] md:px-4"
                 >
                   <div class="min-w-0">
                     <p class="truncate text-sm font-medium text-highlighted">
@@ -657,13 +657,13 @@ await initializeForm()
               </div>
             </UFormField>
 
-            <div class="mt-6 space-y-4">
+            <div class="mt-6 space-y-4 border-t border-default pt-6">
               <div class="flex items-center justify-between gap-4">
-                <div class="space-y-1">
-                  <h4 class="text-base font-semibold text-highlighted">
+                <div class="space-y-1.5">
+                  <h4 class="text-base font-semibold tracking-tight text-highlighted">
                     Доп. услуги
                   </h4>
-                  <p class="text-sm text-muted">
+                  <p class="text-sm leading-relaxed text-muted">
                     Выберите уже созданные или добавьте новую. Одинаковое название не создаёт копию.
                   </p>
                 </div>
@@ -685,26 +685,26 @@ await initializeForm()
 
               <div
                 v-if="!state.newExtraServices.length"
-                class="rounded-2xl border border-dashed border-default p-5 text-sm text-muted"
+                class="border-t border-dashed border-default pt-4 text-sm leading-relaxed text-muted md:rounded-2xl md:border md:border-dashed md:border-default md:p-5 md:pt-5"
               >
                 Новые доп. услуги пока не добавлены.
               </div>
 
-              <div v-else class="space-y-3">
+              <div v-else class="divide-y divide-default md:space-y-3 md:divide-y-0">
                 <div
                   v-for="(service, index) in state.newExtraServices" :key="`extra-service-${index}`"
-                  class="rounded-2xl p-4 sm:border sm:border-default"
+                  class="py-4 first:pt-0 last:pb-0 md:rounded-2xl md:border md:border-default md:p-4 md:py-4"
                 >
                   <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_200px_auto] lg:items-end">
                     <UFormField :name="`newExtraServices.${index}.name`" label="Название услуги">
                       <UInput
-                        v-model="service.name" size="lg" class="w-full"
+                        v-model="service.name" size="md" class="w-full"
                         placeholder="Например, монтаж, расходники, выезд"
                       />
                     </UFormField>
 
                     <UFormField :name="`newExtraServices.${index}.price`" label="Стоимость">
-                      <UInputNumber v-model="service.price" :min="0" size="lg" class="w-full" />
+                      <UInputNumber v-model="service.price" :min="0" size="md" class="w-full" />
                     </UFormField>
 
                     <UButton
@@ -719,14 +719,17 @@ await initializeForm()
             </div>
           </section>
 
-          <section class="rounded-2xl bg-default p-5 sm:border sm:border-default sm:p-6 sm:shadow-sm">
+          <section class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
+            <h3 class="mb-5 text-lg font-semibold tracking-tight text-highlighted">
+              Оплата
+            </h3>
             <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
               <UFormField
                 label="Сумма" name="totalCost"
                 description="Стоимость продажи до скидки. Подставляется по товарам и доп. услугам."
               >
                 <UInputNumber
-                  :model-value="state.totalCost" :min="0" size="lg" class="w-full"
+                  :model-value="state.totalCost" :min="0" size="md" class="w-full"
                   @update:model-value="onTotalCostChange"
                 />
               </UFormField>
@@ -754,13 +757,13 @@ await initializeForm()
                 </div>
                 <UFormField v-if="discountMode === 'percent'" label="Процент скидки" name="saleAmount">
                   <UInputNumber
-                    :model-value="state.saleAmount" :min="0" :max="100" size="lg" class="w-full"
+                    :model-value="state.saleAmount" :min="0" :max="100" size="md" class="w-full"
                     @update:model-value="onDiscountPercentChange"
                   />
                 </UFormField>
                 <UFormField v-else label="Сумма скидки, ₽" name="saleTotalCost">
                   <UInputNumber
-                    :model-value="discountAmount" :min="0" :max="state.totalCost" size="lg" class="w-full"
+                    :model-value="discountAmount" :min="0" :max="state.totalCost" size="md" class="w-full"
                     @update:model-value="onDiscountAmountChange"
                   />
                 </UFormField>
@@ -773,8 +776,8 @@ await initializeForm()
         </div>
 
         <aside class="min-w-0 xl:sticky xl:top-4">
-          <section class="overflow-hidden rounded-2xl bg-default sm:border sm:border-default sm:shadow-sm">
-            <div class="border-b border-default px-5 py-5">
+          <section class="overflow-hidden border-t border-default pt-6 md:rounded-2xl md:border md:border-default md:bg-default md:pt-0 md:shadow-sm">
+            <div class="border-b border-default py-5 md:px-5">
               <p class="text-xs font-medium tracking-wide text-muted uppercase">
                 Чек
               </p>
@@ -786,7 +789,7 @@ await initializeForm()
               </p>
             </div>
 
-            <dl class="space-y-3 px-5 py-4 text-sm">
+            <dl class="space-y-3 py-4 text-sm md:px-5">
               <div class="flex items-start justify-between gap-3">
                 <dt class="text-muted">
                   Клиент
@@ -856,8 +859,8 @@ await initializeForm()
               </div>
             </dl>
 
-            <div class="flex flex-col gap-2 border-t border-default px-5 py-4">
-              <UButton type="submit" color="primary" size="lg" block :loading="isSubmitting" :disabled="isLoading">
+            <div class="flex flex-col gap-2 border-t border-default py-4 md:px-5">
+              <UButton type="submit" color="primary" size="md" block :loading="isSubmitting" :disabled="isLoading">
                 {{ submitLabel }}
               </UButton>
               <UButton to="/admin/sales/orders" color="neutral" variant="ghost" block>

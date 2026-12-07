@@ -372,7 +372,7 @@ await initializeUser()
         </div>
       </div>
 
-      <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
+      <div>
         <div class="space-y-2">
           <h3 class="text-lg font-semibold text-highlighted">
             Брони пользователя
@@ -391,7 +391,7 @@ await initializeUser()
 
         <div
           v-else
-          class="mt-5 overflow-hidden rounded-2xl border border-default"
+          class="mt-5"
         >
           <UTable
             :data="bookingRows"

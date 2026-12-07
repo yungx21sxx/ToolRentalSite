@@ -286,7 +286,7 @@ function handleCartAmountUpdate(value: number | null | undefined) {
               :key="option.value"
               color="primary"
               :variant="selectedOrderTypeModel === option.value ? 'solid' : 'outline'"
-              size="lg"
+
               class="justify-center rounded-2xl"
               @click="selectedOrderTypeModel = option.value"
             >
@@ -312,7 +312,7 @@ function handleCartAmountUpdate(value: number | null | undefined) {
             <UButton
               color="neutral"
               variant="outline"
-              size="lg"
+
               icon="i-lucide-calendar-days"
               class="min-w-0 flex-1 justify-start rounded-2xl"
               @click="isDatePickerOpen = true"
@@ -326,7 +326,7 @@ function handleCartAmountUpdate(value: number | null | undefined) {
               v-if="hasSelectedDates"
               color="neutral"
               variant="outline"
-              size="lg"
+
               square
               icon="i-lucide-x"
               class="shrink-0 rounded-2xl"
@@ -356,8 +356,8 @@ function handleCartAmountUpdate(value: number | null | undefined) {
             :items="rentalPointOptions"
             value-key="value"
             label-key="label"
+            size="md"
             placeholder="Выберите пункт"
-            size="lg"
             class="min-w-0 w-full"
           />
           <UButton
@@ -463,7 +463,7 @@ function handleCartAmountUpdate(value: number | null | undefined) {
               :min="1"
               :step="1"
               orientation="horizontal"
-              size="lg"
+              size="md"
               class="min-w-0 flex-1"
               @update:model-value="handleCartAmountUpdate"
             />
@@ -471,7 +471,7 @@ function handleCartAmountUpdate(value: number | null | undefined) {
             <UButton
               color="neutral"
               variant="outline"
-              size="lg"
+              size="md"
               square
               icon="i-lucide-trash-2"
               class="shrink-0 rounded-2xl"
@@ -481,10 +481,10 @@ function handleCartAmountUpdate(value: number | null | undefined) {
           </div>
         </div>
 
-        <div class="grid gap-2 sm:grid-cols-2">
+        <div class="space-y-2">
           <UButton
             color="primary"
-            size="lg"
+
             class="w-full justify-center rounded-2xl"
             :disabled="!canAddToCart"
             to="/cart"
@@ -495,7 +495,7 @@ function handleCartAmountUpdate(value: number | null | undefined) {
           <UButton
             color="primary"
             variant="outline"
-            size="lg"
+
             class="w-full justify-center rounded-2xl"
             :disabled="!canAddToCart"
             to="/checkout"
@@ -519,7 +519,7 @@ function handleCartAmountUpdate(value: number | null | undefined) {
       <UButton
         v-else
         color="primary"
-        size="lg"
+        size="md"
         icon="i-lucide-shopping-cart"
         class="w-full justify-center rounded-2xl"
         :disabled="!canAddToCart"
@@ -531,7 +531,7 @@ function handleCartAmountUpdate(value: number | null | undefined) {
       <UButton
         :color="isFavorite ? 'primary' : 'neutral'"
         :variant="isFavorite ? 'soft' : 'ghost'"
-        size="lg"
+        size="md"
         :icon="isFavorite ? 'i-lucide-heart-off' : 'i-lucide-heart'"
         class="w-full justify-center rounded-2xl"
         @click="toggleFavorite"

@@ -1,20 +1,12 @@
 <script lang="ts" setup>
-import { useCatalogCategoryNav } from '../composables/useCatalogCategoryNav'
+import type { CatalogNavCategory } from '../utils/catalog-view'
+
 import CatalogSubcategoryLink from './CatalogSubcategoryLink.vue'
 
-const {
-  categories,
-  mode,
-  categoryIconSrc,
-  categoryRoute,
-  isCategoriesLoading,
-  isCategoryActive,
-  isSubCategoryActive,
-  orderedCategories,
-  selectCategory,
-  selectSubcategory,
-  subcategoryRoute
-} = useCatalogCategoryNav()
+defineProps<{
+  categories: CatalogNavCategory[]
+  loading: boolean
+}>()
 </script>
 
 <template>
@@ -26,7 +18,7 @@ const {
         </h2>
       </div>
 
-      <div v-if="isCategoriesLoading && categories.length === 0" class="flex justify-center py-6">
+      <div v-if="loading && categories.length === 0" class="flex justify-center py-6">
         <UIcon name="i-lucide-loader-circle" class="size-6 animate-spin text-muted" aria-label="Загрузка категорий" />
       </div>
       <p v-else-if="categories.length === 0" class="px-3 py-6 text-sm text-muted">
@@ -38,7 +30,7 @@ const {
         class="mt-3 flex flex-col gap-1"
       >
         <UPopover
-          v-for="category in orderedCategories"
+          v-for="category in categories"
           :key="category.id"
           :content="{
             align: 'start',
@@ -50,31 +42,25 @@ const {
           :close-delay="100"
         >
           <NuxtLink
-            :to="categoryRoute(category.slug)"
+            :to="category.to"
             class="group flex items-center gap-3 rounded-2xl px-3 py-3 transition"
-            :class="isCategoryActive(category.slug)
-              ? 'bg-primary/8 text-primary'
+            :class="category.active
+              ? 'bg-primary/5 text-primary'
               : 'text-highlighted hover:bg-elevated/70'"
-            @click.prevent="selectCategory(category.slug)"
           >
-            <div
-              class="flex size-11 shrink-0 items-center justify-center rounded-2xl transition"
-              :class="isCategoryActive(category.slug) ? 'bg-primary/12' : 'bg-elevated/70 group-hover:bg-primary/8'"
+            <img
+              :src="category.iconSrc"
+              :alt="category.name"
+              class="size-7 object-contain"
+              loading="lazy"
             >
-              <img
-                :src="categoryIconSrc(category.slug)"
-                :alt="category.name"
-                class="size-7 object-contain"
-                loading="lazy"
-              >
-            </div>
 
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium">
                 {{ category.name }}
               </p>
               <p class="mt-0.5 text-xs text-muted">
-                {{ category.productCount[mode] }} товаров
+                {{ category.productCount }} товаров
               </p>
             </div>
 
@@ -86,9 +72,9 @@ const {
           </NuxtLink>
 
           <template #content>
-            <div class="w-80 bg-default p-2 rounded-xl">
+            <div class="w-80 bg-default rounded-xl">
               <div class="border-b border-default px-3 pb-2 pt-1">
-                <p class="text-sm font-semibold text-highlighted">
+                <p class="text-sm font-semibold text-primary">
                   {{ category.name }}
                 </p>
                 <p class="mt-1 text-xs text-muted">
@@ -100,11 +86,10 @@ const {
                 <CatalogSubcategoryLink
                   v-for="subCategory in category.subCategories"
                   :key="subCategory.id"
-                  :to="subcategoryRoute(category.slug, subCategory.slug)"
-                  :active="isSubCategoryActive(category.slug, subCategory.slug)"
+                  :to="subCategory.to"
+                  :active="subCategory.active"
                   :label="subCategory.name"
-                  :count="subCategory.productCount[mode]"
-                  @click="selectSubcategory(category.slug, subCategory.slug)"
+                  :count="subCategory.productCount"
                 />
               </div>
             </div>

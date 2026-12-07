@@ -174,7 +174,7 @@ await initializeForm()
           <UInput
             v-model="state.title"
             placeholder="Например, закупка расходников"
-            size="lg"
+            size="md"
             class="w-full"
             autofocus
           />
@@ -190,7 +190,7 @@ await initializeForm()
             :min="0"
             :step="100"
             orientation="vertical"
-            size="lg"
+            size="md"
             class="w-full"
           />
         </UFormField>
@@ -203,7 +203,7 @@ await initializeForm()
           <UInput
             v-model="state.expenseDate"
             type="date"
-            size="lg"
+            size="md"
             class="w-full"
           />
         </UFormField>
@@ -217,7 +217,7 @@ await initializeForm()
             :items="rentalPointOptions"
             value-key="value"
             label-key="label"
-            size="lg"
+            size="md"
             class="w-full"
           />
         </UFormField>
@@ -247,7 +247,7 @@ await initializeForm()
                 label-key="label"
                 placeholder="Выберите группу расходов"
                 :disabled="!categoryOptions.length"
-                size="lg"
+                size="md"
                 class="w-full"
               />
             </UFormField>
@@ -259,7 +259,7 @@ await initializeForm()
               <UInput
                 v-model="state.newCategoryName"
                 placeholder="Например, Логистика"
-                size="lg"
+                size="md"
                 class="w-full"
               />
             </UFormField>

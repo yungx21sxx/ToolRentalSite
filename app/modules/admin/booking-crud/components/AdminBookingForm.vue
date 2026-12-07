@@ -409,9 +409,9 @@ syncDiscountFromSavedTotals()
 
     <template v-else-if="isInitialized">
       <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div class="space-y-6">
-          <section class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
-            <h3 class="text-lg font-semibold text-highlighted">
+        <div class="divide-y divide-default md:divide-y-0 md:space-y-6">
+          <section class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
+            <h3 class="text-lg font-semibold tracking-tight text-highlighted">
               Срок
             </h3>
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
@@ -436,9 +436,9 @@ syncDiscountFromSavedTotals()
           <AdminBookingItemsSection />
         </div>
 
-        <div class="space-y-4 xl:sticky xl:top-20 xl:self-start">
-          <section class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
-            <h3 class="text-lg font-semibold text-highlighted">
+        <div class="divide-y divide-default md:divide-y-0 md:space-y-4 xl:sticky xl:top-20 xl:self-start">
+          <section class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
+            <h3 class="text-lg font-semibold tracking-tight text-highlighted">
               Статус
             </h3>
             <UFormField
@@ -451,7 +451,7 @@ syncDiscountFromSavedTotals()
                 :items="bookingStatusOptions"
                 value-key="value"
                 label-key="label"
-                size="lg"
+                size="md"
                 class="w-full"
                 @update:model-value="onStatusChange"
               />
@@ -461,16 +461,16 @@ syncDiscountFromSavedTotals()
             </p>
           </section>
 
-          <section class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
+          <section class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
             <div class="flex items-baseline justify-between gap-3">
-              <h3 class="text-lg font-semibold text-highlighted">
+              <h3 class="text-lg font-semibold tracking-tight text-highlighted">
                 Счёт
               </h3>
               <p class="text-sm text-muted">
                 {{ state.items.length }} поз. · {{ totalItemsCount }} шт.
               </p>
             </div>
-            <p class="mt-1 text-sm text-muted">
+            <p class="mt-1.5 text-sm leading-relaxed text-muted">
               Сумма по товарам. Скидка пересчитывает итог, залог не меняет.
             </p>
 
@@ -482,7 +482,7 @@ syncDiscountFromSavedTotals()
                 <UInputNumber
                   :model-value="state.totalCost"
                   :min="0"
-                  size="lg"
+                  size="md"
                   class="w-full"
                   @update:model-value="onTotalCostChange"
                 />
@@ -525,7 +525,7 @@ syncDiscountFromSavedTotals()
                     :model-value="state.saleAmount"
                     :min="0"
                     :max="100"
-                    size="lg"
+                    size="md"
                     class="w-full"
                     @update:model-value="onDiscountPercentChange"
                   />
@@ -539,18 +539,18 @@ syncDiscountFromSavedTotals()
                     :model-value="discountAmount"
                     :min="0"
                     :max="state.totalCost"
-                    size="lg"
+                    size="md"
                     class="w-full"
                     @update:model-value="onDiscountAmountChange"
                   />
                 </UFormField>
               </div>
 
-              <div class="rounded-2xl bg-elevated/60 px-4 py-3">
+              <div class="border-t border-default pt-4 md:rounded-2xl md:border-t-0 md:bg-elevated/60 md:px-4 md:pt-3 md:py-3">
                 <p class="text-sm text-muted">
                   К оплате
                 </p>
-                <p class="text-2xl font-semibold text-highlighted">
+                <p class="mt-1 text-2xl font-semibold tracking-tight text-highlighted">
                   {{ formatPrice(state.saleTotalCost) }} ₽
                 </p>
                 <p
@@ -573,7 +573,7 @@ syncDiscountFromSavedTotals()
             @answer-deposit-return="answerDepositReturn"
           />
 
-          <section class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
+          <section class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
             <AdminBookingDateTimeField
               v-model="state.closeDate"
               label="Дата закрытия"
@@ -595,7 +595,7 @@ syncDiscountFromSavedTotals()
               <UButton
                 type="submit"
                 color="primary"
-                size="lg"
+                size="md"
                 class="hidden justify-center xl:inline-flex"
                 :loading="isSubmitting"
                 :disabled="isLoading"

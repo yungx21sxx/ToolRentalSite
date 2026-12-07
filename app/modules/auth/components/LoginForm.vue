@@ -113,7 +113,7 @@ async function submit(event: FormSubmitEvent<LoginFormState>) {
         type="email"
         autocomplete="email"
         placeholder="you@example.com"
-        size="xl"
+        size="md"
         class="w-full"
       />
     </UFormField>
@@ -129,7 +129,7 @@ async function submit(event: FormSubmitEvent<LoginFormState>) {
     <UButton
       type="submit"
       color="primary"
-      size="xl"
+
       block
       :loading="isLoading"
       class="justify-center rounded-2xl"
@@ -141,7 +141,7 @@ async function submit(event: FormSubmitEvent<LoginFormState>) {
       type="button"
       color="neutral"
       variant="outline"
-      size="xl"
+
       block
       icon="i-lucide-key-round"
       :disabled="isLoading"

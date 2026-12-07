@@ -191,7 +191,7 @@ watch(
               v-model="searchQuery"
               icon="i-lucide-search"
               class="w-full"
-              size="lg"
+              size="md"
               :placeholder="searchType === 'SKU' ? 'Введите SKU товара' : 'Введите название товара'"
               autofocus
             />

@@ -47,7 +47,7 @@ const canOpenBooking = computed(() => {
     </div>
     <UButton
       color="primary"
-      size="lg"
+      size="md"
       icon="i-lucide-log-in"
       class="rounded-2xl"
       @click="auth.openAuthModal()"

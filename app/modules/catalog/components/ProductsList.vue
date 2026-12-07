@@ -1,24 +1,34 @@
 <script lang="ts" setup>
-import { storeToRefs } from 'pinia'
+import type { LocationQueryRaw } from 'vue-router'
+import type { CatalogMode } from '#shared/types/client/dto/catalog-fetch.dto'
+import type { CatalogProductResponseItem } from '#shared/types/client/response/catalog.response'
+
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import ProductCard from '~/common/ui/product/ProductCard.vue'
-import { useCatalogStore } from '../stores/catalog'
-import { buildCatalogRouteQueryFromFilters } from '../utils/catalog-dto'
 
-const catalogStore = useCatalogStore()
-const { filters, items, isEmpty, isLoaded, isLoading, isLoadingMore, mode, pagination, rentalPointId } = storeToRefs(catalogStore)
+const props = defineProps<{
+  items: CatalogProductResponseItem[]
+  mode: CatalogMode
+  isEmpty: boolean
+  isLoaded: boolean
+  isLoading: boolean
+  isLoadingMore: boolean
+  hasMore: boolean
+  productQuery: LocationQueryRaw
+}>()
+
+const emit = defineEmits<{
+  loadMore: []
+}>()
+
 const loadMoreTrigger = ref<HTMLDivElement | null>(null)
 const isHydrated = ref(false)
 
 let intersectionObserver: IntersectionObserver | null = null
 
-const productQuery = computed(() => {
-  return buildCatalogRouteQueryFromFilters(filters.value, 1, rentalPointId.value)
-})
-
 const emptyState = computed(() => {
-  if (mode.value === 'sale') {
+  if (props.mode === 'sale') {
     return {
       title: 'Нет товаров для покупки',
       description: 'Товары в этой категории недоступны для покупки.'
@@ -32,17 +42,17 @@ const emptyState = computed(() => {
 })
 
 const showSkeleton = computed(() => {
-  return !isLoaded.value && (!isHydrated.value || isLoading.value)
+  return !props.isLoaded && (!isHydrated.value || props.isLoading)
 })
 
-async function handleIntersection(entries: IntersectionObserverEntry[]) {
-  const [entry] = entries
+function handleIntersection(entries: IntersectionObserverEntry[]) {
+  const entry = entries[0]
 
-  if (!entry?.isIntersecting || !pagination.value.hasMore || isLoading.value || isLoadingMore.value) {
+  if (!entry?.isIntersecting || !props.hasMore || props.isLoading || props.isLoadingMore) {
     return
   }
 
-  await catalogStore.loadMore()
+  emit('loadMore')
 }
 
 function stopObserving() {
@@ -61,7 +71,7 @@ function startObserving() {
 
   stopObserving()
 
-  if (!loadMoreTrigger.value || !pagination.value.hasMore) {
+  if (!loadMoreTrigger.value || !props.hasMore) {
     return
   }
 
@@ -82,19 +92,13 @@ onBeforeUnmount(() => {
   stopObserving()
 })
 
-watch(
-  () => loadMoreTrigger.value,
-  () => {
-    startObserving()
-  }
-)
+watch(() => loadMoreTrigger.value, () => {
+  startObserving()
+})
 
-watch(
-  () => pagination.value.hasMore,
-  () => {
-    startObserving()
-  }
-)
+watch(() => props.hasMore, () => {
+  startObserving()
+})
 </script>
 
 <template>
@@ -160,7 +164,7 @@ watch(
     </div>
 
     <div
-      v-if="pagination.hasMore"
+      v-if="hasMore"
       ref="loadMoreTrigger"
       class="h-4 w-full"
       aria-hidden="true"

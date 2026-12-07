@@ -228,7 +228,7 @@ async function removeShift() {
         label-key="label"
         placeholder="Выберите пункт"
         :disabled="!pointOptions.length"
-        size="lg"
+        size="md"
         class="w-full"
       />
     </UFormField>
@@ -242,7 +242,7 @@ async function removeShift() {
         <UInput
           v-model="state.startTime"
           type="time"
-          size="lg"
+          size="md"
           class="w-full"
         />
       </UFormField>
@@ -255,7 +255,7 @@ async function removeShift() {
         <UInput
           v-model="state.endTime"
           type="time"
-          size="lg"
+          size="md"
           class="w-full"
         />
       </UFormField>

@@ -125,7 +125,7 @@ async function submit(event: FormSubmitEvent<RegistrationFormState>) {
         type="email"
         autocomplete="email"
         placeholder="you@example.com"
-        size="xl"
+        size="md"
         class="w-full"
       />
     </UFormField>
@@ -139,7 +139,7 @@ async function submit(event: FormSubmitEvent<RegistrationFormState>) {
         v-model="state.name"
         autocomplete="given-name"
         placeholder="Иван"
-        size="xl"
+        size="md"
         class="w-full"
       />
     </UFormField>
@@ -153,7 +153,7 @@ async function submit(event: FormSubmitEvent<RegistrationFormState>) {
         v-model="state.surname"
         autocomplete="family-name"
         placeholder="Иванов"
-        size="xl"
+        size="md"
         class="w-full"
       />
     </UFormField>
@@ -162,7 +162,7 @@ async function submit(event: FormSubmitEvent<RegistrationFormState>) {
       v-model="state.phone"
       name="phone"
       label="Номер телефона"
-      size="xl"
+      size="md"
       autocomplete="tel"
       required
     />
@@ -207,7 +207,7 @@ async function submit(event: FormSubmitEvent<RegistrationFormState>) {
     <UButton
       type="submit"
       color="primary"
-      size="xl"
+      size="md"
       block
       :loading="isLoading"
       class="justify-center rounded-2xl"

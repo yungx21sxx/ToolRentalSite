@@ -39,128 +39,104 @@ const productLink = computed(() => {
     })
   }
 })
+
+const availabilityLabel = computed(() => {
+  if (isSale.value) {
+    return props.item.isAvailable ? 'В наличии' : 'Нет в наличии'
+  }
+
+  return props.item.isAvailable ? 'Есть в выбранном пункте' : 'Нет в выбранном пункте'
+})
 </script>
 
 <template>
-  <article class="rounded-2xl border border-default bg-default p-3 sm:p-5">
-    <div class="space-y-3 sm:space-y-4">
-      <div class="flex items-stretch gap-3">
+  <article class="flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-secondary-900/8">
+    <div class="flex items-start gap-3 p-3 sm:gap-4 sm:p-4">
+      <NuxtLink
+        :to="productLink"
+      
+      >
+        <img
+          v-if="item.photo"
+          :src="item.photo"
+          :alt="item.name"
+          class="size-[4.75rem] object-contain p-1.5"
+          loading="lazy"
+        >
+        <div
+          v-else
+          class="flex flex-col items-center justify-center gap-1 text-muted"
+        >
+          <UIcon
+            name="i-lucide-image"
+            class="size-5"
+          />
+          <span class="text-[10px] font-medium leading-none">нет фото</span>
+        </div>
+      </NuxtLink>
+
+      <div class="min-w-0 flex-1 pt-0.5">
         <NuxtLink
           :to="productLink"
-          class="w-[96px] shrink-0 self-stretch overflow-hidden rounded-2xl border border-default bg-neutral-50 sm:w-[120px]"
+          class="block break-words text-[15px] font-semibold leading-5 tracking-tight text-secondary-950 transition-colors hover:text-primary sm:text-lg sm:leading-6"
         >
-          <img
-            v-if="item.photo"
-            :src="item.photo"
-            :alt="item.name"
-            class="h-full w-full object-cover"
-            loading="lazy"
-          >
-          <div
-            v-else
-            class="relative flex h-full min-h-24 w-full flex-col items-center justify-center gap-1 overflow-hidden bg-[#f7f4f2]"
-          >
-            <div class="absolute size-16 rounded-full bg-primary/15 blur-2xl" />
-            <div class="relative flex size-10 items-center justify-center rounded-xl border border-primary/15 bg-white/90 shadow-sm">
-              <UIcon
-                name="i-lucide-image"
-                class="size-5 text-primary"
-              />
-            </div>
-            <span class="relative text-[10px] font-medium text-muted">нет фото</span>
-          </div>
+          {{ item.name }}
         </NuxtLink>
 
-        <div class="min-w-0 flex-1 space-y-3">
-          <div class="min-w-0 space-y-2">
-            <NuxtLink
-              :to="productLink"
-              class="block break-words text-base font-semibold text-highlighted sm:text-lg"
-            >
-              {{ item.name }}
-            </NuxtLink>
+        <p
+          v-if="item.SKU"
+          class="mt-1 text-xs text-secondary-500"
+        >
+          {{ item.SKU }}
+        </p>
 
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-              <span
-                class="inline-flex items-center gap-2"
-                :class="item.isAvailable ? 'text-[#76b82a]' : 'text-error'"
-              >
-                <span class="size-2 rounded-full bg-current" />
-                <span class="font-medium">
-                  {{ item.isAvailable ? (isSale ? 'В наличии' : 'Есть в выбранном пункте') : (isSale ? 'Нет в наличии' : 'Нет в выбранном пункте') }}
-                </span>
-              </span>
-
-              <span class="break-words text-muted">
-                Артикул: {{ item.SKU }}
-              </span>
-
-              <span
-                v-if="saleItem"
-                class="break-words text-muted"
-              >
-                Остаток: {{ saleItem.saleStock }} шт.
-              </span>
-              <span
-                v-else-if="rentItem"
-                class="break-words text-muted"
-              >
-                Остаток: {{ rentItem.availableQuantity }} шт.
-              </span>
-            </div>
-          </div>
-        </div>
+        <p
+          class="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium"
+          :class="item.isAvailable ? 'bg-success/10 text-success' : 'bg-error/10 text-error'"
+        >
+          <span class="size-1.5 shrink-0 rounded-full bg-current" />
+          <span class="min-w-0 break-words">{{ availabilityLabel }}</span>
+        </p>
       </div>
+    </div>
 
-      <div class="flex flex-col gap-3 border-t border-default pt-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
-        <div class="flex flex-wrap gap-x-5 gap-y-3">
-          <div>
-            <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
-              Количество
-            </p>
-            <p class="mt-1 text-sm font-semibold text-highlighted sm:text-base">
-              {{ item.amount }} шт.
-            </p>
-          </div>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-secondary-900/6 px-3 py-3 text-sm text-secondary-600 sm:px-4">
+      <template v-if="saleItem">
+        <span>
+          <span class="font-semibold text-secondary-950">{{ formatPrice(saleItem.salePrice) }}</span>
+          руб
+        </span>
+        <span class="text-secondary-300" aria-hidden="true">·</span>
+        <span>остаток {{ saleItem.saleStock }} шт.</span>
+      </template>
 
-          <div v-if="saleItem">
-            <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
-              Цена
-            </p>
-            <p class="mt-1 text-sm font-semibold text-highlighted sm:text-base">
-              {{ formatPrice(saleItem.salePrice) }} руб
-            </p>
-          </div>
+      <template v-else-if="rentItem">
+        <span>
+          <span class="font-semibold text-secondary-950">{{ formatPrice(rentItem.dailyPrice) }}</span>
+          руб/сут
+        </span>
+        <span class="text-secondary-300" aria-hidden="true">·</span>
+        <span>{{ rentItem.rentalDays }} сут.</span>
+        <span class="text-secondary-300" aria-hidden="true">·</span>
+        <span>залог {{ formatPrice(rentItem.deposit) }} руб</span>
+        <span class="text-secondary-300" aria-hidden="true">·</span>
+      </template>
+    </div>
 
-          <template v-else-if="rentItem">
-            <div>
-              <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
-                Цена
-              </p>
-              <p class="mt-1 text-sm font-semibold text-highlighted sm:text-base">
-                {{ formatPrice(rentItem.dailyPrice) }} руб/сут
-              </p>
-            </div>
+    <div class="mt-auto flex items-center justify-between gap-4 bg-neutral-50 px-3 py-3 sm:px-4">
+      <p class="text-sm text-secondary-600">
+        <span class="font-semibold tabular-nums text-secondary-950">{{ item.amount }}</span>
+        шт.
+      </p>
 
-            <div>
-              <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
-                Залог
-              </p>
-              <p class="mt-1 text-sm font-semibold text-highlighted sm:text-base">
-                {{ formatPrice(rentItem.deposit) }} руб
-              </p>
-            </div>
-          </template>
-
-          <div>
-            <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
-              Итого
-            </p>
-            <p class="mt-1 text-sm font-semibold text-highlighted sm:text-base">
-              {{ formatPrice(item.totalPrice) }} руб
-            </p>
-          </div>
-        </div>
+      <div class="min-w-0 text-right">
+        <p class="text-xs text-secondary-500">
+          Итого
+        </p>
+        <p class="mt-0.5 text-xl font-semibold tabular-nums tracking-tight text-secondary-950">
+          {{ formatPrice(item.totalPrice) }}
+          <span class="text-sm font-medium text-secondary-500">руб</span>
+        </p>
       </div>
     </div>
   </article>

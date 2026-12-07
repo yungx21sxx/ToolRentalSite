@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
-@theme static {
+/* @theme static {
   --font-sans: 'Public Sans', sans-serif;
 
   --color-green-50: #EFFDF5;
@@ -21,8 +21,168 @@ body {
   background-color: var(--ui-color-neutral-50);
 }
 
+body.product-page-bg {
+  background-color: #ffffff;
+}
+
 * {
   font-family: 'Inter', sans-serif;
   font-optical-sizing: auto;
   font-style: normal;
+} */
+
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme static {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-white: #ffffff;
+  --color-success: #3d8c3d;
+  --color-warning: #ffa500;
+
+  --color-primary-50: #fff9ec;
+  --color-primary-100: #fff2d3;
+  --color-primary-200: #ffe1a5;
+  --color-primary-300: #ffcb6d;
+  --color-primary-400: #ffa932;
+  --color-primary-500: #ff8f0a;
+  --color-primary-600: #ff7900;
+  --color-primary-700: #cc5802;
+  --color-primary-800: #a1440b;
+  --color-primary-900: #823a0c;
+  --color-primary-950: #461b04 --color-tertiary-50: #f4f5f0;
+  --color-tertiary-100: #e6e9de;
+  --color-tertiary-200: #cfd6c0;
+  --color-tertiary-300: #b1bc9a;
+  --color-tertiary-400: #94a378;
+  --color-tertiary-500: #77875b;
+  --color-tertiary-600: #63724b;
+  --color-tertiary-700: #485338;
+  --color-tertiary-800: #3c4430;
+  --color-tertiary-900: #353b2c;
+  --color-tertiary-950: #1a1e15;
+
+  --color-secondary-50: #fafafa;
+  --color-secondary-100: #f3f3f6;
+  --color-secondary-200: #e1e2ea;
+  --color-secondary-300: #d0d1dc;
+  --color-secondary-400: #989ab3;
+  --color-secondary-500: #5b5d72;
+  --color-secondary-600: #494b64;
+  --color-secondary-700: #383a4d;
+  --color-secondary-800: #24252d;
+  --color-secondary-900: #15161e;
+  --color-secondary-950: #07080d;
+
+  --color-neutral-50: #f8f8fa;
+  --color-neutral-100: #f2f1f6;
+  --color-neutral-200: #e3e1ec;
+  --color-neutral-300: #d4d1e1;
+  --color-neutral-400: #bcb5d0;
+  --color-neutral-500: #a297bb;
+  --color-neutral-600: #8e7ea9;
+  --color-neutral-700: #7c6c95;
+  --color-neutral-800: #685a7d;
+  --color-neutral-900: #564b67;
+  --color-neutral-950: #383045;
+
+  --color-error-50: #fef2f2;
+  --color-error-100: #fee2e2;
+  --color-error-200: #ffc9c9;
+  --color-error-300: #fda4a4;
+  --color-error-400: #fa6f6f;
+  --color-error-500: #f14242;
+  --color-error-600: #de2424;
+  --color-error-700: #ba1a1a;
+  --color-error-800: #9b1919;
+  --color-error-900: #801c1c;
+  --color-error-950: #460909;
+}
+
+/* Aliases for existing SCSS that still uses var(--primary-700) etc. */
+:root {
+  --ui-primary: var(--ui-color-primary-600);
+
+  --white: var(--color-white);
+  --success: var(--color-success);
+  --warning: var(--color-warning);
+
+  --primary-50: var(--color-primary-50);
+  --primary-100: var(--color-primary-100);
+  --primary-200: var(--color-primary-200);
+  --primary-300: var(--color-primary-300);
+  --primary-400: var(--color-primary-400);
+  --primary-500: var(--color-primary-500);
+  --primary-600: var(--color-primary-600);
+  --primary-700: var(--color-primary-700);
+  --primary-800: var(--color-primary-800);
+  --primary-900: var(--color-primary-900);
+  --primary-950: var(--color-primary-950);
+
+  --tertiary-50: var(--color-tertiary-50);
+  --tertiary-100: var(--color-tertiary-100);
+  --tertiary-200: var(--color-tertiary-200);
+  --tertiary-300: var(--color-tertiary-300);
+  --tertiary-400: var(--color-tertiary-400);
+  --tertiary-500: var(--color-tertiary-500);
+  --tertiary-600: var(--color-tertiary-600);
+  --tertiary-700: var(--color-tertiary-700);
+  --tertiary-800: var(--color-tertiary-800);
+  --tertiary-900: var(--color-tertiary-900);
+  --tertiary-950: var(--color-tertiary-950);
+
+  --secondary-50: var(--color-secondary-50);
+  --secondary-100: var(--color-secondary-100);
+  --secondary-200: var(--color-secondary-200);
+  --secondary-300: var(--color-secondary-300);
+  --secondary-400: var(--color-secondary-400);
+  --secondary-500: var(--color-secondary-500);
+  --secondary-600: var(--color-secondary-600);
+  --secondary-700: var(--color-secondary-700);
+  --secondary-800: var(--color-secondary-800);
+  --secondary-900: var(--color-secondary-900);
+  --secondary-950: var(--color-secondary-950);
+
+  --neutral-50: var(--color-neutral-50);
+  --neutral-100: var(--color-neutral-100);
+  --neutral-200: var(--color-neutral-200);
+  --neutral-300: var(--color-neutral-300);
+  --neutral-400: var(--color-neutral-400);
+  --neutral-500: var(--color-neutral-500);
+  --neutral-600: var(--color-neutral-600);
+  --neutral-700: var(--color-neutral-700);
+  --neutral-800: var(--color-neutral-800);
+  --neutral-900: var(--color-neutral-900);
+  --neutral-950: var(--color-neutral-950);
+
+  --error-50: var(--color-error-50);
+  --error-100: var(--color-error-100);
+  --error-200: var(--color-error-200);
+  --error-300: var(--color-error-300);
+  --error-400: var(--color-error-400);
+  --error-500: var(--color-error-500);
+  --error-600: var(--color-error-600);
+  --error-700: var(--color-error-700);
+  --error-800: var(--color-error-800);
+  --error-900: var(--color-error-900);
+  --error-950: var(--color-error-950);
+}
+
+@layer base {
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* iOS приближает страницу, если у поля шрифт меньше 16px */
+@media (pointer: coarse) {
+
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }

@@ -11,6 +11,17 @@ export { saleOrderStatusMap }
 export const ADMIN_SALE_ORDERS_TABLE_KEY = 'admin-sale-orders-table'
 export const DEFAULT_PAGE = 1
 export const DEFAULT_PAGE_SIZE = 20
+export const SEARCH_DEBOUNCE_MS = 350
+
+export const productSearchTypeOptions = [
+  { label: 'Название', value: 'name' },
+  { label: 'Артикул', value: 'sku' }
+]
+
+export const clientSearchTypeOptions = [
+  { label: 'ФИО', value: 'full-name' },
+  { label: 'Телефон', value: 'phone' }
+]
 
 function createSortableHeader(label: string) {
   return ({ column }: { column: { getIsSorted: () => false | 'asc' | 'desc', toggleSorting: (desc?: boolean) => void } }) => {

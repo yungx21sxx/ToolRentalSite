@@ -112,7 +112,7 @@ function toggleFavorite() {
       <UButton
         :color="isFavorite ? 'primary' : 'neutral'" :variant="isFavorite ? 'soft' : 'outline'" square
         :icon="isFavorite ? 'i-lucide-heart-off' : 'i-lucide-heart'"
-        class="absolute right-2 top-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-sm md:h-9 md:w-9"
+        class="absolute right-2 top-2 size-8 min-h-0 shrink-0 justify-center rounded-full p-0 bg-white/90 shadow-sm backdrop-blur-sm md:size-9"
         :aria-label="isFavorite ? 'Удалить из избранного' : 'Добавить в избранное'"
         @click.stop.prevent="toggleFavorite"
       />

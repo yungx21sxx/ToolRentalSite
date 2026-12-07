@@ -104,7 +104,7 @@ watch(
 
 <template>
   <section v-if="items.length">
-    <div class="mb-5 space-y-1">
+    <div class="mb-5 pt-8 space-y-1">
       <h2 class="text-xl font-semibold text-highlighted">
         Похожие товары
       </h2>

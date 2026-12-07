@@ -137,7 +137,7 @@ const isMapOpen = ref(false)
 
         <div class="mb-4 flex flex-wrap gap-2">
           <UButton
-            size="sm"
+            size="xs"
             color="neutral"
             variant="outline"
             icon="i-lucide-map-pin"
@@ -147,7 +147,7 @@ const isMapOpen = ref(false)
             Расположение
           </UButton>
           <UButton
-            size="sm"
+            size="xs"
             color="neutral"
             variant="outline"
             icon="i-lucide-phone"
@@ -193,14 +193,14 @@ const isMapOpen = ref(false)
 
         <div class="mt-8 flex flex-wrap items-center gap-4">
           <UButton
-            size="lg" class="rounded-xl px-6 font-semibold max-md:w-full justify-center" icon="i-lucide-search"
+            class="rounded-xl px-6 font-semibold max-md:w-full justify-center" icon="i-lucide-search"
             @click="isSearchOpen = true"
           >
             Поиск по товарам
           </UButton>
 
           <UButton
-            to="/" variant="soft" color="primary" icon="i-lucide-calendar-days" size="lg"
+            to="/" variant="outline" color="primary" icon="i-lucide-calendar-days"
             class="rounded-xl px-6 font-medium max-md:w-full justify-center"
           >
             Арендовать инструмент

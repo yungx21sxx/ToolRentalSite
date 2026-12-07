@@ -130,7 +130,7 @@ function onSearchInput(value: string | number) {
           :model-value="rawSearchQuery"
           placeholder="Название или артикул"
           icon="i-lucide-search"
-          size="lg"
+          size="md"
           class="min-w-0 flex-1"
           @update:model-value="onSearchInput"
         />
@@ -139,7 +139,7 @@ function onSearchInput(value: string | number) {
           color="neutral"
           variant="ghost"
           icon="i-lucide-refresh-cw"
-          size="lg"
+          size="md"
           class="shrink-0 rounded-xl"
           aria-label="Обновить"
           :loading="pending"
@@ -149,7 +149,7 @@ function onSearchInput(value: string | number) {
 
       <UButton
         icon="i-lucide-sliders-horizontal"
-        size="lg"
+        size="md"
         class="w-full justify-center rounded-xl sm:w-auto sm:shrink-0"
         @click="isFiltersOpen = true"
       >
@@ -181,7 +181,7 @@ function onSearchInput(value: string | number) {
       </div>
     </div>
 
-    <div v-else>
+    <div v-else class="min-w-0 max-w-full">
       <UTable
         v-model:sorting="sortingModel"
         :data="rows"

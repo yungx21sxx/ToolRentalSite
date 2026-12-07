@@ -178,7 +178,7 @@ function applyDates() {
             ref="calendar"
             v-model.range="calendarRange"
             locale="ru"
-            color="red"
+            color="orange"
             transparent
             borderless
             expanded

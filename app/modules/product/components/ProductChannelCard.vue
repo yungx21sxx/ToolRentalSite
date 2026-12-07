@@ -78,7 +78,7 @@ defineProps<{
 
       <UButton
         color="primary"
-        size="lg"
+        size="md"
         :icon="icon"
         class="w-full justify-center rounded-2xl"
         :to="to"

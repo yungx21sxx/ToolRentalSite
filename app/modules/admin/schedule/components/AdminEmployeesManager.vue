@@ -272,7 +272,7 @@ onMounted(() => {
           label-key="label"
           placeholder="Выберите пользователя"
           :disabled="!candidateOptions.length"
-          size="lg"
+          size="md"
           class="w-full"
         />
       </UFormField>

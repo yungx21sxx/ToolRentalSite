@@ -35,13 +35,13 @@ function handleUserCreated(user: AdminCreatedUser) {
 </script>
 
 <template>
-  <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
+  <div class="max-md:py-6 max-md:first:pt-0 max-md:last:pb-0 md:rounded-2xl md:border md:border-default md:bg-default md:p-5 md:shadow-sm lg:p-6">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-      <div class="space-y-2">
-        <h3 class="text-lg font-semibold text-highlighted">
+      <div class="space-y-1.5">
+        <h3 class="text-lg font-semibold tracking-tight text-highlighted">
           Клиент
         </h3>
-        <p class="text-sm text-muted">
+        <p class="text-sm leading-relaxed text-muted">
           Найдите клиента или создайте нового.
         </p>
       </div>
@@ -75,7 +75,7 @@ function handleUserCreated(user: AdminCreatedUser) {
       name="clientId"
       class="mt-5"
     >
-      <div class="rounded-2xl border border-dashed border-default p-4">
+      <div class="border-t border-dashed border-default pt-4 md:rounded-2xl md:border md:border-dashed md:border-default md:p-4 md:pt-4">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div class="min-w-0 space-y-1">
             <p

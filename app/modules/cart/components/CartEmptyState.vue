@@ -15,7 +15,7 @@ defineProps<{
     <div class="mt-5 flex justify-center">
       <UButton
         :to="catalogTo || '/catalog'"
-        size="lg"
+        size="md"
         class="rounded-2xl"
       >
         Перейти в каталог

@@ -38,6 +38,7 @@ const isHydrated = ref(false)
 const isLoading = ref(false)
 const isSubmitting = ref(false)
 const pendingPointMismatchToast = ref(false)
+const customerFormCard = ref<{ validate: () => boolean } | null>(null)
 const errorMessage = ref<string | null>(null)
 const submitError = ref<string | null>(null)
 const checkoutSuccess = ref<CheckoutResponse | ShopCheckoutResponse | null>(null)
@@ -170,26 +171,6 @@ const canSubmit = computed(() => {
   }
 
   return Boolean(startDate.value && endDate.value && (isSelfPickup.value ? selectedRentalPointId.value : true))
-})
-
-const hasRequiredCustomerFields = computed(() => {
-  return Boolean(
-    customerForm.value.name.trim()
-    && customerForm.value.email.trim()
-    && customerForm.value.phone.trim()
-  )
-})
-
-const hasAcceptedPolicies = computed(() => {
-  return customerForm.value.agreeToPolicies
-})
-
-const canSubmitRequest = computed(() => {
-  return canSubmit.value
-    && hasRequiredCustomerFields.value
-    && (!isSelfPickup.value ? Boolean(customerForm.value.deliveryQuote) : true)
-    && hasAcceptedPolicies.value
-    && !isSubmitting.value
 })
 
 const checkoutBlockMessage = computed(() => {
@@ -340,24 +321,29 @@ async function loadCart() {
   }
 }
 
+function rejectSubmit(message: string) {
+  submitError.value = message
+  notifications.error('Не удалось отправить заявку', message)
+}
+
 async function submitSaleCheckout() {
   if (isSelfPickup.value && !selectedRentalPointId.value) {
-    submitError.value = 'Для самовывоза нужно выбрать пункт выдачи.'
+    rejectSubmit('Для самовывоза нужно выбрать пункт выдачи.')
     return
   }
 
   if (!isSelfPickup.value && !customerForm.value.deliveryQuote) {
-    submitError.value = 'Для доставки укажите адрес доставки.'
+    rejectSubmit('Для доставки укажите адрес доставки.')
     return
   }
 
   if (!shopItems.value.length) {
-    submitError.value = 'Корзина пуста. Добавьте товары перед оформлением заказа.'
+    rejectSubmit('Корзина пуста. Добавьте товары перед оформлением заказа.')
     return
   }
 
   if (hasUnavailableItems.value) {
-    submitError.value = 'Часть товаров недоступна для покупки. Проверьте корзину перед оформлением.'
+    rejectSubmit('Часть товаров недоступна для покупки. Проверьте корзину перед оформлением.')
     return
   }
 
@@ -396,13 +382,13 @@ async function submitSaleCheckout() {
 async function submitCheckout() {
   submitError.value = null
 
-  if (!hasRequiredCustomerFields.value) {
-    submitError.value = 'Заполните имя, почту и телефон перед отправкой заявки.'
-    return
-  }
+  const isCustomerFormValid = customerFormCard.value?.validate() ?? false
 
-  if (!hasAcceptedPolicies.value) {
-    submitError.value = 'Нужно согласиться с обработкой персональных данных и пользовательским соглашением.'
+  if (!isCustomerFormValid) {
+    notifications.error(
+      'Проверьте контактные данные',
+      'Заполните обязательные поля перед отправкой заявки.'
+    )
     return
   }
 
@@ -412,22 +398,22 @@ async function submitCheckout() {
   }
 
   if (!startDate.value || !endDate.value) {
-    submitError.value = 'Для отправки заявки должны быть выбраны даты аренды.'
+    rejectSubmit('Для отправки заявки должны быть выбраны даты аренды.')
     return
   }
 
   if (isSelfPickup.value && !selectedRentalPointId.value) {
-    submitError.value = 'Для самовывоза нужно выбрать пункт проката.'
+    rejectSubmit('Для самовывоза нужно выбрать пункт проката.')
     return
   }
 
   if (!isSelfPickup.value && !customerForm.value.deliveryQuote) {
-    submitError.value = 'Для доставки укажите адрес доставки.'
+    rejectSubmit('Для доставки укажите адрес доставки.')
     return
   }
 
   if (!storedItems.value.length) {
-    submitError.value = 'Корзина пуста. Добавьте товары перед оформлением заявки.'
+    rejectSubmit('Корзина пуста. Добавьте товары перед оформлением заявки.')
     return
   }
 
@@ -510,8 +496,8 @@ watch(
 </script>
 
 <template>
-  <section class="bg-neutral-50 py-6 sm:py-8">
-    <UContainer class="space-y-6">
+  <section class="py-6 sm:py-8">
+    <UContainer class="space-y-8">
       <UBreadcrumb
         :items="breadcrumbItems"
         color="neutral"
@@ -619,7 +605,7 @@ watch(
               <UButton
                 :to="isSale ? '/shop/lk' : '/lk'"
                 color="primary"
-                size="lg"
+                size="md"
                 icon="i-lucide-user-round"
                 class="rounded-2xl"
               >
@@ -649,7 +635,7 @@ watch(
             <div class="flex flex-col justify-center gap-3 sm:flex-row">
               <UButton
                 color="primary"
-                size="lg"
+                size="md"
                 icon="i-lucide-log-in"
                 class="rounded-2xl"
                 @click="authStore.openAuthModal()"
@@ -661,7 +647,7 @@ watch(
                 to="/"
                 color="neutral"
                 variant="outline"
-                size="lg"
+                size="md"
                 class="rounded-2xl"
               >
                 На главную
@@ -704,7 +690,7 @@ watch(
                   :key="option.value"
                   color="primary"
                   :variant="saleOrderType === option.value ? 'solid' : 'outline'"
-                  size="lg"
+                  size="md"
                   class="justify-center rounded-2xl"
                   @click="saleOrderType = option.value"
                 >
@@ -725,7 +711,7 @@ watch(
                   value-key="value"
                   label-key="label"
                   placeholder="Выберите пункт"
-                  size="lg"
+                  size="md"
                   class="mt-2 w-full"
                 />
                 <p
@@ -747,9 +733,9 @@ watch(
           />
 
           <CheckoutCustomerFormCard
+            ref="customerFormCard"
+            v-model="customerForm"
             :order-type="activeOrderType"
-            :model-value="customerForm"
-            @update:model-value="customerForm = $event"
           />
 
           <div class="space-y-4">
@@ -763,24 +749,28 @@ watch(
             </div>
 
             <template v-if="isSale">
-              <CheckoutItemCard
-                v-for="item in saleCartItems"
-                :key="item.id"
-                mode="sale"
-                :item="item"
-              />
+              <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <CheckoutItemCard
+                  v-for="item in saleCartItems"
+                  :key="item.id"
+                  mode="sale"
+                  :item="item"
+                />
+              </div>
             </template>
             <template v-else>
-              <CheckoutItemCard
-                v-for="item in cartItems"
-                :key="item.id"
-                mode="rent"
-                :item="item"
-                :order-type="orderType"
-                :start-date="startDate"
-                :end-date="endDate"
-                :rental-point-id="selectedRentalPointId"
-              />
+              <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <CheckoutItemCard
+                  v-for="item in cartItems"
+                  :key="item.id"
+                  mode="rent"
+                  :item="item"
+                  :order-type="orderType"
+                  :start-date="startDate"
+                  :end-date="endDate"
+                  :rental-point-id="selectedRentalPointId"
+                />
+              </div>
             </template>
           </div>
         </div>
@@ -793,7 +783,6 @@ watch(
             :delivery-address="customerForm.deliveryQuote?.address ?? ''"
             :delivery-cost="isSelfPickup ? null : (customerForm.deliveryQuote?.cost ?? null)"
             :selected-rental-point="isSelfPickup ? selectedRentalPoint : null"
-            :can-submit="canSubmitRequest"
             :is-submitting="isSubmitting"
             :submit-error="submitError"
             :start-date="isSale ? null : startDate"
