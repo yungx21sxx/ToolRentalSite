@@ -1,4 +1,4 @@
-export type UserRoles = 'Admin' | 'User' | 'Employee'
+import { SCOPES } from '#shared/auth/scopes'
 
 export interface AuthUserResponse {
   id: string
@@ -7,7 +7,7 @@ export interface AuthUserResponse {
   patronymic: string | null
   email: string | null
   phone: string
-  role: UserRoles
+  role: SCOPES
 }
 
 export interface ProfileEmailVerification {

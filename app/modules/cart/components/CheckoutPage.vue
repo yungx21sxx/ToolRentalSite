@@ -14,6 +14,7 @@ import { bookingStatusLabel } from '#shared/orders/status'
 import { ApiError, apiFetch } from '~/common/api/client'
 import { useAuth } from '~/common/auth/useAuth'
 import { useNotificationStore } from '~/common/notifications/useNotifications'
+import { useMetrika } from '~/common/orders/useMetrika'
 import { useCartStore } from '~/common/stores/cart'
 import { useShopCartStore } from '~/common/stores/shop-cart'
 import { useSiteStore } from '~/common/stores/site'
@@ -29,6 +30,7 @@ const shopCartStore = useShopCartStore()
 const siteStore = useSiteStore()
 const authStore = useAuth()
 const notifications = useNotificationStore()
+const metrika = useMetrika()
 
 const { endDate, items: storedItems, orderType, startDate } = storeToRefs(cartStore)
 const { items: shopItems } = storeToRefs(shopCartStore)
@@ -368,6 +370,7 @@ async function submitSaleCheckout() {
     })
 
     checkoutSuccess.value = response
+    metrika.buySubmit()
     window.scrollTo({ top: 0 })
     shopCartStore.clear()
   } catch (error) {
@@ -447,6 +450,7 @@ async function submitCheckout() {
     })
 
     checkoutSuccess.value = response
+    metrika.bookingSubmit()
     window.scrollTo({ top: 0 })
     cartStore.clear()
   } catch (error) {
