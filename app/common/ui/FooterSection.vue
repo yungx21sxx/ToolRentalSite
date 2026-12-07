@@ -100,7 +100,7 @@ function catalogPath(categorySlug: string, subcategorySlug?: string) {
 </script>
 
 <template>
-  <footer class="mt-10 border-t border-slate-200 bg-white text-slate-700">
+  <footer class="mt-10 border-t border-slate-200 bg-zinc-50 text-slate-700">
     <UContainer>
       <div class="grid gap-9 py-10 sm:py-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
         <div>

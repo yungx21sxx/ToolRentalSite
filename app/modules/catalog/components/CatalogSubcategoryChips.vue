@@ -11,12 +11,19 @@ const PREVIEW_COUNT = 5
 
 const isExpanded = ref(false)
 
+const orderedChips = computed(() => {
+  const selected = props.chips.filter(chip => chip.active)
+  const rest = props.chips.filter(chip => !chip.active)
+
+  return [...selected, ...rest]
+})
+
 const shownSubcategories = computed(() => {
   if (isExpanded.value) {
-    return props.chips
+    return orderedChips.value
   }
 
-  return props.chips.slice(0, PREVIEW_COUNT)
+  return orderedChips.value.slice(0, PREVIEW_COUNT)
 })
 
 const hasHiddenSubcategories = computed(() => props.chips.length > PREVIEW_COUNT)
@@ -35,7 +42,7 @@ const hasHiddenSubcategories = computed(() => props.chips.length > PREVIEW_COUNT
         class="inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-1 text-[14px] transition-colors"
         :class="sub.active
           ? 'border-primary bg-primary/8 text-primary'
-          : 'border-default bg-white text-highlighted'"
+          : 'border-default bg-slate-50 text-highlighted'"
         :aria-current="sub.active ? 'page' : undefined"
       >
         {{ sub.name }}
@@ -55,13 +62,13 @@ const hasHiddenSubcategories = computed(() => props.chips.length > PREVIEW_COUNT
 
     <div class="hidden flex-wrap gap-2 sm:flex">
       <NuxtLink
-        v-for="sub in chips"
+        v-for="sub in orderedChips"
         :key="`desktop-${sub.slug}`"
         :to="sub.to"
         class="inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-sm transition-colors"
         :class="sub.active
           ? 'border-primary bg-primary/8 text-primary'
-          : 'border-default bg-white text-highlighted hover:border-primary/30 hover:text-primary'"
+          : 'border-default bg-slate-50 text-highlighted hover:border-primary/30 hover:text-primary'"
         :aria-current="sub.active ? 'page' : undefined"
       >
         <span>{{ sub.name }}</span>

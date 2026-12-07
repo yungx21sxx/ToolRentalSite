@@ -146,7 +146,7 @@ watch(
   >
     <template #body>
       <div class="space-y-5">
-        <div class="grid gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
+        <div class="space-y-4">
           <UFormField label="Тип поиска">
             <USelect
               v-model="searchType"

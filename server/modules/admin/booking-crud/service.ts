@@ -456,8 +456,18 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
             select: {
               name: true,
               SKU: true,
+              photo: true,
               dailyPrice: true,
-              deposit: true
+              deposit: true,
+              availableIn: {
+                where: {
+                  isActive: true
+                },
+                select: {
+                  rentalPointId: true,
+                  stockQuantity: true
+                }
+              }
             }
           }
         },
@@ -516,6 +526,14 @@ export async function getAdminBookingFormData(bookingId?: string): Promise<Admin
         productId: item.productId,
         productName: item.product.name,
         productSKU: item.product.SKU ?? '',
+        productPhoto: item.product.photo,
+        availableQuantity: item.product.availableIn.reduce((total, point) => {
+          if (booking.pickupPointId && point.rentalPointId !== booking.pickupPointId) {
+            return total
+          }
+
+          return total + point.stockQuantity
+        }, 0),
         quantity: item.quantity,
         dailyPrice: item.product.dailyPrice,
         deposit: item.product.deposit

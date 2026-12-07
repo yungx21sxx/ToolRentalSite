@@ -22,6 +22,8 @@ export interface AdminBookingItemState {
   productId: string
   productName: string
   productSKU: string
+  productPhoto: string | null
+  availableQuantity: number
   quantity: number
   dailyPrice: number
   deposit: number

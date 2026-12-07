@@ -112,25 +112,14 @@ await siteStore.load()
 
 <template>
   <section>
-    <div class="relative mb-6 overflow-hidden border-b border-default/80 bg-white">
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-linear-to-b from-primary/3 via-primary/0 to-transparent"
-      />
-
-      <UContainer class="relative space-y-6 py-6 sm:space-y-8 sm:py-8">
+    <div class="mb-6 border-b border-default bg-white">
+      <UContainer class="space-y-5 py-5">
         <UBreadcrumb
           :items="breadcrumbItems"
           color="neutral"
         />
 
-        <div class="space-y-3">
-          <div class="inline-flex items-center gap-2 rounded-full bg-primary/8 px-3 py-1 text-xs font-medium text-primary">
-            <span class="size-1.5 rounded-full bg-primary" />
-            Каталог инструмента
-          </div>
-
-          <div class="space-y-2">
+        <div class="space-y-2">
             <h1 class="max-w-2xl text-2xl font-semibold tracking-tight text-highlighted sm:text-3xl">
               Все категории
               <span class="text-primary">и подкатегории</span>
@@ -146,7 +135,7 @@ await siteStore.load()
           >
             <NuxtLink
               to="/categories"
-              class="-mb-px border-b-2 px-4 py-3 text-sm font-medium transition-colors"
+              class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors"
               :class="mode === 'rent' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-950'"
               :aria-current="mode === 'rent' ? 'page' : undefined"
             >
@@ -154,23 +143,22 @@ await siteStore.load()
             </NuxtLink>
             <NuxtLink
               to="/shop/categories"
-              class="-mb-px border-b-2 px-4 py-3 text-sm font-medium transition-colors"
+              class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors"
               :class="mode === 'sale' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-950'"
               :aria-current="mode === 'sale' ? 'page' : undefined"
             >
               Покупка
             </NuxtLink>
           </nav>
-        </div>
 
-        <div class="flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center">
+        <div class="flex max-w-3xl flex-col gap-2 sm:flex-row sm:items-center">
           <UInput
             v-model="searchQuery"
             icon="i-lucide-search"
             size="md"
             placeholder="Поиск по категориям и подкатегориям"
             aria-label="Поиск по категориям и подкатегориям"
-            :ui="{ base: 'rounded-2xl bg-white shadow-sm' }"
+            :ui="{ base: 'rounded-2xl bg-white' }"
             class="w-full min-w-0 flex-1"
           />
 
@@ -189,10 +177,10 @@ await siteStore.load()
       </UContainer>
     </div>
 
-    <UContainer class="space-y-8 lg:space-y-10">
+    <UContainer class="space-y-6">
       <div
         v-if="filteredCategories.length && isMobile"
-        class="space-y-3 md:hidden"
+        class="space-y-2 md:hidden"
       >
         <UAccordion
           v-model="openedCategoryValues"
@@ -200,29 +188,27 @@ await siteStore.load()
           :items="mobileAccordionItems"
           :unmount-on-hide="false"
           :ui="{
-            item: 'mb-1 overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_8px_30px_-20px_rgba(15,23,42,0.18)]',
+            item: 'mb-2 overflow-hidden rounded-2xl border border-default bg-white',
             header: 'm-0',
-            trigger: 'w-full gap-3 bg-linear-to-br from-primary/5 via-white to-white p-4',
+            trigger: 'w-full gap-3 p-4',
             body: 'p-0',
             trailingIcon: 'size-5 shrink-0 text-slate-400'
           }"
         >
           <template #default="{ item }">
-            <div class="flex min-w-0 items-start gap-4 text-left">
-              <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-primary/10 bg-white shadow-sm">
-                <img
-                  :src="`/categories-icons/${item.category.slug}.svg`"
-                  :alt="item.label"
-                  class="size-9 object-contain"
-                  loading="lazy"
-                >
-              </span>
+            <div class="flex min-w-0 items-center gap-4 text-left">
+              <img
+                :src="`/categories-icons/${item.category.slug}.svg`"
+                :alt="item.label"
+                class="size-8 shrink-0 object-contain"
+                loading="lazy"
+              >
 
               <div class="min-w-0 flex-1">
-                <p class="break-words text-base font-medium leading-6 tracking-tight text-slate-900">
+                <p class="break-words text-sm font-medium leading-5 text-slate-900">
                   {{ item.label }}
                 </p>
-                <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-5 text-slate-500">
+                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-5 text-slate-500">
                   <span>Подкатегорий: {{ item.category.subCategories.length }}</span>
                   <span class="inline-flex items-center gap-1.5">
                     <span class="size-1 rounded-full bg-primary/60" />
@@ -237,7 +223,7 @@ await siteStore.load()
             <NuxtLink
               :to="catalogPath(item.category.slug)"
               :aria-label="`Все товары категории «${item.label}»`"
-              class="group/catalog flex items-center justify-between gap-3 border-t border-slate-100 px-6 py-4 text-sm font-medium text-primary outline-none transition-colors hover:bg-primary/5 focus-visible:bg-primary/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50"
+              class="group/catalog flex items-center justify-between gap-3 border-t border-default px-4 py-3 text-sm font-medium text-primary outline-none transition-colors hover:bg-primary/5 focus-visible:bg-primary/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50"
             >
               Все товары категории
               <UIcon
@@ -247,7 +233,7 @@ await siteStore.load()
             </NuxtLink>
             <ul
               v-if="item.category.subCategories.length"
-              class="space-y-1 border-t border-slate-100 p-3"
+              class="space-y-1 border-t border-default p-3"
             >
               <li
                 v-for="subCategory in item.category.subCategories"
@@ -255,7 +241,7 @@ await siteStore.load()
               >
                 <NuxtLink
                   :to="catalogPath(item.category.slug, subCategory.slug)"
-                  class="group/subcategory flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 outline-none transition-colors hover:bg-primary/5 focus-visible:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary/40"
+                  class="group/subcategory flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 outline-none transition-colors hover:bg-primary/5 focus-visible:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
                   <span class="size-1.5 shrink-0 rounded-full bg-slate-300 transition-colors group-hover/subcategory:bg-primary" />
                   <span class="min-w-0 flex-1 break-words text-sm leading-5 text-slate-600 transition-colors group-hover/subcategory:text-primary">
@@ -280,31 +266,29 @@ await siteStore.load()
 
       <div
         v-if="filteredCategories.length"
-        class="hidden gap-5 md:grid md:grid-cols-2 xl:grid-cols-3 xl:gap-6"
+        class="hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-3"
       >
         <section
           v-for="category in desktopCategories"
           :key="category.id"
-          class="flex min-w-0 flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_8px_30px_-20px_rgba(15,23,42,0.18)] transition-[border-color,box-shadow] duration-200 hover:border-primary/25 hover:shadow-[0_16px_40px_-24px_rgba(15,23,42,0.24)]"
+          class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-default bg-white"
         >
           <NuxtLink
             :to="catalogPath(category.slug)"
-            class="group/category flex items-start gap-4 border-b border-slate-100 bg-linear-to-br from-primary/5 via-white to-white p-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50 lg:p-6"
+            class="group/category flex items-center gap-3 border-b border-default p-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50"
           >
-            <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-primary/10 bg-white shadow-sm transition-colors group-hover/category:border-primary/25 group-hover/category:bg-primary/5">
-              <img
-                :src="`/categories-icons/${category.slug}.svg`"
-                alt=""
-                class="size-9 object-contain"
-                loading="lazy"
-              >
-            </span>
+            <img
+              :src="`/categories-icons/${category.slug}.svg`"
+              alt=""
+              class="size-9 shrink-0 object-contain"
+              loading="lazy"
+            >
 
             <div class="min-w-0 flex-1">
-              <h2 class="break-words text-lg font-semibold leading-6 tracking-tight text-slate-900 transition-colors group-hover/category:text-primary">
+              <h2 class="break-words text-base font-semibold leading-5 text-slate-900 transition-colors group-hover/category:text-primary">
                 {{ category.name }}
               </h2>
-              <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-5 text-slate-500">
+              <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-5 text-slate-500">
                 <span>Подкатегорий: {{ category.subCategories.length }}</span>
                 <span class="inline-flex items-center gap-1.5">
                   <span class="size-1 rounded-full bg-primary/60" />
@@ -325,7 +309,7 @@ await siteStore.load()
             >
               <NuxtLink
                 :to="catalogPath(category.slug, subCategory.slug)"
-                class="group/subcategory flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 outline-none transition-colors hover:bg-primary/5 focus-visible:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary/40"
+                class="group/subcategory flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 outline-none transition-colors hover:bg-primary/5 focus-visible:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 <span class="size-1.5 shrink-0 rounded-full bg-slate-300 transition-colors group-hover/subcategory:bg-primary group-focus-visible/subcategory:bg-primary" />
                 <span class="min-w-0 flex-1 break-words text-sm leading-5 text-slate-600 transition-colors group-hover/subcategory:text-primary group-focus-visible/subcategory:text-primary">
@@ -350,7 +334,7 @@ await siteStore.load()
             type="button"
             :aria-expanded="category.isExpanded"
             :aria-controls="`category-subcategories-${category.id}`"
-            class="mx-3 mb-3 flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary/5 px-3 py-2 text-sm font-medium text-primary outline-none transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary/40"
+            class="mx-3 mb-3 flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-primary outline-none transition-colors hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary/40"
             @click="toggleCategory(category.id)"
           >
             {{ category.isExpanded ? 'Свернуть список' : `Показать ещё ${category.subCategories.length - MAX_VISIBLE_SUBCATEGORIES}` }}
@@ -363,7 +347,7 @@ await siteStore.load()
           <NuxtLink
             :to="catalogPath(category.slug)"
             :aria-label="`Все товары категории «${category.name}»`"
-            class="group/catalog mt-auto flex items-center justify-between gap-3 border-t border-slate-100 px-6 py-4 text-sm font-medium text-primary outline-none transition-colors hover:bg-primary/5 focus-visible:bg-primary/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50"
+            class="group/catalog mt-auto flex items-center justify-between gap-3 border-t border-default px-4 py-3 text-sm font-medium text-primary outline-none transition-colors hover:bg-primary/5 focus-visible:bg-primary/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50"
           >
             Все товары категории
             <UIcon
@@ -376,7 +360,7 @@ await siteStore.load()
 
       <div
         v-if="!isLoading && !filteredCategories.length"
-        class="rounded-2xl border border-dashed border-default bg-elevated/30 p-8 text-center"
+        class="rounded-2xl border border-dashed border-default p-6 text-center"
       >
         <p class="text-base font-medium text-highlighted">
           Ничего не найдено

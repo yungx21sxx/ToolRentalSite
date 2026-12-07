@@ -48,7 +48,12 @@ function validateNonNegativeNumber(
   } satisfies AdminBookingFormError
 }
 
-export function validateAdminBookingForm(formState: AdminBookingFormState): AdminBookingFormError[] {
+export function validateAdminBookingForm(
+  formState: AdminBookingFormState,
+  options?: {
+    limitQuantityToStock?: boolean
+  }
+): AdminBookingFormError[] {
   const errors: AdminBookingFormError[] = []
   const seenProductIds = new Set<string>()
   const isSelfPickup = formState.orderType === 'self-pickup'
@@ -200,6 +205,11 @@ export function validateAdminBookingForm(formState: AdminBookingFormState): Admi
       errors.push({
         name: `items.${index}.quantity`,
         message: `Количество для "${item.productName}" должно быть не меньше 1`
+      })
+    } else if (options?.limitQuantityToStock && item.quantity > item.availableQuantity) {
+      errors.push({
+        name: `items.${index}.quantity`,
+        message: `Для «${item.productName}» доступно ${item.availableQuantity} шт.`
       })
     }
   })

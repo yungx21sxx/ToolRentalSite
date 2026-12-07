@@ -8,6 +8,10 @@ import ProductSearchModal from '~/common/admin/ProductSearchModal.vue'
 import { formatPrice } from '~/common/utils/prices'
 import { useAdminBookingFormStore } from '../stores/booking-form'
 
+const props = defineProps<{
+  limitQuantityToStock?: boolean
+}>()
+
 const bookingFormStore = useAdminBookingFormStore()
 const {
   isSelfPickup,
@@ -32,6 +36,8 @@ function handleProductSelect(payload: Pick<
   | 'uuid'
   | 'dailyPrice'
   | 'deposit'
+  | 'photoURL'
+  | 'availableQuantity'
 >) {
   itemSelectionError.value = ''
 
@@ -104,16 +110,37 @@ function removeProduct(productId: string) {
           class="py-4 first:pt-0 last:pb-0 md:rounded-2xl md:border md:border-default md:p-4 md:py-4"
         >
           <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div class="min-w-0 space-y-1">
-              <p class="font-medium text-highlighted">
-                {{ item.productName }}
-              </p>
-              <p class="text-xs text-muted">
-                Артикул: {{ item.productSKU }}
-              </p>
-              <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
-                <span>{{ formatPrice(item.dailyPrice) }} ₽/сут</span>
-                <span>Залог: {{ formatPrice(item.deposit) }} ₽</span>
+            <div class="flex min-w-0 gap-3">
+              <div class="size-16 shrink-0 overflow-hidden rounded-2xl bg-elevated">
+                <img
+                  v-if="item.productPhoto"
+                  :src="item.productPhoto"
+                  :alt="item.productName"
+                  class="size-full object-contain"
+                >
+                <div
+                  v-else
+                  class="flex size-full items-center justify-center text-muted"
+                >
+                  <UIcon
+                    name="i-lucide-package"
+                    class="size-5"
+                  />
+                </div>
+              </div>
+
+              <div class="min-w-0 space-y-1">
+                <p class="font-medium text-highlighted">
+                  {{ item.productName }}
+                </p>
+                <p class="text-xs text-muted">
+                  {{ item.productSKU }}
+                </p>
+                <p class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+                  <span class="whitespace-nowrap">{{ formatPrice(item.dailyPrice) }} ₽/сут</span>
+                  <span class="whitespace-nowrap">Залог {{ formatPrice(item.deposit) }} ₽</span>
+                  <span class="whitespace-nowrap">Остаток {{ item.availableQuantity }} шт.</span>
+                </p>
               </div>
             </div>
 
@@ -125,6 +152,7 @@ function removeProduct(productId: string) {
                 <UInputNumber
                   v-model="item.quantity"
                   :min="1"
+                  :max="props.limitQuantityToStock ? item.availableQuantity : undefined"
                   :step="1"
                   size="md"
                   class="w-full min-w-[140px]"

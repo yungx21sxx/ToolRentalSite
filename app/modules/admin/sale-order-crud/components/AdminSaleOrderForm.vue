@@ -22,7 +22,7 @@ import UserSearchModal from '~/common/admin/UserSearchModal.vue'
 import { ApiError } from '~/common/api/client'
 import DeliveryQuoteField from '~/common/ui/delivery/DeliveryQuoteField.vue'
 import { formatPrice } from '~/common/utils/prices'
-import { createAdminSaleOrderRequest, fetchAdminSaleOrderForm, fetchSalePointStock, updateAdminSaleOrderRequest } from '../api/sale-order-crud.api'
+import { createAdminSaleOrderRequest, fetchAdminSaleOrderForm, updateAdminSaleOrderRequest } from '../api/sale-order-crud.api'
 import { useAdminSaleOrderFormStore } from '../stores/sale-order-form'
 import { validateAdminSaleOrderForm } from '../validation/sale-order-form'
 
@@ -158,22 +158,20 @@ function handleUserCreated(user: AdminCreatedUser) {
   })
 }
 
-function otherSalePoints(item: AdminSaleOrderFormState['items'][number]) {
-  return (item.salePoints ?? []).filter(point => point.rentalPointId !== state.value.pickupPointId && point.saleStock > 0)
-}
-
-function formatOtherSalePoints(item: AdminSaleOrderFormState['items'][number]) {
-  return otherSalePoints(item)
+function formatSalePoints(item: AdminSaleOrderFormState['items'][number]) {
+  return (item.salePoints ?? [])
+    .filter(point => point.saleStock > 0)
     .map(point => `${point.label} — ${point.saleStock} шт.`)
     .join(', ')
 }
 
-function openProductSearch() {
-  if (!state.value.pickupPointId) {
-    itemSelectionError.value = 'Сначала выберите пункт выдачи: остаток списывается с него.'
-    return
-  }
+function availableSaleStock(payload: Pick<AdminProductSearchItemResponse, 'saleStock' | 'salePoints'>) {
+  const pointsTotal = payload.salePoints.reduce((total, point) => total + point.saleStock, 0)
 
+  return pointsTotal > 0 ? pointsTotal : payload.saleStock
+}
+
+function openProductSearch() {
   itemSelectionError.value = ''
   isProductSearchOpen.value = true
 }
@@ -184,21 +182,18 @@ function handleProductSelect(payload: Pick<
 >) {
   itemSelectionError.value = ''
 
-  const result = saleOrderFormStore.addProduct(payload)
-  const elsewhere = payload.salePoints
-    .filter(point => point.rentalPointId !== state.value.pickupPointId && point.saleStock > 0)
-    .map(point => `${point.label} — ${point.saleStock} шт.`)
-    .join(', ')
+  const result = saleOrderFormStore.addProduct({
+    ...payload,
+    saleStock: availableSaleStock(payload)
+  })
 
   if (result === 'empty') {
-    itemSelectionError.value = elsewhere
-      ? `«${payload.name}» нет на выбранном пункте. Есть: ${elsewhere}`
-      : `«${payload.name}» нет в наличии.`
+    itemSelectionError.value = `«${payload.name}» нет в наличии.`
   }
 
   if (result === 'limit') {
     const item = state.value.items.find(current => current.productId === payload.uuid)
-    itemSelectionError.value = `На выбранном пункте для «${payload.name}» доступно ${item?.saleStock ?? payload.saleStock} шт.`
+    itemSelectionError.value = `Для «${payload.name}» доступно ${item?.saleStock ?? availableSaleStock(payload)} шт.`
   }
 }
 
@@ -310,30 +305,6 @@ function onDiscountAmountChange(value: number) {
   discountAmount.value = normalizeBookingMoney(value)
   applyDiscount(state.value.totalCost)
 }
-
-watch(() => state.value.pickupPointId, async (pickupPointId, previousPointId) => {
-  if (!isInitialized.value || !pickupPointId || pickupPointId === previousPointId) {
-    return
-  }
-
-  const productIds = state.value.items.map(item => item.productId)
-
-  if (!productIds.length) {
-    return
-  }
-
-  try {
-    const response = await fetchSalePointStock({
-      pickupPointId,
-      productIds
-    })
-    saleOrderFormStore.applyPointStocks(response.items)
-  } catch (error) {
-    submitError.value = error instanceof ApiError
-      ? error.statusMessage
-      : 'Не удалось обновить остатки выбранного пункта'
-  }
-})
 
 watch(suggestedPricing, (pricing) => {
   if (!isInitialized.value) {
@@ -565,7 +536,7 @@ await initializeForm()
                     Товары
                   </h3>
                   <p class="mt-1.5 text-sm leading-relaxed text-muted">
-                    Количество ограничено остатком выбранного пункта выдачи.
+                    Товар можно взять с любого пункта. Количество не больше общего остатка.
                   </p>
                 </div>
               </div>
@@ -625,15 +596,10 @@ await initializeForm()
                       {{ item.productSKU || 'Без артикула' }}
                     </p>
                     <p class="mt-1 text-xs text-muted">
-                      <template v-if="selectedPointLabel">
-                        Списывается с «{{ selectedPointLabel }}»: {{ item.saleStock }} шт.
-                      </template>
-                      <template v-else>
-                        Выберите пункт выдачи, чтобы списать остаток.
-                      </template>
+                      Остаток {{ item.saleStock }} шт.
                     </p>
-                    <p v-if="otherSalePoints(item).length" class="mt-1 text-xs text-muted">
-                      Ещё есть: {{ formatOtherSalePoints(item) }}
+                    <p v-if="formatSalePoints(item)" class="mt-1 text-xs text-muted">
+                      {{ formatSalePoints(item) }}
                     </p>
                   </div>
                   <UFormField :name="`items.${index}.salePrice`" label="Цена, ₽" class="[&_label]:sm:sr-only">
@@ -878,7 +844,7 @@ await initializeForm()
       @success="handleUserCreated"
     />
     <ProductSearchModal
-      v-model:open="isProductSearchOpen" for-sale :rental-point-id="state.pickupPointId || null"
+      v-model:open="isProductSearchOpen" for-sale
       @select="handleProductSelect"
     />
   </UForm>

@@ -18,6 +18,7 @@ import {
 import { deleteAdminBookingRequest } from '../api/booking-crud.api'
 import { useBookingForm } from '../composables/useBookingForm'
 import { useAdminBookingFormStore } from '../stores/booking-form'
+import type { AdminBookingFormState } from '../types/form'
 import { validateAdminBookingForm } from '../validation/booking-form'
 import AdminBookingCustomerSection from './AdminBookingCustomerSection.vue'
 import AdminBookingDeposit from './AdminBookingDeposit.vue'
@@ -189,6 +190,12 @@ function setDiscountMode(mode: 'percent' | 'amount') {
   applyDiscount(total)
 }
 
+function validateForm(formState: AdminBookingFormState) {
+  return validateAdminBookingForm(formState, {
+    limitQuantityToStock: props.mode === 'create'
+  })
+}
+
 function onTotalCostChange(value: number) {
   state.value.totalCost = normalizeBookingMoney(value)
   applyDiscount(state.value.totalCost)
@@ -355,7 +362,7 @@ function scrollPageToTop() {
     while (parent) {
       const { overflowY } = getComputedStyle(parent)
 
-      if (/(auto|scroll)/.test(overflowY)) {
+      if (/auto|scroll/.test(overflowY)) {
         parent.scrollTo({ top: 0, behavior })
         return
       }
@@ -377,7 +384,7 @@ syncDiscountFromSavedTotals()
     id="admin-booking-form"
     ref="formRoot"
     :state="state"
-    :validate="validateAdminBookingForm"
+    :validate="validateForm"
     class="space-y-6 pb-24 xl:pb-0"
     @submit="submit"
     @error="scrollPageToTop"
@@ -433,7 +440,7 @@ syncDiscountFromSavedTotals()
 
           <AdminBookingCustomerSection />
           <AdminBookingFulfillment />
-          <AdminBookingItemsSection />
+          <AdminBookingItemsSection :limit-quantity-to-stock="props.mode === 'create'" />
         </div>
 
         <div class="divide-y divide-default md:divide-y-0 md:space-y-4 xl:sticky xl:top-20 xl:self-start">

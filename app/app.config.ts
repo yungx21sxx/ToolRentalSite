@@ -3,11 +3,10 @@ const md3ButtonVariants = [
     color: 'primary',
     variant: 'solid',
     class: [
-      'rounded-full text-center justify-center text-sm font-semibold normal-case tracking-normal text-white',
-      'bg-[linear-gradient(to_top_right,var(--color-primary-600)_0%,var(--color-primary-500)_55%,color-mix(in_srgb,white_28%,var(--color-primary-400))_100%)]',
-      'shadow-[0_2px_8px_rgba(0,0,0,0.1)]',
-      'hover:bg-[linear-gradient(to_top_right,var(--color-primary-500)_0%,var(--color-primary-400)_55%,color-mix(in_srgb,white_34%,var(--color-primary-300))_100%)]',
-      'active:bg-[linear-gradient(to_top_right,var(--color-primary-600)_0%,var(--color-primary-500)_55%,color-mix(in_srgb,white_18%,var(--color-primary-400))_100%)]',
+      'rounded-full transition-all duration-200 text-center justify-center text-sm font-semibold normal-case tracking-normal text-white',
+      'bg-[linear-gradient(to_top_right,var(--color-primary-600)_0%,var(--color-primary-600)_55%,color-mix(in_srgb,white_20%,var(--color-primary-400))_100%)]',
+      'hover:bg-[linear-gradient(to_top_right,var(--color-primary-500)_0%,var(--color-primary-500)_55%,color-mix(in_srgb,white_20%,var(--color-primary-400))_100%)]',
+      'active:bg-[linear-gradient(to_top_right,var(--color-primary-500)_0%,var(--color-primary-500)_55%,color-mix(in_srgb,white_18%,var(--color-primary-400))_100%)]',
       'disabled:bg-primary-700 disabled:text-white/60 disabled:shadow-none',
       'aria-disabled:bg-primary-700 aria-disabled:text-white/60',
       'focus-visible:outline-3 focus-visible:outline-primary-700/40'
@@ -47,8 +46,8 @@ const md3ButtonVariants = [
     color: 'primary',
     variant: 'outline',
     class: [
-      'bg-transparent text-primary-700',
-      'ring ring-inset ring-primary-700/40',
+      'bg-transparent text-primary-600',
+      'ring ring-inset ring-primary-600/40',
       'hover:bg-primary-700/10',
       'active:bg-primary-700/15',
       'disabled:text-primary-700/40 disabled:ring-primary-700/20',
@@ -753,144 +752,5 @@ export default defineAppConfig({
         td: 'py-4'
       }
     },
-
-    alert: {
-      slots: {
-        root: [
-          'relative w-full overflow-hidden',
-          'rounded-3xl p-4 sm:p-5',
-          'flex gap-3',
-          'ring-1 ring-inset',
-          'transition-all duration-200 ease-out'
-        ].join(' '),
-
-        wrapper: 'min-w-0 flex-1 flex flex-col gap-1',
-
-        title: [
-          'text-xl font-semibold',
-          'tracking-tight',
-          'leading-5'
-        ].join(' '),
-
-        description: [
-          'text-sm leading-relaxed',
-          'opacity-90'
-        ].join(' '),
-
-        icon: 'size-5 shrink-0 mt-0.5',
-
-        avatar: 'shrink-0',
-
-        avatarSize: '2xl',
-
-        actions: [
-          'flex flex-wrap items-center',
-          'gap-2',
-          'shrink-0'
-        ].join(' '),
-
-        close: [
-          'rounded-full',
-          'size-8',
-          'flex items-center justify-center',
-          'transition-colors duration-200',
-          'hover:bg-black/5',
-          'active:scale-95'
-        ].join(' ')
-      },
-
-      variants: {
-        color: {
-          primary: {
-            root: 'bg-primary-50 text-primary-950 ring-primary-200',
-            title: 'text-primary-950',
-            description: 'text-primary-900',
-            icon: 'text-primary-700'
-          },
-
-          secondary: {
-            root: 'bg-secondary-50 text-secondary-950 ring-secondary-200',
-            title: 'text-secondary-950',
-            description: 'text-secondary-900',
-            icon: 'text-secondary-700'
-          },
-
-          success: {
-            root: 'bg-green-50 text-green-950 ring-green-200',
-            title: 'text-green-950',
-            description: 'text-green-900',
-            icon: 'text-green-700'
-          },
-
-          info: {
-            root: 'bg-primary-800 text-primary-950 ring-primary-200',
-            title: 'text-primary-950',
-            description: 'text-primary-900',
-            icon: 'text-primary-700'
-          },
-
-          warning: {
-            root: 'bg-amber-50 text-amber-950 ring-amber-200',
-            title: 'text-amber-950',
-            description: 'text-amber-900',
-            icon: 'text-amber-700'
-          },
-
-          error: {
-            root: 'bg-red-50 text-red-950 ring-red-200',
-            title: 'text-red-950',
-            description: 'text-red-900',
-            icon: 'text-red-700'
-          },
-
-          neutral: {
-            root: 'bg-neutral-100 text-neutral-950 ring-neutral-200',
-            title: 'text-neutral-950',
-            description: 'text-neutral-800',
-            icon: 'text-neutral-700'
-          }
-        },
-
-        variant: {
-          soft: {
-            root: 'shadow-sm'
-          },
-
-          outline: {
-            root: 'bg-transparent shadow-none'
-          },
-
-          subtle: {
-            root: 'ring-0 shadow-none'
-          },
-
-          solid: {
-            root: 'shadow-md',
-            title: 'text-inverted',
-            description: 'text-inverted',
-            icon: 'text-inverted'
-          }
-        },
-
-        orientation: {
-          horizontal: {
-            root: 'flex-col items-stretch sm:flex-row sm:items-center',
-            actions: 'w-full sm:ml-auto sm:w-auto'
-          },
-
-          vertical: {
-            root: 'items-start',
-            actions: 'mt-3 items-start'
-          }
-        }
-      },
-
-      defaultVariants: {
-        color: 'primary',
-        variant: 'soft',
-        orientation: 'horizontal'
-      }
-    }
-
   }
 })

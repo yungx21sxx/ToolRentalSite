@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { BookingDeposit, BookingDepositResponse } from '#shared/types/admin/response/booking-deposit.response'
-
 import { computed, onMounted, ref, watch } from 'vue'
+import { BookingStatus } from '#shared/enums/bookings'
 
 import { ApiError, apiFetch } from '~/common/api/client'
 import ConfirmOperationModal from '~/common/ui/modals/ConfirmOperationModal.vue'
@@ -93,7 +93,12 @@ onMounted(() => {
 
 const depositAmount = computed(() => Number(bookingFormStore.state.deposit) || 0)
 const depositLocked = computed(() => Boolean(deposit.value && !deposit.value.returnedAt))
-const canAccept = computed(() => Boolean(props.bookingId) && !depositLocked.value && depositAmount.value > 0)
+const canAccept = computed(() => {
+  return Boolean(props.bookingId)
+    && bookingFormStore.state.status !== BookingStatus.Closed
+    && !depositLocked.value
+    && depositAmount.value > 0
+})
 
 const acceptOperation = computed(() => ({
   title: 'Принять залог?',
@@ -206,22 +211,57 @@ const returnOperation = computed(() => ({
         </p>
         <div
           v-else
-          class="space-y-1 text-sm text-muted"
+          class="rounded-2xl bg-elevated/70 p-4"
         >
-          <p class="font-medium text-highlighted">
+          <p class="text-sm font-medium text-highlighted">
             {{ deposit.returnedAt ? 'Залог возвращён' : 'Залог у нас' }}
           </p>
-          <p>
-            Принят {{ formatDateTime(deposit.acceptedAt) }}
-            <span v-if="deposit.actorName">· {{ deposit.actorName }}</span>
-            · {{ formatPrice(deposit.acceptedAmount) }} ₽
-          </p>
-          <p v-if="deposit.returnedAt">
-            Возвращён {{ formatDateTime(deposit.returnedAt) }}
-            <span v-if="deposit.returnedByName">· {{ deposit.returnedByName }}</span>
-            <span v-if="deposit.returnedAmount !== null">· {{ formatPrice(deposit.returnedAmount) }} ₽</span>
-          </p>
-          <p v-if="deposit.comment">
+
+          <dl class="mt-3 grid gap-3 sm:grid-cols-2">
+            <div>
+              <dt class="text-xs text-muted">
+                Принят
+              </dt>
+              <dd class="mt-1 text-sm font-medium text-highlighted">
+                {{ formatPrice(deposit.acceptedAmount) }} ₽
+              </dd>
+              <dd class="mt-0.5 text-xs text-muted">
+                {{ formatDateTime(deposit.acceptedAt) }}
+              </dd>
+              <dd
+                v-if="deposit.actorName"
+                class="text-xs text-muted"
+              >
+                {{ deposit.actorName }}
+              </dd>
+            </div>
+
+            <div v-if="deposit.returnedAt">
+              <dt class="text-xs text-muted">
+                Возвращён
+              </dt>
+              <dd
+                v-if="deposit.returnedAmount !== null"
+                class="mt-1 text-sm font-medium text-highlighted"
+              >
+                {{ formatPrice(deposit.returnedAmount) }} ₽
+              </dd>
+              <dd class="mt-0.5 text-xs text-muted">
+                {{ formatDateTime(deposit.returnedAt) }}
+              </dd>
+              <dd
+                v-if="deposit.returnedByName"
+                class="text-xs text-muted"
+              >
+                {{ deposit.returnedByName }}
+              </dd>
+            </div>
+          </dl>
+
+          <p
+            v-if="deposit.comment"
+            class="mt-3 border-t border-default pt-3 text-sm text-muted"
+          >
             {{ deposit.comment }}
           </p>
         </div>

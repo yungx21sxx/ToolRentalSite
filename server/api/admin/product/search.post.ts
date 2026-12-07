@@ -64,6 +64,7 @@ function mapProductItem(product: {
   availableIn: Array<{
     rentalPointId: string
     saleStock: number
+    stockQuantity: number
     rentalPoint: {
       label: string
     }
@@ -94,7 +95,8 @@ function mapProductItem(product: {
     salePoints,
     rentPointName,
     subcategoryName: product.subCategory.name,
-    photoURL: product.photo
+    photoURL: product.photo,
+    availableQuantity: product.availableIn.reduce((total, point) => total + point.stockQuantity, 0)
   }
 }
 
@@ -187,7 +189,9 @@ export default defineEventHandler(async (event): Promise<AdminProductSearchRespo
                 }
               }
             : {
-                take: 3
+                where: {
+                  isActive: true
+                }
               }),
         orderBy: {
           rentalPoint: {
@@ -197,6 +201,7 @@ export default defineEventHandler(async (event): Promise<AdminProductSearchRespo
         select: {
           rentalPointId: true,
           saleStock: true,
+          stockQuantity: true,
           rentalPoint: {
             select: {
               label: true

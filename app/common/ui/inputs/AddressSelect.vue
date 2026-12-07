@@ -243,7 +243,7 @@ async function loadAddresses(query: string) {
       :loading="isLoading"
       :placeholder="props.placeholder"
       :ui="{
-        base: 'min-h-14 rounded-2xl text-base',
+        base: 'min-h-10 rounded-2xl text-base',
         leadingIcon: 'size-5 text-primary',
         item: 'px-3 py-3',
         content: 'rounded-2xl'

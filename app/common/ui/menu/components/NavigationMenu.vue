@@ -152,9 +152,9 @@ function openAuthModal() {
 
         <div class="hidden flex-1 items-center gap-3 lg:flex">
           <UButton
-            :to="isSale ? '/shop/catalog' : '/categories'" icon="i-lucide-layout-grid" color="neutral"
-            variant="solid"
-            class="h-10 rounded-full bg-primary-500 px-4 text-white shadow-sm transition hover:bg-primary-400"
+            :to="isSale ? '/shop/catalog' : '/categories'" icon="i-lucide-layout-grid"
+            variant="outline"
+            class="h-10 rounded-full bg-primary px-4 text-white shadow-sm transition hover:bg-primary-500"
           >
             Каталог
           </UButton>
@@ -269,7 +269,7 @@ function openAuthModal() {
       <UContainer class="flex items-center gap-2 pb-2 pt-0">
         <UButton
           :to="isSale ? '/shop/catalog' : '/categories'" icon="i-lucide-layout-grid" color="neutral"
-          class="rounded-full bg-primary-500 text-white shadow-sm active:bg-primary-400"
+          class="rounded-full bg-primary text-white shadow-sm active:bg-primary-500"
         >
           Каталог
         </UButton>

@@ -35,6 +35,9 @@ function close() {
     v-if="!showCompact"
     :items="items"
     :color="color"
+    :ui="{
+      link: 'aria-[current=page]:font-medium aria-[current=page]:text-primary'
+    }"
   />
 
   <UPopover
@@ -63,21 +66,22 @@ function close() {
           :key="`${item.label}-${index}`"
         >
           <NuxtLink
-            v-if="item.to"
+            v-if="item.to && index !== items.length - 1"
             :to="item.to"
-            class="flex items-center gap-2 rounded-xl py-2.5 text-sm text-highlighted hover:bg-elevated"
+            class="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-muted hover:bg-elevated hover:text-highlighted"
             @click="close"
           >
             <UIcon
               v-if="item.icon"
               :name="item.icon"
-              class="size-4 shrink-0 text-muted"
+              class="size-4 shrink-0"
             />
             <span class="min-w-0 break-words">{{ item.label }}</span>
           </NuxtLink>
           <span
             v-else
-            class="flex items-center gap-2 rounded-xl py-2.5 text-sm font-medium text-primary"
+            class="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-primary"
+            aria-current="page"
           >
             <span class="min-w-0 break-words">{{ item.label }}</span>
           </span>

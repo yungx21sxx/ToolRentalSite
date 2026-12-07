@@ -240,6 +240,8 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
         productId: item.productId,
         productName: item.productName,
         productSKU: item.productSKU,
+        productPhoto: item.productPhoto,
+        availableQuantity: item.availableQuantity,
         quantity: item.quantity,
         dailyPrice: item.dailyPrice,
         deposit: item.deposit
@@ -283,6 +285,8 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
     SKU: string
     dailyPrice: number
     deposit: number
+    photoURL?: string | null
+    availableQuantity?: number
   }) {
     const existingItem = state.items.find(item => item.productId === product.uuid)
 
@@ -294,6 +298,8 @@ export const useAdminBookingFormStore = defineStore('admin-booking-form', () => 
       productId: product.uuid,
       productName: product.name,
       productSKU: product.SKU,
+      productPhoto: product.photoURL ?? null,
+      availableQuantity: product.availableQuantity ?? 0,
       quantity: 1,
       dailyPrice: product.dailyPrice,
       deposit: product.deposit

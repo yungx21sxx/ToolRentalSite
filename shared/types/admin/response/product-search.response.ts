@@ -16,6 +16,7 @@ export interface AdminProductSearchItemResponse {
   rentPointName: string
   subcategoryName: string | null
   photoURL: string | null
+  availableQuantity: number
 }
 
 export interface AdminProductSearchResponse {

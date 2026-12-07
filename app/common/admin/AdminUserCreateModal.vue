@@ -29,7 +29,7 @@ function onSuccess(user: AdminCreatedUser) {
     title="Новый пользователь"
     description="Карточка создаётся без перехода на другую страницу."
     :ui="{
-      content: 'sm:max-w-3xl',
+      content: 'sm:max-w-5xl',
       body: 'p-5 sm:p-6'
     }"
   >

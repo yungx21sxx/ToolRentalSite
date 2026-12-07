@@ -169,7 +169,7 @@ const isMapOpen = ref(false)
         </div>
 
         <h1 class="max-w-3xl text-4xl font-semibold sm:tracking-tight text-slate-800 sm:text-5xl">
-          Прокат <span class="text-primary-500">инструмента</span> в Краснодаре
+          Прокат <span class="text-primary">инструмента</span> в Краснодаре
         </h1>
 
         <p class="mt-5 max-w-2xl text-base leading-7 text-muted sm:text-lg">
@@ -210,7 +210,7 @@ const isMapOpen = ref(false)
           </UButton>
 
           <UButton
-            to="/shop" variant="outline" color="primary" icon="i-lucide-shopping-bag"
+            to="/shop" variant="outline" icon="i-lucide-shopping-bag"
             class="rounded-xl px-6 font-medium max-md:w-full justify-center"
           >
             Купить инструмент
