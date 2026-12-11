@@ -1,8 +1,10 @@
-import type { ActivityActionName } from '#shared/types/admin/dto/activity-query.dto'
+import type {
+  ActivityActionName,
+  ActivityEntityTypeName
+} from '#shared/types/admin/dto/activity-query.dto'
 
-export const activityEntityTypes = ['Product', 'Booking', 'User', 'SaleOrder', 'Expense'] as const
-
-export type ActivityEntityTypeName = typeof activityEntityTypes[number]
+export type { ActivityEntityTypeName } from '#shared/types/admin/dto/activity-query.dto'
+export { activityEntityTypes } from '#shared/types/admin/dto/activity-query.dto'
 
 export interface ActivitySummary {
   total: number

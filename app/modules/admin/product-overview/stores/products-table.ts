@@ -232,7 +232,7 @@ function createAdminProductsTableStore(storeId: string, saleOnly = false) {
         categoryUUID: categoryUUID.value,
         subcategoryUUID: subcategoryUUID.value,
         rentPointUUIDs: rentPointUUIDs.value,
-        forRent: forRent.value,
+        forRent: saleOnly ? forRent.value : true,
         forSale: forSale.value,
         sortBy: sortBy.value
       }
@@ -251,7 +251,6 @@ function createAdminProductsTableStore(storeId: string, saleOnly = false) {
         || categoryUUID.value
         || subcategoryUUID.value
         || rentPointUUIDs.value.length
-        || (!saleOnly && forRent.value)
         || (!saleOnly && forSale.value)
         || hasHiddenColumns.value
         || sortBy.value !== 'default'

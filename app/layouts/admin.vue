@@ -2,9 +2,12 @@
 import type { CommandPaletteGroup, NavigationMenuItem } from '@nuxt/ui'
 import type { UserRoles } from '#shared/types/client/response/auth-user.response'
 
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useDevice } from '#imports'
 
+import AdminCartModal from '~/common/admin/AdminCartModal.vue'
+import AdminNotificationsSlideover from '~/common/admin/AdminNotificationsSlideover.vue'
+import { useAdminCartStore } from '~/common/admin/cart.store'
 import { adminNavigationGroupOrder, adminNavigationItems, adminSettingsItems } from '~/common/admin/navigation'
 import { useAuth } from '~/common/auth/useAuth'
 import AuthModal from '~/modules/auth/components/AuthModal.vue'
@@ -55,6 +58,14 @@ const userInitials = computed(() => {
 })
 const open = ref(!isMobile)
 const searchOpen = ref(false)
+const cartOpen = ref(false)
+const notificationsOpen = ref(false)
+const cartReady = ref(false)
+const adminCart = useAdminCartStore()
+
+onMounted(() => {
+  cartReady.value = true
+})
 
 const commandGroups = computed<CommandPaletteGroup[]>(() => {
   const actions = [
@@ -320,6 +331,40 @@ watch(
           <div class="flex shrink-0 items-center gap-1">
             <button
               type="button"
+              class="inline-flex items-center justify-center gap-2 rounded-full text-sm text-muted transition hover:bg-neutral-100 hover:text-highlighted"
+              :class="isMobile ? 'size-9' : 'h-9 px-3'"
+              aria-label="Уведомления"
+              @click="notificationsOpen = true"
+            >
+              <UIcon
+                name="i-lucide-bell"
+                class="size-4 shrink-0"
+              />
+              <span v-if="!isMobile">Уведомления</span>
+            </button>
+
+            <button
+              type="button"
+              class="relative inline-flex items-center justify-center gap-2 rounded-full text-sm text-muted transition hover:bg-neutral-100 hover:text-highlighted"
+              :class="isMobile ? 'size-9' : 'h-9 px-3'"
+              aria-label="Корзина"
+              @click="cartOpen = true"
+            >
+              <UIcon
+                name="i-lucide-shopping-cart"
+                class="size-4 shrink-0"
+              />
+              <span v-if="!isMobile">Корзина</span>
+              <span
+                v-if="cartReady && adminCart.count"
+                class="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-white"
+              >
+                {{ adminCart.count }}
+              </span>
+            </button>
+
+            <button
+              type="button"
               class="inline-flex xl:w-[400px] items-center justify-center xl:justify-start gap-2 rounded-full bg-neutral-100 text-sm text-muted transition hover:bg-neutral-200/80 hover:text-highlighted"
               :class="isMobile ? 'size-9' : 'h-9 ps-3 pe-2'" aria-label="Команды" @click="searchOpen = true"
             >
@@ -365,6 +410,8 @@ watch(
       v-model:open="searchOpen" :groups="commandGroups" :color-mode="false" preserve-group-order
       placeholder="Страница или действие..." title="Команды" description="Переходы по разделам и быстрые действия"
     />
+    <AdminNotificationsSlideover v-model:open="notificationsOpen" />
+    <AdminCartModal v-model:open="cartOpen" />
     <AuthModal />
   </UApp>
 </template>

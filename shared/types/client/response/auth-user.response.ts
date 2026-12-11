@@ -1,4 +1,4 @@
-import { SCOPES } from '#shared/auth/scopes'
+import type { SCOPES } from '#shared/auth/scopes'
 
 export interface AuthUserResponse {
   id: string

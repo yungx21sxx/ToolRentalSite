@@ -1,7 +1,11 @@
 <script lang="ts" setup>
-import { storeToRefs } from 'pinia'
-import { computed, onBeforeUnmount, watch } from 'vue'
+import type { TableColumn } from '@nuxt/ui'
+import type { AdminProductTableRowResponse } from '#shared/types/admin/response/product-table.response'
 
+import { storeToRefs } from 'pinia'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+
+import { useAdminCartStore } from '~/common/admin/cart.store'
 import { formatNumericDate } from '~/common/utils/dates'
 import { formatPrice } from '~/common/utils/prices'
 import { fetchAdminProductsTable } from '../api/products.api'
@@ -22,7 +26,9 @@ const props = withDefaults(defineProps<{
 const inventoryStore = useAdminProductsTableStore()
 const saleStore = useAdminSaleProductsTableStore()
 const productsTableStore = props.saleOnly ? saleStore : inventoryStore
+const adminCart = useAdminCartStore()
 const pageTitle = computed(() => props.saleOnly ? 'Товары' : 'Инвентарь')
+const selectedIds = ref<string[]>([])
 
 const {
   page,
@@ -33,7 +39,6 @@ const {
   subcategoryOptions,
   rentalPointOptions,
   rentPointUUIDs,
-  forRent,
   forSale,
   isFiltersOpen,
   visibleColumnIds,
@@ -56,11 +61,17 @@ const {
   }
 )
 
+const selectColumn: TableColumn<AdminProductTableRowResponse> = {
+  id: 'select'
+}
+
 const columns = computed(() => {
-  return adminProductsTableColumns.filter((column) => {
+  const visible = adminProductsTableColumns.filter((column) => {
     const key = 'accessorKey' in column ? String(column.accessorKey) : ''
     return key === 'actions' || visibleColumnIds.value.includes(key)
   })
+
+  return [selectColumn, ...visible]
 })
 const rows = computed(() => data.value?.items ?? [])
 const meta = computed(() => {
@@ -70,6 +81,24 @@ const meta = computed(() => {
     total: 0,
     pageCount: 1
   }
+})
+const selectedCount = computed(() => selectedIds.value.length)
+const pageSelectionState = computed(() => {
+  if (!rows.value.length) {
+    return false
+  }
+
+  const selectedOnPage = rows.value.filter(row => selectedIds.value.includes(row.id)).length
+
+  if (selectedOnPage === 0) {
+    return false
+  }
+
+  if (selectedOnPage === rows.value.length) {
+    return true
+  }
+
+  return 'indeterminate' as const
 })
 
 watch(
@@ -89,6 +118,10 @@ watch(
   pageCount => productsTableStore.syncPageWithinBounds(pageCount)
 )
 
+watch(page, () => {
+  selectedIds.value = []
+})
+
 onBeforeUnmount(() => {
   productsTableStore.dispose()
 })
@@ -99,6 +132,62 @@ function formatDate(value: string) {
 
 function onSearchInput(value: string | number) {
   productsTableStore.applySearchQuery(String(value ?? ''))
+}
+
+function isSelected(id: string) {
+  return selectedIds.value.includes(id)
+}
+
+function toggleRow(id: string, checked: boolean | 'indeterminate') {
+  if (checked === true) {
+    if (!selectedIds.value.includes(id)) {
+      selectedIds.value = [...selectedIds.value, id]
+    }
+    return
+  }
+
+  selectedIds.value = selectedIds.value.filter(selectedId => selectedId !== id)
+}
+
+function toggleAllPage(checked: boolean | 'indeterminate') {
+  if (checked === true) {
+    const next = new Set(selectedIds.value)
+
+    for (const row of rows.value) {
+      next.add(row.id)
+    }
+
+    selectedIds.value = [...next]
+    return
+  }
+
+  const pageIds = new Set(rows.value.map(row => row.id))
+  selectedIds.value = selectedIds.value.filter(id => !pageIds.has(id))
+}
+
+function addSelectedToCart() {
+  const idSet = new Set(selectedIds.value)
+
+  for (const row of rows.value) {
+    if (!idSet.has(row.id)) {
+      continue
+    }
+
+    adminCart.add({
+      productId: row.id,
+      name: row.name,
+      sku: row.SKU,
+      photoUrl: row.photo,
+      dailyPrice: row.dailyPrice,
+      deposit: 0,
+      salePrice: row.salePrice,
+      saleStock: row.saleStock,
+      availableQuantity: row.availableQuantity,
+      salePoints: []
+    })
+  }
+
+  selectedIds.value = []
 }
 </script>
 
@@ -114,14 +203,26 @@ function onSearchInput(value: string | number) {
         </p>
       </div>
 
-      <UButton
-        to="/admin/product/create"
-        icon="i-lucide-plus"
-        class="shrink-0 rounded-xl"
-        aria-label="Создать товар"
-      >
-        <span class="hidden sm:inline">Создать товар</span>
-      </UButton>
+      <div class="flex shrink-0 items-center gap-2">
+        <UButton
+          v-if="selectedCount"
+          color="primary"
+          variant="soft"
+          icon="i-lucide-shopping-cart"
+          class="rounded-xl"
+          @click="addSelectedToCart"
+        >
+          В корзину ({{ selectedCount }})
+        </UButton>
+        <UButton
+          to="/admin/product/create"
+          icon="i-lucide-plus"
+          class="rounded-xl"
+          aria-label="Создать товар"
+        >
+          <span class="hidden sm:inline">Создать товар</span>
+        </UButton>
+      </div>
     </div>
 
     <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -191,6 +292,22 @@ function onSearchInput(value: string | number) {
         empty="Товары не найдены"
         class="w-full"
       >
+        <template #select-header>
+          <UCheckbox
+            :model-value="pageSelectionState"
+            aria-label="Выбрать все на странице"
+            @update:model-value="toggleAllPage"
+          />
+        </template>
+
+        <template #select-cell="{ row }">
+          <UCheckbox
+            :model-value="isSelected(row.original.id)"
+            :aria-label="`Выбрать ${row.original.name}`"
+            @update:model-value="toggleRow(row.original.id, $event)"
+          />
+        </template>
+
         <template #createdAt-cell="{ row }">
           <div class="min-w-[120px] text-sm text-highlighted">
             {{ formatDate(row.original.createdAt) }}
@@ -361,17 +478,10 @@ function onSearchInput(value: string | number) {
             </p>
             <label class="flex items-center gap-3 text-sm">
               <UCheckbox
-                :model-value="forRent"
-                @update:model-value="productsTableStore.setForRent(Boolean($event))"
-              />
-              Для аренды
-            </label>
-            <label class="flex items-center gap-3 text-sm">
-              <UCheckbox
                 :model-value="forSale"
                 @update:model-value="productsTableStore.setForSale(Boolean($event))"
               />
-              Для продажи
+              Аренда и продажа
             </label>
           </div>
 

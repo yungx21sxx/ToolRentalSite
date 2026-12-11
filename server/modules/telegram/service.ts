@@ -8,6 +8,7 @@ import {
   buildOverdueBookingNotificationMessage,
   buildSaleOrderNotificationMessage
 } from '#server/modules/notifications/messages'
+import { saveAdminNotification } from '#server/modules/notifications/save'
 
 async function sendTelegramMessage(text: string) {
   const config = useRuntimeConfig()
@@ -40,13 +41,34 @@ async function sendTelegramMessage(text: string) {
 }
 
 export async function sendTelegramBookingNotification(params: BookingNotificationParams) {
-  await sendTelegramMessage(buildBookingNotificationMessage(params))
+  const text = buildBookingNotificationMessage(params)
+
+  await saveAdminNotification({
+    type: 'Booking',
+    text,
+    bookingId: params.bookingId
+  })
+  await sendTelegramMessage(text)
 }
 
 export async function sendTelegramSaleOrderNotification(params: SaleOrderNotificationParams) {
-  await sendTelegramMessage(buildSaleOrderNotificationMessage(params))
+  const text = buildSaleOrderNotificationMessage(params)
+
+  await saveAdminNotification({
+    type: 'SaleOrder',
+    text,
+    saleOrderId: params.saleOrderId
+  })
+  await sendTelegramMessage(text)
 }
 
 export async function sendTelegramOverdueBookingNotification(params: OverdueBookingNotificationParams) {
-  await sendTelegramMessage(buildOverdueBookingNotificationMessage(params))
+  const text = buildOverdueBookingNotificationMessage(params)
+
+  await saveAdminNotification({
+    type: 'OverdueBooking',
+    text,
+    bookingId: params.bookingId
+  })
+  await sendTelegramMessage(text)
 }

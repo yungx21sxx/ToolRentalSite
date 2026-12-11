@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ActivityActionName } from '#shared/types/admin/dto/activity-query.dto'
+import type {
+  ActivityActionName,
+  ActivityEntityTypeName
+} from '#shared/types/admin/dto/activity-query.dto'
 import type { ActivityLogItem, ActivitySummary } from '#shared/types/admin/response/activity.response'
 
 import { computed, ref } from 'vue'
@@ -12,6 +15,7 @@ import {
   activityActionLabels,
   activityActionOptions,
   activityEntityLabels,
+  activityEntityOptions,
   ADMIN_ACTIVITY_TABLE_KEY,
   adminActivityTableColumns
 } from '../constants/activity-table'
@@ -20,12 +24,14 @@ const isDatePickerOpen = ref(false)
 const startDate = ref<string | null>(null)
 const endDate = ref<string | null>(null)
 const selectedActions = ref<ActivityActionName[]>([])
+const selectedEntityTypes = ref<ActivityEntityTypeName[]>([])
 const actorId = ref<string | null>(null)
 
 const requestBody = computed(() => ({
   startDate: startDate.value,
   endDate: endDate.value,
   actions: selectedActions.value,
+  entityTypes: selectedEntityTypes.value,
   actorId: actorId.value
 }))
 
@@ -69,7 +75,13 @@ const actorModel = computed({
   }
 })
 const hasActiveFilters = computed(() => {
-  return Boolean(selectedActions.value.length || actorId.value || startDate.value || endDate.value)
+  return Boolean(
+    selectedActions.value.length
+    || selectedEntityTypes.value.length
+    || actorId.value
+    || startDate.value
+    || endDate.value
+  )
 })
 
 function parseInputDate(value: string) {
@@ -199,6 +211,7 @@ function activityHref(item: ActivityLogItem) {
 
 function resetFilters() {
   selectedActions.value = []
+  selectedEntityTypes.value = []
   actorId.value = null
   startDate.value = null
   endDate.value = null
@@ -217,7 +230,7 @@ function resetFilters() {
     </div>
 
     <div class="rounded-2xl border border-default bg-default p-5 shadow-sm sm:p-6">
-      <div class="grid gap-4 lg:grid-cols-3">
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <UFormField label="Тип операции">
           <USelectMenu
             v-model="selectedActions"
@@ -226,6 +239,18 @@ function resetFilters() {
             label-key="label"
             multiple
             placeholder="Все операции"
+            class="w-full"
+          />
+        </UFormField>
+
+        <UFormField label="Объект">
+          <USelectMenu
+            v-model="selectedEntityTypes"
+            :items="activityEntityOptions"
+            value-key="value"
+            label-key="label"
+            multiple
+            placeholder="Все объекты"
             class="w-full"
           />
         </UFormField>

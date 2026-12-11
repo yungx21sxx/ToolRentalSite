@@ -135,7 +135,7 @@ export default defineEventHandler(async (event): Promise<AdminProductSearchRespo
 
   const matchedIds = (dto.searchType === 'SKU'
     ? searchableProducts
-        .filter(product => normalizeText(product.SKU).includes(normalizeText(dto.query)))
+        .filter(product => normalizeText(product.SKU).startsWith(normalizeText(dto.query)))
         .map(product => product.id)
     : new Fuse(searchableProducts, {
         keys: ['name'],

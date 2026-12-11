@@ -54,7 +54,6 @@ const availabilityLabel = computed(() => {
     <div class="flex items-start gap-3 p-3 sm:gap-4 sm:p-4">
       <NuxtLink
         :to="productLink"
-      
       >
         <img
           v-if="item.photo"

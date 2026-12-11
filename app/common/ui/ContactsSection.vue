@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { contactBranches } from '~/common/ui/contact-branches'
-import YMapsModal from '~/common/ui/YMapsModal.vue'
 import YMapsWidget from '~/common/ui/YMapsWidget.vue'
 
 const legalDetails = [

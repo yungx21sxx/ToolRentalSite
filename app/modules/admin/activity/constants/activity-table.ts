@@ -1,5 +1,7 @@
-import type { ActivityActionName } from '#shared/types/admin/dto/activity-query.dto'
-import type { ActivityEntityTypeName } from '#shared/types/admin/response/activity.response'
+import type {
+  ActivityActionName,
+  ActivityEntityTypeName
+} from '#shared/types/admin/dto/activity-query.dto'
 
 export const ADMIN_ACTIVITY_TABLE_KEY = 'admin-activity-journal'
 
@@ -24,6 +26,14 @@ export const activityEntityLabels: Record<ActivityEntityTypeName, string> = {
   SaleOrder: 'Продажа',
   Expense: 'Расход'
 }
+
+export const activityEntityOptions: Array<{ label: string, value: ActivityEntityTypeName }> = [
+  { label: 'Товар', value: 'Product' },
+  { label: 'Аренда', value: 'Booking' },
+  { label: 'Продажа', value: 'SaleOrder' },
+  { label: 'Пользователь', value: 'User' },
+  { label: 'Расход', value: 'Expense' }
+]
 
 export const adminActivityTableColumns = [
   {

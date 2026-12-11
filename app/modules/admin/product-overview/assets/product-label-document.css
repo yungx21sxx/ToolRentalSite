@@ -1,0 +1,36 @@
+.product-label-page {
+  box-sizing: border-box;
+  width: 210mm;
+  background: #ffffff;
+  color: #111111;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.product-label-card {
+  box-sizing: border-box;
+  width: 52.5mm;
+  padding: 2.5mm;
+  border: 0.25mm solid #111111;
+  background: #ffffff;
+}
+
+.product-label-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.product-label-name {
+  margin: 2mm 0 0;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.product-label-row {
+  margin: 1mm 0 0;
+  font-size: 8px;
+  line-height: 1.25;
+  word-break: break-word;
+}

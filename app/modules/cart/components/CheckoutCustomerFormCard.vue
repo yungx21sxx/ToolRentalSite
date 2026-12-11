@@ -133,7 +133,7 @@ watch(
 </script>
 
 <template>
-  <div >
+  <div>
     <UForm
       ref="form"
       :state="state"

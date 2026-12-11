@@ -95,10 +95,8 @@ function buildProductsWhere(dto: ProductTableFetchDto, includeSearch = true): Pr
 
   if (dto.filters.forRent && dto.filters.forSale) {
     filters.push({
-      OR: [
-        { forRent: true },
-        { forSale: true }
-      ]
+      forRent: true,
+      forSale: true
     })
   } else if (dto.filters.forRent) {
     filters.push({ forRent: true })

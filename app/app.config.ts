@@ -751,6 +751,6 @@ export default defineAppConfig({
         tr: 'transition-colors hover:bg-elevated',
         td: 'py-4'
       }
-    },
+    }
   }
 })

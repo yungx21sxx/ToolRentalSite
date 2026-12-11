@@ -1,9 +1,11 @@
 <script lang="ts" setup>
 import type { AdminProductSearchItemResponse } from '#shared/types/admin/response/product-search.response'
+import type { AdminCartItem } from '~/common/admin/cart.store'
 
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 
+import AdminCartModal from '~/common/admin/AdminCartModal.vue'
 import ProductSearchModal from '~/common/admin/ProductSearchModal.vue'
 import { formatPrice } from '~/common/utils/prices'
 import { useAdminBookingFormStore } from '../stores/booking-form'
@@ -27,6 +29,7 @@ const extraServiceItems = computed(() => {
 })
 
 const isProductSearchOpen = ref(false)
+const isCartOpen = ref(false)
 const itemSelectionError = ref('')
 
 function handleProductSelect(payload: Pick<
@@ -48,6 +51,18 @@ function handleProductSelect(payload: Pick<
   }
 }
 
+function handleCartSelect(item: AdminCartItem) {
+  handleProductSelect({
+    name: item.name,
+    SKU: item.sku,
+    uuid: item.productId,
+    dailyPrice: item.dailyPrice,
+    deposit: item.deposit,
+    photoURL: item.photoUrl,
+    availableQuantity: item.availableQuantity
+  })
+}
+
 function removeProduct(productId: string) {
   itemSelectionError.value = ''
   bookingFormStore.removeProduct(productId)
@@ -65,19 +80,27 @@ function removeProduct(productId: string) {
       </p>
     </div>
 
-    <div class="mt-5">
-      <div class="flex items-end">
-        <UButton
-          type="button"
-          color="primary"
-          variant="solid"
-          icon="i-lucide-plus"
-          class="w-full justify-center xl:w-auto"
-          @click="isProductSearchOpen = true"
-        >
-          Добавить товар
-        </UButton>
-      </div>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <UButton
+        type="button"
+        color="primary"
+        variant="solid"
+        icon="i-lucide-plus"
+        class="justify-center"
+        @click="isProductSearchOpen = true"
+      >
+        Добавить товар
+      </UButton>
+      <UButton
+        type="button"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-shopping-cart"
+        class="justify-center"
+        @click="isCartOpen = true"
+      >
+        Из корзины
+      </UButton>
     </div>
 
     <UAlert
@@ -271,5 +294,6 @@ function removeProduct(productId: string) {
       :rental-point-id="isSelfPickup ? (state.pickupPointId || null) : null"
       @select="handleProductSelect"
     />
+    <AdminCartModal v-model:open="isCartOpen" pick @select="handleCartSelect" />
   </div>
 </template>

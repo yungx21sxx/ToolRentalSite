@@ -1,18 +1,23 @@
 import type { BookingStatus } from '#shared/enums/bookings'
 import type { SaleOrderStatus } from '#shared/enums/sale-orders'
-import type { ActivityActionName, ActivityQueryDto } from '#shared/types/admin/dto/activity-query.dto'
+import type {
+  ActivityActionName,
+  ActivityEntityTypeName,
+  ActivityQueryDto
+} from '#shared/types/admin/dto/activity-query.dto'
 
 import type {
   ActivityActorOption,
-  ActivityEntityTypeName,
   ActivityJournalResponse,
   ActivityLogItem
 } from '#shared/types/admin/response/activity.response'
 import type { ActivityAction, ActivityEntityType, Prisma } from '../../../../prisma/generated/client'
 import { prisma } from '#server/shared/prisma'
 import { bookingStatusLabel, saleOrderStatusLabel } from '#shared/orders/status'
-import { activityActions } from '#shared/types/admin/dto/activity-query.dto'
-import { activityEntityTypes } from '#shared/types/admin/response/activity.response'
+import {
+  activityActions,
+  activityEntityTypes
+} from '#shared/types/admin/dto/activity-query.dto'
 
 export interface WriteActivityLogInput {
   actorId: string | null
@@ -153,11 +158,15 @@ function normalizeActivityQuery(dto: ActivityQueryDto) {
   const actions = [...new Set((dto?.actions ?? []).filter((action): action is ActivityActionName => {
     return activityActionSet.has(action)
   }))]
+  const entityTypes = [...new Set((dto?.entityTypes ?? []).filter((entityType): entityType is ActivityEntityTypeName => {
+    return activityEntityTypeSet.has(entityType)
+  }))]
 
   return {
     startDate,
     endDate,
     actions,
+    entityTypes,
     actorId: dto?.actorId?.trim() || null
   }
 }
@@ -179,6 +188,13 @@ export async function getAdminActivityJournal(dto: ActivityQueryDto): Promise<Ac
       ? {
           action: {
             in: filters.actions
+          }
+        }
+      : {}),
+    ...(filters.entityTypes.length
+      ? {
+          entityType: {
+            in: filters.entityTypes
           }
         }
       : {}),

@@ -69,6 +69,12 @@ enum ProductSnapshotAction {
   Update
 }
 
+enum AdminNotificationType {
+  Booking
+  SaleOrder
+  OverdueBooking
+}
+
 model RentalPoint {
   id         String                @id @default(uuid())
   //Полный адресс
@@ -361,7 +367,8 @@ model Booking {
 
   externalId Int? @unique
 
-  deposits Deposit[]
+  deposits      Deposit[]
+  notifications AdminNotification[]
 }
 
 model Deposit {
@@ -422,6 +429,22 @@ model SaleOrder {
   updatedAt         DateTime        @updatedAt
   items             SaleOrderItem[]
   extraServices     ExtraService[]
+  notifications     AdminNotification[]
+}
+
+model AdminNotification {
+  id          String                @id @default(uuid())
+  type        AdminNotificationType
+  text        String
+  createdAt   DateTime              @default(now())
+  bookingId   String?
+  booking     Booking?              @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  saleOrderId String?
+  saleOrder   SaleOrder?            @relation(fields: [saleOrderId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([bookingId])
+  @@index([saleOrderId])
 }
 
 model SaleOrderItem {

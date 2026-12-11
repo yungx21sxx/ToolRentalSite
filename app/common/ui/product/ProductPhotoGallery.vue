@@ -17,6 +17,7 @@ interface GalleryPhoto {
 
 const currentIndex = ref(0)
 const isFullscreenOpen = ref(false)
+const failedPhotoKeys = ref(new Set<string>())
 const carousel = ref<{
   emblaApi?: {
     scrollTo: (index: number, jump?: boolean) => void
@@ -53,6 +54,8 @@ const hasMultiplePhotos = computed(() => galleryPhotos.value.length > 1)
 watch(
   galleryPhotos,
   (photos) => {
+    failedPhotoKeys.value = new Set()
+
     if (!photos.length) {
       currentIndex.value = 0
       return
@@ -84,6 +87,26 @@ function scrollToPhoto(index: number) {
 function selectPhoto(index: number) {
   currentIndex.value = index
   scrollToPhoto(index)
+}
+
+function photoKey(id: string, variant: 'min' | 'full') {
+  return `${id}:${variant}`
+}
+
+function isPhotoFailed(id: string, variant: 'min' | 'full') {
+  return failedPhotoKeys.value.has(photoKey(id, variant))
+}
+
+function markPhotoFailed(id: string, variant: 'min' | 'full') {
+  const key = photoKey(id, variant)
+
+  if (failedPhotoKeys.value.has(key)) {
+    return
+  }
+
+  const next = new Set(failedPhotoKeys.value)
+  next.add(key)
+  failedPhotoKeys.value = next
 }
 
 function handleMainCarouselSelect(index: number) {
@@ -132,11 +155,23 @@ async function openFullscreen(index = currentIndex.value) {
           @click="openFullscreen(index)"
         >
           <img
+            v-if="!isPhotoFailed(item.id, 'full')"
             :src="item.urlFull"
-            :alt="productName"
+            alt=""
             class="block w-full object-contain md:aspect-auto h-[300px]"
             loading="lazy"
+            @error="markPhotoFailed(item.id, 'full')"
           >
+          <div
+            v-else
+            class="relative flex h-[300px] w-full flex-col items-center justify-center gap-2 overflow-hidden bg-[#f7f4f2] md:h-full md:min-h-[400px]"
+          >
+            <div class="absolute size-28 rounded-full bg-primary/15 blur-2xl" />
+            <div class="relative flex size-14 items-center justify-center rounded-2xl border border-primary/15 bg-white/90 shadow-sm">
+              <UIcon name="i-lucide-image" class="size-7 text-primary" />
+            </div>
+            <span class="relative text-xs font-medium text-muted">нет фото</span>
+          </div>
         </button>
       </template>
     </UCarousel>
@@ -154,11 +189,22 @@ async function openFullscreen(index = currentIndex.value) {
         @click="selectPhoto(index)"
       >
         <img
+          v-if="!isPhotoFailed(photo.id, 'min')"
           :src="photo.urlMin"
-          :alt="`${productName} ${index + 1}`"
+          alt=""
           class="aspect-square w-full object-cover"
           loading="lazy"
+          @error="markPhotoFailed(photo.id, 'min')"
         >
+        <div
+          v-else
+          class="relative flex aspect-square w-full flex-col items-center justify-center gap-1 overflow-hidden bg-[#f7f4f2]"
+        >
+          <div class="absolute size-12 rounded-full bg-primary/15 blur-xl" />
+          <div class="relative flex size-8 items-center justify-center rounded-xl border border-primary/15 bg-white/90 shadow-sm">
+            <UIcon name="i-lucide-image" class="size-4 text-primary" />
+          </div>
+        </div>
       </button>
     </div>
   </div>
@@ -197,12 +243,24 @@ async function openFullscreen(index = currentIndex.value) {
             <template #default="{ item, index }">
               <div class="flex h-full w-full min-h-0 min-w-0 items-center justify-center">
                 <img
+                  v-if="!isPhotoFailed(item.id, 'full')"
                   :src="item.urlFull"
-                  :alt="`${productName} ${index + 1}`"
+                  alt=""
                   class="max-h-full max-w-full min-h-0 min-w-0 object-contain select-none"
                   draggable="false"
                   loading="lazy"
+                  @error="markPhotoFailed(item.id, 'full')"
                 >
+                <div
+                  v-else
+                  class="relative flex size-full flex-col items-center justify-center gap-3 overflow-hidden bg-[#f7f4f2]"
+                >
+                  <div class="absolute size-40 rounded-full bg-primary/15 blur-3xl" />
+                  <div class="relative flex size-16 items-center justify-center rounded-2xl border border-primary/15 bg-white/90 shadow-sm">
+                    <UIcon name="i-lucide-image" class="size-8 text-primary" />
+                  </div>
+                  <span class="relative text-sm font-medium text-muted">нет фото</span>
+                </div>
               </div>
             </template>
           </UCarousel>

@@ -31,7 +31,7 @@ const orderTypeLabel = computed(() => {
 </script>
 
 <template>
-  <div >
+  <div>
     <div class="space-y-4">
       <div class="flex items-start gap-3">
         <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">

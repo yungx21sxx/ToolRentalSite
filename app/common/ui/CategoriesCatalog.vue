@@ -120,36 +120,36 @@ await siteStore.load()
         />
 
         <div class="space-y-2">
-            <h1 class="max-w-2xl text-2xl font-semibold tracking-tight text-highlighted sm:text-3xl">
-              Все категории
-              <span class="text-primary">и подкатегории</span>
-            </h1>
-            <p class="max-w-2xl text-sm leading-6 text-muted sm:text-base">
-              Выберите нужное направление и перейдите к товарам по конкретной категории или подкатегории.
-            </p>
-          </div>
+          <h1 class="max-w-2xl text-2xl font-semibold tracking-tight text-highlighted sm:text-3xl">
+            Все категории
+            <span class="text-primary">и подкатегории</span>
+          </h1>
+          <p class="max-w-2xl text-sm leading-6 text-muted sm:text-base">
+            Выберите нужное направление и перейдите к товарам по конкретной категории или подкатегории.
+          </p>
+        </div>
 
-          <nav
-            class="flex border-b border-slate-200"
-            aria-label="Аренда или покупка"
+        <nav
+          class="flex border-b border-slate-200"
+          aria-label="Аренда или покупка"
+        >
+          <NuxtLink
+            to="/categories"
+            class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors"
+            :class="mode === 'rent' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-950'"
+            :aria-current="mode === 'rent' ? 'page' : undefined"
           >
-            <NuxtLink
-              to="/categories"
-              class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors"
-              :class="mode === 'rent' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-950'"
-              :aria-current="mode === 'rent' ? 'page' : undefined"
-            >
-              Аренда
-            </NuxtLink>
-            <NuxtLink
-              to="/shop/categories"
-              class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors"
-              :class="mode === 'sale' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-950'"
-              :aria-current="mode === 'sale' ? 'page' : undefined"
-            >
-              Покупка
-            </NuxtLink>
-          </nav>
+            Аренда
+          </NuxtLink>
+          <NuxtLink
+            to="/shop/categories"
+            class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors"
+            :class="mode === 'sale' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-950'"
+            :aria-current="mode === 'sale' ? 'page' : undefined"
+          >
+            Покупка
+          </NuxtLink>
+        </nav>
 
         <div class="flex max-w-3xl flex-col gap-2 sm:flex-row sm:items-center">
           <UInput

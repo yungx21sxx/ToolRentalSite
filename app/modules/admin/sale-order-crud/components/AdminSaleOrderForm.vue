@@ -3,8 +3,9 @@ import type { AdminProductSearchItemResponse } from '#shared/types/admin/respons
 import type { AdminUserSearchItemResponse } from '#shared/types/admin/response/user-search-response'
 import type { AdminCreatedUser } from '#shared/types/admin/user-crud'
 import type { OrderType } from '#shared/types/client/dto/catalog-fetch.dto'
-
 import type { AdminSaleOrderFormState } from '../types/form'
+
+import type { AdminCartItem } from '~/common/admin/cart.store'
 import { storeToRefs } from 'pinia'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
@@ -16,6 +17,7 @@ import {
   payableFromDiscountAmount,
   salePercentFromDiscountAmount
 } from '#shared/utils/booking-pricing'
+import AdminCartModal from '~/common/admin/AdminCartModal.vue'
 import AdminUserCreateModal from '~/common/admin/AdminUserCreateModal.vue'
 import ProductSearchModal from '~/common/admin/ProductSearchModal.vue'
 import UserSearchModal from '~/common/admin/UserSearchModal.vue'
@@ -41,6 +43,7 @@ const formErrors = ref<string[]>([])
 const isUserSearchOpen = ref(false)
 const isCreateUserOpen = ref(false)
 const isProductSearchOpen = ref(false)
+const isCartOpen = ref(false)
 const itemSelectionError = ref('')
 const errorSummaryRef = ref<HTMLElement | null>(null)
 const discountMode = ref<'percent' | 'amount'>('percent')
@@ -174,6 +177,22 @@ function availableSaleStock(payload: Pick<AdminProductSearchItemResponse, 'saleS
 function openProductSearch() {
   itemSelectionError.value = ''
   isProductSearchOpen.value = true
+}
+
+function openCart() {
+  itemSelectionError.value = ''
+  isCartOpen.value = true
+}
+
+function handleCartSelect(item: AdminCartItem) {
+  handleProductSelect({
+    name: item.name,
+    SKU: item.sku,
+    uuid: item.productId,
+    salePrice: item.salePrice,
+    saleStock: item.saleStock,
+    salePoints: item.salePoints
+  })
 }
 
 function handleProductSelect(payload: Pick<
@@ -540,12 +559,20 @@ await initializeForm()
                   </p>
                 </div>
               </div>
-              <UButton
-                v-if="state.items.length" type="button" color="neutral" variant="outline" icon="i-lucide-plus"
-                class="shrink-0 justify-center" @click="openProductSearch"
-              >
-                Добавить товар
-              </UButton>
+              <div class="flex shrink-0 flex-wrap gap-2">
+                <UButton
+                  v-if="state.items.length" type="button" color="neutral" variant="outline" icon="i-lucide-plus"
+                  class="justify-center" @click="openProductSearch"
+                >
+                  Добавить товар
+                </UButton>
+                <UButton
+                  type="button" color="neutral" variant="outline" icon="i-lucide-shopping-cart"
+                  class="justify-center" @click="openCart"
+                >
+                  Из корзины
+                </UButton>
+              </div>
             </div>
 
             <UAlert
@@ -846,6 +873,10 @@ await initializeForm()
     <ProductSearchModal
       v-model:open="isProductSearchOpen" for-sale
       @select="handleProductSelect"
+    />
+    <AdminCartModal
+      v-model:open="isCartOpen" pick
+      @select="handleCartSelect"
     />
   </UForm>
 </template>

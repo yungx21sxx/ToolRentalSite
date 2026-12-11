@@ -1,13 +1,17 @@
 <script lang="ts" setup>
 import type { ProductAdminSummaryResponse } from '#shared/types/admin/response/product-admin-summary.response'
 
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
+import { useAdminCartStore } from '~/common/admin/cart.store'
 import { apiFetch } from '~/common/api/client'
 import { formatPrice } from '~/common/utils/prices'
 import AdminProductBookingsTable from '~/modules/admin/bookings/components/AdminProductBookingsTable.vue'
 import { fetchAdminProductForm } from '~/modules/admin/product-crud/api/product-crud.api'
+import { useProductLabelPdf } from '../composables/useProductLabelPdf'
 import AdminProductBookingsCalendar from './AdminProductBookingsCalendar.vue'
+import AdminProductLabelDocument from './AdminProductLabelDocument.vue'
+import AdminProductQr from './AdminProductQr.vue'
 import AdminProductSaleOrders from './AdminProductSaleOrders.vue'
 import AdminProductSnapshots from './AdminProductSnapshots.vue'
 
@@ -16,6 +20,16 @@ const props = defineProps<{
 }>()
 
 const channel = ref<'rent' | 'sale'>('rent')
+const adminCart = useAdminCartStore()
+const cartReady = ref(false)
+
+onMounted(() => {
+  cartReady.value = true
+})
+const labelPdf = useProductLabelPdf()
+const labelRootRef = labelPdf.labelRootRef
+const activeLabel = labelPdf.activeLabel
+const printingLabel = labelPdf.printing
 
 const {
   data: formData,
@@ -92,6 +106,57 @@ const statItems = computed(() => {
 function boolLabel(value: boolean) {
   return value ? 'Да' : 'Нет'
 }
+
+function toggleProductCart() {
+  const currentProduct = product.value
+
+  if (!currentProduct) {
+    return
+  }
+
+  if (adminCart.has(props.productId)) {
+    adminCart.remove(props.productId)
+    return
+  }
+
+  const photo = currentProduct.photos[0]
+
+  adminCart.add({
+    productId: props.productId,
+    name: currentProduct.name,
+    sku: currentProduct.SKU ?? '',
+    photoUrl: photo?.urlMin || photo?.urlFull || null,
+    dailyPrice: currentProduct.dailyPrice,
+    deposit: currentProduct.deposit,
+    salePrice: currentProduct.salePrice,
+    saleStock: currentProduct.saleStock,
+    availableQuantity: currentProduct.rentalPoints.reduce((total, point) => {
+      return point.isActive ? total + point.stockQuantity : total
+    }, 0),
+    salePoints: currentProduct.rentalPoints
+      .filter(point => point.saleActive)
+      .map(point => ({
+        rentalPointId: point.rentalPointId,
+        label: rentalPointLabelById.value.get(point.rentalPointId) || point.rentalPointId,
+        saleStock: point.saleStock
+      }))
+  })
+}
+
+async function printProductLabel() {
+  const currentProduct = product.value
+
+  if (!currentProduct) {
+    return
+  }
+
+  await labelPdf.printProductLabel({
+    productId: props.productId,
+    name: currentProduct.name,
+    sku: currentProduct.SKU,
+    inventoryNumber: currentProduct.InventoryNumber
+  })
+}
 </script>
 
 <template>
@@ -115,6 +180,16 @@ function boolLabel(value: boolean) {
         </div>
 
         <div class="flex flex-wrap gap-2">
+          <UButton
+            type="button"
+            color="neutral"
+            variant="outline"
+            :icon="cartReady && adminCart.has(productId) ? 'i-lucide-check' : 'i-lucide-shopping-cart'"
+            class="rounded-xl"
+            @click="toggleProductCart"
+          >
+            {{ cartReady && adminCart.has(productId) ? 'В корзине' : 'В корзину' }}
+          </UButton>
           <UButton
             :to="`/product/${productId}`"
             color="neutral"
@@ -269,6 +344,24 @@ function boolLabel(value: boolean) {
           </div>
         </div>
       </article>
+
+      <AdminProductQr
+        :product-id="productId"
+        :printing="printingLabel"
+        @print="printProductLabel"
+      />
+
+      <div
+        class="pointer-events-none fixed top-0 left-[-20000px]"
+        aria-hidden="true"
+      >
+        <div ref="labelRootRef">
+          <AdminProductLabelDocument
+            v-if="activeLabel"
+            :label="activeLabel"
+          />
+        </div>
+      </div>
 
       <AdminProductSnapshots
         :product-id="productId"
